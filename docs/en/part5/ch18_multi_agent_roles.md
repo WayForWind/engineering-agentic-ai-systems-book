@@ -324,9 +324,9 @@ The policy file contains six fictional rules at version 1.0. P01 caps category A
 
 The twelve tasks form three groups of four using one, two, or three policies. Table 18.5 shows the required sets and expected labels. Scheduling needs only those sets and the read costs. If a hard requirement fails, the evaluator returns `ineligible`. If supervisor approval is the only missing condition, it returns `needs_approval`. If all conditions hold, it returns `eligible`. This priority is part of the fictional policy's rules.
 
-Each task has a predetermined independent standard for its judgment, unmet condition codes, and versioned references. Acceptance checks those outputs along with draft status, the verification marker, one authorized closure event, and budget reconciliation. The answer standard is specified separately from the decision function. Table 18.5 gives the labels as inputs for checking acceptance. Use the rules and expected judgments to check how each organization carries the result through.
+Each task has a predetermined independent standard for its judgment, unmet condition codes, and versioned references. Acceptance checks those outputs along with draft status, the verification marker, one authorized closure event, and budget reconciliation. The answer standard is specified separately from the decision function. The labels in Table 18.5 are supplied in advance. They let us check whether each organization carries the expected decisions through its workflow and verifies them correctly. These cases cannot tell us how accurately the system interprets policy.
 
-Each task has a limit of 80 units, for 960 available units across all twelve. Tasks cannot borrow from one another. Each organization receives the same per-task allowance, shared by all members, while its actual spending can vary. No cache spans tasks. Each starts with a fresh budget and state. The batch runs the twelve root tasks in sequence, with parallelism inside each root task. Its total time measures a sequential batch.
+Each task has a limit of 80 units, for 960 available units across all twelve. Tasks cannot borrow from one another. Each organization receives the same per-task allowance, shared by all members, while its actual spending can vary. No cache spans tasks. Each starts with a fresh budget and state. The batch runs the twelve root tasks in sequence, with parallelism inside each root task. The batch time therefore cannot be used to estimate throughput when several root tasks run concurrently.
 
 ### 18.5.3 The three schedules
 
@@ -401,7 +401,7 @@ T12 illustrates a different trade-off. The reads take 12, 14, and 16 ticks, tota
 
 The two-source group remains slower with teams under these schedules because setup and handoffs cost more time than parallel reads save. The three-source group benefits from parallel work under the chosen read durations, resource assignments, and sharing rules. These details determine where the trade-off changes.
 
-For another single-agent schedule for T12, give the agent three independent read-only slots. All three reads start together and finish by tick 16. The serial tail adds 4 + 3 + 4 + 1 ticks, yielding delivery at tick 28 with the same 54 work units. A real system would also need to check tool quotas and integration cost. The team measurements correspond to the schedules in the table.
+For T12, the three reads take 12, 14, and 16 ticks. A single agent with three independent read-only slots can start all three at once. The last read finishes at tick 16, and the remaining steps take 4 + 3 + 4 + 1 ticks in sequence. Delivery takes 28 ticks, while total work remains 12 + 14 + 16 + 4 + 3 + 4 + 1 = 54 units. A real system would also need to check tool quotas and integration cost. The team measurements correspond to the schedules in the table.
 
 ### 18.5.6 Injecting organizational faults
 

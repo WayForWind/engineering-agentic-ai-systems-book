@@ -222,7 +222,7 @@ Six groups of five fixtures provide 30 explicit case IDs in `cases.jsonl`. This 
 
 TO-02 looks up a previous operation for the same trusted caller. It can return the existing result after the original write grant expires because replay applies no new effect. A deployed service still authenticates current callers and checks read access. SE-03 verifies the cached client result. Checking subsequent external changes is separate.
 
-Extend coverage according to actual risk. The thirty cases do not exhaust amount boundaries, invalid fields, revoked permissions, concurrent cancellation, eventually consistent lookups, or expiry of idempotency records.
+The 30 fixed cases in this suite do not set a universal minimum for other systems. They leave gaps in coverage of amount boundaries, invalid fields, revoked permissions, concurrent cancellation, eventually consistent lookups, and expiry of idempotency records. Extend the suite according to actual risks and record which risk motivates each new case.
 
 ### 37.3.6 Keeping doubles aligned with real interfaces
 
@@ -360,7 +360,7 @@ The automation must check the expected codes 1 and 0 and the structured outputs.
 
 Fixed cases demonstrate particular inputs. Property checks verify constraints over sequences. Enumerate three-step combinations of `run`, `recover`, and `cancel`, for 27 sequences. At each step, check at most one ticket, fields and approval match, and canceled state cannot become completed. Isolate each sequence in its own directory.
 
-The bound excludes longer sequences and concurrent interleavings at commit. Fixed fixtures separately cover interruption before send and after commit. The finite check covers combinations of rerun, reopen, and cancel. Both test the same state logic under different arrangements.
+The fixed cases include interruptions before sending a request and after a commit. The three-step sequences check combinations of `run`, `recover`, and `cancel`. This enumeration excludes longer sequences and concurrent interleavings at commit. The 30 fixed cases and the 27 sequences exercise the same state logic in different ways. Counting them as 57 independent business tasks would overstate the evidence.
 
 Hypothesis state-machine tests generate operations by rules and check invariants at each step. [8](#ref-37-8) A future extension could generate longer sequences, shrink failing traces, and add minimal counterexamples to fixed fixtures. The recorded run uses only the 27 enumerated sequences.
 
@@ -403,8 +403,8 @@ There are 30 fixed fixtures and 27 three-step sequences. Parametrization can cre
 
 | Run | Observed result | Interpretation |
 | --- | --- | --- |
-| Fixed fixtures | 30 unique IDs in six groups of five | Fixed input baseline with defined coverage |
-| Bounded state sequences | All 27 three-step combinations passed | Verifies declared bounded properties |
+| Fixed fixtures | 30 unique IDs in six groups of five | These cases cover selected inputs. They do not exhaust the input space. |
+| Bounded state sequences | All 27 three-step combinations passed | The check excludes concurrent interleavings. The 27 sequences and 30 fixtures exercise the same state logic and cannot be counted as 57 independent business tasks. |
 | Local behavior suite | 69 passed | Covers the local logic and entry points |
 | Root test entry | 77 passed, including eight earlier structure checks | Collected behavior and manuscript structure |
 | Faulty probe | Reported success, 2 tickets, independent check failed, exit 1 | Assertion catches the controlled duplicate write defect |

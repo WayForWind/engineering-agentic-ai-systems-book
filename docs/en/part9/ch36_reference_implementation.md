@@ -164,7 +164,7 @@ The writing plan's `environment.lock` corresponds here to `pyproject.toml` plus 
 | `environment` | Python minor version, lock path, and standard-library mode | Resolve incompatibility in the environment before running |
 | `inputs.task`, `inputs.policy` | Task and policy files | Require files within fixtures |
 | `inputs.model_response`, `inputs.prompt` | Fixed proposal and prompt interface description | Record both versions. The stand-in does not run the prompt |
-| `inputs.expected` | Manually specified fields and counts of effects | Independently review policy changes before updating expected values |
+| `inputs.expected` | Manually specified fields and counts of effects | Review expected values independently whenever the rules change. Never fill them in automatically from the output of the system under test. |
 | `budget` | Attempt cap, deadline, controlled start time, and grant expiration | Reject invalid types or ordering |
 | `asset_inventory.json` | SHA-256 for the raw bytes of listed assets | Refuse ordinary execution on missing files, extra code, or digest drift |
 | `resolved_manifest.json` | Effective manifest, project, digests, and actual environment | Resume only with the original identity |
@@ -196,7 +196,7 @@ The parser checks types and ordering. Start precedes grant expiry, which is no l
 
 **Figure 36.2** Locate inputs through the release commit and inventory, then check business facts against persistent state, events, and summary. Content digests detect drift.
 
-SLSA describes provenance as verifiable information about where, when, and how a software artifact was produced. [3](#ref-36-3) The local JSON records objects and processes for traceability. Git commits, digests, timestamps, and review serve different purposes. Trusted distribution also needs signatures and verification provided by the release process.
+SLSA describes provenance as verifiable information about where, when, and how a software artifact was produced. [3](#ref-36-3) The local JSON reports help trace artifacts and the processes that produced them. They do not establish compliance with any SLSA level. Git commits, digests, timestamps, and review serve different purposes. Trusted distribution also needs signatures and verification provided by the release process.
 
 ### 36.3.3 Making input limitations visible in a data card
 
@@ -220,7 +220,7 @@ Virtual environments isolate packages for an interpreter. Python documents that 
 
 `uv sync --locked` checks the lock against project metadata and fails if an update would be needed. `--frozen` uses the existing lock without checking whether it is stale. [5](#ref-36-5) Acceptance uses the former. Resolve new dependencies explicitly during maintenance so a normal reproduction command keeps the intended environment.
 
-The lock leaves platform, system library, and hardware conditions outside its scope. The Python build determines standard-library SQLite version, and platform differences affect paths, locking, and clock precision. Record them for diagnosis. The baseline requires no GPU. Live models and vector indexes may need additional system requirements.
+The lock file does not capture every detail of the platform, system libraries, or hardware. The Python build determines which SQLite version the standard library uses. Path handling, file locking, and clock precision also vary by platform. Record these details to help diagnose differences between runs. The baseline requires no GPU. If a live model or vector index adds system dependencies, document them alongside the baseline requirements.
 
 ### 36.3.6 Secret inputs through trusted boundaries
 
