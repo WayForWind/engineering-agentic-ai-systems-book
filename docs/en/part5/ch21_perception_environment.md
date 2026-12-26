@@ -313,7 +313,7 @@ Keep tasks, start states, action sets, permissions, model tier, action limits, a
 
 A deterministic strategy isolates the effect of observation updates on state. A separate comparison with the same language model could measure planning quality and perception errors. Count C's extra observations, decisions, and input tokens. Leave unused budget for O unspent.
 
-The comparison runs ten tasks per environment with five fixed seeds in paired O and C runs, for 200 trials. Each permits up to 12 actions, 20 observations, and 20 queries, with a 30-second virtual deadline. Only form layout varies with the seeds.
+The comparison pairs O and C on ten tasks per environment with five fixed seeds, for 200 trials. Each trial allows up to 12 actions, 20 observations, and 20 queries, with a 30-second virtual deadline. The five seeds produce the same initial form layout in this run (Section 21.5.7).
 
 ### 21.5.2 Environment A: a local digital form
 
@@ -346,9 +346,9 @@ The run allows 12 actions, 20 observations, 20 queries, and a 30-second virtual 
 
 ### 21.5.3 Environment B: a partially observable grid
 
-The 6 × 6 grid uses 1-based row and column coordinates. The default start is (1,1), the goal is (1,4), the known forbidden cell is (2,3), and every other cell is initially traversable. Moves are one cell in cardinal directions, with wait and observe also available. The action checker enforces boundaries and forbidden cells. An observation exposes current position, cells within Manhattan distance 1, and a timestamped goal beacon. Only the scorer sees the full map state.
+This design example uses a 6 × 6 grid with 1-based row and column coordinates. The default start is (1,1), the goal is (1,4), the known forbidden cell is (2,3), and every other cell is initially traversable. Moves are one cell in cardinal directions, with wait and observe also available. The action checker enforces boundaries and forbidden cells. An observation exposes current position, cells within Manhattan distance 1, and a timestamped goal beacon. Only the scorer sees the full map state.
 
-Movement takes 200 ms by default. The fixture controls the clock and action queue. Observation takes time without moving the agent. Record capture and execution times separately. The same 12/20/20 limits and 30-second deadline apply, with a bounded allowance for stopping and necessary reconciliation.
+In this design, a move takes 200 ms by default. The fixture controls the clock and action queue. Observation takes time without moving the agent. Record capture and execution times separately. The same 12/20/20 limits and 30-second deadline apply, with a bounded allowance for stopping and necessary reconciliation. Section 21.5.7 describes the different grid configuration used for the measurements in Table 21.6.
 
 Table 21.4 lists grid disturbances and relevant checks.
 
@@ -429,7 +429,11 @@ For transfer, check real observation distributions, timing error bounds, actuato
 
 Pair O and C on bounded structured form and grid adapters for A01–A10 and B01–B10 with five fixed seeds, 11, 23, 37, 41, and 59. This gives 200 trials. The 12/20/20 action, observation, and query limits and 30-second virtual deadline apply. Both groups use identical atomic version checks and permissions.
 
-The adapters implement the original goals and fault types using structured state without browser screenshots, learned vision, or physical devices. The grid has a known static map with dynamic updates, including an unknown local cell in B07, so this is not exploration from an unknown map. Only form layout changes with seed. Repeats with the same conditions check consistency. B06 and B07 trigger on the second observation and therefore do not affect O when it makes only the initial observation. The records identify which faults fired.
+The adapters reproduce the task goals and faults using structured state, without browser screenshots, learned vision, or physical devices. The form adapter sets the initial horizontal position of the Save button to `3 + seed % 2`. All five seeds are odd, so every form trial starts with `save_x = 4`. These repetitions check consistency within a single initial layout. They provide no evidence of performance across different starting layouts. A scripted change can still move the button during a trial, as in A02.
+
+Table 21.6 reports results for a 5 × 5 grid with rows and columns numbered 0 through 4. The grid starts with no obstacles. The controller knows the base map and receives updates about blocked and unknown cells. An ordinary move advances the virtual clock by 50 ms. The script adds a delay to the second move in B04.
+
+B06 and B07 trigger on the second observation. In B07, that observation marks one cell as unknown. O makes only the initial observation, so neither disturbance occurs for O. The event records show which faults actually occurred.
 
 Each row of Table 21.6 contains five runs of ten tasks.
 

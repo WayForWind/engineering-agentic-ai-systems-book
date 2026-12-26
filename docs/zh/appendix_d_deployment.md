@@ -102,7 +102,9 @@ uv run --project examples/ch36 --python 3.12 --locked python examples/ch36/run_s
 
 上线检查包括代码、依赖、任务、政策、提示、模式与配置是否指向同一基线，以及拒绝、超时、恢复和取消是否仍能解释。密钥不得写入清单或实验原始记录；生产凭证应由真实受控设施提供。基础教学路径不读取任何真实凭证。环境构建与运行分开记录，首次获取 Python 或依赖可能联网，示例执行不需要网络。
 
-部署验收还应检查实际业务作用。程序返回 0 只是必要信息；这里另从服务数据库读取字段、批准摘要及 `created` 事件，并与预先冻结的独立答案比较。正确拒绝的任务应没有新工单。任务级“已完成”和整个上线检查“通过”使用不同字段，不将两者混为同一个状态。
+部署验收除检查退出码外，还要核对实际业务作用。PRJ-2 本地扩展通过独立的数据库连接读取会话状态、工单和 `created` 事件。最终验收只从 `project_expected.json` 读取每项任务的 `decision` 字段，据此推导预期状态、工单数和创建事件数。正确拒绝的任务不应新增工单或创建事件。
+
+核对工单字段和批准摘要时，验收程序与执行端共用 `payload_for(task)`，根据任务输入构造预期载荷。因此，两端共用的字段映射若有错误，验收可能无法发现。任务是否完成与上线检查是否通过应分别记录。
 
 ### D.3.2 灰度必须有范围和停止条件
 
@@ -118,7 +120,7 @@ uv run --project examples/ch36 --python 3.12 --locked python examples/ch36/run_s
 | 输入配置 | 当前源码摘要、`P20-A@2.0`、3 角色、本地受信身份 | 同一源码摘要，错误政策声明 `P20-A@9.9` |
 | 前置 | 输入摘要核验通过；新目录；无真实服务 | 保留已上线 `local-v1` 及服务快照 |
 | 预期 | 24 角色工作关闭；3 张工单；拒绝任务零作用 | 接收检查阻断候选，不产生新作用 |
-| 实际 | 项目独立核验通过，24 项关闭、3 张工单 | `release_contract_mismatch`；业务快照不变 |
+| 实际 | 项目核验通过，24 个角色工作项全部关闭，共创建 3 张工单 | `release_contract_mismatch`；业务快照不变 |
 | 执行及退出 | `run_study.py deploy`，整体退出 0 | 同一命令内捕获预期拒绝；非未处理异常 |
 | 证据 | `deploy/launch-project/report.json`、事件和服务数据库 | `deploy/report.json` 中候选及灰度记录 |
 | 状态与责任 | 本地驱动执行，作者自检 | 预期阻断通过；没有宣布候选适合上线 |
@@ -175,7 +177,7 @@ uv run --project examples/ch36 --python 3.12 --locked python examples/ch36/run_s
 
 ```powershell
 uv run --project examples/ch36 --python 3.12 --locked python examples/ch36/run_study.py all --output outputs/study-first
-uv run --python 3.12 pytest
+uv run --python 3.12 --locked --extra test pytest
 ```
 
 只运行本附录时，将 `all` 改为 `deploy` 并使用另一个新目录。`all` 输出的根 `report.json` 登记环境、数据清单和源摘要，各子报告分别列实际结果。`deploy/report.json` 汇总四项生命周期操作，`launch-project/` 保留角色事件、任务状态和业务数据库，`release.sqlite` 保存路由与接收状态，`tenant-probe.sqlite` 保存有限租户检查。仓库内 `examples/ch36/reports/study_20261120/` 提供可共享 JSON/JSONL 记录；SQLite 原始状态通过同版命令重建，不要求下载用户本机目录。
