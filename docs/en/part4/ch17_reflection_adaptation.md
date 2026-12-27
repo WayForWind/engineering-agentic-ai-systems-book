@@ -4,7 +4,7 @@
 
 ## Abstract
 
-Reflection proposes explanations for failure, self-correction changes a current candidate and continuous adaptation changes decisions on future tasks. This chapter relates these processes through feedback sources, update scope and evaluation distributions. It examines regression, environmental drift and rollback criteria. Thirty program-repair tasks expose the gains and losses produced by different acceptance rules applied to the same candidates.
+Reflection proposes explanations for failures. Self-correction revises a current candidate, while continual adaptation changes the rules used to decide future tasks. This chapter relates these processes to feedback sources, the scope of an update, and the distribution of evaluation tasks. It examines how to detect regressions, distinguish environmental drift from the effects of an update, and set rollback conditions. Thirty scripted program-repair tasks expose the gains and losses that different acceptance rules produce on the same candidates.
 
 ## Keywords
 
@@ -130,7 +130,7 @@ A schema check catches missing fields, metadata can reveal an incorrect citation
 
 Account for waiting and switching between roles. A test can take milliseconds to run after an engineer writes it. One minute of human review might require a day in a queue. Record machine runtime, staff effort, and elapsed calendar time separately.
 
-Route format to schema validation, numbers to structured comparison, citations to source lookup, side effects to tool queries, and policy ambiguities to the responsible owner. A failed verifier leaves the check unresolved.
+Route format to schema validation, numbers to structured comparison, citations to source lookup, side effects to tool queries, and policy ambiguities to the responsible owner. Each route needs a fallback. If the verifier is unavailable or cannot complete the check, the result remains unresolved and must never default to a pass.
 
 ### 17.2.6 Counterexamples and sufficient evidence
 
@@ -192,7 +192,7 @@ The verifier in Figure 17.2 supplies evidence for the decision. The release work
 
 A reusable record describes the failure, scope, recommended procedure, counterexamples, verification results, and applicable versions. For example, “After a network timeout, look up the ticket by idempotency key before retrying” depends on a tool version that supports lookup.
 
-Link the original trace to a conditional rule through its source. Repeated failures can supply more evidence while leaving authority unchanged. Instructions from an untrusted page remain untrusted when encountered during reflection.
+A source reference links each conditional rule on an experience card to the original diagnostic trace. Repeated failures can strengthen the evidence for a change, but their frequency must never confer additional authority. Reflection must not convert instructions from an untrusted page into procedural memory.
 
 Experience retrieval still filters by ownership and time as in Chapter 15. A departmental exception may not transfer to another department. A tool upgrade can require revalidation. Expiry and consolidation help manage a growing experience store.
 
@@ -214,13 +214,13 @@ Figure 17.3 distinguishes changes by how long their effects last.
 
 Runtime experience leaves model weights fixed. Offline fine-tuning requires training data governance, task partitions, training and evaluation, deployment, and rollback. A rule learned from the current context may be absent in the next session.
 
-Continual parameter learning can suffer catastrophic forgetting. Elastic weight consolidation (EWC) studies retention by constraining changes to important parameters [4](#ref-17-4). The experiment here measures memory and acceptance with fixed model parameters.
+Continual updates to model parameters can cause catastrophic forgetting. Elastic weight consolidation (EWC) aims to retain earlier capabilities by constraining changes to parameters important for prior tasks [4](#ref-17-4). The 30 scripted program-repair tasks in Section 17.5 evaluate rules for accepting candidates. Table 17.4 reports repairs, regressions, newly introduced errors, and candidate checks. The experiment trained no neural network and measured no retention after parameter updates. It therefore provides no evidence that storing experience mitigates catastrophic forgetting.
 
 ### 17.3.7 From a trace to a reusable procedure
 
-A ticket request times out. The assistant retries immediately and creates a second ticket. The trace shows that the first request succeeded and only the acknowledgement was lost. A candidate rule first looks up the idempotency key, returns an existing result, and retries only if the absence of a result is established.
+A ticket request times out. The assistant retries immediately and creates a second ticket. The trace shows that the first request succeeded and only the acknowledgment was lost. A candidate rule first looks up the idempotency key, returns an existing result, and retries only if the absence of a result is established.
 
-Test lost acknowledgement after success, a first request that did not take effect, and an unavailable lookup service. The third calls for waiting or human handling. Check tool support for the key before using the procedure with an older version.
+Test lost acknowledgment after success, a first request that did not take effect, and an unavailable lookup service. The third calls for waiting or human handling. Check tool support for the key before using the procedure with an older version.
 
 After acceptance, record the tool version, lookup interface, and stop conditions in procedural memory. Task approvals and model parameters remain separate. If the lookup interface is retired, suspend automatic use until revalidation.
 
@@ -298,7 +298,7 @@ Applying Eq. (17.1) to Table 17.4 gives a net gain of $(70-55)/120=0.125$ for se
 
 The first candidate for `F01` accepts only 500 yuan. It passes the exposed case, which requires rejecting 800 yuan, but also rejects a valid 550-yuan request. Testing the initial case alone would report a repair while overlooking the false denial.
 
-External verification records the first candidate, failed assertion, and rejection reason before examining the second. Self-assessment stops after the first candidate. The stopping rule changes behavior even when the text of the critiques is held constant.
+The external verification path records the first candidate, the failed assertion, and the reason for rejection before checking the second candidate. The self-assessment path stops at the first candidate, so it never performs the same checks. The stopping rule is part of the algorithm. Comparing the lengths of the final critiques would miss this difference.
 
 ### 17.5.4 Protocol for a model experiment
 

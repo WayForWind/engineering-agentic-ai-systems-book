@@ -160,7 +160,7 @@
 | TERM-120 | 自一致性 | self-consistency | 对同一模型多次采样并依据结果一致程度选择候选的方法。 | [第20章](part5/ch20_collective_reasoning.md) | 多智能体共识；可复现性 |
 | TERM-121 | 错误相关性 | error correlation | 多个候选因共享数据、提示或模型而产生相同错误的程度。 | [第20章](part5/ch20_collective_reasoning.md) | 错误率；意见一致 |
 | TERM-122 | 分歧报告 | disagreement report | 保存少数意见、争议证据、仲裁理由和未决条件的交付物。 | [第20章](part5/ch20_collective_reasoning.md) | 会议纪要；最终答案 |
-| TERM-123 | 弃权 | abstention | 在证据不足或权限不符时明确不作肯定判断的决定。 | [第20章](part5/ch20_collective_reasoning.md) | 拒绝；失败 |
+| TERM-123 | 弃权 | abstention | 在集体决策中，成员或决策机制因证据不足或权限不符而明确保留判断。弃权不自动计为反对票。 | [第20章](part5/ch20_collective_reasoning.md) | 拒绝；失败 |
 | TERM-124 | 环境 | environment | 智能体能够观察并通过行动产生影响的外部状态与动态。 | [第1章](part1/ch01_agentic_ai_overview.md) | 工具集合；上下文 |
 | TERM-125 | 环境状态 | environment state | 在特定时刻描述环境真实条件的变量集合。 | [第21章](part5/ch21_perception_environment.md) | 智能体状态；观测 |
 | TERM-126 | 观测 | observation | 经传感器、接口或适配器获得的、带时间与来源边界的环境信息；第21章进一步规定时间与来源字段。 | [第1章](part1/ch01_agentic_ai_overview.md) | 环境状态；反馈 |
@@ -262,7 +262,7 @@
 | TERM-207 | 排名融合 | rank fusion | 以各检索路的排名组合候选，不要求其原始分数在同一尺度。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 重排器 |
 | TERM-208 | 重排 | reranking | 在初步召回候选上使用更细的查询—候选判断调整顺序的方法；不能找回未进入候选集的材料。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 召回；排名融合 |
 | TERM-209 | 主张支持 | claim support | 来源在当前任务条件下足以支持特定结论，不能仅由引文存在判断。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 引文一致性 |
-| TERM-210 | 拒答 | answer refusal | 在证据不足、权限不符或问题超出语料范围时明确不给出肯定回答的响应，不等同于任务失败。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 弃权；错误拒绝 |
+| TERM-210 | 拒答 | answer refusal | 系统因证据不足、权限不符或问题超出语料范围而明确说明无法回答。拒答是否正确，取决于该问题在当前权限和证据下能否作答。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 弃权；错误拒绝 |
 | TERM-211 | 引文一致性 | citation consistency | 引用原文、数值与生成句相对应，且材料处于当前权限和时间范围的检查。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 任务证据支持；引文存在 |
 | TERM-212 | 反思 | reflection | 依据反馈诊断和提出改进的过程，自我评价本身不能证明改进有效。 | [第17章](part4/ch17_reflection_adaptation.md) | 自我验证 |
 | TERM-213 | 自我批评 | self-critique | 模型检查自身候选的遗漏、反例和内部一致性，主要用于产生修复候选，不能作为独立正确性证明。 | [第17章](part4/ch17_reflection_adaptation.md) | 反思；外部验证 |

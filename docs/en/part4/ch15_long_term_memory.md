@@ -22,7 +22,7 @@ Personalization changes subsequent observations. Once the system makes short rep
 
 ### 15.1.2 Eligibility and the value of personalization
 
-Let $r$ specify the principal, purpose, session and business time of a request, and let $M$ be the searchable records. Write $A(m,r)$ for the combined checks on identity, permitted use, scope, validity and revocation. Where abstention is permitted, a single-record decision can be expressed as
+Let $r$ specify the principal, purpose, session and business time of a request, and let $M$ be the searchable records. Write $A(m,r)$ for the combined checks on identity, permitted use, scope, validity and revocation. If the system may proceed without applying any memory, the choice of at most one record can be written as
 
 $$
 M_r=\{m\in M:A(m,r)=1\},\qquad
