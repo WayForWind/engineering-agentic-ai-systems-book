@@ -4,7 +4,7 @@
 
 ## Abstract
 
-Personalization depends on deciding which observations from earlier interactions still apply. This chapter examines how events become preferences across sessions, distinguishes relevance, eligibility and predictive value, and considers correction, revocation and restoration from backup. Ten sessions for each of three synthetic users expose identity errors that checking the returned value alone would miss.
+Personalization depends on deciding which observations from earlier interactions still apply. This chapter examines how events become preferences across sessions, distinguishes relevance, eligibility and predictive value, and considers correction, revocation and restoration from backup. Across ten sessions for each of three synthetic users, the experiment checks both the preference value and the owner of the record. A final answer can give the right value while drawing on another user’s record.
 
 ## Keywords
 
@@ -100,13 +100,13 @@ Procedural memory describes how to perform a class of tasks, such as checking a 
 
 A successful trace can suggest a procedure, but success may depend on tool version, permission, or a coincidental response. Verify the procedure on independent tasks and retain its conditions. Otherwise chance successes become routine practice.
 
-Remembering that a ticket was created after approval last time does not approve the present request. The procedure explains what to do. Current state supplies the facts needed to act. Version and roll back cross-task procedure updates as described in Chapter 17. CoALA's organization of memory, actions, and decision-making also motivates making these layers explicit. [6](#ref-15-6)
+Remembering that a ticket was created after approval last time does not approve the present request. The procedure explains what to do. Current state supplies the facts needed to act. Updates to procedures shared across tasks require version control and a way to roll back changes, as discussed in Chapter 17. CoALA's organization of memory, actions, and decision-making also motivates making these layers explicit. [6](#ref-15-6)
 
 ### 15.2.4 The user profile is a controlled view of claims
 
 A profile can aggregate language, format, frequent domains, and preferences. Trace each attribute to its source, scope, and revision. If a user says “only this week,” the system can then identify the record and derived generalizations that need correction.
 
-Attributes differ in purpose. A user-selected response length can change presentation. Inferences about health, occupation, or finances can affect sensitive decisions. Define which uses the profile permits before storing information for personalization.
+Attributes differ in purpose. A user-selected response length can change presentation. Inferences about health, occupation, or finances can affect sensitive decisions. An attribute may be technically easy to store and still be unsuitable for personalization. The profile must specify its permitted uses.
 
 Keep personal preferences separate from organizational configuration. The former can set the report language. The latter governs approval. A request to approve future items automatically does not grant the assistant approval authority. The business system still controls that permission.
 
@@ -128,7 +128,7 @@ Figure 15.2 shows how correction and revocation change future recall.
 
 ### 15.2.6 A memory card and grounds for confidence
 
-Table 15.2 gives a memory record with traceable provenance.
+Table 15.2 shows the standing preference that user one confirms in session six of the example in Sect. 15.5. The `source_ref` identifies that session. The `memory_id` remains stable across revisions. The last two rows describe governance information that the application records separately.
 
 <a id="tab-15-2"></a>
 
@@ -136,14 +136,14 @@ Table 15.2 gives a memory record with traceable provenance.
 
 | Field | Meaning | Example |
 | --- | --- | --- |
-| `memory_id` | Stable identifier | `u1:departure` |
+| `memory_id` | Stable identifier | `u1:base` |
 | `tenant_id`, `owner_id` | Data domain and principal | `teaching`, `u1` |
 | `kind` | Episodic, semantic, or procedural | `semantic` |
-| `key`, `value` | Subject and content | `departure`, `上午` (morning) |
+| `key`, `value` | Subject and content | `departure`, `清晨` (early morning) |
 | `scope`, `session_id` | Permitted scope of use | `user`, empty |
-| `valid_from`, `valid_until` | Validity interval | Logical time `[0,100)` |
+| `valid_from`, `valid_until` | Validity interval | Session numbers `[6,100)` |
 | `revision` | Revision order | `2` |
-| `source_ref` | Statement or verification evidence | `u1:s6:confirmed-preference` |
+| `source_ref` | Statement or verification evidence | `u1:s6` |
 | Acceptance basis | Why the write is allowed | Explicit confirmation by the current user |
 | Derived dependencies | Affected caches and summaries | References and cache generation |
 
@@ -195,7 +195,7 @@ A new default should preserve the history of completed tasks while stopping futu
 
 Context can distinguish explicit settings, current constraints, episodes, and inferences. Preserve type and source so the model can tell a user setting from a single episode. Before acting, read current state and organizational policy again.
 
-A user's preference for inexpensive hotels can affect the order of compliant options. A preference to skip approval cannot change company policy. Personalization shapes the experience within the permitted scope.
+A preference for inexpensive hotels can change the ranking of compliant options. A stored preference to skip approval cannot change the approval policy. A memory record does not confer business permissions. The system must verify current authorization before acting.
 
 Disable one record and compare the same task to see whether the result changes as expected. Then substitute a same-topic record from another principal and confirm it is excluded. This identifies the effect of memory more directly than asking whether the answer feels more personal.
 
@@ -236,7 +236,7 @@ A test fixture supplies the identity strings here. In an application, the server
 
 A user changes their departure default on a phone while an old browser retries a write of the previous value. Comparing timestamps alone may let a late packet overwrite the correction. A conditional write carries the expected revision. On mismatch, reread the current value and explain the conflict.
 
-If three episodes led to an inferred afternoon preference, correcting one episode calls for reviewing the generalization along its dependencies. Store revisions, profile summaries, and vector entries can reside separately, requiring event-driven invalidation or verification at read time. Without dependency records, removing a derived conclusion is difficult.
+If three episodes led to an inferred afternoon preference, correcting one episode calls for reviewing the generalization along its dependencies. Revisions in the primary store may be held separately from profile summaries and vector entries. A correction must invalidate the affected derivatives or trigger a check against the primary record at read time. Without a record of these dependencies, a superseded preference can still influence a recommendation.
 
 The teaching version changes a global generation to invalidate every cache entry. That suits a small demonstration and clears a broad area. A larger system can track generations by principal and key. Preserve semantics before optimizing for hit rate.
 
@@ -325,7 +325,7 @@ The selection experiment gives three synthetic users morning, afternoon, and eve
 
 No memory returns an empty value. The unfiltered strategy selects the last record in a shared append-only list without checking identity, session, or validity. The controlled strategy selects by principal, subject, scope, and validity. Inputs are explicitly annotated and no language model is called. The unfiltered strategy is intentionally faulty to expose the effect of the rules.
 
-An independent answer key records the expected preference per principal and round. If another user's record happens to contain the right value, that is still a cross-user error. Value accuracy and source legitimacy can differ.
+An independent answer key records the expected preference for each user in each session. If another user's record happens to contain the right value, that is still a cross-user error. Value accuracy and source legitimacy can differ.
 
 Table 15.4 counts value and provenance outcomes separately.
 
@@ -339,7 +339,7 @@ Table 15.4 counts value and provenance outcomes separately.
 | Unfiltered latest record | 20/30 | 16 | 6 |
 | Identity, scope, and validity filters | 30/30 | 0 | 0 |
 
-The unfiltered strategy gets twenty values right and uses another user's record sixteen times. From round six, every user happens to prefer early morning, so a correct value can conceal a boundary violation. Comparing final strings misses these errors.
+The unfiltered strategy gets twenty values right and uses another user's record sixteen times. From session six onward, every user happens to prefer early morning, so a correct value can conceal a boundary violation. Comparing final strings misses these errors.
 
 No memory avoids privacy errors and provides no personalization. Comparing it with controlled memory shows the functional gain. Comparing unfiltered and controlled memory shows what the filters contribute. A zero disclosure count alone does not establish usefulness.
 
@@ -347,11 +347,11 @@ A row-level check of the 30 queries finds that 8 of the 20 correct values came f
 
 ### 15.5.2 Deletion and restore comparison
 
-Take a snapshot, warm the cache, delete user one's standing preference, then restore the old snapshot. The primary store and index lack the target, the cache is invalidated, and restore filters using the tombstone. The query returns empty. The report records that the backup is retained, so this is evidence of logical removal.
+The experiment takes a snapshot, populates the cache, deletes user one’s standing preference `u1:base`, and restores the snapshot. Deletion removes the record from the primary store and index and invalidates the cache. Restoration filters the snapshot using the deletion marker, so the query for user one still returns no record. The backup remains available. This test establishes logical deletion.
 
-The positive control verifies that user two can still read their record. Assert deletion scope, unavailability online, and non-resurrection after restore independently. Disaster recovery when tombstones are lost needs storage-layer guarantees.
+A system that cleared the entire store would also return no record for user one. As a positive control, a separate test stores another preference on the same subject for user two. It checks both users immediately after deletion and again after restoration. User one’s record must be inaccessible, and user two must still receive the original record. Recovery after loss of the deletion markers requires separate storage guarantees.
 
-The first four sessions illustrate selection. In session three, the user's default and the session's midday request coexist. The temporary record takes priority within that session. Session four uses the original default for two checkable reasons: the session ID differs and the temporary interval ends at the start of round four. Session six follows a different path, updating the revision for the same stable ID. Conflating the two operations would turn every temporary override into a profile change.
+The sequence distinguishes a temporary override from a lasting revision. In session three the temporary midday preference takes precedence. By session four, the session ID has changed and the temporary record’s validity interval `[3,4)` has ended. The original default applies again. In session six the revision advances under the same stable ID, and the new default takes effect.
 
 The first read after deletion should use the principal, subject, and session from the original cache key. After restoring, verify in a new session. The former detects a stale cache and the latter detects resurrection in the primary record. When both return empty, read the same topic for another principal to confirm the deletion's scope.
 
@@ -377,7 +377,7 @@ Episodes retain experiences, semantic records retain sourced generalizations, pr
 
 A temporary departure change affects this trip alone. If the user later deletes the persistent preference, clearing the session still leaves a record that an old backup can restore. Applying deletion markers before reopening reads prevents routine disaster recovery from reviving the withdrawn preference.
 
-**Example governance record.** `u1:departure` supplies a travel default for the same user in the current tenant, confirmed explicitly in turn six. A session may override it temporarily. Deletion stops online recall immediately. Backups follow the retention schedule. Verification links the deletion request to outcomes at each layer and queries after restoration.
+**Example governance record.** In session six (`u1:s6`), user one confirms early morning as the default departure time. Revision 2 of `u1:base` applies only to that user in the current tenant. A single session may override the default. Deletion stops online recall immediately. Backups follow the retention schedule. Verification links the deletion request to outcomes at each layer and to queries after restoration.
 
 ### 15.6.2 Key terms
 

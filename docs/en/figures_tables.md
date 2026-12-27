@@ -196,7 +196,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | [Fig. 14.3](part4/ch14_state_working_memory_context.md#fig-14-3) | Sequence of a state update and summary generation. State version eight corresponds to fact revision four. During generation a new fact advances the state to version nine and the facts to revision five. Reject the old summary and reread before publishing. Solid lines show requests or data delivery. Dashed lines show responses |
 | [Table 14.3](part4/ch14_state_working_memory_context.md#tab-14-3) | Handling summary omissions and state conflicts. The acceptance criteria are checks the receiving service can perform independently of model fluency |
 | [Table 14.4](part4/ch14_state_working_memory_context.md#tab-14-4) | Local results for deterministic representation retention. Each condition uses 50 snapshots and 200 current facts. Sizes include the full serialized object. No language model was called |
-| [Table 14.5](part4/ch14_state_working_memory_context.md#tab-14-5) | Capacity comparison for recent-utterance selection. Capacity limits utterance text. Data, selection order, and evaluator are fixed |
+| [Table 14.5](part4/ch14_state_working_memory_context.md#tab-14-5) | Capacity of the recent-utterance summary. The limit applies only to utterance text. The data, selection order, and evaluator are fixed |
 | [Table 14.6](part4/ch14_state_working_memory_context.md#tab-14-6) | Key terms and boundaries |
 
 ## [Chapter 15: Long-Term Memory and Personalization](part4/ch15_long_term_memory.md)

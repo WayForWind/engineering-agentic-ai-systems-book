@@ -52,14 +52,23 @@ def test_temporary_override_exits_and_owner_isolates():
 def test_delete_invalidates_cached_result_and_restore():
     store = MemoryStore()
     store.put(memory(), "t1", "u1")
+    other = memory(memory_id="m2", owner_id="u2", value="evening", source_ref="u2:s1")
+    store.put(other, "t1", "u2")
     store.snapshot()
     assert store.recall("t1", "u1", "departure", "s1", 1)
+    assert store.recall("t1", "u2", "departure", "s1", 1) == other
     with pytest.raises(PermissionError):
         store.delete("m1", "t1", "u2")
     report = store.delete("m1", "t1", "u1")
     assert report["backup"] == "retained_until_expiry"
+
+    def check_scope():
+        assert store.recall("t1", "u1", "departure", "s1", 1) is None
+        assert store.recall("t1", "u2", "departure", "s1", 1) == other
+
+    check_scope()
     store.restore()
-    assert store.recall("t1", "u1", "departure", "s1", 1) is None
+    check_scope()
     with pytest.raises(ValueError):
         store.put(memory(revision=2), "t1", "u1")
 

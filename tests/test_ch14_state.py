@@ -193,5 +193,15 @@ def test_representation_cases_have_current_facts_at_all_checkpoints():
     for row in report["rows"]:
         if row["strategy"] in {"full_history", "state_plus_summary"}:
             assert row["required_facts"] == row["retained_facts"] == 4
+    recent = [row for row in report["rows"] if row["strategy"] == "recent_summary"]
+    assert len(recent) == 50
+    assert all(r["retained_facts"] == (1 if r["checkpoint"] == 36 else 0) for r in recent)
+    for case in cases:
+        window = experiment.recent_summary(case["turns"][:36])
+        # The checkpoint is an observation time, not the turn that created the fact.
+        facts = experiment.latest_facts(window)
+        assert set(facts) == {"approval"}
+        assert facts["approval"]["turn"] == 35
+        assert facts["approval"]["value"] == "approved"
     assert {s["strategy"] for s in report["summary"]} == {
         "full_history", "recent_summary", "state_plus_summary"}

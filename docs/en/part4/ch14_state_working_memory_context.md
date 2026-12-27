@@ -14,7 +14,7 @@ Task state · Working memory · Model context · State summary · Optimistic con
 
 ### 14.1.1 State representation and the information needed for a decision
 
-An agent typically observes only part of its environment. Let $x_t$ denote the environmental state and $h_t$ the history of actions and observations through time $t$. Distinct states can yield the same history. A service may have accepted a request whose acknowledgment is delayed, or the request may still be in transit. In both cases the client has yet to receive a response. Chapter 13 examines this ambiguity at acceptance. An ongoing task must also preserve enough uncertainty to choose between a query, a wait and a stop.
+An agent typically observes only part of its environment. Let $x_t$ denote the environmental state and $h_t$ the history of actions and observations through time $t$. Distinct states can yield the same history. A service may have accepted a request whose acknowledgment is delayed, or the request may still be in transit. In both cases the client has yet to receive a response. Chapter 13 examines how this ambiguity affects acceptance of the result. While the task is still in progress, the system must keep both possibilities open so that it can decide whether to query the service, wait, or stop.
 
 The belief state $b_t(x)=P(x_t=x\mid h_t)$ introduced in Chapter 1 assigns probabilities to possible states. Given a prior and models of transitions and observations, the agent can update this distribution after acting and observing the result. Business systems often lack the data to estimate such distributions and instead retain unresolved alternatives alongside verified facts. A high probability can make a query worth prioritizing. Changing an approval field still requires a record from an authorized source.
 
@@ -44,7 +44,7 @@ Later the employee asks, “Where are we now?” The assistant reads the summary
 
 The destination, dates, and amount survived. What disappeared was a negative condition that determined whether the action was authorized. The summary compressed “the draft is ready” and “permission to submit has been granted” into one stage. Treating that stage as a current business fact turned an informational compression into a change of authority.
 
-With only the summary at hand, an investigator has to reread the source conversation to establish whether approval exists. An explicit `approval.status = pending` exposes the discrepancy immediately. If the submission tool also reads that fact and requires current approval, the incorrect summary can produce a bad recommendation while the tool blocks the submission. The two designs assign different authority to business facts and derived text.
+The two designs differ in what governs submission. If the next step relies solely on the summary, an investigator must reconstruct the request from the conversation and check it against the approval service. A separate `approval.status = pending` field makes the discrepancy visible. It protects the applicant only if the tool checks the current approval record before acting. Here the tool must reject the submission even if the summary recommends it.
 
 Figure 14.1 places the summary on a note beside the approval state on the application.
 
@@ -56,7 +56,7 @@ Figure 14.1 places the summary on a note beside the approval state on the applic
 
 ### 14.1.4 Locate the problem at three boundaries
 
-The first boundary separates observation from fact. “My manager will probably agree” is an expectation. A record from the approval service can establish that approval was granted. Model inferences, user statements, and external service records require different evidence checks, depending on the field.
+The first boundary separates observation from fact. “My manager will probably agree” expresses an expectation. Only a valid record from the approval service for the current request and revision establishes that approval was granted. The system must not treat a model inference, a user statement, and that record as equally authoritative merely because they appear in the same conversation. Each field has its own evidentiary requirements.
 
 The second boundary separates facts from summaries. A summary helps someone understand a task by compressing the available material. The word “approved” in that text does not constitute a record from the approval service. Allowing it to update the approval field would give the summarizer authority to create permissions absent from its sources.
 
@@ -136,7 +136,7 @@ A verified fact is a record accepted under specified rules. Explain what was ver
 
 A cached summary is derived text that avoids rereading source material. Include its basis, such as `based_on_state_version` and `facts_revision`. After a change, regenerate the summary or keep only passages with valid dependencies. Fluent wording is no indication that the sources still apply.
 
-The teaching implementation puts records that drive business checks in `facts` and accepts writes from designated source roles. The model worker can write summaries. Unverified observations remain in input records, where the model can propose candidate updates without promoting them to approval facts. JSON Schema checks structure and field constraints. Source identity and business rules require programmatic checks. [8](#ref-14-8)
+Only the role designated for a given field may write it in `facts`. The applicant can update the goal and preferences. Only the budget service can write the budget, and only the approval service can write the approval. The model worker can write summaries only. It may propose an update from an unverified observation but cannot record that proposal as an approval. JSON Schema checks structure and field constraints. The application must also check the writer’s identity and the business rules. [8](#ref-14-8)
 
 ### 14.2.5 Fields express provenance, validity, and write authority
 
@@ -172,7 +172,7 @@ Start with conditions that the next decision has to satisfy and retrieve the sup
 
 Prioritize goals, prohibitions, remaining budget, and open issues. Compress verified repetitive explanations. Keep references for long policy documents. Selection rules should explain why an item enters working memory and whether it can be retrieved after eviction.
 
-Generative Agents combines experience, retrieval, and reflection to organize behavior over time. [10](#ref-14-10) The example motivates explicit admission and eviction. A temporary requirement can be central to one task and irrelevant to the next. Chapter 15 establishes criteria for cross-task retention and personalization.
+Generative Agents combines experience, retrieval, and reflection to organize behavior over time. [10](#ref-14-10) The retrieval step illustrates how a system can select experiences for the working set without treating every past experience as a current fact. The design here also specifies when an item should leave that set. A temporary requirement can be central to one task and irrelevant to the next. Chapter 15 establishes criteria for cross-task retention and personalization.
 
 Give each critical constraint a defined read path. Read approval from the current approval fact, budget from the current budget fact, and explanatory material from working memory. A check implemented separately against chat, summary, and cache can yield three answers at the same instant. Explicit read responsibility gives consistency rules a defined target.
 
@@ -186,7 +186,7 @@ An input ID distinguishes new information from redelivery. This chapter scopes `
 
 Separate observation time from receipt time. Observation time describes when the source says it produced a record. Receipt time describes when this service received it. Timestamps in user text are insufficient to determine recency. The implementation orders updates to a field by source version, uses time to check validity, and records time for diagnosis. The Chapter 23 event contract handles cross-system causality and complete event formats.
 
-A model can extract candidate fields from text. “Change the budget to 1,500 yuan” can yield the integer `150000`. Keep the link to the original request and verify authority at the business entry point. In this example the budget service owns the field, so an applicant's amount can prompt a lookup or change request before it becomes the official budget.
+A model may parse “Change the budget to 1,500 yuan” as `150000` fen. This conversion normalizes the amount. The system retains a link to the original request and checks who may change the budget. The applicant’s figure may only trigger a lookup or a change request. It cannot directly overwrite the official budget. The budget field changes only on a valid update from the budget service.
 
 Provenance supports correction. If extraction reads “one thousand five hundred” as “fifteen thousand,” the system can locate the input and candidate extraction. Keeping only the final number would obscure whether the error arose from the input, extraction, or write rule.
 
@@ -235,13 +235,13 @@ SET state_version = ?, document = ?
 WHERE task_id = ? AND state_version = ?;
 ```
 
-One affected row means the conditional update succeeded. Zero means the precondition failed or the target was absent. Successful request delivery alone establishes neither. The implementation identifies the task and tenant and uses a transaction to distinguish an unknown task, authorization denial, and a version conflict.
+Callers must check the number of rows affected by the conditional update. One row means the condition matched. Zero means the condition failed or the target was absent. Callers must not infer a state change from successful delivery of the request. The transaction must also commit. Within the transaction, the implementation looks up the task and checks tenant and caller access, distinguishing an unknown task, an authorization denial, and a version conflict.
 
 State and its event receipt commit together. If state changes without a receipt, a retry can alter it twice. If the receipt survives but state does not, a retry can be mistaken for completed work. Atomic commit makes the deduplication record correspond to the actual outcome.
 
 The SQLite example uses `BEGIN IMMEDIATE` to acquire the write transaction before checking versions and applying an update. This is a local implementation. Distributed throughput and availability require separate evidence. Other databases need checks of their isolation, locks, and conflicts. PostgreSQL documents transaction isolation and row locks, and applications still need to enforce cross-row invariants explicitly. [6](#ref-14-6)[7](#ref-14-7)
 
-### 14.3.4 Reevaluate after a conflict
+### 14.3.4 Reassessing an update after a version conflict
 
 A version conflict says that the update was based on a snapshot that is no longer current. It says nothing about whose business conclusion was correct. A candidate adding a reference might still pass validation. A change to budget, approval, or goal requires reevaluating current business conditions.
 
@@ -255,7 +255,7 @@ Conflict handling should finish with an explicit outcome: accept after recomputa
 
 ### 14.3.5 Generate outside the transaction and validate on publication
 
-Summary generation can take long enough that holding a write transaction across the model call is undesirable. Read a committed snapshot, generate outside the transaction, and request publication with the source versions. The state service checks those versions before accepting the summary into the working view.
+Generating a summary can take much longer than writing it. The worker reads a committed snapshot and generates the text outside the write transaction. To publish the summary, it supplies the state version it read as `expected_version` and the snapshot’s `facts_revision`. The service checks both values on publication. The fact revision covers the entire set of facts, whereas `source_version` belongs to one field’s source record.
 
 State versions and dependencies can advance independently. A summary write can change the state version with the business facts untouched. The implementation increments `facts_revision` on any business fact change and leaves it unchanged on summary-only updates. A summary carries the fact revision it used so the service can detect a change during generation.
 
@@ -356,7 +356,7 @@ Table 14.3 connects common conflicts to executable checks.
 | Retrieved text claims approval | Material source and approval-field write authority | Treat it as material to interpret | Self-asserted identities in model output or documents cannot change approval |
 | A user reads another user's task | Tenant, applicant, and effective permissions | Check scope at read and write entry points | Out-of-scope requests return no task data |
 
-Separate denial, conflict, and unknown outcome. Missing permission is a denial and generally survives a reread. A version mismatch is a conflict and requires reinterpreting the current state. An external timeout can leave the result unknown. Distinguishing them lets orchestration choose whether to stop, query, or retry.
+An authorization denial generally persists after a reread. A version conflict calls for reassessing the update. If an external call times out without a reliable receipt, the outcome remains `unknown` until verified. The orchestrator must not reset it to “not executed.” It should reconcile the original request ID with the service’s records and consider a retry only if it can establish that the action had no effect or that an idempotent retry is safe.
 
 Keep the association between requests and outcomes. A generic success response makes it easy to mistake an old receipt for a new result. For duplicates, the implementation returns the original accepted version and the current state separately. The first identifies when the event took effect and the second shows later changes.
 
@@ -406,9 +406,9 @@ The former yields retention and size measurements for deterministic serializatio
 
 The retention experiment consists of ten original synthetic conversations with sixty turns each. Every conversation contains a goal, budget, approval, and departure preference, as well as itinerary details that leave these four facts unchanged. Turn nineteen changes the preference. Turn twenty-seven lowers the budget. Turn thirty-five grants approval. At turn forty-three, five conversations revoke approval and five reconfirm it. Checkpoints are at turns twelve, twenty-four, thirty-six, forty-eight, and sixty.
 
-At each checkpoint the answer key comes from the facts delivered so far. There are fifty snapshots and two hundred required fact items. The teaching annotations `fact` and `source_ref` directly identify updates and sources. The experiment does not call a model to extract them. Structured state depends on correct inputs, and errors in free-text extraction belong in a separate upstream evaluation.
+At each checkpoint the answer key comes from the facts delivered so far. There are fifty snapshots and two hundred required fact items. The supplied annotations `fact` and `source_ref` directly identify updates and sources. The experiment does not call a model to extract them. Structured state depends on correct inputs, and errors in free-text extraction belong in a separate upstream evaluation.
 
-All three conditions use the same conversations and checkpoints. Full history keeps every turn through the checkpoint. The extractive summary selects complete utterances from newest to oldest, up to 240 Unicode code points of text, then restores chronological order. Structured state plus summary keeps the four current facts and references alongside the same extractive summary.
+All three representations use the same conversations and checkpoints. Full history includes every turn through the checkpoint. The recent-utterance summary takes whole utterances in reverse chronological order, stopping when the next utterance would exceed the 240-code-point text budget. It then restores chronological order. Structured state plus summary stores the four current facts and their sources alongside the same recent-utterance summary.
 
 The extractor preserves selected utterances in full. It neither calls a model nor deletes negation inside an utterance. The deterministic recency rule exposes exactly when a fact leaves the representation, independently of model sampling. It is one possible summary method.
 
@@ -439,18 +439,18 @@ Table 14.4 uses an identical fact denominator for all three representations.
 | Representation | Facts correctly retained | Retention | Stale facts | Mean UTF-8 bytes | Mean code points |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Full history | 200/200 | 100% | 0 | 6127.2 | 2990.4 |
-| Recent-utterance extractive summary | 10/200 | 5% | 0 | 745.6 | 343.2 |
+| Recent-utterance summary | 10/200 | 5% | 0 | 745.6 | 343.2 |
 | Structured state plus the same summary | 200/200 | 100% | 0 | 1143.9 | 704.3 |
 
-Full history keeps every input through the checkpoint and therefore all facts. Structured state retains the same two hundred current facts, keeping only each field's current record plus the recent summary. Its mean size is smaller because the current projection and accumulated history grow differently.
+Full history keeps every input through the checkpoint and therefore all facts. Structured state retains the same two hundred current facts, keeping only each field's current record plus the recent-utterance summary. Its mean size is smaller because the current projection and accumulated history grow differently.
 
-The recent-utterance summary retains ten current facts. Checkpoints often follow several itinerary details, by which time the goal, budget, and approval have left the window. Around turn thirty-six, the recent approval still fits. The stale count is zero because most critical facts disappeared entirely, so read it alongside the missing count.
+The recent-utterance summary retained only 10 of the 200 current facts. As itinerary details filled the window, earlier statements of the goal, budget, and preference fell out. The count of stale facts was zero, yet 190 facts were missing. The stale count alone would overstate the usefulness of the representation.
 
 The annotations already identify updates. The program maintains their current values. If an upstream extractor tags revocation as approval, the projection will preserve the mistake. Evaluate candidate extraction from the source messages with an independent answer key before applying this experiment to a live system.
 
-The raw report records the conversation, checkpoint, representation, denominator, retention count, and size row by row. It can locate the last turn containing a missing field and the point at which compression evicts it. Per-item records make it easier to revise selection rules than a mean alone.
+The report records the conversation, checkpoint, representation, denominator, retention count, and serialized size. Matching the conversation and checkpoint to the input reveals when a missing field was last updated and when that utterance left the window.
 
-All ten facts retained by the recent-sentence summary in Table 14.4 came from turn 36. Each conversation retained one fact at that checkpoint and none at the other four. Requiring the goal, budget, approval and preference to be visible together changes the unit of analysis. The recent summary qualifies at 0/50 snapshots, compared with 50/50 for both full history and structured state with the summary. This stricter criterion suits an operation that needs all four fields. Displaying a preference alone warrants a narrower test.
+All ten facts retained by the recent-utterance summary in Table 14.4 were observed at checkpoint 36, immediately after turn 36. Each conversation still contained the approval recorded at turn 35. No current fact survived at any of the other four checkpoints. An operation that needs the goal, budget, approval, and preference together requires a stricter test. The recent-utterance summary met that requirement in 0/50 snapshots, compared with 50/50 for both full history and structured state plus summary. Displaying a preference alone warrants a narrower test.
 
 ### 14.5.5 What increasing the summary budget can recover
 
@@ -458,7 +458,7 @@ Retention depends on capacity and fact position. Increasing capacity from 120 to
 
 <a id="tab-14-5"></a>
 
-**Table 14.5** Capacity comparison for recent-utterance selection. Capacity limits utterance text. Data, selection order, and evaluator are fixed
+**Table 14.5** Capacity of the recent-utterance summary. The limit applies only to utterance text. The data, selection order, and evaluator are fixed
 
 | Text limit (code points) | Facts retained | Retention | Mean bytes for full object |
 | ---: | ---: | ---: | ---: |
@@ -484,7 +484,7 @@ Second, two threads update the same SQLite database from the same version. A bar
 
 Third, the test saves an approved snapshot and then revokes the approval. A restored client requesting action on the old version receives a conflict. Other cases check current revocation, expiry, changed goals, and amount limits. Each exercises a distinct action precondition. Opening the restored database is only the start of recovery verification.
 
-Further assertions check that duplicates do not restore former state, the same event ID cannot carry different payloads, a new state version cannot authorize an old source record, and requests outside the tenant or applicant scope are rejected.
+Further assertions check that duplicates do not restore former state, the same event ID cannot carry different payloads, an older source revision remains ineligible even if the caller retries with the current state version, and requests outside the tenant or applicant scope are rejected.
 
 All seventeen tests passed in the reported run. Three parameterized cases expire the goal, budget, and approval individually to confirm that each enters the freshness check. Coverage is limited to the specified program paths. Atomic external execution and replicated databases were outside the setup.
 
@@ -508,9 +508,9 @@ The inputs, comparison method, and known bounds are explicit. One extension is t
 
 ## 14.6 State consistency and execution boundaries
 
-### 14.6.1 Maintain a task someone can continue
+### 14.6.1 Facts needed to resume a task
 
-State provides current facts. Working memory selects material for the next step. Context provides what one call actually sees. Selection and assembly connect the three, and compression cannot change business permissions. These distinctions make an apparent memory failure diagnosable.
+Task state preserves current facts. Working memory organizes material for the next step, and the model context determines what a single call can see. Compression can omit a restriction. The system must prevent a summary from changing business permissions. Even when the summary reports approval, the execution service must recheck the approval for the current request and the caller’s authority before acting.
 
 Provenance, writer identity, task revision, state version, and validity answer separate questions. Conditional writes protect the basis of an update. Source versions keep old records from overriding current ones. Summary dependencies govern derived text. The execution entry point reads current facts and connects information management to business action.
 
@@ -520,7 +520,7 @@ Full history preserves information without ensuring correct selection. Compressi
 
 Suppose an application changes from 499 to 510 yuan after approval at 499. The reader may still display “approved” because the old event exists. Increment the task revision when changing the amount. At execution compare the revision on the approval with the current one. A budget that can cover both amounts does not make the old approval applicable. Preserve the original event to explain why the earlier revision qualified.
 
-For diagnosis, inspect the task revision, the revision bound to approval, and the summary's basis. The first two determine execution, and the third determines whether the display is current. If the display shows old approval while the tool correctly denies, refresh the working view using current facts.
+To diagnose the discrepancy, compare the current task revision with the revision covered by the approval. Then check whether the summary still reflects those facts. If the display shows an old approval while the tool correctly rejects submission, refresh the working view and leave the original approval record intact.
 
 Chapter 15 reuses scope, provenance, and validity for long-term memory, then adds cross-task selection, identity, correction, revocation, and deletion propagation. An afternoon departure requested for one task needs a separate basis before becoming a standing profile attribute.
 
@@ -528,7 +528,7 @@ In Chapter 16 the workspace receives evidence with document versions and passage
 
 For session recovery in Chapter 23, the state service supplies task IDs, versions, source records, and acceptance rules. Sessions and events preserve, replay, or rebuild these objects and reconfirm external facts and action outcomes. The local deduplication table is narrower than a durable event stream. The schema leaves leader election and backup policy to the deployment.
 
-[Appendix C](../appendix_c_schemas.md) describes this schema's version boundary. The schema defines structure. `StateStore` adds source authority, version order, and execution preconditions. Check names, meanings, and consumer requirements when integrating another implementation.
+[Appendix C](../appendix_c_schemas.md) describes this schema's version boundary. The schema defines structure. `StateStore` adds source authority, version order, and execution preconditions. Similar field names do not establish compatibility. Integration requires checking the field names, their meanings, and the requirements of each consumer.
 
 ### 14.6.3 Key terms
 
