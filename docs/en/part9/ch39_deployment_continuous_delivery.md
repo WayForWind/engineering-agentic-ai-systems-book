@@ -6,7 +6,7 @@ Continuous delivery requires separate evidence of effective versions, work trans
 
 ## Keywords
 
-Continuous delivery · Immutable release bundle · Release gate · Deployment tier · Environment stage · Five-element rollback · Permission cache epoch · Positive and negative smoke checks · Runbook · Engineering capstone
+Continuous delivery · Immutable release bundle · Release gate · Five-element rollback · Permission cache epoch · Runbook
 
 ## 39.1 Release states and recovery conditions
 

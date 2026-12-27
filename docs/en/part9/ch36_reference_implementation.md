@@ -6,7 +6,7 @@ Reproducibility depends on experimental conditions, run records and prespecified
 
 ## Keywords
 
-Reference implementation · Reproducible environment · Run manifest · Configuration drift · Content digest · Dependency locking · Provenance · Independent acceptance
+Reference implementation · Reproducible environment · Run manifest · Configuration drift · Dependency locking · Independent acceptance
 
 The code and data are in `examples/ch36/`, and the tests are in `examples/ch37/`. Code, original fixtures, and original figures use the repository's MIT license.
 

@@ -10,6 +10,37 @@ from book_catalog import relocated_links, without_code
 EN = Path(__file__).resolve().parents[1] / "docs/en"
 
 
+# A subject index can cover more concepts than the six keywords on a chapter.
+# Keep these additional entry points available when a chapter has additional searchable concepts.
+ADDITIONAL_TOPICS = {
+    5: ["Few-shot examples"],
+    6: ["Function calling"],
+    8: ["Reasoning artifacts"],
+    14: ["Provenance", "Validity interval"],
+    15: ["Semantic memory", "Procedural memory"],
+    17: ["Rollback"],
+    18: ["Role"],
+    19: ["Coordination", "Consistency"],
+    20: ["Disagreement", "Abstention"],
+    21: ["Observation", "Distribution shift"],
+    23: ["Deterministic reducer", "Reconnection reconciliation"],
+    24: ["High/low buffer watermarks", "Stale-output cleanup"],
+    25: ["Real-time coordination", "Version fencing", "Adaptive interruption"],
+    26: ["Behavioral constraint", "Reproducibility"],
+    27: ["Concurrency", "Queueing", "Cost per successful task"],
+    28: ["Fault classification"],
+    29: ["Unauthorized actions", "Incident response"],
+    30: ["Release manifests", "Auditing"],
+    33: ["RACI"],
+    34: ["Cancellation generation"],
+    35: ["Social intelligence", "Institutional governance"],
+    36: ["Content digest", "Provenance"],
+    37: ["Test double", "Idempotency"],
+    38: ["Baseline governance", "Trajectory projection and diff", "Blast radius"],
+    39: ["Deployment tier", "Environment stage", "Positive and negative smoke checks", "Engineering capstone"],
+}
+
+
 def lead_author(entry):
     """Extract the printed lead name, keeping organizational names intact."""
     text = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", entry).strip("* ")
@@ -69,10 +100,15 @@ def generate():
         keywords = re.search(r"^(?:## Keywords|\*\*Keywords:\*\*)\s+(.+)", source, re.M | re.I)
         if not keywords:
             raise ValueError(f"{path.name}: missing keywords")
-        for term in re.split(r"[,;·]", keywords[1]):
+        terms = re.split(r"[,;·]", keywords[1])
+        terms.extend(ADDITIONAL_TOPICS.get(number, ()))
+        for term in terms:
             term = term.strip(" .*")
             if term:
-                topics[spellings.setdefault(term.casefold(), term)].append(f"[{number}]({target})")
+                label = spellings.setdefault(term.casefold(), term)
+                link = f"[{number}]({target})"
+                if link not in topics[label]:
+                    topics[label].append(link)
 
     def index(title, intro, items):
         lines = [f"# {title}", "", intro, "", "| Entry | Locations |", "| --- | --- |"]

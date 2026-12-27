@@ -6,7 +6,7 @@
 
 ## 关键词
 
-会话生命周期；事件溯源；显式状态机；确定性归约器；快照与增量重放；重连协调；命令幂等；模式演进
+会话生命周期；事件溯源；显式状态机；快照与增量重放；命令幂等；模式演进
 
 [第12章的外部行动与幂等语义](../part3/ch12_action_execution.md)、[第14章的业务状态与工作记忆](../part4/ch14_state_working_memory_context.md)以及[第22章的执行运行时](ch22_orchestration_runtime.md)共同约束会话恢复。[第24章](ch24_streaming_interrupts.md)进一步讨论单轮次内的流式分片与实时打断。
 

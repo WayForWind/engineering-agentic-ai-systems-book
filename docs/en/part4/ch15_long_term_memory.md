@@ -8,7 +8,7 @@ Personalization depends on deciding which observations from earlier interactions
 
 ## Keywords
 
-Long-term memory · Episodic memory · Semantic memory · Procedural memory · User profile · Identity isolation · Memory correction · Deletion propagation
+Long-term memory · Episodic memory · User profile · Identity isolation · Memory correction · Deletion propagation
 
 ## 15.1 Formation and reuse of memory across tasks
 

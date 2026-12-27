@@ -6,7 +6,7 @@ Agent reliability depends on timely business outcomes, propagation paths and the
 
 ## Keywords
 
-Fault classification · Cascading failures · Retry storms · Circuit breakers · Fault injection · Graceful degradation · Reliability budgets
+Cascading failures · Retry storms · Circuit breakers · Fault injection · Graceful degradation · Reliability budgets
 
 ## 28.1 Reliability, failure dependencies and recovery
 

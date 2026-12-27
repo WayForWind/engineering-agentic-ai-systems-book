@@ -6,7 +6,7 @@ A coordination protocol must maintain a unique valid assignment despite late, du
 
 ## Keywords
 
-Communication protocol · Coordination · Lease · Acknowledgment · Assignment epoch · Idempotency · Consistency · Failure recovery
+Communication protocol · Lease · Acknowledgment · Assignment epoch · Idempotency · Failure recovery
 
 ## 19.1 Message passing and coordination semantics
 

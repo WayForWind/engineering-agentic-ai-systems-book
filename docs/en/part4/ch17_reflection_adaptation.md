@@ -8,7 +8,7 @@ Reflection proposes explanations for failure, self-correction changes a current 
 
 ## Keywords
 
-Self-critique · External verification · Learning from experience · Runtime adaptation · Regression testing · Continual learning · Rollback
+Self-critique · External verification · Learning from experience · Runtime adaptation · Regression testing · Continual learning
 
 ## 17.1 Feedback, correction and policy updates
 

@@ -25,7 +25,12 @@ def test_bilingual_chapter_openings():
             assert summary.strip(), path
             line = terms.splitlines()[0]
             items = line.split(separator)
-            assert len(items) > 1 and all(x.strip() == x and x for x in items), path
+            assert 3 <= len(items) <= 6, path
+            assert all(x.strip() == x and x for x in items), path
+            assert len({x.casefold() for x in items}) == len(items), path
+            if lang == "en":
+                assert all(x[0].isupper() for x in items), path
+                assert len(summary.split()) <= 200, path
             assert not re.search(r"[,;、（）]|[.。]$", line), path
             counts.append(len(items))
         assert counts[0] == counts[1], chapter

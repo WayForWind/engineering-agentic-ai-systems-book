@@ -6,7 +6,7 @@ Foundation models can propose solutions, decompose problems, expand states and e
 
 ## Keywords
 
-Task decomposition · Candidate sampling · Search · Verifiers · Uncertainty · Calibration · Reasoning artifacts
+Task decomposition · Candidate sampling · Search · Verifiers · Uncertainty · Calibration
 
 ## 8.1 Choosing a Solution Strategy from Task Constraints
 

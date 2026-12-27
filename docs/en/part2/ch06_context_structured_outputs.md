@@ -6,7 +6,7 @@ Context engineering concerns the information a model needs to distinguish states
 
 ## Keywords
 
-Context engineering · Information budgets · Structured output · JSON Schema · Function calling · Semantic validation · Protocol compatibility
+Context engineering · Information budgets · Structured output · JSON Schema · Semantic validation · Protocol compatibility
 
 ## 6.1 Context Representation and Evidence Provenance
 

@@ -6,7 +6,7 @@ Regression tests examine whether changes violate existing properties. Fault inje
 
 ## Keywords
 
-Evaluation regression · Risk slicing · Baseline governance · Trajectory projection and diff · OpenTelemetry GenAI · Observability assertions · Fault injection · Blast radius · Quality gates
+Evaluation regression · Risk slicing · OpenTelemetry GenAI · Observability assertions · Fault injection · Quality gates
 
 ## 38.1 Regression decisions and fault propagation
 

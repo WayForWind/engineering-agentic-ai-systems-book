@@ -8,7 +8,7 @@ A task state must preserve the information needed for subsequent decisions. This
 
 ## Keywords
 
-Task state · Working memory · Model context · State summary · Provenance · Optimistic concurrency control · Validity interval · Data minimization
+Task state · Working memory · Model context · State summary · Optimistic concurrency control · Data minimization
 
 ## 14.1 From observation history to task state
 

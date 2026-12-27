@@ -6,7 +6,7 @@ Durable sessions preserve business facts across disconnects, approval delays, an
 
 ## Keywords
 
-Session lifecycle · Event sourcing · Explicit state machine · Deterministic reducer · Snapshots and incremental replay · Reconnection reconciliation · Command idempotency · Schema evolution
+Session lifecycle · Event sourcing · Explicit state machine · Snapshots and incremental replay · Command idempotency · Schema evolution
 
 [External action and idempotency semantics in Chapter 12](../part3/ch12_action_execution.md), [business state and working memory in Chapter 14](../part4/ch14_state_working_memory_context.md), and [the execution runtime in Chapter 22](ch22_orchestration_runtime.md) jointly constrain session recovery. [Chapter 24](ch24_streaming_interrupts.md) examines streaming and interruption within a turn.
 

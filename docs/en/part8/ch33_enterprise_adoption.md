@@ -8,7 +8,7 @@ Enterprise adoption redistributes labor, cost and decision rights. This chapter 
 
 ## Keywords
 
-Enterprise integration · Delegated authorization · Human-agent collaboration · Change management · RACI · Total cost of ownership · Pilot acceptance
+Enterprise integration · Delegated authorization · Human-agent collaboration · Change management · Total cost of ownership · Pilot acceptance
 
 ## 33.1 Organizational adoption and economies of scale
 

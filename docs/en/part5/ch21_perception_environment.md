@@ -6,7 +6,7 @@ An agent estimates environmental state from limited, delayed observations. This 
 
 ## Keywords
 
-Observation · State estimation · Partial observability · Environment adapter · Observation freshness · Postcondition · Safe stop · Distribution shift
+State estimation · Partial observability · Environment adapter · Observation freshness · Postcondition · Safe stop
 
 ## 21.1 Partial observation and closed-loop interaction
 
