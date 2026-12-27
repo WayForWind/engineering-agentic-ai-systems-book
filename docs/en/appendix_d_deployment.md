@@ -100,7 +100,9 @@ The three configurations are maintained separately in `fixtures/study/deploy_pro
 
 Launch checks confirm that code, dependencies, tasks, policies, prompts, schemas, and configuration refer to the same baseline, and that rejection, timeout, recovery, and cancellation remain explainable. Never write secrets into the manifest or raw experiment record. Production credentials come from a controlled facility. The basic teaching path reads no real credentials. Record environment construction separately from execution. Obtaining Python or dependencies may require network access during setup, while the example run needs no network.
 
-Deployment acceptance also checks actual business effects. Exit code 0 is necessary information, not the whole result. This appendix reads fields, approval digest, and `created` events from the service database and compares them with a frozen independent answer. A correctly rejected task must create no new ticket. Use separate fields for task-level “completed” and “launch checks passed” and do not collapse them into one status.
+Deployment acceptance checks business effects as well as the exit code. The local PRJ-2 extension uses separate database connections to read the session state, tickets, and `created` events. For each task, the final check takes only the `decision` field from `project_expected.json`. It derives the expected status and counts from that decision. A correctly rejected task must leave no new ticket or creation event.
+
+To check the stored fields and approval digest, the verifier builds the expected payload from the task using the same `payload_for(task)` function as the execution path. An error in that shared mapping can therefore escape detection. Record task completion and launch acceptance separately.
 
 ### D.3.2 A canary needs a scope and stop conditions
 
@@ -116,7 +118,7 @@ Do not choose stop conditions after seeing an error. This exercise preregisters 
 | Input configuration | Current source digest, `P20-A@2.0`, 3 roles, trusted local identity | Same source digest, incorrect policy declaration `P20-A@9.9` |
 | Preconditions | Input digest passes, new directory, no real service | Existing `local-v1` and service snapshot retained |
 | Expected | 24 role work items close, 3 tickets, zero effects for rejected tasks | Intake check blocks the candidate without a new effect |
-| Actual | Independent project checks pass, 24 close, 3 tickets | `release_contract_mismatch`, business snapshot unchanged |
+| Actual | Project checks passed. All 24 role work items closed and 3 tickets were created. | `release_contract_mismatch`, business snapshot unchanged |
 | Execution and exit | `run_study.py deploy`, overall exit 0 | Expected rejection captured by the same command, not an unhandled exception |
 | Evidence | `deploy/launch-project/report.json`, events, and service database | Candidate and canary record in `deploy/report.json` |
 | Status and responsibility | Local driver executed, author self-check | Expected block passed. No claim that the candidate is launch-ready |
@@ -173,7 +175,7 @@ Full reproduction covers the local projects, the three chapter studies, and the 
 
 ```powershell
 uv run --project examples/ch36 --python 3.12 --locked python examples/ch36/run_study.py all --output outputs/study-first
-uv run --python 3.12 pytest
+uv run --python 3.12 --locked --extra test pytest
 ```
 
 To run only this appendix, replace `all` with `deploy` and use another new output directory. The root `report.json` from `all` records the environment, data inventory, and source digest. Each child report lists actual results. `deploy/report.json` summarizes the four lifecycle operations. `launch-project/` retains role events, task state, and the business database. `release.sqlite` stores route and intake state. `tenant-probe.sqlite` stores the limited tenant check. The repository provides shareable JSON and JSONL records in `examples/ch36/reports/study_20261120/`. Rebuild raw SQLite state with the same versioned command. Do not require a user's local directory.

@@ -425,7 +425,7 @@ If C instead has an unauthenticated screenshot of the purported new policy, the 
 
 The local study `Exp-20-01-script` ran Q01–Q20 using `ScriptModel-v1`. Five fixed seeds drove single-agent, three-candidate voting, and three-candidate plus two checks, producing 300 trial records. The stand-in injects individual and shared errors under public hash-based rules. Review enumerates policies deterministically. The script does not read the manually authored answer file. The reviewer is correct by construction, so real-model accuracy under debate requires a separate experiment.
 
-Each group has 24,000 serialized UTF-8 bytes per question, including 4,000 reserved for initial generation. The groups used one, three and five calls respectively against a limit of six. Tokenizers can produce different counts for equally long byte strings, so token usage, model prices and provider bills remain null. Frozen answers determine label correctness. Evidence is checked separately against the applicable version, clause and task summary.
+Each group has a budget of 24,000 serialized UTF-8 bytes per question. The initial generation stage can use up to 20,000 bytes. Rule review can use the 4,000-byte reserve plus any budget left over from initial generation. The single-agent and voting groups leave the reserve unused. The groups used one, three and five calls respectively against a limit of six. Tokenizers can produce different counts for equally long byte strings, so token usage, model prices and provider bills remain null. Frozen answers determine label correctness. Evidence is checked separately against the applicable version, clause and task summary.
 
 Table 20.5 reports initial agreement and final correctness separately.
 
