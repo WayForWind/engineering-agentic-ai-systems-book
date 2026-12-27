@@ -18,13 +18,13 @@ The choice depends on what members need to know. Independent workers may report 
 
 ### 19.1.2 Causal order and unique commitment
 
-Local execution order, the relation between a send and its corresponding receipt, and their transitive closure define a causal partial order. Two independent reports may be unordered. Arrival order is adequate for display but cannot establish whose authority is newer. The assignment service must order changes in ownership of a given task.
+Local execution order, the relation between a send and its corresponding receipt, and their transitive closure define a causal partial order [1](#ref-19-1). Two independent reports may be unordered. Arrival order is adequate for display but cannot establish whose authority is newer. The assignment service must order changes in ownership of a given task.
 
 Let $e$ be the current assignment epoch and $e'$ the epoch received by a submitter. An atomic operation can check $e'=e$, worker identity, task revision and eligibility, then change a pending state to completed. This excludes a second terminal transition for that revision. An unconditional write following a separate epoch read allows takeover between the two operations. Even accurate reads can then lead to a stale overwrite.
 
 Preventing duplicate commitment is a safety property. Progress after a worker fails depends on regaining access to the authority, obtaining a new epoch and retrieving the required inputs. During a prolonged partition, refusing unconfirmed submissions may preserve safety while leaving recovery or human intervention necessary.
 
-Causal order [1](#ref-19-1) helps identify operations that can proceed during disconnection. Suppose two members add distinct, individually identified sources. If shared state is a set and merge is union, reordering, duplicate delivery and grouping do not change the result. These properties follow from commutativity, idempotence and associativity respectively. Replicas converge given eventual delivery. If sources can be withdrawn, union alone lets an old replica restore a withdrawn entry. Revocations and version relationships need explicit representation.
+Even when neither operation causally precedes the other, executing both offline is safe only if the system can preserve the required business constraints. Suppose two members add distinct, individually identified sources. If shared state is a set and merge is union, reordering, duplicate delivery and grouping do not change the result. These properties follow from commutativity, idempotence and associativity respectively. Replicas converge given eventual delivery. If sources can be withdrawn, union alone lets an old replica restore a withdrawn entry. Revocations and version relationships need explicit representation.
 
 Exclusive claims behave differently. Starting from an unclaimed task, two replicas may each approve a different claimant. A deterministic tie-break after reconnection can reconcile the records even though the losing claimant has already sent a reply. Eventual agreement and exclusive authority throughout execution are separately testable properties.
 
