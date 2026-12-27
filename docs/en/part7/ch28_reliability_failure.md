@@ -30,7 +30,7 @@ In this illustrative incident, the P95 latency of an order lookup tool rises fro
 
 The Google SRE chapter on cascading failures illustrates the same mechanism. Four attempts at each of three layers produce 64 downstream attempts. The numbers depend on the configuration, but the multiplicative effect deserves explicit verification. Start recovery by reducing new load, limiting retries, and isolating the slow tool. Then process the backlog. [2](#ref-28-2)
 
-Diagnose the incident across layers: when tool latency rose, which component timed out first, when the retry rate exceeded normal levels, how queue length and error rate changed, and whether the circuit breaker opened. Focusing only on the final model error can mistake a downstream symptom for the cause.
+Diagnose the incident across layers: when tool latency rose, which component timed out first, when the retry rate exceeded normal levels, how queue length and error rate changed, and whether the circuit breaker opened. Focusing only on the final model error can mistake a downstream symptom for the cause. Table 28.1 groups diagnostic evidence by the layer where the fault may have originated.
 
 <a id="tab-28-1"></a>
 
@@ -48,6 +48,8 @@ Diagnose the incident across layers: when tool latency rose, which component tim
 First determine the scope of impact, then locate the earliest deviation. By the time users see an incorrect response, data may already have been written; a correct response may arrive before the tool acts. External state snapshots are more reliable than model descriptions. For conflicting state, trace chronologically which version each component read and which subsequent version it wrote.
 
 Separate root causes from coincident changes. A prompt release an hour before the incident is a temporal correlation, not proof of cause; if rollback does not reduce load, the prompt alone cannot explain the incident. Keep multiple causal hypotheses and their evidence until logs or experiments resolve them.
+
+Starting from the same symptom, each branch in Fig. 28.1 calls for evidence from a different layer.
 
 ![A fault tree traces user-visible symptoms to possible causes and diagnostic evidence across the model, plan, state, tool, runtime, and configuration layers.](../../images/part7/fig_28_01_cross_layer_fault_tree-EN.svg)
 
@@ -223,6 +225,8 @@ The circuit breaker temporarily rejects new requests when errors or slow calls e
 
 Tell users explicitly when the service has degraded. “A local draft has been generated” must never be presented as “the order has been submitted.” After recovery, do not automatically execute all queued side effects. Each task must still be valid and pass authorization again.
 
+Fig. 28.2 traces two responses to the same slow tool. Retries at several layers amplify demand along one path. A circuit breaker interrupts that process along the other.
+
 ![An unprotected slow tool triggers retries at multiple layers and queue growth. Bounded retries and a circuit breaker isolate the tool and allow degraded service.](../../images/part7/fig_28_02_retry_circuit_timeline-EN.svg)
 
 <a id="fig-28-2"></a>
@@ -269,6 +273,8 @@ Continue monitoring under load for a full observation window after the breaker m
 
 Chaos engineering involves conducting fault experiments under the assumption of a measurable steady state state [1](#ref-28-1). The assumptions in this chapter can be stated as follows: “95% of synthetic queries must be completed within 3 seconds, and no duplicate writes should occur.” Experiments are only conducted on sandboxes and synthetic data. Resources, queues, duration, and the maximum number of requests are all limited in advance. Stopping conditions include error rates, resource peaks, data inconsistencies, and failed monitoring metrics.
 
+During fault injection, the business assertion tests the system’s response. The stop condition determines whether the experiment itself may continue (Table 28.2).
+
 <a id="tab-28-2"></a>
 
 **Table 28.2** Fault injection and stopping conditions
@@ -287,7 +293,7 @@ The controlled experiment covered eight fault classes: model timeout, format dri
 
 The program runs nested retry loops, parses malformed JSON, performs version-conditional writes, tracks queue acceptance, independently verifies commits, and controls admission with semaphores. Dependency delays use virtual time. The measurements cover attempt counts, write events, and task state.
 
-A script can force both the first and second calls to time out. The second failure is then fixed by design. The observation concerns whether execution stops at budget exhaustion. Estimating recurrence in production requires first failures actually retried, stratified by fault domain, delay and eligibility. Calls suppressed by an open circuit have no second outcome and cannot count as successful retries. This selection also limits generalization.
+A script can force both the first and second calls to time out. The second failure is then fixed by design. The observation concerns whether execution stops at budget exhaustion. Estimating recurrence in production requires first failures actually retried, stratified by fault domain, delay and eligibility. Calls suppressed by an open circuit have no second outcome and cannot count as successful retries. This selection also limits generalization. Table 28.3 compares how the three configurations respond to each injected fault.
 
 <a id="tab-28-3"></a>
 
@@ -345,6 +351,8 @@ The first configuration permits up to three attempts at each of three layers, fo
 After retries are distributed across time windows, the instantaneous concurrency may decrease, but the total number of calls is still constrained by the same upper limit. If the operation involves writing data, the three attempts share the same idempotency key for the business intent. When the request result is unknown, it is necessary to query the original state first. Creating a new key for retrying will turn the recovery action into a new business request.
 
 Slow tool accidents can be recorded using a worksheet based on the process of "observation—hypothesis—action—acceptance". The timing is derived from the instructional event records in this chapter, and the actions listed in the worksheet are based on the order proposed in those records.
+
+In the 09:00 entry in Table 28.4, the first observation is a slower tool. The latency distribution and the number of outstanding requests help determine whether limiting concurrency has worked.
 
 <a id="tab-28-4"></a>
 

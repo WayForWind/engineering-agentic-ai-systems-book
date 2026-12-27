@@ -64,6 +64,8 @@ Specify delivery terms for both synchronous requests and asynchronous tasks. Ret
 
 The multi-tenant platform shares scheduling capabilities, model gateways, and observation infrastructure. However, tenant data, identities, keys, quotas, and audit records must be kept isolated. Tenant identifiers are essential for managing tasks, status, caching, vector indexes, and logs. Operations conducted by administrators across tenants require separate approval and documentation.
 
+Table 30.1 shows how identity, data, and network boundaries change as a deployment grows from a single instance to a multitenant platform.
+
 <a id="tab-30-1"></a>
 
 **Table 30.1** Deployment tiers and operational boundaries
@@ -73,6 +75,8 @@ The multi-tenant platform shares scheduling capabilities, model gateways, and ob
 | Single instance | User and local service identities | Project directory and single store | Permitted model and tool domains | Ownership, backup, failure recovery |
 | Queue workers | Gateway, queue, and worker identities | Task and event stores | Interservice traffic and external tools | On-call coverage, capacity, cancellation, retries |
 | Multitenant platform | Tenant, platform, and administrator identities | Tenant-specific storage, caches, and indexes | Partitions, egress, and management plane | Platform SRE, security, and data owners |
+
+Fig. 30.1 shows which components require isolation and how they communicate in each deployment.
 
 ![Identity, network, data, and operational boundaries across a single instance, queue workers, and a multitenant platform.](../../images/part7/fig_30_01_deployment_tiers-EN.svg)
 
@@ -162,7 +166,7 @@ Configuring drift monitoring allows for a comparison of the actual snapshots of 
 
 OpenTelemetry defines traces, metrics, and logs as telemetry signals that can be correlated [5](#ref-30-5). Agents also require model events, tool calls, approvals, state transitions, and verification results. All events share `trace_id`, `task_id`, `tenant_id`, and `release_id`. Sensitive fields are redacted in accordance with data policies.
 
-Logs capture individual events and errors. A trace shows how one task moved across components over time. Metrics reveal aggregate trends and trigger alerts. Diagnosing a task often requires several signals. When error rates rise, use traces to locate the affected component. When answer quality declines, examine evaluation tasks and the sources of evidence.
+Logs capture individual events and errors. A trace shows how one task moved across components over time. Metrics reveal aggregate trends and trigger alerts. Diagnosing a task often requires several signals. When error rates rise, use traces to locate the affected component. When answer quality declines, examine evaluation tasks and the sources of evidence. Table 30.2 links each alert condition to an owner and a criterion for recovery.
 
 <a id="tab-30-2"></a>
 
@@ -267,6 +271,8 @@ Roll back to a complete release manifest. Restoring a knowledge index requires h
 
 Kubernetes Deployment provides a rolling update and version rollback mechanism, enabling it to manage workload images. It does not automatically determine whether the prompt and knowledge snapshots match. The application release controller still needs to verify five types of versions. [3](#ref-30-3)
 
+The five versions in Fig. 30.2 form a single release unit. A rollback must also restore a combination that works together.
+
 ![Code, model, prompt, tool, and knowledge versions undergo evaluation, approval, canary rollout, and monitoring before a coordinated release or full rollback.](../../images/part7/fig_30_02_linked_release-EN.svg)
 
 <a id="fig-30-2"></a>
@@ -351,7 +357,7 @@ When clearing the cache, it is also necessary to select a specific range. The an
 
 ### 30.5.2 Caches, In-Flight Tasks, and CPU Experiments
 
-To examine configuration dependencies during rollback, the experiment represents R17 and R18 as versions, caches, and task state in memory. The stable manifest uses knowledge version K11 and the degraded manifest uses K12. The cache holds incorrect K12 results for all 60 synthetic queries, and one in-flight task has already read K12. The four configurations disable quality alerts, roll back code alone, restore the complete version set, or restore all versions while clearing caches and rebinding the in-flight task.
+To examine configuration dependencies during rollback, the experiment represents R17 and R18 as versions, caches, and task state in memory. The stable manifest uses knowledge version K11 and the degraded manifest uses K12. The cache holds incorrect K12 results for all 60 synthetic queries, and one in-flight task has already read K12. The four configurations disable quality alerts, roll back code alone, restore the complete version set, or restore all versions while clearing caches and rebinding the in-flight task. Table 30.3 checks recovery of the versions, query answers, and in-flight tasks separately.
 
 <a id="tab-30-3"></a>
 
@@ -452,7 +458,7 @@ The project handoff provides the current release manifest, known limitations, al
 
 In the R17/R18 case, the release manifest, knowledge index, cache, and in-flight tasks are connected into a rollback path. By checking each of these states individually, it is possible to identify breakpoints where "the version has been recovered, but the tasks still use old evidence".
 
-The responsibility matrix distinguishes who approves, who performs the work, and who verifies acceptance. One person may hold several roles in a small team. Record the individual involved in each decision and the basis for it.
+Table 30.4 distinguishes who approves, who performs the work, and who verifies acceptance. One person may hold several roles in a small team. Record the individual involved in each decision and the basis for it.
 
 <a id="tab-30-4"></a>
 

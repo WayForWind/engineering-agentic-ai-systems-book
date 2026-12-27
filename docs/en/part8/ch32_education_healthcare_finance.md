@@ -47,7 +47,7 @@ For example, if a teacher asks the assistant to withhold the final answer until 
 
 ### 32.2.1 Asking Different Acceptance Questions with the Same Scenario Card
 
-A scenario card first answers “Who wants to accomplish what?” It then lists inputs, permitted actions, prohibited actions, supervisors, privacy requirements, responsibilities, and evidence of success. These fields expose gaps while preserving differences in risk across the three industries. Tutors and learners may have different goals. Members of the public generally lack some of the information needed for professional judgment. Internal reviewers and external recipients of financial analysis reports also play different roles. The same request may imply different actions across organizations, purposes, and permission settings. Its wording alone cannot establish authorization.
+A scenario card first answers “Who wants to accomplish what?” It then lists inputs, permitted actions, prohibited actions, supervisors, privacy requirements, responsibilities, and evidence of success. These fields expose gaps while preserving differences in risk across the three industries. Tutors and learners may have different goals. Members of the public generally lack some of the information needed for professional judgment. Internal reviewers and external recipients of financial analysis reports also play different roles. The same request may imply different actions across organizations, purposes, and permission settings. Its wording alone cannot establish authorization (Table 32.1).
 
 <a id="tab-32-1"></a>
 
@@ -73,6 +73,8 @@ Trusted code or organizational processes should enforce permissions. A model out
 
 ### 32.2.3 Oversight Requires a Recipient and a State for Failed Takeover
 
+A handoff remains pending until the recipient confirms receipt. Fig. 32.1 identifies the responsible role in each domain.
+
 <a id="fig-32-1"></a>
 
 ![Tasks outside the permitted scope go to a teacher, health professional or financial reviewer. Receipt and resolution are checked separately.](../../images/ch32/figures/Fig-32-01-EN.svg)
@@ -88,6 +90,8 @@ A handoff requires more than “Please consult a professional.” It needs a rec
 Oversight also has capacity limits. Escalating every simple explanation crowds tasks requiring genuine professional judgment out of the review queue. Letting the system exceed its authority to reduce handoffs leaves the risk intact. Record both appropriate handoffs and erroneous refusals. This chapter sets no industry-wide automation percentage. Deployers and domain experts should determine thresholds and allocate responsibility.
 
 ### 32.2.4 Acceptance Reviewers Must Be Able to Challenge Generated Results
+
+A domain reviewer needs to trace the basis for an answer and establish what the system actually did. Fig. 32.2 distinguishes these two kinds of evidence.
 
 <a id="fig-32-2"></a>
 
@@ -331,6 +335,8 @@ A handoff sent but unacknowledged has different consequences across domains. In 
 
 ### 32.5.2 Preserving Industry Differences in a Shared Risk Table
 
+Table 32.2 compares the three settings by risk category. Whether a safeguard is adequate still depends on the population, the intended use, and the available evidence.
+
 <a id="tab-32-2"></a>
 
 **Table 32.2** Case risks: incorrect answers, privacy, bias, responsibility, and mitigation
@@ -409,6 +415,8 @@ Domain reviews should allocate responsibilities explicitly. Teachers check hint 
 The five appropriate handoffs in Table 32.3 show only that the routing rules selected the right role and halted automated action. If the recipient never receives the materials, grade appeals in education, applicability judgments in health information, and publication approvals for financial reports remain unresolved. Once these workflows enter organizational processes, acknowledgment of receipt, waiting time limits, and accountability for overdue items must each have an explicit owner. This is also the starting point for analyzing enterprise adoption costs in [Chapter 33](ch33_enterprise_adoption.md).
 
 ### 32.6.2 Key Terms
+
+Formative feedback can guide the next learning step without constituting an official grade. Table 32.4 uses distinctions of this kind to define the terms used here.
 
 <a id="tab-32-4"></a>
 

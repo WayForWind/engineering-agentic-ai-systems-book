@@ -36,7 +36,7 @@ An assistant retrieves policies and creates tickets successfully in ten demonstr
 
 This constructed case brings together stale state from Chapter 14, memory scope from Chapter 15, knowledge validity from Chapter 16, faulty experience records from Chapter 17, and cancellation generations from Chapter 34. Each mechanism can work on its own short task. Combining them over time exposes additional ways for the system to fail.
 
-A longer context window gives the model more room to read. The system still has to track which facts remain valid, which experience applies, who has authority, who can take over unfinished work, and what evidence shows progress toward the overall goal.
+A longer context window gives the model more room to read. The system still has to track which facts remain valid, which experience applies, who has authority, who can take over unfinished work, and what evidence shows progress toward the overall goal. The checkpoints in Fig. 35.1 represent occasions to reassess the goal and its conditions during an extended task.
 
 ![A researcher and an assistant follow a winding mountain trail past gaps and a checkpoint flag toward an observation station. The labels call for new evidence at each stage on time, transfer, and responsibility.](../../images/ch35/fig-35-01-long-horizon-expedition-en.svg)
 
@@ -48,7 +48,7 @@ A longer context window gives the model more room to read. The system still has 
 
 The chapter distinguishes four evidence states. E0 is a hypothesis awaiting a test. E1 is a local result obtained under specified conditions. E2 has public materials that allow the result to be rerun. E3 describes a finding repeatedly validated across tasks or in real work settings. Apply these labels to individual claims and their evidence.
 
-Reproducibility itself has several levels. Rerunning published code, independently reconstructing a method, and reproducing a conclusion in a different environment answer different questions. A local test may directly establish a transaction invariant for a single machine while leaving distributed behavior untested. Production observations cover real work, where task allocation and organizational differences can still affect the result.
+Reproducibility itself has several levels. Rerunning published code, independently reconstructing a method, and reproducing a conclusion in a different environment answer different questions. A local test may directly establish a transaction invariant for a single machine while leaving distributed behavior untested. Production observations cover real work, where task allocation and organizational differences can still affect the result. Fig. 35.2 distinguishes the reproducibility of a result from the range of environments in which it has been observed.
 
 ![The map places E0 hypotheses, E1 local results, E2 repeatable runs, and E3 sustained validation across settings along axes of reproducibility and environmental coverage. Single-machine results alone cannot establish general autonomy.](../../images/ch35/fig-35-02-evidence-map-en.svg)
 
@@ -125,7 +125,7 @@ Record the overlap in information and models across roles. Giving roles differen
 
 ### 35.3.4 Autonomy and the ability to take over
 
-A system that asks for help less often may still make worse decisions. Measure progress alongside necessary handoffs. Identify when the system recognizes insufficient evidence, respects responsibility boundaries, and passes enough information to the person who can act.
+A system that asks for help less often may still make worse decisions. Measure progress alongside necessary handoffs. Identify when the system recognizes insufficient evidence, respects responsibility boundaries, and passes enough information to the person who can act. Fig. 35.3 relates state updates and the use of experience to responsibility for action and handoff.
 
 ![Goals and open obligations shape the state used for verified action. Experience updates feed back into state after validation. Changes in authorization and human handoff constrain what the system may do.](../../images/ch35/fig-35-03-long-horizon-relations-en.svg)
 
@@ -217,7 +217,7 @@ Small differences can reflect limited measurement resolution. A dataset containi
 
 ### 35.6.1 Engineering capabilities as research baselines
 
-The book begins with goals and architecture, proceeds through model interaction, planning, tools, memory, knowledge, collaboration, runtime, and governance, and culminates in applications and projects. Across those settings, a task carries permission and budget constraints. The system reads information with provenance, proposes a checkable action, observes its effects, and recovers or transfers responsibility as needed.
+The book begins with goals and architecture, proceeds through model interaction, planning, tools, memory, knowledge, collaboration, runtime, and governance, and culminates in applications and projects. Across those settings, a task carries permission and budget constraints. The system reads information with provenance, proposes a checkable action, observes its effects, and recovers or transfers responsibility as needed. Table 35.2 pairs each demonstrated capability with a question that remains open.
 
 <a id="tab-35-2"></a>
 

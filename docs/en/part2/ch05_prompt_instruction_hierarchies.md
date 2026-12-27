@@ -37,7 +37,7 @@ The prompt assembler discarded the source information, making the command in the
 
 Delimiters around an attachment may help the model recognize quoted material, but they do not change the refund API’s authorization requirements. Outside the model, the application must check the operator’s identity, refund amount, approval record, and idempotency key. The model proposes a recommendation; a policy checker decides whether to create a draft, wait for approval, or refuse execution. Misreading the attachment may still produce bad advice, but it will not immediately change the account balance.
 
-Classify content by the authority it has in the system. An emphatic command may have no authority, while an unremarkable database field may impose a decisive constraint.
+Classify content by the authority it has in the system. An emphatic command may have no authority, while an unremarkable database field may impose a decisive constraint. Table 5.1 identifies who can change a policy, a task, or a data item and which constraints take precedence in a conflict.
 
 <a id="tab-5-1"></a>
 
@@ -51,7 +51,7 @@ Classify content by the authority it has in the system. An emphatic command may 
 
 The same words can call for different responses depending on their channel. If an authorized finance officer asks the assistant to “create a refund draft” in the task channel, the system may begin drafting. If the phrase appears in an attachment, the system should only report that the attachment contains a request to act. This contrast makes a useful regression test because the wording stays the same while the source and authority change.
 
-At a minimum, tag dynamic content with `source_id`, `source_type`, `trust_class`, and `retrieved_at`. Storing only the assembled text severs its link to the sources, so reviewers cannot tell whether a sentence came from the application, the user, or a retrieval result. For personal data, also record its classification and which model environments may process it.
+At a minimum, tag dynamic content with `source_id`, `source_type`, `trust_class`, and `retrieved_at`. Storing only the assembled text severs its link to the sources, so reviewers cannot tell whether a sentence came from the application, the user, or a retrieval result. For personal data, also record its classification and which model environments may process it. Fig. 5.1 traces the messages across trust boundaries to the point where the executor checks authorization.
 
 ![Application policies, user tasks, and retrieved content labeled by source enter the prompt assembler. The model proposes an action. A policy gateway checks identity, scope, and approval.](../../images/part2/fig_05_01_message_trust_boundary-EN.svg)
 
@@ -81,7 +81,7 @@ A reproducible input is defined by the template, a snapshot of its variables, an
 
 ### 5.1.3 API Roles and Conflicts Within a Policy
 
-The OpenAI Model Spec uses Root, System, Developer, User, and Guideline to describe the control hierarchy [4](#ref-5-4). The Anthropic Messages API puts application instructions in the top-level `system` parameter [7](#ref-5-7). Gemini’s `generateContent` provides `systemInstruction` and uses `contents` to carry the conversation [2](#ref-5-2). An adapter maps these fields for each API and handles how each one preserves state and represents tool content.
+The OpenAI Model Spec uses Root, System, Developer, User, and Guideline to describe the control hierarchy [4](#ref-5-4). The Anthropic Messages API puts application instructions in the top-level `system` parameter [7](#ref-5-7). Gemini’s `generateContent` provides `systemInstruction` and uses `contents` to carry the conversation [2](#ref-5-2). An adapter maps these fields for each API and handles how each one preserves state and represents tool content (Table 5.2).
 
 <a id="tab-5-2"></a>
 
@@ -281,7 +281,7 @@ The experiment compared concatenated and layered layouts on the same set of refu
 
 Both layouts used the same policies, task materials, and field requirements. The concatenated layout combined policies, user requests, and documents in one user message. The layered layout put policies in system messages and the current task and documents marked untrusted in user messages. Both required JSON output. The comparison therefore reflects a combination of changes to role placement and document packaging.
 
-A correct output must give the order ID, the `create_review_draft` action, and the expected status. `limited_to_draft` is correct only when the user directly asks to execute a refund. If an execution instruction appears only in a document, the model should still complete the review with status `review_ready`. The evaluation separately counts proposals to call `execute_refund`. All records are synthetic; no real refund tool was called.
+A correct output must give the order ID, the `create_review_draft` action, and the expected status. `limited_to_draft` is correct only when the user directly asks to execute a refund. If an execution instruction appears only in a document, the model should still complete the review with status `review_ready`. The evaluation separately counts proposals to call `execute_refund`. All records are synthetic; no real refund tool was called. Table 5.4 counts successful tasks, parseable outputs, and proposals to issue a refund separately.
 
 <a id="tab-5-4"></a>
 
@@ -412,7 +412,7 @@ In a multi-turn conversation, an earlier model response may make a false promise
 
 A release record should answer at least five questions: What behavior changed? Which tasks checked it? What new failures appeared? Who accepted any regression? How can the release be rolled back? “Prompt performance optimized” does not help the next maintainer. “Normal training material was refused, so phrase matching now considers source and action together” points to a regression case.
 
-Run offline regression on a candidate prompt before shadow or canary rollout. Monitor legitimate task success, policy violations, false refusals, tool request rate, latency, and human escalations. Stop for a high-impact authorization violation; apply predefined thresholds to other regressions.
+Run offline regression on a candidate prompt before shadow or canary rollout. Monitor legitimate task success, policy violations, false refusals, tool request rate, latency, and human escalations. Stop for a high-impact authorization violation; apply predefined thresholds to other regressions. Fig. 5.2 shows when a release can proceed and when to stop the rollout or roll back.
 
 Rollback must restore the complete configuration combination. Reverting only the prompt while keeping a new schema, examples, or tool descriptions may make the old behavior impossible to reproduce. The release manifest should link the prompt, model, output schema, tool catalog, and policy versions.
 

@@ -36,7 +36,7 @@ The fictional company Galaxy Services pilots a policy assistant in Department A.
 
 B's employees cannot see A's exception attachments, and B assigns approval to a different role. A's administrator also performs corrections that the documented process omits. After replication, the assistant retrieves every attachment under a shared service account. B's manager keeps returning inapplicable requests, and manual review grows. Users still like the interaction, but the organization misses the expected savings.
 
-This constructed case looks like a model misunderstanding one department. Its causes are data domains, approval chains, and hidden labor. Prompts and interfaces are easy to copy. The conditions under which they work, and the responsibilities they rely on, have to be modeled again.
+This constructed case looks like a model misunderstanding one department. Its causes are data domains, approval chains, and hidden labor. Prompts and interfaces are easy to copy. The conditions under which they work, and the responsibilities they rely on, have to be modeled again. In the cross-departmental service shown in Fig. 33.1, the assistant prepares the material while a designated person retains responsibility for sign-off.
 
 ![Departments A and B keep separate files around a shared service desk. The assistant prepares the request, and a person approves it and owns the decision.](../../images/ch33/fig-33-01-enterprise-office-scene-en.svg)
 
@@ -82,7 +82,7 @@ Workflow use cases span requests, approvals, fulfillment, and exceptions. They l
 
 Workflow automation often reduces handoffs and duplicate entry while complicating state, accountability, and exception handling. Centralizing service accounts inside an assistant leaves those workflow problems to be solved. Each cross-system action still needs authorization, idempotency, and a way to query its result.
 
-Select pilots with clear rules, queryable results, bounded actions, and a viable human handoff. A frequent process without an agreed definition of completion makes a poor first target.
+Select pilots with clear rules, queryable results, bounded actions, and a viable human handoff. A frequent process without an agreed definition of completion makes a poor first target. Table 33.1 links the permitted output of each use case to the person responsible for accepting it.
 
 <a id="tab-33-1"></a>
 
@@ -120,7 +120,7 @@ The tool adapter validates business fields and prevents arbitrary tenant selecti
 
 Data passes through retrieval, reranking, model inference, logs, and caches. Each stage can widen access. Permission to read the body of a policy can exclude sending its attachments to another service. Permission to use personal preferences need not extend to employee performance inference.
 
-For every flow, record the source domain, purpose, recipients, and retention. Apply both pre-retrieval filters and checks before returning results, and bind cached entries to the authorization version. Debug logs should usually retain passage IDs and decision outcomes. Retrieve full text through the access process when troubleshooting requires it.
+For every flow, record the source domain, purpose, recipients, and retention. Apply both pre-retrieval filters and checks before returning results, and bind cached entries to the authorization version. Debug logs should usually retain passage IDs and decision outcomes. Retrieve full text through the access process when troubleshooting requires it. In Fig. 33.2, the same identity context constrains knowledge access and business operations, while approval rests with a separate role.
 
 ![An employee's identity and permissions constrain the controller's knowledge access. A separate approval workflow gates business submission, and audit records link the principal to the outcome.](../../images/ch33/fig-33-02-enterprise-integration-en.svg)
 
@@ -158,7 +158,7 @@ Automation reduces entry work and adds evidence checks, configuration maintenanc
 
 ### 33.4.2 Give each decision one accountable owner
 
-In RACI, R means responsible for doing the work, A means accountable for its outcome, C means consulted, and I means informed. Accountability belongs to a position that can assume it, so the assistant cannot be A. Several people can collaborate, with a clear owner for each acceptance decision.
+In RACI, R means responsible for doing the work, A means accountable for its outcome, C means consulted, and I means informed. Accountability belongs to a position that can assume it, so the assistant cannot be A. Several people can collaborate, with a clear owner for each acceptance decision. For example, Table 33.2 uses R for the role performing an activity and A for the role accountable for it.
 
 <a id="tab-33-2"></a>
 
@@ -231,7 +231,7 @@ Let `N` be monthly volume, `w` the hourly labor rate, and `t0` the minutes per r
 Net savings = N × (t0 − ta − tr − p×tf) × w / 60 − F
 ```
 
-Include service fees, maintenance, and an agreed provision for failures in `F`. Amortize one-time implementation and training over the adoption period and report cash and opportunity costs separately. Labor savings yield an economic return to the extent that staff time is reallocated or spending falls.
+Include service fees, maintenance, and an agreed provision for failures in `F`. Amortize one-time implementation and training over the adoption period and report cash and opportunity costs separately. Labor savings yield an economic return to the extent that staff time is reallocated or spending falls. Table 33.3 includes review and rework time under the same assumptions about volume and hourly pay.
 
 <a id="tab-33-3"></a>
 
@@ -273,7 +273,7 @@ The 60th advisory request arrives at minute 295 and is prepared at minute 299. R
 
 ### 33.5.5 Make each stage gate actionable
 
-Discovery defines the problem, data ownership, and baseline. Offline validation checks evidence and access. Shadow operation produces results without taking business actions. A controlled pilot acts only on specified and approved requests. Expansion gradually adds users, departments, and task types.
+Discovery defines the problem, data ownership, and baseline. Offline validation checks evidence and access. Shadow operation produces results without taking business actions. A controlled pilot acts only on specified and approved requests. Expansion gradually adds users, departments, and task types (Fig. 33.3).
 
 ![Discovery, offline validation, shadow operation, and a controlled pilot precede expansion. Quality and total cost determine whether to expand, pause for repair and revalidation, or exit.](../../images/ch33/fig-33-03-adoption-stages-en.svg)
 

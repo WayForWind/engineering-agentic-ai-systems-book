@@ -52,7 +52,7 @@ A software task should include at least a problem description, target behavior, 
 
 Context does not mean placing the whole repository into a prompt. The useful context explains how the change relates to the system: who calls the entry point, which parameter values are valid, what adjacent modules depend on, how relevant tests run, and which versions pin configuration and dependencies. The context package should include a baseline commit or content hash so later patches, tests, and reviews target the same object. If library versions or file contents change, old test output no longer proves anything about the new candidate.
 
-A patch deliverable should let a reviewer see why the change was made, where it was made, how it is proved, and what remains undone. It needs an actual diff, a mapping from requirements to evidence, and checks that could not run. “Should pass” remains a hypothesis and must not be mixed with execution results. Abnormal exits, timeouts, zero collected tests, and installation failures should be listed separately. They are not automatically product defects and cannot be counted as acceptance.
+A patch deliverable should let a reviewer see why the change was made, where it was made, how it is proved, and what remains undone. It needs an actual diff, a mapping from requirements to evidence, and checks that could not run. “Should pass” remains a hypothesis and must not be mixed with execution results. Abnormal exits, timeouts, zero collected tests, and installation failures should be listed separately. They are not automatically product defects and cannot be counted as acceptance. Table 31.1 separates the scope of the change, the defect it fixes, and the behavior it must preserve.
 
 <a id="tab-31-1"></a>
 
@@ -97,7 +97,7 @@ A useful handoff lets the recipient answer, without reading the entire chat, wha
 
 For pagination defect D31-05, the requirement cannot say only “the second page returns an error.” The recipient needs to know that page numbers start at 0, page size is 2, input is `[0,1,2,3,4]`, and page 1 should be `[2,3]`. Behavior for page 0 and a short final page must also be explicit. This small data set contains three requirements: the start is determined by page number, the end by page size, and the last page may be short. Omitting one lets an assistant pass the target example without fixing the pagination rule.
 
-An input package can be represented by a completed handoff table. The entries below are local constructed tasks and do not replace the book’s public task definition.
+Table 31.2 uses two constructed tasks to illustrate the inputs required at handoff. The constraints apply only to these cases.
 
 <a id="tab-31-2"></a>
 
@@ -171,7 +171,7 @@ Working papers, preprints, and formal versions may have different authors, page 
 
 **Acquire and preserve materials.** For publicly available full text, save the download URL, access date, MIME type, file signature, readability, version, license, and SHA-256. PDFs must parse and contain actual body text. Do not treat an HTML error page as full text. A legally obtained reading copy does not gain redistribution rights from this book’s MIT license. For blocked sources, keep metadata, link, and reason without bypassing access controls.
 
-**Complete evidence cards before generating claims.** A SWE-bench card can record the ICLR 2024 original, PDF pages 1–3 and §2.2, issue and repository snapshot as input, an applied patch and associated tests as output, scale 2,294/12, and the limitation that it does not support a production merge guarantee. This supports a bounded definition. An efficiency study also needs objective timing, subjective experience, and participant population. Building claims from cards exposes evidence gaps earlier than generating strong claims first.
+**Complete evidence cards before generating claims.** A SWE-bench card can record the ICLR 2024 original, PDF pages 1–3 and §2.2, issue and repository snapshot as input, an applied patch and associated tests as output, scale 2,294/12, and the limitation that it does not support a production merge guarantee. This supports a bounded definition. An efficiency study also needs objective timing, subjective experience, and participant population. Building claims from cards exposes evidence gaps earlier than generating strong claims first. Table 31.3 links each claim to its supporting sources, conflicting evidence, and citation status.
 
 <a id="tab-31-3"></a>
 
@@ -358,6 +358,8 @@ During rollout, keep three lists covering permitted assistant actions, actions r
 Both pipelines share a core requirement. Generation may propose a candidate, and acceptance must be able to test it. For software this means requirements, a patch, target tests, regression checks, integrity checks, and review. For research it means primary sources, evidence cards, claim support, limits on synthesis, and citation verification. Chapters 9–13 cover planning, execution, and recovery. Chapters 14–17 cover information and knowledge management. Chapter 26 and Chapter 29 provide evaluation and permission methods. The examples here define only local acceptance criteria for these two kinds of tasks.
 
 ### 31.6.2 Key Terms
+
+A patch or a claim can pass one check and fail the next. Table 31.6 distinguishes the terms by what each check can establish.
 
 <a id="tab-31-6"></a>
 

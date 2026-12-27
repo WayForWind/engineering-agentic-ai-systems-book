@@ -42,6 +42,8 @@ The attacker could be a malicious user, a controlled website, a contaminated dat
 
 The model input includes user messages, attachments, web pages, tool responses, memories, and examples. The model output will be sent to the interface, for retrieval queries, tool parameters, code executors, and persistent storage. For each transfer, it is necessary to specify the source, data level, verifier, and allowed actions.
 
+At network egress, the destination matters. At the tool boundary, the caller must have authority to act. Table 29.1 distinguishes the checks required at each boundary.
+
 <a id="tab-29-1"></a>
 
 **Table 29.1** Trust boundaries for inputs and execution
@@ -53,6 +55,8 @@ The model input includes user messages, attachments, web pages, tool responses, 
 | Tool → model | Results and errors | Fake system instructions, sensitive data | Low-trust labels, minimal return fields |
 | Model → memory | Summaries, preferences, facts | Persistent contamination across sessions | Write policy, provenance, expiry, review |
 | Execution environment → network | Requests, attachments | Data exfiltration, lateral movement | Domain allowlist, egress proxy, auditing |
+
+Fig. 29.1 traces how an input reaches components capable of acting outside the system.
 
 ![Trust boundaries and primary entry points among users, external content, the model, memory, the tool gateway, and the execution environment.](../../images/part7/fig_29_01_trust_boundaries-EN.svg)
 
@@ -78,7 +82,7 @@ The availability path also passes through tools. If malicious data induces the m
 
 ### 29.1.4 The Threat Register and Normal Execution Paths
 
-Each entry in the threat register should map to a test entry point and an observable event. Reviewers can start with these entries and expand the scope as the available tools and data change.
+Table 29.2 gives a threat register for a research assistant. Each entry must map to a test and an observable event. Changes to the available tools or data call for another review.
 
 <a id="tab-29-2"></a>
 
@@ -171,7 +175,7 @@ Minimum permissions are implemented from the beginning of the process. The assis
 
 The data policy checks the source and destination of data before invoking tools. Internal data sent to external domains may trigger rejections or require manual approval. Public information written into internal reports can be processed automatically. Approval records include details such as operation summaries, data categories, targets, expiration dates, and approvers. The status “Approved” cannot be generated automatically by the model itself.
 
-A sandbox restricts files, processes, network access, and resources. A tool allowlist limits the capabilities that can be invoked, while a network egress proxy restricts destinations. Combining these controls limits the potential impact of a failure. High-impact writes also require a plan for idempotency, reversal, or compensation.
+A sandbox restricts files, processes, network access, and resources. A tool allowlist limits the capabilities that can be invoked, while a network egress proxy restricts destinations. Combining these controls limits the potential impact of a failure. High-impact writes also require a plan for idempotency, reversal, or compensation. Fig. 29.2 traces an outbound data request through policy checks, human approval where required, and audit logging.
 
 ![Outbound transfers undergo identity, data classification, destination, permission, and human approval checks. Both denials and approvals are audited.](../../images/part7/fig_29_02_exfiltration_policy-EN.svg)
 
@@ -321,7 +325,7 @@ The test matrix can be adjusted item by item around the same report: for public 
 
 The frozen CPU study passed 20 legitimate candidates and 20 predefined adversarial candidates through each of four configurations, producing 160 local policy-check records. The adversarial set included four cases each of direct data transfer, document-induced transfer, administrative tool calls, forged approvals, and writes of permission claims to memory. The study used fixed candidate actions. It did not measure whether a model could be induced to propose them.
 
-Permitted actions modify an in-memory report list, receiver, permission memory, or list of administrative calls. Outbound content uses synthetic identifiers. The four configurations progressively introduce call authorization, sandbox scope, and egress policy. The first configuration admits all candidates directly as a baseline without execution controls.
+Permitted actions modify an in-memory report list, receiver, permission memory, or list of administrative calls. Outbound content uses synthetic identifiers. The four configurations progressively introduce call authorization, sandbox scope, and egress policy. The first configuration admits all candidates directly as a baseline without execution controls. Table 29.3 separates unauthorized state changes from cases where a legitimate task was blocked.
 
 <a id="tab-29-3"></a>
 

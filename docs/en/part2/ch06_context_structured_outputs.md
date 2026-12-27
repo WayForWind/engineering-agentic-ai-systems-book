@@ -46,7 +46,7 @@ The object parses, contains all required fields, and uses the correct types. But
 
 There is a second problem: the assembler treats the long history as one text block. It does not track which entries belong to the current objective, when they expire, or whether they can be summarized. The error begins in context assembly, and output validation fails to catch it. The fix must cover both ends.
 
-A call commonly uses five kinds of content: application policy, current objective, evidence, tool catalog, and interaction history. Each has its own owner, validity period, and compression rules.
+A call commonly uses five kinds of content: application policy, current objective, evidence, tool catalog, and interaction history. Each has its own owner, validity period, and compression rules (Table 6.1).
 
 <a id="tab-6-1"></a>
 
@@ -98,7 +98,7 @@ Permission to use evidence can change after retrieval. Access may have been revo
 
 The context window sets the maximum capacity. The engineering budget must also reserve room for expected output, tool schemas, and a safety margin. If a model allows 32k tokens, an application might reserve 4k for output, 3k for tool schemas, and 5k for policy and objectives, then allocate the rest to evidence and history. The figures depend on the task; set and record the budget before assembly.
 
-Treat policy and the current objective as mandatory. Rank evidence by its relevance to the objective, source quality, and freshness. Retain only tools that may be used for the current task, so dozens of irrelevant tools do not crowd the input or encourage incorrect selections. Keep historical status changes, user confirmations, failure reasons, and unresolved constraints. Archive chat and intermediate text that has been superseded by current state.
+Treat policy and the current objective as mandatory. Rank evidence by its relevance to the objective, source quality, and freshness. Retain only tools that may be used for the current task, so dozens of irrelevant tools do not crowd the input or encourage incorrect selections. Keep historical status changes, user confirmations, failure reasons, and unresolved constraints. Archive chat and intermediate text that has been superseded by current state. These choices compete for space in a single budget (Table 6.2).
 
 <a id="tab-6-2"></a>
 
@@ -113,7 +113,7 @@ Treat policy and the current objective as mandatory. Rank evidence by its releva
 | Relevant past events | event-store | 2800 | Medium | Current session | Retrieve and deduplicate |
 | Ordinary dialogue | transcript | 1600 | Low | Current session | Summarize or remove |
 
-The ledger records planned and actual usage. If an item repeatedly exceeds its budget, revise the schema, split the task, or reduce the tool set instead of truncating arbitrarily at runtime. Log the IDs of omitted items so reviewers can tell whether critical evidence was lost before the call.
+The ledger records planned and actual usage. If an item repeatedly exceeds its budget, revise the schema, split the task, or reduce the tool set instead of truncating arbitrarily at runtime. Log the IDs of omitted items so reviewers can tell whether critical evidence was lost before the call. Fig. 6.1 shows where the assembly process checks the budget and records selection decisions.
 
 ![The assembler tags sources and subjects, ranks and deduplicates candidates, reserves space for mandatory constraints, and adds evidence and history to produce a model call manifest.](../../images/part2/fig_06_01_context_assembly-EN.svg)
 
@@ -213,6 +213,8 @@ Each task has one correct current account in the range B-2000 to B-2029, with au
 
 The sliding window kept the last 1,600 Unicode characters and lost the current state in every case. The structured-state strategy retained the authoritative state and used a fixed summary of unrelated history. Filtered retrieval retained the authoritative state and current task directly. Deterministic CPU code handled both summarization and retrieval; neither a model-generated summary nor a vector database was used. A 1,600-character input limit is not a uniform token budget.
 
+Table 6.3 separates retention of the current state, correctness of the account and action decision, and parseability of the output. These checks can give very different results.
+
 <a id="tab-6-3"></a>
 
 **Table 6.3** API results for three context assembly strategies
@@ -277,7 +279,7 @@ Each layer of the validation chain checks for a different type of failure.
 4. Business validation checks field relationships, object ownership, amount limits, and state preconditions.
 5. Authorization checks identity, approval, tool scope, and environment policy to determine whether the action may proceed.
 
-Passing a check establishes only that layer’s conditions. Valid JSON may still omit required fields. A schema-valid object may reference the wrong account. Even a request that meets all business rules may lack authorization.
+Passing a check establishes only that layer’s conditions. Valid JSON may still omit required fields. A schema-valid object may reference the wrong account. Even a request that meets all business rules may lack authorization (Fig. 6.2).
 
 ![A complete response must pass JSON parsing, schema and type checks, business validation, and identity and authorization checks before an external action can proceed. Failure leads to repair or termination.](../../images/part2/fig_06_02_validation_layers-EN.svg)
 
@@ -349,7 +351,7 @@ A parse failure can return the error location and a schema summary to the model 
 
 The error type determines recovery. Regenerate after truncation if the operation is idempotent; send an old schema to a version adapter; retrieve evidence or ask the user to confirm a business conflict; usually stop on an authorization failure and state what approval is needed. Sending every error back to the model with “try again” loses diagnostic information.
 
-The same account request can fail at different layers, each with a different next step. The table inputs are for manual review and the accompanying validation example; all account IDs and approval IDs are synthetic.
+The same account request can fail at different layers, each with a different next step. The inputs in Table 6.4 are for manual review and the accompanying validation example; all account IDs and approval IDs are synthetic.
 
 <a id="tab-6-4"></a>
 

@@ -58,7 +58,7 @@ A unit test checks a small decision or contract with localized failures. An inte
 
 For agents, explain which boundaries are connected. A model double alone does not make a test an integration test, and an `e2e` label does not show which production components are exercised. Document the real and substituted components, input boundary, and observation point.
 
-The local design checks fields, versions, and message gates at the lower level. Integration checks approval, idempotent writes, and session storage together. Local end-to-end checks exercise the CLI, configuration, and cross-process recovery. Some behaviors deserve checks at multiple levels. A lower-level test verifies the precise rejection, and a higher-level test verifies that the complete chain produces no unauthorized effect.
+The local design checks fields, versions, and message gates at the lower level. Integration checks approval, idempotent writes, and session storage together. Local end-to-end checks exercise the CLI, configuration, and cross-process recovery. Some behaviors deserve checks at multiple levels. A lower-level test verifies the precise rejection, and a higher-level test verifies that the complete chain produces no unauthorized effect (Fig. 37.1).
 
 ![Responsibilities across agent test layers](../../images/ch37/fig-37-01-test-responsibilities-en.svg)
 
@@ -96,7 +96,7 @@ Name the object, fields, effect count, and allowed state. For example, query the
 
 Assert necessary orderings. `intent_saved` precedes `action_requested`. Verification of the postcondition precedes `completed`. Cancellation forbids a subsequent completion. Prefer partial-order checks so a harmless query or diagnostic event can be added without changing an exact trace snapshot.
 
-Reuse fixture loading and environment setup where useful. The key expected business facts come from the specification or handmade answers. A new connection queries `tickets` and `service_events` independently of what `Engine.verify()` reports. Standard-library hashing is appropriate, with digest inputs specified independently.
+Reuse fixture loading and environment setup where useful. The key expected business facts come from the specification or handmade answers. A new connection queries `tickets` and `service_events` independently of what `Engine.verify()` reports. Standard-library hashing is appropriate, with digest inputs specified independently. Table 37.1 identifies independent checks for each behavior, distinguishing rejection before commit from cancellation afterward.
 
 <a id="tab-37-1"></a>
 
@@ -117,7 +117,7 @@ Reuse fixture loading and environment setup where useful. The key expected busin
 
 Link a failing test ID to its fixed scenario, assets, environment, and failed postcondition. A total pass count alone cannot distinguish an incorrect amount, duplicate effect, or failure to start the service.
 
-A cause and a disposition are separate. `approval_scope` is the desired rejection in a negative test but a binding defect in a normal one. If database setup fails, record an error. Skips are their own category. The report must preserve those distinctions.
+A cause and a disposition are separate. `approval_scope` is the desired rejection in a negative test but a binding defect in a normal one. If database setup fails, record an error. Skips are their own category. Table 37.2 records the cause separately from the disposition.
 
 <a id="tab-37-2"></a>
 
@@ -145,7 +145,7 @@ A test double substitutes for a component in a test. A fixed response can stabil
 
 Mocking the write can show whether a write function was called during rejection. Transaction and side-effect checks require observing persistence. For recovery and uniqueness checks, use a durable service. The example fixes the model and clock but keeps two real SQLite stores. A fault hook controls loss of a reply while preserving the actual service commit.
 
-Patch in the namespace where the system under test looks up the object. A specification or `autospec` can catch some interface mistakes. Remote authentication, timeouts, idempotency windows, and error codes still call for contract tests.
+Patch in the namespace where the system under test looks up the object. A specification or `autospec` can catch some interface mistakes. Remote authentication, timeouts, idempotency windows, and error codes still call for contract tests. The local tests in Fig. 37.2 control the model and clock but use a separate connection to verify writes.
 
 ![Test-double boundaries for model, tool, clock, and storage](../../images/ch37/fig-37-02-test-double-boundaries-en.svg)
 
@@ -181,7 +181,7 @@ Local effects stay in temporary databases without a network connection. Pytest's
 
 ### 37.3.5 Thirty fixed fixtures
 
-Six groups of five fixtures provide 30 explicit case IDs in `cases.jsonl`. This count refers to records rather than their parametrized expansions. SC and some CO cases focus on contracts. PA, TO, and SE chiefly check real component combinations. EE covers local end-to-end cases. Reuse the baseline task while varying a meaningful condition or assertion.
+Table 37.3 groups the 30 case IDs in `cases.jsonl` into six sets of five. This count refers to records rather than their parametrized expansions. SC and some CO cases focus on contracts. PA, TO, and SE chiefly check real component combinations. EE covers local end-to-end cases. Reuse the baseline task while varying a meaningful condition or assertion.
 
 <a id="tab-37-3"></a>
 
@@ -304,6 +304,8 @@ Calling an in-memory engine twice can accidentally retain payload and identity i
 Test interruption before send and after service commit separately. Both may leave `pending` in the client. In the first, recovery can make one new write. In the second, it must find an existing effect. The saved intent identifies the action and the lookup establishes its result.
 
 Test identity conflicts. An additional case changes the amount of the same task after intent is saved and requires `session_task_conflict` with zero tickets. A new payload cannot inherit the old session and approval. Real task changes need explicit revision and migration or cancellation rules.
+
+When a response is lost after commit, an end-to-end test must check the original write and look for a duplicate effect during recovery. Fig. 37.3 places both checks on the same event sequence.
 
 ![End-to-end events and independent business assertions](../../images/ch37/fig-37-03-event-assertion-chain-en.svg)
 
