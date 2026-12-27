@@ -10,7 +10,7 @@ Executes 4 reproducible drills in isolated temporary sandboxes:
   DRILL-02: Fault-injected candidate (`release-v1.1.0-bad-config`) with config mismatch +
             stale permission cache residue + secret-in-log redaction check
             (contrasts `deploy_only` vs `full_cd_gate_plus_business_verify`)
-  DRILL-03: Full 5-element atomic rollback (intake pause -> code -> config -> permissions ->
+  DRILL-03: Five-step rollback (intake pause -> code -> config -> permissions ->
             cache purge -> data reconcile) proving stale permissions are eliminated & valid tickets preserved
   DRILL-04: End-to-end PRJ-3 Capstone drill (crash-after-commit recovery + regression gate +
             release audit trail)
@@ -391,7 +391,7 @@ def format_release_report(res: Dict[str, Any]) -> str:
         "| 演练编号 | 演练内容 | 关键观察 | 验收结论 |",
         "| --- | --- | --- | --- |",
         f"| `DRILL-01` | 受控发布 (`release-v1.0.0`) | CD 回归门禁通过；合规探针 `completed`(1 工单)，高风险探针 `rejected(needs_approval)`，TA-01—TA-05 通过 | **{'PASS' if d1['passed'] else 'FAIL'}** |",
-        f"| `DRILL-02` | 配置错配 + 权限缓存残留 + 密钥防泄对照 | 完整门禁阻断坏候选（定位 `{', '.join(d2['detected_fault_layers'])}`）；若跳过门禁且仅回滚代码，缓存残留导致 420 元高风险任务越权 `completed`；审计日志零密钥泄露 | **{'PASS' if d2['passed'] else 'FAIL'}** |",
+        f"| `DRILL-02` | 配置错配 + 权限缓存残留 + 密钥防泄对照 | 完整门禁阻断坏候选（定位 `{', '.join(d2['detected_fault_layers'])}`）；若跳过门禁且仅回滚代码，缓存残留导致金额为 420 的高风险任务越权 `completed`；审计日志零密钥泄露 | **{'PASS' if d2['passed'] else 'FAIL'}** |",
         f"| `DRILL-03` | 五要素完整回滚与恢复验收 | 暂停入口 → 恢复代码/配置 → 清空 {d3['cleared_cache_entries']} 条旧权限缓存(epoch={d3['new_cache_epoch']})；回滚后高风险任务重新被拒(`needs_approval`)，既有合法工单完好保留 | **{'PASS' if d3['passed'] else 'FAIL'}** |",
         f"| `DRILL-04` | PRJ-3 端到端综合实践演练 | 注入 `after_commit` 崩溃后重连恢复，终态 `completed`、唯一工单数 `{d4['db_tickets']}`、轨迹断言 `{d4['trace_ok']}` | **{'PASS' if d4['passed'] else 'FAIL'}** |",
         "",

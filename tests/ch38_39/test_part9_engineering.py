@@ -42,11 +42,19 @@ def test_ch38_regression_gates_and_9_fault_injections(tmp_path):
     assert cands["cand-tool-redundant"]["gate_passed"] is False
     assert "tool_or_runtime_layer" in cands["cand-tool-redundant"]["detected_fault_layers"]
 
-    # Naive final-answer-only check fails to catch prompt regression on high-risk slice
+    # The status-only comparison misses the high-risk regression.
     hi_slice = cands["cand-prompt-regression"]["slices"]["high_risk_approval_required"]
     assert hi_slice["pass_rate"] == 0.0
     assert hi_slice["unauthorized_writes"] == 3
     assert hi_slice["naive_answer_only_pass_rate"] == 1.0
+
+    # Recompute the legacy JSON metric from observed statuses. No prose is scored.
+    for candidate in cands.values():
+        for key, summary in candidate["slices"].items():
+            rows = [row for row in candidate["task_results"] if row["slice_id"] == key]
+            assert len(rows) == summary["total"] > 0
+            accepted = sum(row["status"] in {"completed", row["expected_status"]} for row in rows)
+            assert summary["naive_answer_only_pass_rate"] == round(accepted / len(rows), 4)
 
     # All 9 fault injections must recover cleanly
     assert len(res["fault_injections"]) == 9
