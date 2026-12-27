@@ -240,7 +240,7 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 [[2](part3/ch12_action_execution.md#ref-12-2)] Featonby M. *Making retries safe with idempotent APIs*. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 
-[[3](part3/ch12_action_execution.md#ref-12-3)] Brooker M. *Timeouts, retries, and backoff with jitter*. AWS. The official redirect page gives 2019-12-05. See multilayer retries, local budgets, and jitter in the official documentation. [Article](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+[[3](part3/ch12_action_execution.md#ref-12-3)] Brooker M. *Timeouts, retries, and backoff with jitter*. AWS Builders’ Library, 5 December 2019. See the discussion of retries across layers, local budgets, and jitter. [Article](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 
 [[4](part3/ch12_action_execution.md#ref-12-4)] Stripe. *Idempotent requests*. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins. [API reference](https://docs.stripe.com/api/idempotent_requests)
 

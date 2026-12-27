@@ -1,6 +1,7 @@
 """Check in-book evidence links offline in both editions."""
 
 import re
+from collections import Counter
 from pathlib import Path
 
 from markdown import markdown
@@ -11,6 +12,8 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 
 
 def test_bibliographies_have_matching_in_text_citations():
+    usage = {"zh": {}, "en": {}}
+    sources = {"zh": set(), "en": set()}
     for lang, heading in (("zh", "参考文献"), ("en", "References")):
         for path in (DOCS / lang).glob("part*/ch*.md"):
             number = int(path.name[2:4])
@@ -26,12 +29,21 @@ def test_bibliographies_have_matching_in_text_citations():
             citations = re.findall(r"\[(\d+)\]\(#(ref-\d+-\d+)\)", prose)
             assert all(key == f"ref-{number}-{label}" for label, key in citations), path
             assert {key for _, key in citations} == set(expected), path
+            # Translation can reorder sentences, but dropping one of multiple
+            # mentions of the same source must not go unnoticed.
+            usage[lang][number] = Counter(key for _, key in citations)
             assert not re.search(r"(?<![\[\\])\[\d+\](?![\](])", prose), path
 
             # A URL printed as prose might look like a link but have no href.
             for label, entry in re.findall(r"^\[(\d+)\] (.+)", entries, re.M):
                 if "https://" in entry or "http://" in entry:
                     assert re.search(r'href="https?://', markdown(entry)), (path, label)
+                    sources[lang].add((number, label))
+
+    assert usage["zh"].keys() == usage["en"].keys()
+    for number, zh_counts in usage["zh"].items():
+        assert zh_counts == usage["en"][number], f"citation counts differ in chapter {number}"
+    assert sources["zh"] == sources["en"], "source links missing in one edition"
 
 
 def test_numbered_tables_start_in_a_separate_markdown_block():

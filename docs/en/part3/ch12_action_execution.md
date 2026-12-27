@@ -540,7 +540,7 @@ Within one database, a unique constraint can limit concurrent inserts for a busi
 
 <a id="ref-12-3"></a>
 
-[3] Brooker M. *Timeouts, retries, and backoff with jitter*. AWS. The official redirect page gives 2019-12-05. See multilayer retries, local budgets, and jitter in the official documentation. [Article](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+[3] Brooker M. *Timeouts, retries, and backoff with jitter*. AWS Builders’ Library, 5 December 2019. See the discussion of retries across layers, local budgets, and jitter. [Article](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 
 <a id="ref-12-4"></a>
 
