@@ -442,7 +442,7 @@ An unresolved task can advance when new evidence changes the decision. A committ
 
 <a id="ref-13-1"></a>
 
-[1] Fielding, R. T., Nottingham, M., Reschke, J. (eds.). 2022. HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3.
+[1] Fielding, R. T., Nottingham, M., Reschke, J. (eds.). 2022. HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
 
 <a id="ref-13-2"></a>
 
@@ -462,16 +462,16 @@ An unresolved task can advance when new evidence changes the decision. A committ
 
 <a id="ref-13-6"></a>
 
-[6] Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, arXiv:2307.13854v4 (first version 2023). See §3.2.
+[6] Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, [arXiv:2307.13854v4](https://arxiv.org/abs/2307.13854v4) (first version 2023). See §3.2.
 
 <a id="ref-13-7"></a>
 
-[7] Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv:2406.12045v1. See §§3, 4.2.
+[7] Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. [arXiv:2406.12045v1](https://arxiv.org/abs/2406.12045v1). See §§3, 4.2.
 
 <a id="ref-13-8"></a>
 
-[8] Saltzer, J. H., Reed, D. P., Clark, D. D. 1984. End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4.
+[8] Saltzer, J. H., Reed, D. P., Clark, D. D. 1984. End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4. [Authors’ reprint](https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)
 
 <a id="ref-13-9"></a>
 
-[9] Garcia-Molina, H., Salem, K. 1987. Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper.
+[9] Garcia-Molina, H., Salem, K. 1987. Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper. [Paper](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf)

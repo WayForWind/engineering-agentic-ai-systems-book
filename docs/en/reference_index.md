@@ -174,23 +174,23 @@ An entry records the source cited. It does not establish independent replication
 
 ## [Chapter 9: Task Decomposition and Planning](part3/ch09_task_decomposition_planning.md)
 
-[[1](part3/ch09_task_decomposition_planning.md#ref-9-1)] Fikes RE, Nilsson NJ (1971) STRIPS: A new approach to the application of theorem proving to problem solving. In: *Proceedings of IJCAI*, pp 608–619.
+[[1](part3/ch09_task_decomposition_planning.md#ref-9-1)] Fikes RE, Nilsson NJ (1971) STRIPS: A new approach to the application of theorem proving to problem solving. In: *Proceedings of IJCAI*, pp 608–619. [Proceedings paper](https://ijcai.org/proceedings/1971/0063.pdf)
 
-[[2](part3/ch09_task_decomposition_planning.md#ref-9-2)] Penberthy JS, Weld DS (1992) UCPOP: A sound, complete, partial order planner for ADL. In: *Proceedings of KR*, pp 103–114.
+[[2](part3/ch09_task_decomposition_planning.md#ref-9-2)] Penberthy JS, Weld DS (1992) UCPOP: A sound, complete, partial order planner for ADL. In: *Proceedings of KR*, pp 103–114. [Paper](https://www.cs.uky.edu/~sgware/reading/papers/penberthy1992ucpop.pdf)
 
-[[3](part3/ch09_task_decomposition_planning.md#ref-9-3)] Erol K, Hendler J, Nau DS (1994) HTN planning: Complexity and expressivity. In: *Proceedings of AAAI*, pp 1123–1128.
+[[3](part3/ch09_task_decomposition_planning.md#ref-9-3)] Erol K, Hendler J, Nau DS (1994) HTN planning: Complexity and expressivity. In: *Proceedings of AAAI*, pp 1123–1128. [Proceedings paper](https://cdn.aaai.org/AAAI/1994/AAAI94-173.pdf)
 
-[[4](part3/ch09_task_decomposition_planning.md#ref-9-4)] Howey R, Long D, Fox M (2004) VAL: Automatic plan validation, continuous effects and mixed initiative planning using PDDL. In: *Proceedings of ICTAI*, pp 294–301. <https://doi.org/10.1109/ICTAI.2004.120>
+[[4](part3/ch09_task_decomposition_planning.md#ref-9-4)] Howey R, Long D, Fox M (2004) VAL: Automatic plan validation, continuous effects and mixed initiative planning using PDDL. In: *Proceedings of ICTAI*, pp 294–301. <https://doi.org/10.1109/ICTAI.2004.120>. [VAL project](https://github.com/KCL-Planning/VAL)
 
 [[5](part3/ch09_task_decomposition_planning.md#ref-9-5)] Valmeekam K, Marquez M, Sreedharan S, Kambhampati S (2023) On the planning abilities of large language models: A critical investigation. *Advances in Neural Information Processing Systems (NeurIPS)* 36. <https://doi.org/10.52202/075280-3320>
 
-[[6](part3/ch09_task_decomposition_planning.md#ref-9-6)] Kambhampati S et al (2024) Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. arXiv:2402.01817v3, 2024-06-12.
+[[6](part3/ch09_task_decomposition_planning.md#ref-9-6)] Kambhampati S et al (2024) Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. [arXiv:2402.01817v3](https://arxiv.org/abs/2402.01817v3), 2024-06-12.
 
-[[7](part3/ch09_task_decomposition_planning.md#ref-9-7)] Ahn M et al (2022) Do as I can, not as I say: Grounding language in robotic affordances. arXiv:2204.01691v2, 2022-08-16.
+[[7](part3/ch09_task_decomposition_planning.md#ref-9-7)] Ahn M et al (2022) Do as I can, not as I say: Grounding language in robotic affordances. [arXiv:2204.01691v2](https://arxiv.org/abs/2204.01691v2), 2022-08-16.
 
-[[8](part3/ch09_task_decomposition_planning.md#ref-9-8)] Yao S et al (2023) ReAct: Synergizing reasoning and acting in language models. *ICLR 2023*. arXiv:2210.03629v3, 2023-03-10.
+[[8](part3/ch09_task_decomposition_planning.md#ref-9-8)] Yao S et al (2023) ReAct: Synergizing reasoning and acting in language models. *ICLR 2023*. [arXiv:2210.03629v3](https://arxiv.org/abs/2210.03629v3), 2023-03-10.
 
-[[9](part3/ch09_task_decomposition_planning.md#ref-9-9)] Wright A, Andrews H, Hutton B (2022) JSON Schema Validation: A vocabulary for structural validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16 (work in progress, not an RFC).
+[[9](part3/ch09_task_decomposition_planning.md#ref-9-9)] Wright A, Andrews H, Hutton B (2022) JSON Schema Validation: A vocabulary for structural validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16 (work in progress, not an RFC). [Specification](https://json-schema.org/draft/2020-12/json-schema-validation)
 
 ## [Chapter 10: Iterative Reasoning and Plan Revision](part3/ch10_iterative_reasoning_revision.md)
 
@@ -198,19 +198,19 @@ An entry records the source cited. It does not establish independent replication
 
 [[2](part3/ch10_iterative_reasoning_revision.md#ref-10-2)] Rawlings J B, Mayne D Q, Diehl M M (2017) Model Predictive Control: Theory, Computation, and Design, 2nd edn, first printing (electronic download 2018). Nob Hill Publishing. ISBN 978-0-9759377-3-0. <https://sites.chemengr.ucsb.edu/~jbraw/mpc/MPC-book-2nd-edition-1st-printing.pdf>.
 
-[[3](part3/ch10_iterative_reasoning_revision.md#ref-10-3)] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations (ICLR 2023). arXiv:2210.03629v3 (first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>.
+[[3](part3/ch10_iterative_reasoning_revision.md#ref-10-3)] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations (ICLR 2023). [arXiv:2210.03629v3](https://arxiv.org/abs/2210.03629v3) (first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>.
 
-[[4](part3/ch10_iterative_reasoning_revision.md#ref-10-4)] Shinn N, Cassano F, Berman E, Gopinath A, Narasimhan K, Yao S (2023) Reflexion: Language Agents with Verbal Reinforcement Learning. arXiv:2303.11366v4. <https://doi.org/10.48550/arXiv.2303.11366>.
+[[4](part3/ch10_iterative_reasoning_revision.md#ref-10-4)] Shinn N, Cassano F, Berman E, Gopinath A, Narasimhan K, Yao S (2023) Reflexion: Language Agents with Verbal Reinforcement Learning. [arXiv:2303.11366v4](https://arxiv.org/abs/2303.11366v4). <https://doi.org/10.48550/arXiv.2303.11366>.
 
-[[5](part3/ch10_iterative_reasoning_revision.md#ref-10-5)] Huang W, Xia F, Xiao T, et al. (2022) Inner Monologue: Embodied Reasoning through Planning with Language Models. arXiv:2207.05608v1. <https://doi.org/10.48550/arXiv.2207.05608>.
+[[5](part3/ch10_iterative_reasoning_revision.md#ref-10-5)] Huang W, Xia F, Xiao T, et al. (2022) Inner Monologue: Embodied Reasoning through Planning with Language Models. [arXiv:2207.05608v1](https://arxiv.org/abs/2207.05608v1). <https://doi.org/10.48550/arXiv.2207.05608>.
 
-[[6](part3/ch10_iterative_reasoning_revision.md#ref-10-6)] Ahn M, Brohan A, Brown N, et al. (2022) Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691v2. <https://doi.org/10.48550/arXiv.2204.01691>.
+[[6](part3/ch10_iterative_reasoning_revision.md#ref-10-6)] Ahn M, Brohan A, Brown N, et al. (2022) Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. [arXiv:2204.01691v2](https://arxiv.org/abs/2204.01691v2). <https://doi.org/10.48550/arXiv.2204.01691>.
 
-[[7](part3/ch10_iterative_reasoning_revision.md#ref-10-7)] Liu B, Jiang Y, Zhang X, Liu Q, Zhang S, Biswas J, Stone P (2023) LLM+P: Empowering Large Language Models with Optimal Planning Proficiency. arXiv:2304.11477v3. <https://doi.org/10.48550/arXiv.2304.11477>.
+[[7](part3/ch10_iterative_reasoning_revision.md#ref-10-7)] Liu B, Jiang Y, Zhang X, Liu Q, Zhang S, Biswas J, Stone P (2023) LLM+P: Empowering Large Language Models with Optimal Planning Proficiency. [arXiv:2304.11477v3](https://arxiv.org/abs/2304.11477v3). <https://doi.org/10.48550/arXiv.2304.11477>.
 
-[[8](part3/ch10_iterative_reasoning_revision.md#ref-10-8)] Singh I, Blukis V, Mousavian A, Goyal A, Xu D, Tremblay J, Fox D, Thomason J, Garg A (2022) ProgPrompt: Generating Situated Robot Task Plans using Large Language Models. arXiv:2209.11302v1. <https://doi.org/10.48550/arXiv.2209.11302>.
+[[8](part3/ch10_iterative_reasoning_revision.md#ref-10-8)] Singh I, Blukis V, Mousavian A, Goyal A, Xu D, Tremblay J, Fox D, Thomason J, Garg A (2022) ProgPrompt: Generating Situated Robot Task Plans using Large Language Models. [arXiv:2209.11302v1](https://arxiv.org/abs/2209.11302v1). <https://doi.org/10.48550/arXiv.2209.11302>.
 
-[[9](part3/ch10_iterative_reasoning_revision.md#ref-10-9)] Wang L, Xu W, Lan Y, Hu Z, Lan Y, Lee R K-W, Lim E-P (2023) Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models. arXiv:2305.04091v3. <https://doi.org/10.48550/arXiv.2305.04091>.
+[[9](part3/ch10_iterative_reasoning_revision.md#ref-10-9)] Wang L, Xu W, Lan Y, Hu Z, Lan Y, Lee R K-W, Lim E-P (2023) Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models. [arXiv:2305.04091v3](https://arxiv.org/abs/2305.04091v3). <https://doi.org/10.48550/arXiv.2305.04091>.
 
 ## [Chapter 11: Tool Discovery, Selection, and Calling](part3/ch11_tool_discovery_calling.md)
 
@@ -236,31 +236,31 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 ## [Chapter 12: Action Execution and External Operations](part3/ch12_action_execution.md)
 
-[[1](part3/ch12_action_execution.md#ref-12-1)] Fielding R T, Nottingham M, Reschke J. *HTTP Semantics*. RFC 9110, 2022. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, §13.1.1, and §15.3.2–3.
+[[1](part3/ch12_action_execution.md#ref-12-1)] Fielding R T, Nottingham M, Reschke J. *HTTP Semantics*. RFC 9110, 2022. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, §13.1.1, and §15.3.2–3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
 
-[[2](part3/ch12_action_execution.md#ref-12-2)] Featonby M. *Making retries safe with idempotent APIs*. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents.
+[[2](part3/ch12_action_execution.md#ref-12-2)] Featonby M. *Making retries safe with idempotent APIs*. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 
-[[3](part3/ch12_action_execution.md#ref-12-3)] Brooker M. *Timeouts, retries, and backoff with jitter*. AWS. The official redirect page gives 2019-12-05. See multilayer retries, local budgets, and jitter in the official documentation.
+[[3](part3/ch12_action_execution.md#ref-12-3)] Brooker M. *Timeouts, retries, and backoff with jitter*. AWS. The official redirect page gives 2019-12-05. See multilayer retries, local budgets, and jitter in the official documentation. [Article](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 
-[[4](part3/ch12_action_execution.md#ref-12-4)] Stripe. *Idempotent requests*. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins.
+[[4](part3/ch12_action_execution.md#ref-12-4)] Stripe. *Idempotent requests*. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins. [API reference](https://docs.stripe.com/api/idempotent_requests)
 
-[[5](part3/ch12_action_execution.md#ref-12-5)] Stripe. *Advanced error handling*. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry.
+[[5](part3/ch12_action_execution.md#ref-12-5)] Stripe. *Advanced error handling*. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry. [Documentation](https://docs.stripe.com/error-low-level?locale=en-US)
 
-[[6](part3/ch12_action_execution.md#ref-12-6)] Garcia-Molina H, Salem K. *Sagas*. Proceedings of ACM SIGMOD, 1987:249–259. DOI: 10.1145/38713.38742. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.
+[[6](part3/ch12_action_execution.md#ref-12-6)] Garcia-Molina H, Salem K. *Sagas*. Proceedings of ACM SIGMOD, 1987:249–259. <https://doi.org/10.1145/38713.38742>. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.
 
-[[7](part3/ch12_action_execution.md#ref-12-7)] PostgreSQL Global Development Group. *PostgreSQL 18 Documentation: 13.2. Transaction Isolation*. See isolation levels and transaction retries after serialization failures in the official documentation.
+[[7](part3/ch12_action_execution.md#ref-12-7)] PostgreSQL Global Development Group. *PostgreSQL 18 Documentation: 13.2. Transaction Isolation*. See isolation levels and transaction retries after serialization failures in the official documentation. [PostgreSQL 18](https://www.postgresql.org/docs/18/transaction-iso.html)
 
-[[8](part3/ch12_action_execution.md#ref-12-8)] SQLite. *Atomic Commit In SQLite*. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details.
+[[8](part3/ch12_action_execution.md#ref-12-8)] SQLite. *Atomic Commit In SQLite*. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details. [SQLite documentation](https://www.sqlite.org/atomiccommit.html)
 
-[[9](part3/ch12_action_execution.md#ref-12-9)] Python Software Foundation. *subprocess — Subprocess management*. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations.
+[[9](part3/ch12_action_execution.md#ref-12-9)] Python Software Foundation. *subprocess — Subprocess management*. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations. [Python 3.11](https://docs.python.org/3.11/library/subprocess.html)
 
-[[10](part3/ch12_action_execution.md#ref-12-10)] SQLite. *Transaction*. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation.
+[[10](part3/ch12_action_execution.md#ref-12-10)] SQLite. *Transaction*. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation. [SQLite documentation](https://www.sqlite.org/lang_transaction.html)
 
-[[11](part3/ch12_action_execution.md#ref-12-11)] Python Software Foundation. *sqlite3 — DB-API 2.0 interface for SQLite databases*. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control.
+[[11](part3/ch12_action_execution.md#ref-12-11)] Python Software Foundation. *sqlite3 — DB-API 2.0 interface for SQLite databases*. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control. [Python 3.11](https://docs.python.org/3.11/library/sqlite3.html)
 
 ## [Chapter 13: Action Traces, Verification, and Recovery](part3/ch13_action_traces_recovery.md)
 
-[[1](part3/ch13_action_traces_recovery.md#ref-13-1)] Fielding, R. T., Nottingham, M., Reschke, J. (eds.). 2022. HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3.
+[[1](part3/ch13_action_traces_recovery.md#ref-13-1)] Fielding, R. T., Nottingham, M., Reschke, J. (eds.). 2022. HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
 
 [[2](part3/ch13_action_traces_recovery.md#ref-13-2)] Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-dm-20130430/>. See §§5.1–5.3.
 
@@ -270,13 +270,13 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 [[5](part3/ch13_action_traces_recovery.md#ref-13-5)] Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. <https://martinfowler.com/eaaDev/EventSourcing.html>. See External Updates and External Queries.
 
-[[6](part3/ch13_action_traces_recovery.md#ref-13-6)] Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, arXiv:2307.13854v4 (first version 2023). See §3.2.
+[[6](part3/ch13_action_traces_recovery.md#ref-13-6)] Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, [arXiv:2307.13854v4](https://arxiv.org/abs/2307.13854v4) (first version 2023). See §3.2.
 
-[[7](part3/ch13_action_traces_recovery.md#ref-13-7)] Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv:2406.12045v1. See §§3, 4.2.
+[[7](part3/ch13_action_traces_recovery.md#ref-13-7)] Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. [arXiv:2406.12045v1](https://arxiv.org/abs/2406.12045v1). See §§3, 4.2.
 
-[[8](part3/ch13_action_traces_recovery.md#ref-13-8)] Saltzer, J. H., Reed, D. P., Clark, D. D. 1984. End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4.
+[[8](part3/ch13_action_traces_recovery.md#ref-13-8)] Saltzer, J. H., Reed, D. P., Clark, D. D. 1984. End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4. [Authors’ reprint](https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)
 
-[[9](part3/ch13_action_traces_recovery.md#ref-13-9)] Garcia-Molina, H., Salem, K. 1987. Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper.
+[[9](part3/ch13_action_traces_recovery.md#ref-13-9)] Garcia-Molina, H., Salem, K. 1987. Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper. [Paper](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf)
 
 ## [Chapter 14: Agent State, Working Memory, and Context Management](part4/ch14_state_working_memory_context.md)
 
@@ -508,33 +508,33 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 
 [[2](part7/ch26_evaluation_methods.md#ref-26-2)] National Institute of Standards and Technology (2024) Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile. NIST AI 600-1. <https://doi.org/10.6028/NIST.AI.600-1>.
 
-[[3](part7/ch26_evaluation_methods.md#ref-26-3)] Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=VTF8yNQM66.
+[[3](part7/ch26_evaluation_methods.md#ref-26-3)] Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In: The Twelfth International Conference on Learning Representations. <https://openreview.net/forum?id=VTF8yNQM66>.
 
 [[4](part7/ch26_evaluation_methods.md#ref-26-4)] Krippendorff K (2013) [Computing Krippendorff’s Alpha-Reliability](https://www.asc.upenn.edu/sites/default/files/2021-03/Computing%20Krippendorff%27s%20Alpha-Reliability.pdf). University of Pennsylvania.
 
-[[5](part7/ch26_evaluation_methods.md#ref-26-5)] Liang P, Bommasani R, Lee T, et al. (2023) Holistic Evaluation of Language Models. Transactions on Machine Learning Research. https://openreview.net/forum?id=iO4LZibEqW.
+[[5](part7/ch26_evaluation_methods.md#ref-26-5)] Liang P, Bommasani R, Lee T, et al. (2023) Holistic Evaluation of Language Models. Transactions on Machine Learning Research. <https://openreview.net/forum?id=iO4LZibEqW>.
 
-[[6](part7/ch26_evaluation_methods.md#ref-26-6)] Liu X, Yu H, Zhang H, et al. (2024) AgentBench: Evaluating LLMs as Agents. In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=zAdUB0aCTQ.
+[[6](part7/ch26_evaluation_methods.md#ref-26-6)] Liu X, Yu H, Zhang H, et al. (2024) AgentBench: Evaluating LLMs as Agents. In: The Twelfth International Conference on Learning Representations. <https://openreview.net/forum?id=zAdUB0aCTQ>.
 
-[[7](part7/ch26_evaluation_methods.md#ref-26-7)] National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework 1.0. https://doi.org/10.6028/NIST.AI.100-1.
+[[7](part7/ch26_evaluation_methods.md#ref-26-7)] National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework 1.0. <https://doi.org/10.6028/NIST.AI.100-1>.
 
-[[8](part7/ch26_evaluation_methods.md#ref-26-8)] Northcutt C G, Athalye A, Mueller J (2021) Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks. Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks 1. https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/f2217062e9a397a1dca429e7d70bc6ca-Abstract-round1.html.
+[[8](part7/ch26_evaluation_methods.md#ref-26-8)] Northcutt C G, Athalye A, Mueller J (2021) Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks. Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks 1. <https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/f2217062e9a397a1dca429e7d70bc6ca-Abstract-round1.html>.
 
-[[9](part7/ch26_evaluation_methods.md#ref-26-9)] Raji I D, Smart A, White R N, et al. (2020) Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing. In: Proceedings of FAT* 2020, pp 33–44. https://doi.org/10.1145/3351095.3372873.
+[[9](part7/ch26_evaluation_methods.md#ref-26-9)] Raji I D, Smart A, White R N, et al. (2020) Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing. In: Proceedings of FAT* 2020, pp 33–44. <https://doi.org/10.1145/3351095.3372873>.
 
 [[10](part7/ch26_evaluation_methods.md#ref-26-10)] Zheng L, Chiang W L, Sheng Y, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. Advances in Neural Information Processing Systems 36. [Public version](https://arxiv.org/abs/2306.05685v4).
 
-[[11](part7/ch26_evaluation_methods.md#ref-26-11)] Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=oKn9c6ytLx.
+[[11](part7/ch26_evaluation_methods.md#ref-26-11)] Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. <https://openreview.net/forum?id=oKn9c6ytLx>.
 
 ## [Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning](part7/ch27_benchmarking_capacity.md)
 
-[[1](part7/ch27_benchmarking_capacity.md#ref-27-1)] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. https://doi.org/10.1007/978-3-031-01741-4.
+[[1](part7/ch27_benchmarking_capacity.md#ref-27-1)] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. <https://doi.org/10.1007/978-3-031-01741-4>.
 
-[[2](part7/ch27_benchmarking_capacity.md#ref-27-2)] Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. https://doi.org/10.1145/2408776.2408794.
+[[2](part7/ch27_benchmarking_capacity.md#ref-27-2)] Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. <https://doi.org/10.1145/2408776.2408794>.
 
 [[3](part7/ch27_benchmarking_capacity.md#ref-27-3)] Gregg B (n.d.) [Performance Analysis Methodology](https://www.brendangregg.com/methodology.html). Scientific Method.
 
-[[4](part7/ch27_benchmarking_capacity.md#ref-27-4)] Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. https://doi.org/10.1007/978-3-540-31010-5.
+[[4](part7/ch27_benchmarking_capacity.md#ref-27-4)] Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. <https://doi.org/10.1007/978-3-540-31010-5>.
 
 [[5](part7/ch27_benchmarking_capacity.md#ref-27-5)] Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley. [Publisher description and table of contents](https://www.wiley.com/en-us/The+Art+of+Computer+Systems+Performance+Analysis%3A+Techniques+for+Experimental+Design%2C+Measurement%2C+Simulation%2C+and+Modeling-p-9780471503361).
 
@@ -542,15 +542,15 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 
 [[7](part7/ch27_benchmarking_capacity.md#ref-27-7)] OpenTelemetry (n.d.) [Metrics Data Model](https://opentelemetry.io/docs/specs/otel/metrics/data-model/). Sums and aggregation temporality.
 
-[[8](part7/ch27_benchmarking_capacity.md#ref-27-8)] Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. https://doi.org/10.1287/opre.9.3.383.
+[[8](part7/ch27_benchmarking_capacity.md#ref-27-8)] Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. <https://doi.org/10.1287/opre.9.3.383>.
 
-[[9](part7/ch27_benchmarking_capacity.md#ref-27-9)] Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall.
+[[9](part7/ch27_benchmarking_capacity.md#ref-27-9)] Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall. [Publisher’s catalog](https://www.informit.com/store/performance-by-design-computer-capacity-planning-by-9780130906731)
 
-[[10](part7/ch27_benchmarking_capacity.md#ref-27-10)] NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. https://doi.org/10.6028/NIST.SP.800-145.
+[[10](part7/ch27_benchmarking_capacity.md#ref-27-10)] NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. <https://doi.org/10.6028/NIST.SP.800-145>.
 
-[[11](part7/ch27_benchmarking_capacity.md#ref-27-11)] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale.
+[[11](part7/ch27_benchmarking_capacity.md#ref-27-11)] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. <https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale>.
 
-[[12](part7/ch27_benchmarking_capacity.md#ref-27-12)] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley.
+[[12](part7/ch27_benchmarking_capacity.md#ref-27-12)] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley. [Publisher’s catalog](https://www.informit.com/store/performance-solutions-a-practical-guide-to-creating-9780201722291)
 
 ## [Chapter 28: Reliability and Failure Engineering](part7/ch28_reliability_failure.md)
 
@@ -624,7 +624,7 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 
 The following entries identify original papers or official documentation. Online materials were accessed on 2026-11-02.
 
-[[1](part8/ch31_software_knowledge_work.md#ref-31-1)] Jimenez CE, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can language models resolve real-world GitHub issues? In: *Proceedings of the International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.06770. Original conference version, §2.2 and §7.
+[[1](part8/ch31_software_knowledge_work.md#ref-31-1)] Jimenez CE, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can language models resolve real-world GitHub issues? In: *Proceedings of the International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.06770. Original conference version, §2.2 and §7. [Conference paper](https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html)
 
 [[2](part8/ch31_software_knowledge_work.md#ref-31-2)] Yang J, Jimenez CE, Wettig A, Lieret K, Yao S, Narasimhan K, Press O (2024) SWE-agent: Agent-computer interfaces enable automated software engineering. *Advances in Neural Information Processing Systems (NeurIPS)* 37. <https://doi.org/10.52202/079017-1601>; arXiv:2405.15793. Methods in §2–3.
 
@@ -634,7 +634,7 @@ The following entries identify original papers or official documentation. Online
 
 [[5](part8/ch31_software_knowledge_work.md#ref-31-5)] Shao Y, Jiang Y, Kanell TA, Xu P, Khattab O, Lam MS (2024) Assisting in writing Wikipedia-like articles from scratch with large language models. In: *Proceedings of NAACL-HLT*, pp 6252–6278. <https://doi.org/10.18653/v1/2024.naacl-long.347>. Methods in §3; human evaluation and failure analysis in §5–6.
 
-[[6](part8/ch31_software_knowledge_work.md#ref-31-6)] Becker J, Rush N, Barnes B, Rein D (2025) Measuring the impact of early-2025 AI on experienced open-source developer productivity. METR research report, 50-page PDF snapshot from the official website. Related arXiv:2507.09089 (the 51-page arXiv v2 has different pagination). Methods in §2, results in §3, discussion in §4.
+[[6](part8/ch31_software_knowledge_work.md#ref-31-6)] Becker J, Rush N, Barnes B, Rein D (2025) Measuring the impact of early-2025 AI on experienced open-source developer productivity. METR research report, 50-page PDF snapshot from the official website. Related arXiv:2507.09089 (the 51-page arXiv v2 has different pagination). Methods in §2, results in §3, discussion in §4. [METR report](https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf)
 
 [[7](part8/ch31_software_knowledge_work.md#ref-31-7)] Noy S, Zhang W (2023) Experimental evidence on the productivity effects of generative artificial intelligence. *Science* 381(6654):187–192. <https://doi.org/10.1126/science.adh2586>
 

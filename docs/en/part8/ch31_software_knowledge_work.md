@@ -386,7 +386,7 @@ The following entries identify original papers or official documentation. Online
 
 <a id="ref-31-1"></a>
 
-[1] Jimenez CE, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can language models resolve real-world GitHub issues? In: *Proceedings of the International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.06770. Original conference version, §2.2 and §7.
+[1] Jimenez CE, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can language models resolve real-world GitHub issues? In: *Proceedings of the International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.06770. Original conference version, §2.2 and §7. [Conference paper](https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html)
 
 <a id="ref-31-2"></a>
 
@@ -406,7 +406,7 @@ The following entries identify original papers or official documentation. Online
 
 <a id="ref-31-6"></a>
 
-[6] Becker J, Rush N, Barnes B, Rein D (2025) Measuring the impact of early-2025 AI on experienced open-source developer productivity. METR research report, 50-page PDF snapshot from the official website. Related arXiv:2507.09089 (the 51-page arXiv v2 has different pagination). Methods in §2, results in §3, discussion in §4.
+[6] Becker J, Rush N, Barnes B, Rein D (2025) Measuring the impact of early-2025 AI on experienced open-source developer productivity. METR research report, 50-page PDF snapshot from the official website. Related arXiv:2507.09089 (the 51-page arXiv v2 has different pagination). Methods in §2, results in §3, discussion in §4. [METR report](https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf)
 
 <a id="ref-31-7"></a>
 

@@ -475,28 +475,28 @@ The in-memory ledger recognizes prior operations within the current process. An 
 
 <a id="ref-10-3"></a>
 
-[3] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations (ICLR 2023). arXiv:2210.03629v3 (first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>.
+[3] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations (ICLR 2023). [arXiv:2210.03629v3](https://arxiv.org/abs/2210.03629v3) (first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>.
 
 <a id="ref-10-4"></a>
 
-[4] Shinn N, Cassano F, Berman E, Gopinath A, Narasimhan K, Yao S (2023) Reflexion: Language Agents with Verbal Reinforcement Learning. arXiv:2303.11366v4. <https://doi.org/10.48550/arXiv.2303.11366>.
+[4] Shinn N, Cassano F, Berman E, Gopinath A, Narasimhan K, Yao S (2023) Reflexion: Language Agents with Verbal Reinforcement Learning. [arXiv:2303.11366v4](https://arxiv.org/abs/2303.11366v4). <https://doi.org/10.48550/arXiv.2303.11366>.
 
 <a id="ref-10-5"></a>
 
-[5] Huang W, Xia F, Xiao T, et al. (2022) Inner Monologue: Embodied Reasoning through Planning with Language Models. arXiv:2207.05608v1. <https://doi.org/10.48550/arXiv.2207.05608>.
+[5] Huang W, Xia F, Xiao T, et al. (2022) Inner Monologue: Embodied Reasoning through Planning with Language Models. [arXiv:2207.05608v1](https://arxiv.org/abs/2207.05608v1). <https://doi.org/10.48550/arXiv.2207.05608>.
 
 <a id="ref-10-6"></a>
 
-[6] Ahn M, Brohan A, Brown N, et al. (2022) Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691v2. <https://doi.org/10.48550/arXiv.2204.01691>.
+[6] Ahn M, Brohan A, Brown N, et al. (2022) Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. [arXiv:2204.01691v2](https://arxiv.org/abs/2204.01691v2). <https://doi.org/10.48550/arXiv.2204.01691>.
 
 <a id="ref-10-7"></a>
 
-[7] Liu B, Jiang Y, Zhang X, Liu Q, Zhang S, Biswas J, Stone P (2023) LLM+P: Empowering Large Language Models with Optimal Planning Proficiency. arXiv:2304.11477v3. <https://doi.org/10.48550/arXiv.2304.11477>.
+[7] Liu B, Jiang Y, Zhang X, Liu Q, Zhang S, Biswas J, Stone P (2023) LLM+P: Empowering Large Language Models with Optimal Planning Proficiency. [arXiv:2304.11477v3](https://arxiv.org/abs/2304.11477v3). <https://doi.org/10.48550/arXiv.2304.11477>.
 
 <a id="ref-10-8"></a>
 
-[8] Singh I, Blukis V, Mousavian A, Goyal A, Xu D, Tremblay J, Fox D, Thomason J, Garg A (2022) ProgPrompt: Generating Situated Robot Task Plans using Large Language Models. arXiv:2209.11302v1. <https://doi.org/10.48550/arXiv.2209.11302>.
+[8] Singh I, Blukis V, Mousavian A, Goyal A, Xu D, Tremblay J, Fox D, Thomason J, Garg A (2022) ProgPrompt: Generating Situated Robot Task Plans using Large Language Models. [arXiv:2209.11302v1](https://arxiv.org/abs/2209.11302v1). <https://doi.org/10.48550/arXiv.2209.11302>.
 
 <a id="ref-10-9"></a>
 
-[9] Wang L, Xu W, Lan Y, Hu Z, Lan Y, Lee R K-W, Lim E-P (2023) Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models. arXiv:2305.04091v3. <https://doi.org/10.48550/arXiv.2305.04091>.
+[9] Wang L, Xu W, Lan Y, Hu Z, Lan Y, Lee R K-W, Lim E-P (2023) Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models. [arXiv:2305.04091v3](https://arxiv.org/abs/2305.04091v3). <https://doi.org/10.48550/arXiv.2305.04091>.

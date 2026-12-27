@@ -460,11 +460,11 @@ $$
 
 <a id="ref-13-6"></a>
 
-[6] Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024，arXiv:2307.13854v4（初版2023）。参见§3.2。 [原文](https://arxiv.org/abs/2307.13854)
+[6] Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024，arXiv:2307.13854v4（初版2023）。参见§3.2。 [原文](https://arxiv.org/abs/2307.13854v4)
 
 <a id="ref-13-7"></a>
 
-[7] Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv:2406.12045v1。参见§3、§4.2。 [原文](https://arxiv.org/abs/2406.12045)
+[7] Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv:2406.12045v1。参见§3、§4.2。 [原文](https://arxiv.org/abs/2406.12045v1)
 
 <a id="ref-13-8"></a>
 

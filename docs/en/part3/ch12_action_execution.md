@@ -405,9 +405,11 @@ Observe executor returns and business effects separately. After each sample, the
 
 The local simulation ran on November 2, 2026, on Windows 10 build 19045 with Python 3.11.11 and SQLite 3.45.3. Each condition used a separate database. The experiment recorded return values and database observations separately.
 
-Each run used a separate directory to keep database state isolated.
+Each run used a fresh database. The record for each condition includes the inputs, environment, implementation version, client responses, and ticket counts read directly from the service database. This separation prevents residual data or a successful return code from determining the outcome.
 
-Table 12.3 reports observed local output by business intent; ticket counts were read back separately for each of the 5 intents, with duplicate deliveries sharing a single denominator.
+If a query returns no result, check the original operation key and the service’s response cache policy. Changing the key before establishing what happened can produce a second effect [4](#ref-12-4), [5](#ref-12-5).
+
+Table 12.3 reports ticket counts for the five business intents. Repeated deliveries of the same intent do not increase the denominator.
 
 <a id="tab-12-3"></a>
 
@@ -530,46 +532,46 @@ Within one database, a unique constraint can limit concurrent inserts for a busi
 
 <a id="ref-12-1"></a>
 
-[1] Fielding R T, Nottingham M, Reschke J. *HTTP Semantics*. RFC 9110, 2022. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, §13.1.1, and §15.3.2–3.
+[1] Fielding R T, Nottingham M, Reschke J. *HTTP Semantics*. RFC 9110, 2022. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, §13.1.1, and §15.3.2–3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
 
 <a id="ref-12-2"></a>
 
-[2] Featonby M. *Making retries safe with idempotent APIs*. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents.
+[2] Featonby M. *Making retries safe with idempotent APIs*. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 
 <a id="ref-12-3"></a>
 
-[3] Brooker M. *Timeouts, retries, and backoff with jitter*. AWS. The official redirect page gives 2019-12-05. See multilayer retries, local budgets, and jitter in the official documentation.
+[3] Brooker M. *Timeouts, retries, and backoff with jitter*. AWS. The official redirect page gives 2019-12-05. See multilayer retries, local budgets, and jitter in the official documentation. [Article](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 
 <a id="ref-12-4"></a>
 
-[4] Stripe. *Idempotent requests*. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins.
+[4] Stripe. *Idempotent requests*. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins. [API reference](https://docs.stripe.com/api/idempotent_requests)
 
 <a id="ref-12-5"></a>
 
-[5] Stripe. *Advanced error handling*. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry.
+[5] Stripe. *Advanced error handling*. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry. [Documentation](https://docs.stripe.com/error-low-level?locale=en-US)
 
 <a id="ref-12-6"></a>
 
-[6] Garcia-Molina H, Salem K. *Sagas*. Proceedings of ACM SIGMOD, 1987:249–259. DOI: 10.1145/38713.38742. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.
+[6] Garcia-Molina H, Salem K. *Sagas*. Proceedings of ACM SIGMOD, 1987:249–259. <https://doi.org/10.1145/38713.38742>. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.
 
 <a id="ref-12-7"></a>
 
-[7] PostgreSQL Global Development Group. *PostgreSQL 18 Documentation: 13.2. Transaction Isolation*. See isolation levels and transaction retries after serialization failures in the official documentation.
+[7] PostgreSQL Global Development Group. *PostgreSQL 18 Documentation: 13.2. Transaction Isolation*. See isolation levels and transaction retries after serialization failures in the official documentation. [PostgreSQL 18](https://www.postgresql.org/docs/18/transaction-iso.html)
 
 <a id="ref-12-8"></a>
 
-[8] SQLite. *Atomic Commit In SQLite*. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details.
+[8] SQLite. *Atomic Commit In SQLite*. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details. [SQLite documentation](https://www.sqlite.org/atomiccommit.html)
 
 <a id="ref-12-9"></a>
 
-[9] Python Software Foundation. *subprocess — Subprocess management*. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations.
+[9] Python Software Foundation. *subprocess — Subprocess management*. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations. [Python 3.11](https://docs.python.org/3.11/library/subprocess.html)
 
 <a id="ref-12-10"></a>
 
-[10] SQLite. *Transaction*. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation.
+[10] SQLite. *Transaction*. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation. [SQLite documentation](https://www.sqlite.org/lang_transaction.html)
 
 <a id="ref-12-11"></a>
 
-[11] Python Software Foundation. *sqlite3 — DB-API 2.0 interface for SQLite databases*. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control.
+[11] Python Software Foundation. *sqlite3 — DB-API 2.0 interface for SQLite databases*. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control. [Python 3.11](https://docs.python.org/3.11/library/sqlite3.html)
 
 Online documentation was accessed on November 2, 2026. Check the applicable version when integrating a live service.

@@ -832,44 +832,44 @@ RFC 9457 使用稳定类型和结构化字段表达 HTTP API 问题，本章的�
 
 <a id="ref-3-1"></a>
 
-[1] Brooks R A (1986) A Robust Layered Control System for a Mobile Robot. IEEE Journal on Robotics and Automation 2(1):14–23. https://doi.org/10.1109/JRA.1986.1087032.
+[1] Brooks R A (1986) A Robust Layered Control System for a Mobile Robot. IEEE Journal on Robotics and Automation 2(1):14–23. <https://doi.org/10.1109/JRA.1986.1087032>.
 
 <a id="ref-3-2"></a>
 
-[2] Cloud Native Computing Foundation (CNCF) (2022) CloudEvents Specification, Version 1.0.2. https://github.com/cloudevents/spec/tree/v1.0.2.
+[2] Cloud Native Computing Foundation (CNCF) (2022) CloudEvents Specification, Version 1.0.2. <https://github.com/cloudevents/spec/tree/v1.0.2>.
 
 <a id="ref-3-3"></a>
 
-[3] Cockburn A (2005) Hexagonal Architecture. https://alistair.cockburn.us/hexagonal-architecture/.
+[3] Cockburn A (2005) Hexagonal Architecture. <https://alistair.cockburn.us/hexagonal-architecture/>.
 
 <a id="ref-3-4"></a>
 
-[4] Fowler M (2002) Patterns of Enterprise Application Architecture. Addison-Wesley. ISBN 9780321127426. https://martinfowler.com/books/eaa.html.
+[4] Fowler M (2002) Patterns of Enterprise Application Architecture. Addison-Wesley. ISBN 9780321127426. <https://martinfowler.com/books/eaa.html>.
 
 <a id="ref-3-5"></a>
 
-[5] Hohpe G, Woolf B (2003) Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions. Addison-Wesley. ISBN 9780321200686. https://www.informit.com/store/enterprise-integration-patterns-designing-building-and-9780321200686.
+[5] Hohpe G, Woolf B (2003) Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions. Addison-Wesley. ISBN 9780321200686. <https://www.informit.com/store/enterprise-integration-patterns-designing-building-and-9780321200686>.
 
 <a id="ref-3-6"></a>
 
-[6] JSON Schema (2022) JSON Schema Core, Draft 2020-12. https://json-schema.org/draft/2020-12/json-schema-core.
+[6] JSON Schema (2022) JSON Schema Core, Draft 2020-12. <https://json-schema.org/draft/2020-12/json-schema-core>.
 
 <a id="ref-3-7"></a>
 
-[7] Nottingham M, Wilde E, Dalal S (2023) Problem Details for HTTP APIs. RFC 9457. Internet Engineering Task Force. https://www.rfc-editor.org/rfc/rfc9457.
+[7] Nottingham M, Wilde E, Dalal S (2023) Problem Details for HTTP APIs. RFC 9457. Internet Engineering Task Force. <https://www.rfc-editor.org/rfc/rfc9457>.
 
 <a id="ref-3-8"></a>
 
-[8] Rao A S, Georgeff M P (1995) BDI Agents: From Theory to Practice. In: Proceedings of the First International Conference on Multiagent Systems, pp 312–319. https://cdn.aaai.org/ICMAS/1995/ICMAS95-042.pdf.
+[8] Rao A S, Georgeff M P (1995) BDI Agents: From Theory to Practice. In: Proceedings of the First International Conference on Multiagent Systems, pp 312–319. <https://cdn.aaai.org/ICMAS/1995/ICMAS95-042.pdf>.
 
 <a id="ref-3-9"></a>
 
-[9] Russell S J, Norvig P (2020) Artificial Intelligence: A Modern Approach, 4th edn. Pearson. ISBN 9780134610993. https://aima.cs.berkeley.edu/.
+[9] Russell S J, Norvig P (2020) Artificial Intelligence: A Modern Approach, 4th edn. Pearson. ISBN 9780134610993. <https://aima.cs.berkeley.edu/>.
 
 <a id="ref-3-10"></a>
 
-[10] Wooldridge M, Jennings N R (1995) Intelligent Agents: Theory and Practice. The Knowledge Engineering Review 10(2):115–152. https://doi.org/10.1017/S0269888900008122.
+[10] Wooldridge M, Jennings N R (1995) Intelligent Agents: Theory and Practice. The Knowledge Engineering Review 10(2):115–152. <https://doi.org/10.1017/S0269888900008122>.
 
 <a id="ref-3-11"></a>
 
-[11] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. https://openreview.net/forum?id=WE_vluYUL-X.
+[11] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. <https://openreview.net/forum?id=WE_vluYUL-X>.

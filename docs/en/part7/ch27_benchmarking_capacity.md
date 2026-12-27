@@ -431,11 +431,11 @@ Agent performance is determined jointly by models, retrieval, tools, scheduling,
 
 <a id="ref-27-1"></a>
 
-[1] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. https://doi.org/10.1007/978-3-031-01741-4.
+[1] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. <https://doi.org/10.1007/978-3-031-01741-4>.
 
 <a id="ref-27-2"></a>
 
-[2] Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. https://doi.org/10.1145/2408776.2408794.
+[2] Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. <https://doi.org/10.1145/2408776.2408794>.
 
 <a id="ref-27-3"></a>
 
@@ -443,7 +443,7 @@ Agent performance is determined jointly by models, retrieval, tools, scheduling,
 
 <a id="ref-27-4"></a>
 
-[4] Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. https://doi.org/10.1007/978-3-540-31010-5.
+[4] Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. <https://doi.org/10.1007/978-3-540-31010-5>.
 
 <a id="ref-27-5"></a>
 
@@ -459,20 +459,20 @@ Agent performance is determined jointly by models, retrieval, tools, scheduling,
 
 <a id="ref-27-8"></a>
 
-[8] Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. https://doi.org/10.1287/opre.9.3.383.
+[8] Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. <https://doi.org/10.1287/opre.9.3.383>.
 
 <a id="ref-27-9"></a>
 
-[9] Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall.
+[9] Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall. [Publisher’s catalog](https://www.informit.com/store/performance-by-design-computer-capacity-planning-by-9780130906731)
 
 <a id="ref-27-10"></a>
 
-[10] NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. https://doi.org/10.6028/NIST.SP.800-145.
+[10] NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. <https://doi.org/10.6028/NIST.SP.800-145>.
 
 <a id="ref-27-11"></a>
 
-[11] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale.
+[11] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. <https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale>.
 
 <a id="ref-27-12"></a>
 
-[12] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley.
+[12] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley. [Publisher’s catalog](https://www.informit.com/store/performance-solutions-a-practical-guide-to-creating-9780201722291)
