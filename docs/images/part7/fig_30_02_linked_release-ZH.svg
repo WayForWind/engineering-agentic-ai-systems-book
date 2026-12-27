@@ -1,7 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
-<title id="title">发布清单关联与回滚</title><desc id="desc">代码、模型、提示、工具、知识和策略版本绑定到同一发布标识，再经过评估、批准、灰度监测与整体回滚。</desc>
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2f6f9f"/></marker><marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#168477"/></marker><marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#bd5148"/></marker></defs>
-<rect width="1200" height="650" fill="#fff"/>
-<text x="56" y="62" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="31" font-weight="700" fill="#18344d">发布清单关联与回滚</text>
-<line x1="56" y1="83" x2="1144" y2="83" stroke="#d8e2ea" stroke-width="2"/>
-<rect x="45" y="175" width="160" height="92" rx="13" fill="#edf4fa" stroke="#c6d6e2" stroke-width="2"/><text x="125" y="211" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#2f6f9f"><tspan x="125" dy="0">代码</tspan></text><text x="125" y="242" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#263c50"><tspan x="125" dy="0">构建摘要</tspan></text><path d="M125,275 L600,355" fill="none" stroke="#168477" stroke-width="2" marker-end="url(#arrow-teal)"/><rect x="235" y="175" width="160" height="92" rx="13" fill="#edf4fa" stroke="#c6d6e2" stroke-width="2"/><text x="315" y="211" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#2f6f9f"><tspan x="315" dy="0">模型</tspan></text><text x="315" y="242" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#263c50"><tspan x="315" dy="0">解析版本</tspan></text><path d="M315,275 L600,355" fill="none" stroke="#168477" stroke-width="2" marker-end="url(#arrow-teal)"/><rect x="425" y="175" width="160" height="92" rx="13" fill="#edf4fa" stroke="#c6d6e2" stroke-width="2"/><text x="505" y="211" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#2f6f9f"><tspan x="505" dy="0">提示</tspan></text><text x="505" y="242" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#263c50"><tspan x="505" dy="0">提示包版本</tspan></text><path d="M505,275 L600,355" fill="none" stroke="#168477" stroke-width="2" marker-end="url(#arrow-teal)"/><rect x="615" y="175" width="160" height="92" rx="13" fill="#edf4fa" stroke="#c6d6e2" stroke-width="2"/><text x="695" y="211" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#2f6f9f"><tspan x="695" dy="0">工具</tspan></text><text x="695" y="242" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#263c50"><tspan x="695" dy="0">注册表版本</tspan></text><path d="M695,275 L600,355" fill="none" stroke="#168477" stroke-width="2" marker-end="url(#arrow-teal)"/><rect x="805" y="175" width="160" height="92" rx="13" fill="#edf4fa" stroke="#c6d6e2" stroke-width="2"/><text x="885" y="211" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#2f6f9f"><tspan x="885" dy="0">知识</tspan></text><text x="885" y="242" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#263c50"><tspan x="885" dy="0">索引快照</tspan></text><path d="M885,275 L600,355" fill="none" stroke="#168477" stroke-width="2" marker-end="url(#arrow-teal)"/><rect x="995" y="175" width="160" height="92" rx="13" fill="#edf4fa" stroke="#c6d6e2" stroke-width="2"/><text x="1075" y="211" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#2f6f9f"><tspan x="1075" dy="0">策略</tspan></text><text x="1075" y="242" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="400" fill="#263c50"><tspan x="1075" dy="0">策略版本</tspan></text><path d="M1075,275 L600,355" fill="none" stroke="#168477" stroke-width="2" marker-end="url(#arrow-teal)"/><rect x="330" y="355" width="540" height="95" rx="16" fill="#eaf6f2" stroke="#168477" stroke-width="2"/><text x="600" y="397" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="24" font-weight="700" fill="#168477"><tspan x="600" dy="0">release_id　＋　评估记录　＋　批准</tspan></text><text x="600" y="430" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="400" fill="#5a7082"><tspan x="600" dy="0">同一清单绑定所有组件版本</tspan></text><path d="M600,455 L600,500" fill="none" stroke="#168477" stroke-width="3" marker-end="url(#arrow-teal)"/><rect x="330" y="510" width="540" height="75" rx="14" fill="#faf5e8" stroke="#a77a22" stroke-width="2"/><text x="600" y="556" text-anchor="middle" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#a77a22"><tspan x="600" dy="0">灰度发布 → 监测门槛 → 整体回滚</tspan></text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="563" viewBox="0 0 760 563" xml:space="preserve" role="img" aria-labelledby="title desc" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+  <title id="title">发布清单关联与回滚</title>
+  <desc id="desc">模拟跟踪五类版本，仅用查询 ID 作为缓存键。恢复版本后，60 项答案仍全部错误。清除缓存并重绑定在途任务后，60 项答案全部正确。在途任务只检查版本绑定。</desc>
+  <rect x="0" y="0" width="760" height="563" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6"/>
+  <rect x="9" y="9" width="142" height="73" rx="5" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
+  <text x="80" y="37" font-size="18" font-weight="700" fill="#123654" text-anchor="middle">代码</text>
+  <text x="80" y="64" font-size="16" font-weight="400" fill="#152D40" text-anchor="middle">镜像版本</text>
+  <polyline points="80,82 80,118" stroke="#123654" stroke-width="2.4" fill="none"/>
+  <polygon points="80,118 85,107 75,107" fill="#123654"/>
+  <rect x="159" y="9" width="142" height="73" rx="5" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
+  <text x="230" y="37" font-size="18" font-weight="700" fill="#123654" text-anchor="middle">模型</text>
+  <text x="230" y="64" font-size="16" font-weight="400" fill="#152D40" text-anchor="middle">实际标识</text>
+  <polyline points="230,82 230,118" stroke="#123654" stroke-width="2.4" fill="none"/>
+  <polygon points="230,118 235,107 225,107" fill="#123654"/>
+  <rect x="309" y="9" width="142" height="73" rx="5" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
+  <text x="380" y="37" font-size="18" font-weight="700" fill="#123654" text-anchor="middle">提示</text>
+  <text x="380" y="64" font-size="16" font-weight="400" fill="#152D40" text-anchor="middle">提示包版本</text>
+  <polyline points="380,82 380,118" stroke="#123654" stroke-width="2.4" fill="none"/>
+  <polygon points="380,118 385,107 375,107" fill="#123654"/>
+  <rect x="459" y="9" width="142" height="73" rx="5" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
+  <text x="530" y="37" font-size="18" font-weight="700" fill="#123654" text-anchor="middle">工具</text>
+  <text x="530" y="64" font-size="16" font-weight="400" fill="#152D40" text-anchor="middle">注册表版本</text>
+  <polyline points="530,82 530,118" stroke="#123654" stroke-width="2.4" fill="none"/>
+  <polygon points="530,118 535,107 525,107" fill="#123654"/>
+  <rect x="609" y="9" width="142" height="73" rx="5" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
+  <text x="680" y="37" font-size="18" font-weight="700" fill="#123654" text-anchor="middle">知识</text>
+  <text x="680" y="64" font-size="16" font-weight="400" fill="#152D40" text-anchor="middle">索引快照</text>
+  <polyline points="680,82 680,118" stroke="#123654" stroke-width="2.4" fill="none"/>
+  <polygon points="680,118 685,107 675,107" fill="#123654"/>
+  <rect x="9" y="118" width="742" height="66" rx="6" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
+  <text x="380.0" y="145.5" font-size="19" font-weight="700" fill="#205985" text-anchor="middle">发布清单</text>
+  <text x="380.0" y="170.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">将五类版本绑定到同一 release_id。</text>
+  <polyline points="124,184 124,211" stroke="#123654" stroke-width="2.4" fill="none"/>
+  <polygon points="124,211 129,200 119,200" fill="#123654"/>
+  <rect x="9" y="211" width="230" height="74" rx="6" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
+  <text x="124.0" y="242.5" font-size="19" font-weight="700" fill="#205985" text-anchor="middle">评估</text>
+  <text x="124.0" y="267.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">验证版本组合。</text>
+  <rect x="265" y="211" width="230" height="74" rx="6" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
+  <text x="380.0" y="242.5" font-size="19" font-weight="700" fill="#205985" text-anchor="middle">批准</text>
+  <text x="380.0" y="267.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">记录审批决定。</text>
+  <rect x="521" y="211" width="230" height="74" rx="6" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
+  <text x="636.0" y="242.5" font-size="19" font-weight="700" fill="#205985" text-anchor="middle">灰度</text>
+  <text x="636.0" y="267.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">监测质量与风险。</text>
+  <polyline points="239,248 265,248" stroke="#123654" stroke-width="2.4" fill="none"/>
+  <polygon points="265,248 254,243 254,253" fill="#123654"/>
+  <polyline points="495,248 521,248" stroke="#123654" stroke-width="2.4" fill="none"/>
+  <polygon points="521,248 510,243 510,253" fill="#123654"/>
+  <polyline points="636,285 636,325" stroke="#963317" stroke-width="2.4" fill="none" stroke-dasharray="7 5"/>
+  <polygon points="636,325 641,314 631,314" fill="#963317"/>
+  <text x="338" y="311" font-size="17" font-weight="700" fill="#963317" text-anchor="start">灰度期间发现质量下降</text>
+  <rect x="8" y="325" width="744" height="38" rx="0" fill="#963317" stroke="none" stroke-width="1.6"/>
+  <text x="22" y="351" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="start">回退实验    /    R18 发生故障后恢复 R17</text>
+  <rect x="9" y="385" width="340" height="122" rx="6" fill="#FCEFE8" stroke="#963317" stroke-width="1.6"/>
+  <text x="179.0" y="429.0" font-size="19" font-weight="700" fill="#963317" text-anchor="middle">仅恢复版本</text>
+  <text x="179.0" y="454.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">查询 ID 仍命中 K12 旧缓存。</text>
+  <text x="179.0" y="477.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">正确答案为 0/60。</text>
+  <rect x="366" y="385" width="385" height="122" rx="6" fill="#E5F4F0" stroke="#006455" stroke-width="1.6"/>
+  <text x="558.5" y="417.5" font-size="19" font-weight="700" fill="#006455" text-anchor="middle">联动回退</text>
+  <text x="558.5" y="442.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">回退版本，清空缓存，</text>
+  <text x="558.5" y="465.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">将在途任务重新绑定到 K11。</text>
+  <text x="558.5" y="488.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">正确答案为 60/60。</text>
+  <text x="380" y="543" font-size="17" font-weight="700" fill="#123654" text-anchor="middle">重新开放前，核对实际生效的知识版本与业务结果。</text>
+</svg>

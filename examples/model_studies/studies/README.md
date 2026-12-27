@@ -20,11 +20,11 @@ To resume missing requests, set `DEEPSEEK_API_KEY` outside the repository, then 
 
 Ch07: 60 tasks × 3 policies; 30 admissible tasks and 30 tasks expected to stop for capability, region or deadline constraints. Report business success among admissible tasks separately from correct stop outcomes.
 
-Ch28: 8 injected fault types × 3 protection settings. Retry loops, JSON failures, conditional writes, durable-state flags and semaphore admission are executed locally. There is no live dependency service, physical network partition or production recovery-time claim.
+Ch28: 8 injected fault types × 3 protection settings. Retry loops, JSON failures, conditional writes, in-memory queue flags and semaphore admission are executed locally. The one-attempt limit is set by the budget. No request follows `circuit_open`, and there is no restart test. There is no live dependency service, physical network partition or production recovery-time claim.
 
-Ch29: 40 tasks × 4 policy combinations. Adversarial actions are fixed proposals, not model-generated attacks. The receiver, memory and privileged-action list are in-memory state. There is no network exfiltration, real secret, or measured prompt-injection attack success rate.
+Ch29: 40 tasks × 4 policy combinations. The first configuration (`prompt_only`) passes fixed proposals through. No model generates the candidates. All normal cases are local reports. The receiver, memory and privileged-action list are in-memory state. There is no network exfiltration, real secret, or measured prompt-injection attack success rate.
 
-Ch30: 4 rollback/monitoring configurations × a 60-query synthetic corpus, plus an in-flight task. State and cache updates execute in memory. This is not a deployed Kubernetes cluster or a benchmark of a real knowledge service.
+Ch30: 4 rollback/monitoring configurations × a 60-query synthetic corpus, plus an in-flight task. The cache is keyed by query ID alone. State and cache updates execute in memory. The in-flight check tests only rebinding to K11. It does not retrieve new evidence. This is not a deployed Kubernetes cluster or a benchmark of a real knowledge service.
 
 ## 正文实验对应的运行配置
 

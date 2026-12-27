@@ -230,7 +230,7 @@ Test alerts in a drill. Point a synthetic task at a stale K12 cache entry. Confi
 
 High-traffic systems may only retain some details of the traces, while aggregated metrics cover all requests. When investigating rare security incidents, the details that are omitted can be crucial. Telemetry policies can help preserve necessary evidence for high-risk actions, rejects, and abnormal states. However, it’s also important to control the scope of sensitive data and the duration of its retention.
 
-Voluntary user feedback may concentrate on a few task types. Quality reports should therefore distinguish verified, provisional, unknown, and inapplicable outcomes and retain the count for each. Assign tasks without feedback to the unknown group until a sample review establishes success or failure.
+Voluntary feedback often concentrates on a few task types. Missing feedback and insufficient evidence are different observations. A task can count as a verified success or failure without a user rating if business acceptance, authorization, and timing records establish the outcome. Only insufficient evidence warrants an unknown outcome, which remains in the original denominator. Provisional results need follow-up, and inapplicable tasks are reported separately.
 
 By including the hash values of each user, task, and file in the metric labels, a large number of sequences will be generated, and it’s possible that identities may be leaked. Metrics are aggregated by service, version, task type, and specific error codes. Detailed information is stored in controlled logs or traces. Investigations can be conducted by identifying tasks based on their identifiers, without relying on an infinite combination of labels.
 
@@ -250,19 +250,23 @@ Use the same task cohorts for cost targets and business outcomes. Include model 
 
 Sculley and others pointed out that data dependencies, configurations, and hidden consumers in machine learning systems can lead to long-term maintenance costs. [9](#ref-30-9) The release manifest explicitly records these dependencies, and the knowledge, prompts, and patterns used in evaluations become traceable assets, preventing the use of only code images to represent the entire service.
 
-The following example shows a release manifest.
+The synthetic manifest below pins the data schema in `data_schema`. The `approval_ref` field points to the change record, `approved_by` identifies the authenticated approver, and `approved_at` records the approval time. The change record must link that principal to the release content covered by the approval.
 
 ```yaml
 release_id: support-agent-2026-12-02.3
-code_image: sha256:...
-model: provider/model@resolved-version
+code_image: support-service@4.0.1
+model: support-model@2.1
 prompt_bundle: support-answer@4.2
 tool_registry: support-tools@7
 knowledge_snapshot: products@2026-12-02T08:00Z
 policy_bundle: support-policy@5
+data_schema: support-record@3
 evaluation_set: support-regression@9
-approved_by: change-1842
+approval_ref: change-1842
+approved_by: principal/release-approver-07
+approved_at: "2026-12-02T09:15:00Z"
 rollback_to: support-agent-2026-11-28.6
+production_release: false
 ```
 
 Shadow evaluation feeds copied traffic to a candidate version without allowing external actions. It tests output and resource use. A canary rollout initially routes a small share of low-risk tasks to the candidate, then expands gradually. Apply the same criteria and task slices to the candidate and baseline. Monitor quality, risk, latency, cost, and escalation to human reviewers.
@@ -271,9 +275,9 @@ Roll back to a complete release manifest. Restoring a knowledge index requires h
 
 Kubernetes Deployment provides a rolling update and version rollback mechanism, enabling it to manage workload images. It does not automatically determine whether the prompt and knowledge snapshots match. The application release controller still needs to verify five types of versions. [3](#ref-30-3)
 
-The five versions in Fig. 30.2 form a single release unit. A rollback must also restore a combination that works together.
+Fig. 30.2 shows the five versions tracked in the rollback simulation. They form a subset of the manifest above. An operational release must also check the data schema and policy versions and confirm that approval covers the change.
 
-![Code, model, prompt, tool, and knowledge versions undergo evaluation, approval, canary rollout, and monitoring before a coordinated release or full rollback.](../../images/part7/fig_30_02_linked_release-EN.svg)
+![A release links code, model, prompt, tools, and knowledge. Simulated rollback alone gives 0 of 60 correct answers. Clearing stale cache entries and rebinding the in-flight task gives 60 of 60.](../../images/part7/fig_30_02_linked_release-EN.svg)
 
 <a id="fig-30-2"></a>
 
@@ -341,9 +345,9 @@ The first query asks about the warranty period for an older model, but the candi
 
 If only the code image is rolled back, the application will still read K12 from the knowledge alias, and the cache will still retain the R18 answers. The R17 image does not carry the K11 index. The deployment platform indicates that the old code is ready, which only proves that the workload version has been recovered, but it cannot prove that the answers are based on the recovery.
 
-For a complete rollback, first set the release_id to R17. Then, confirm that the retrieved information is K11, the prompt is P8, and the tool used is T3. Subsequently, invalidate the retrieval and answer caches that are bound to K12. For in-flight tasks that have already read K12, choose to re-obtain evidence or stop them from being reviewed. They cannot silently mix into K11 to continue generating results.
+To roll back the release, point `release_id` to R17 and check that the resolved dependencies include knowledge snapshot K11, prompt P8, and tool T3. Invalidate retrieval results and cached answers bound to K12. A task that already read K12 must obtain fresh evidence from K11 or pause for review. Reusing the old evidence would mix two versions in one generation.
 
-During the acceptance phase, compare the actual version with the target list item by item. For data acceptance, use known issues to verify the evidence. The task acceptance covers both new requests and long tasks that are in the process of being recovered. During the authorization acceptance, check whether the rollback has not resulted in the revocation of approved or expired credentials. During the audit acceptance, ensure that the operator, time, reasons, and basis for the operation are complete.
+Configuration checks compare each loaded version with the target manifest. Known queries test the provenance of the evidence. Task checks cover new requests and long-running tasks that resume after rollback. Authorization checks must show that revoked approvals and expired credentials remain invalid. The audit record should identify who took each action, when, why, and on what evidence.
 
 If one of the tasks fails, the limited state should be retained. For example, if knowledge has been rolled back but the cache still outputs old answers, a quality issue cannot be closed; if core tasks are recovered but the results for a small number of tasks are unknown, those tasks should also be handed off to the responsible person. Recovery records need to show the unresolved issues, rather than simply stating "rollback succeeded".
 
@@ -353,42 +357,42 @@ Kubernetes is responsible for workload updates and rollbacks. The application re
 
 The rollback sequence can be arranged based on whether new errors continue to occur. First, pause the creation of new slices that are affected or the activation of restricted responses, and freeze the R18-related evidence. Then switch to the complete list of R17 instances, ensuring that all instances load the target dependencies. Next, handle the cache and in-flight tasks. Finally, use fixed issues for acceptance. After each step is completed, save the actual state. If any instance still resolves K12, it should not be allowed to continue receiving such tasks. Recovery actions should prevent the expansion of error products during version mixing.
 
-When clearing the cache, it is also necessary to select a specific range. The answers, retrieval results, and derived summaries corresponding to expired K12 should not be deleted completely. If the cache key contains knowledge versions, you can switch namespaces and gradually reclaim old partitions. However, when the key does not record any versions, more extensive cleaning and additional verification are required. This difference indicates that the version field is used both for auditing purposes and directly affects recovery costs.
+The cache key determines the scope of invalidation. A versioned cache can switch to the target namespace while the affected partition is retired. If the key omits the version and no other record identifies entries derived from K12, recovery requires broader invalidation and additional checks. Include affected answers, retrieval results, and derived summaries. Preserve data for tenants and snapshots known to be unaffected. Version identifiers therefore influence recovery cost.
 
 ### 30.5.2 Caches, In-Flight Tasks, and CPU Experiments
 
-To examine configuration dependencies during rollback, the experiment represents R17 and R18 as versions, caches, and task state in memory. The stable manifest uses knowledge version K11 and the degraded manifest uses K12. The cache holds incorrect K12 results for all 60 synthetic queries, and one in-flight task has already read K12. The four configurations disable quality alerts, roll back code alone, restore the complete version set, or restore all versions while clearing caches and rebinding the in-flight task. Table 30.3 checks recovery of the versions, query answers, and in-flight tasks separately.
+The local simulation represents R17 and R18 by five version fields for code, model, prompt, tools, and knowledge. Only the knowledge version differs, K11 versus K12. The initial cache holds wrong K12 results for 60 queries. One additional task in flight is bound to K12. Table 30.3 compares version state, correct answer counts, and the knowledge binding of that task under four configurations.
 
 <a id="tab-30-3"></a>
 
 **Table 30.3** CPU results for four rollback configurations
 
-| Configuration | Quality alert triggered | Versions restored | Query answers restored | In-flight tasks recovered | Business operations restored |
+| Configuration | Quality alert | Five versions match | Correct answers | In-flight task rebound to K11 | Simulation criterion met |
 | --- | --- | --- | ---: | --- | --- |
 | Quality alerts disabled | No | No | 0/60 | No | No |
 | Code rollback only | Yes | No | 0/60 | No | No |
 | Full version rollback | Yes | Yes | 0/60 | No | No |
 | Versions, caches, and in-flight tasks addressed | Yes | Yes | 60/60 | Yes | Yes |
 
-Three instants explain the last two rows of the comparison. A task admitted before rollback may already have resolved K12 and still use it when replying after R17 takes effect. A later arrival may resolve K11 yet hit an answer cached under K12. Either path can reproduce the error under R17. The third group still scored 0/60. Treating both cached results and in-flight dependencies yielded 60/60 in the fourth group. Separate contrasts would be needed to isolate their contributions.
+The cache keys in Table 30.3 consist solely of query IDs (`Q0` through `Q59`), with no knowledge version. A hit returns the stored result. On a miss, the simulator supplies a preset answer for the active knowledge version. The last column requires both 60 correct answers and an in-flight task whose knowledge field is K11.
 
-The experiment stores the publishing and caching status in a dictionary on the local level. Based on the preset knowledge version, 60 queries are performed. Values like “0/60” and “60/60” indicate whether the incorrect versions in the cache should be retained or removed. The purpose of this check is to ensure the consistency between configurations and data states.
+The third configuration restored all five versions but reused the same keys, retrieving the wrong K12 answers for all 60 queries. With the versioned keys described in Section 30.2, a new request after rollback would look in the K11 partition. Entries confined to K12 would yield a miss. The third row does not predict the outcome under that design.
 
-The original records should be saved for comparison with the actual list, number of caches, quality alarms, query results, and in-flight status. By comparing these fields, it is possible to identify steps that were missed during version recovery, cache expiration, or incorrect task re-binding.
+The fourth configuration cleared the cache. All 60 lookups missed and the simulator supplied the preset correct K11 values. The records retain the version combinations, cache entry count, alert, aggregate correct count, and result of the in-flight binding check. They contain no per-query retrieved documents or model answers.
 
-In the third CPU configuration, all 60 queries still failed after the stable release manifest was restored. The cache retained results from K12. The in-flight task, denoted Q7, also retained K12. Inspect three points in the read path to diagnose this state. Which knowledge version does a new task resolve to? Which cache key supplies the answer? Which previously retrieved evidence does the in-flight task use?
+The script calls the in-flight task `old-inflight`. The following discussion retains the architecture example's name Q7 for this task. It is distinct from the query with cache key `Q7`. The extra task does not enter the denominator of 60 or receive a separate answer score.
 
-The fourth configuration restored the manifest, cleared the affected cache entries, and rebound Q7 to K11. Cache invalidation caused new queries to read K11. Q7 also resumed from a fresh evidence retrieval step. All 60 queries and the in-flight task satisfied the predefined assertions. Changes to the manifest, cache, and checkpoint jointly explain the result. The event log allows each change to be checked.
+The third configuration leaves the in-flight binding at K12. The fourth sets it to K11. The script computes `inflight_restored` solely by comparing this field with K11. The fourth configuration passed the version rebinding check. It did not test invalidation of earlier evidence, fresh retrieval, or resumption of execution.
 
 In production, cache partitions or versioned keys can separate R17 and R18 artifacts. After a switch, new tasks read only the target version’s partition. Clean up older partitions according to the retention policy. Cache keys must still include the tenant, task semantics, and necessary state versions. Returning another tenant’s answer from the correct version is also a recovery failure.
 
 Finish acceptance by checking external business effects. Restoring a knowledge version cannot retract notifications or cancel submitted orders. Inventory these effects separately and correct or compensate for them as needed. Obtain separate sign-offs for configuration restoration, answer recovery, and external remediation. At handoff, list the outstanding objects and their owners.
 
-Rebinding Q7 to K11 must also invalidate objects derived from K12. Previously generated paragraphs, citations, and candidate answers may all depend on stale evidence. Changing knowledge_version on the task does not update those artifacts. Return to the evidence checkpoint, retrieve fresh material, regenerate the answer, and verify it. Identity checks independent of the knowledge snapshot can stand. Dependencies determine how much work to repeat.
+In an operational system, rebinding Q7 to K11 also calls for invalidating results derived from K12. Paragraphs, citations, and candidate answers may still depend on old evidence. The controller should resume at the retrieval checkpoint and repeat retrieval, generation, and verification. Identity checks independent of the knowledge version may be retained while valid.
 
-For the acceptance of 60 cache queries, it is possible to check each query individually by comparing the expected version, the actual hit version, and the answer. Before recovery, all results containing errors related to K12 are considered valid. Even if the cache is completely rolled back but still not expired, the count remains 0/60. After caching, the calculations are re-evaluated using K11. The test does not assess the language skills of the generated models; instead, it checks whether the same query actually uses the target dependencies. In real services, product content assertions are added to prevent situations where the version number is correct, but the indexed content is incorrect.
+Further acceptance tests should compare the expected version, cache partition, evidence identifier, and answer content for each query. Even the right version can carry incorrect product data. To isolate the effects of cache clearing and rebinding, each intervention should also be tested alone after version restoration, with separate observations for new queries and work in flight.
 
-It is also possible to set individual checks between the four configurations: target list matching, cache containing no degraded versions, correct reading of new tasks, and invalidating old tasks that are no longer in use. If one configuration fails due to the first two conditions and the last two conditions, the recovery process will continue to handle the in-flight checkpoints. The overall business recovery status depends on the conjunction of these necessary conditions. On-duty personnel can directly see which step is still missing, preventing the event from being closed prematurely with just "version has been rolled back".
+An acceptance report should distinguish the checks performed by the script from the business conditions still awaiting confirmation. If new queries use the target version but older tasks still cite invalid evidence, those tasks should remain isolated until the new checks establish that they can proceed.
 
 ### 30.5.3 Acceptance, Handoff, and Outstanding Tasks
 
