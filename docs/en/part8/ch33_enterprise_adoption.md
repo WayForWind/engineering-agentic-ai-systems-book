@@ -16,7 +16,7 @@ Enterprise integration · Delegated authorization · Human-agent collaboration �
 
 The unit of evaluation can be an operation, a complete business object or a department. Automated drafting can accelerate entry yet lengthen processing if downstream staff must verify every source. Adoption analysis follows a cohort from request to resolution, including withdrawal, rework and appeals. Counting only uncomplicated completions omits costly paths.
 
-Processing time and waiting time can move in opposite directions. Central review can reduce specialist labor per case while batching increases delay. Minutes saved across many jobs may be difficult to convert into additional capacity. Labor estimates should identify the affected roles and whether they constrain throughput.
+Processing time and waiting time can move in opposite directions. Central review can reduce specialist labor per case while batching increases delay. When small time savings are spread across several roles, the organization may be unable to turn them into additional capacity at the bottleneck. Labor estimates should identify the affected roles and whether they constrain throughput.
 
 ### 33.1.2 Fixed investment and break-even volume
 
@@ -36,7 +36,7 @@ The fictional company Galaxy Services pilots a policy assistant in Department A.
 
 B's employees cannot see A's exception attachments, and B assigns approval to a different role. A's administrator also performs corrections that the documented process omits. After replication, the assistant retrieves every attachment under a shared service account. B's manager keeps returning inapplicable requests, and manual review grows. Users still like the interaction, but the organization misses the expected savings.
 
-This constructed case looks like a model misunderstanding one department. Its causes are data domains, approval chains, and hidden labor. Prompts and interfaces are easy to copy. The conditions under which they work, and the responsibilities they rely on, have to be modeled again. In the cross-departmental service shown in Fig. 33.1, the assistant prepares the material while a designated person retains responsibility for sign-off.
+At first glance, the model in this constructed example appears to have missed the differences between departments. The underlying differences concern data domains, approval chains, and hidden labor. Prompts and interfaces are easy to copy. The conditions under which they work, and the responsibilities they rely on, have to be modeled again. In the cross-departmental service shown in Fig. 33.1, the assistant prepares the material while a designated person retains responsibility for sign-off.
 
 ![Departments A and B keep separate files around a shared service desk. The assistant prepares the request, and a person approves it and owns the decision.](../../images/ch33/fig-33-01-enterprise-office-scene-en.svg)
 
@@ -54,7 +54,7 @@ Research on generative AI at work reports that gains can vary across workers and
 
 ### 33.1.5 Adoption concerns the entire service workflow
 
-A request starts with an employee's need and proceeds through lookup, drafting, approval, submission, exception handling, and filing. The assistant may improve the first two working steps while the bottleneck lies in the approval queue. Generation speed alone would then mistake a local gain for an end-to-end improvement.
+A request starts with an employee's need and proceeds through lookup, drafting, approval, submission, exception handling, and filing. The assistant may improve the first two working steps while the bottleneck lies in the approval queue. An evaluation that measures only generation speed can therefore mistake a local gain for an end-to-end improvement.
 
 For each step, record the actor, inputs, data access, business decision, and outputs. Mark where the assistant helps, where a person remains responsible, and where automatic execution is permitted. The resulting process map describes the service the organization is adopting.
 
@@ -144,7 +144,7 @@ The example `Directory` uses an authorization generation to invalidate cache ent
 
 ### 33.3.6 Audit and explainable handoffs
 
-The audit trail connects principals, tasks, evidence versions, approvals, tool calls, business outcomes, and takeover. Correlate event IDs across services so that a single request can be reconstructed from their success messages.
+The audit trail connects principals, tasks, evidence versions, approvals, tool calls, business outcomes, and takeover. Event identifiers must be linkable across services. Without those links, each service may log a success while auditors remain unable to reconstruct what happened to any one request.
 
 W3C PROV distinguishes entities, activities, and agents. [5](#ref-33-5) A log of which service created a ticket helps trace provenance. Whether the approval was valid remains a separate question. Auditing and real-time authorization serve different purposes.
 
@@ -183,7 +183,7 @@ Training varies by position. Employees validate inputs, managers examine approva
 
 ### 33.4.4 Appeals, exit, and human service
 
-An employee whose request was rejected needs to know whether it lacked permission or evidence or failed a business rule, and must have a usable appeal route. Human contact should be available directly. A handoff includes the request, evidence, unresolved items, and actions already taken.
+An employee whose request was rejected needs to know whether it lacked permission or evidence or failed a business rule, and must have a usable appeal route. Employees must not have to persuade the model of the merits of their case before they can contact a human reviewer. A handoff includes the request, evidence, unresolved items, and actions already taken.
 
 Exit can mean abandoning one task, choosing the human channel, or ending the pilot. Existing tickets continue through the business process, and persisted tasks remain traceable. Assign owners to retain necessary records, stop new actions, and clean up data.
 
@@ -311,7 +311,7 @@ A pilot and an expansion decision can reasonably point in opposite directions. W
 
 If approval wait causes most of the delay, adding a retrieval role is unlikely to clear the queue. If the dispute is whether policy evidence agrees with the approval scope, separating retrieval from verification has a business rationale. [Chapter 34](ch34_capstone_reference_architectures.md) uses expense requests to compare the placement of these responsibilities in different architectures.
 
-Adoption records should also inform knowledge maintenance. Frequent no-answer outcomes can signal incomplete policies. Frequent exceptions can indicate a workflow in need of revision. Organizational learning routes such observations to a decision process with accountable owners.
+Adoption records should also inform knowledge maintenance. Frequent no-answer outcomes can signal incomplete policies. Frequent approvals of exceptions can indicate a workflow in need of revision. Organizational learning brings these observations to the people responsible for deciding whether to revise a policy. It does not authorize the model to change the policy automatically.
 
 ### 33.6.3 Core concepts and limitations
 

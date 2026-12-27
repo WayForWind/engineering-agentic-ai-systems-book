@@ -674,7 +674,7 @@ The following entries identify original papers or official documentation. Online
 
 ## [Chapter 34: Capstone Projects and Reference Architectures](part8/ch34_capstone_reference_architectures.md)
 
-[[1](part8/ch34_capstone_reference_architectures.md#ref-34-1)] SQLite (n.d.) *Transaction*. [Official documentation](https://www.sqlite.org/lang_transaction.html). Accessed 9 November 2026. This chapter uses local transactions and unique keys for the guarantees described within one database.
+[[1](part8/ch34_capstone_reference_architectures.md#ref-34-1)] SQLite (n.d.) *Transaction*. [Official documentation](https://www.sqlite.org/lang_transaction.html). Accessed 9 November 2026. Local transactions and unique keys provide guarantees within one database. They do not guarantee atomic commits across remote services.
 
 ## [Chapter 35: Open Problems and Future Directions](part8/ch35_open_problems.md)
 
