@@ -1,6 +1,6 @@
 {
   "id": "Exp-15-01",
-  "updated": "2026-11-23",
+  "updated": "2026-12-27",
   "kind": "deterministic memory selection",
   "license": "本书原创教学数据与代码按 MIT 许可",
   "repetitions": 1,
@@ -9,9 +9,9 @@
   "input": "memory-record-1.0，三个合成用户各十次离散会话",
   "slices": [
     "常规偏好",
-    "第3轮临时覆盖",
-    "第4轮恢复",
-    "第6轮长期纠正",
+    "第3次会话临时覆盖",
+    "第4次会话恢复",
+    "第6次会话长期纠正",
     "热缓存及旧快照恢复"
   ],
   "comparison": [

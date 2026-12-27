@@ -196,7 +196,7 @@
 | [表14.2](part4/ch14_state_working_memory_context.md#tab-14-2) | 任务状态字段及更新责任。下列字段属于本章局部状态模式；有效期是事实可用于当前检查的期限，不等于日志的存储期限 |
 | [表14.3](part4/ch14_state_working_memory_context.md#tab-14-3) | 摘要丢失与状态冲突处理表。判据指接收方可以执行的检查，不以模型解释是否流畅作为接受依据 |
 | [表14.4](part4/ch14_state_working_memory_context.md#tab-14-4) | 确定性表示保留实验的本地运行结果。每种表示均评估50个快照、200项当前事实；均值以完整序列化对象计算。未调用语言模型 |
-| [表14.5](part4/ch14_state_working_memory_context.md#tab-14-5) | 最近语句摘要的容量对照。容量指语句正文上限；其余数据、选择顺序与评估器均保持不变 |
+| [表14.5](part4/ch14_state_working_memory_context.md#tab-14-5) | 最近发言摘要的容量对照。容量只限制发言正文，数据、选择顺序与评估器保持不变 |
 | [表14.6](part4/ch14_state_working_memory_context.md#tab-14-6) | 关键术语及概念边界 |
 
 ## 第15章 长期记忆与个性化

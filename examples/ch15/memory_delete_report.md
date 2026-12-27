@@ -1,4 +1,4 @@
-# 删除传播报告：u1:departure
+# 用户一长期偏好 `u1:base` 的删除与恢复
 
 实验：先建快照并热身缓存，再删除，再恢复旧快照。输入为合成偏好。
 
@@ -9,5 +9,5 @@
 | 缓存 | 世代递增、清空 | invalidated | 外部服务缓存 |
 | 备份 | 保留快照，恢复时按标记过滤 | retained_until_expiry | 物理到期销毁未实现 |
 
-恢复后目标查询为空；另一个用户的记录保持可读。断言见 `test_delete_invalidates_cached_result_and_restore`。
+报告中的 `recall_after_restore: true` 表示恢复后“查不到目标记录”这一断言成立。单独的 `test_delete_invalidates_cached_result_and_restore` 在删除和恢复后分别核对目标记录不可读、另一用户的同主题记录保持可读。
 删除标记必须独立可靠保存；本实现仅内存演练，不提供灾难恢复保证。
