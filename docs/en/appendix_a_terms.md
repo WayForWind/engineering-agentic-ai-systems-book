@@ -310,18 +310,20 @@ The “Confusable terms” column identifies concepts with similar meanings that
 | TERM-255 | 双向冒烟 | positive and negative smoke checks | Minimal release checks that verify both that a legitimate task can be completed and that a prohibited task is refused. | [Chapter 39](part9/ch39_deployment_continuous_delivery.md) | Health endpoint returning 200 |
 | TERM-256 | 回滚对账 | rollback reconciliation | After a version is restored, checking permissions, caches, in-flight results, and existing business effects, and compensating separately where necessary. | [Chapter 39](part9/ch39_deployment_continuous_delivery.md) | Erasing external history |
 
-## A.11 Maintenance rules
+## A.11 Using terms to interpret engineering evidence
 
-1. New terms should be linked to their definition and conditions of applicability in the main text; when an existing translation changes, check indexes and references at the same time.
-2. When the same concept is reused across chapters, keep the existing Chinese and English terms rather than creating a synonymous entry; if renaming is truly necessary, record the compatible name and search the entire book.
-3. “Definition and discussion entry” links to substantive definitions or boundary discussions; new entries should correspond to actual main text rather than to mentions in the table of contents.
-4. Code objects, event names, and file names keep the capitalization used in the main text; ordinary English terms are lowercase, and proper abbreviations retain their standard spelling.
-5. Confusable terms flag boundaries; they do not mean that two terms are antonyms. When adding chapters, check that the distinctions in this column still match the main text.
+What a record establishes depends on the question. Consider a software repair. A test that reliably reproduces the defect establishes the conditions under which the failure occurs. It may be enough to accept the subtask of isolating the fault. For the larger task of delivering a fix, it establishes progress.
 
-## A.12 Complete worked example
+Two terms capture this distinction. Progress evidence (`TERM-082`) identifies which uncertainties a step resolved. [Chapter 10](part3/ch10_iterative_reasoning_revision.md) uses this evidence to distinguish when to continue, revise a plan, or stop. Acceptance evidence (`TERM-080`) is assessed against the stated goal and its postconditions. Whether a patch is ready for delivery also depends on targeted tests, regression coverage, and the review described in [Chapter 31](part8/ch31_software_knowledge_work.md).
 
-| term_id | Chinese term | English term | Definition | First appearance chapter (numbered main text) | Definition and discussion entry | Confusable terms | Maintainer |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `TERM-001` | 智能体人工智能 | agentic AI | A form of artificial intelligence system that selects actions around goals, state, and feedback and affects its environment under explicit permissions and termination conditions. | [Chapter 1](part1/ch01_agentic_ai_overview.md) | [Chapter 1's minimal control loop](part1/ch01_agentic_ai_overview.md#fig-1-1) | Large language model; autonomous system | Appendix A maintainer |
+## A.12 Example of a terminology record
 
-The editorial record retains both the first-appearance chapter and the substantive discussion entry. The former is verified against the reading order of the numbered main text; the latter locates a definition, mechanism, or conceptual boundary that readers can consult. The first-appearance location and the maintenance responsibility are checked together whenever a term changes.
+A term may serve different purposes in different arguments. [Chapter 1](part1/ch01_agentic_ai_overview.md) uses *agentic AI* to define a class of systems. [Chapter 3](part1/ch03_agent_architecture.md) examines how components share control. A design record can connect the definition to behavior that a reviewer can observe.
+
+| Field | Entry |
+| --- | --- |
+| Term | `TERM-001`, agentic AI (智能体人工智能) |
+| Definition | A form of artificial intelligence system that selects actions around goals, state, and feedback and affects its environment under explicit permissions and termination conditions. |
+| Discussion | [The control loop in Chapter 1](part1/ch01_agentic_ai_overview.md#fig-1-1) and [component boundaries in Chapter 3](part1/ch03_agent_architecture.md#fig-3-1) |
+| Observable criterion | When new feedback arrives, can the system change the next action in light of the goal and current permissions, or stop if the conditions no longer hold? |
+| Potential confusion | A language model can describe a course of action. Determining whether the system acts, observes, and revises requires examining the control path. |

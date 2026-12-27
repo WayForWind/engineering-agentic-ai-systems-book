@@ -1,8 +1,6 @@
 # Appendix D: Deployment Tiers and Acceptance Templates
 
-**Abstract** This appendix turns deployment choices and lifecycle acceptance into fillable, traceable engineering records. It first compares single-host, queue-worker, and multi-tenant tiers, then states the prerequisites for state ownership, identity, concurrency, and recovery. It follows the evidence, checks, results, and responsibilities to retain during launch, canary rollout, rollback, and retirement. Four complete examples come from original local tasks and simulated services. They record a normal launch, a configuration-mismatch block, route recovery, and a stop on new intake. The examples support only their local boundaries. They do not replace production release, real identity governance, or cross-machine verification.
-
-**Keywords** Deployment tier · Acceptance · Canary rollout · Rollback · Decommissioning · Handoff
+Deployment acceptance poses two questions. May the current configuration accept new tasks? Can earlier operations still be reconciled with their recorded effects? This appendix compares single-host, queue-worker, and multitenant deployments. Four records from one local exercise cover launch, rejection of a misconfigured canary, restoration of routing, and retirement of the intake path.
 
 The original examples, code, and fixtures use the repository's MIT license. They contain no real business or personal data. The method assumptions are described in [Chapter 30](part7/ch30_production_governance.md), [Chapter 33](part8/ch33_enterprise_adoption.md), [Chapter 36](part9/ch36_reference_implementation.md), and [Chapter 37](part9/ch37_agent_testing.md). [Chapter 39](part9/ch39_deployment_continuous_delivery.md) connects the release workflow. Keep independent-review status with each record and do not infer it from the author's self-check.
 
@@ -12,9 +10,11 @@ Choose a deployment tier from task scope, state ownership, isolation, and recove
 
 Bind every operation to an input version and actual evidence. At minimum, retain the operation ID, target boundary, source-code and data identity, configuration, preconditions, command, expected result, actual result, exit code, effect checks, stop conditions, responsibility, and outstanding work. A version name records what a maintainer calls a baseline. A content digest helps find drift. Neither alone proves that a release package is trusted or meets a supply-chain level. Chapter 36 explains locks and run manifests further.
 
-This appendix uses four statuses. **Run** means the command and observation can be located. **Teaching setup** means the parameter was chosen for this exercise. **Pending team review** means another member still needs to confirm it. **Unverified** means the corresponding evidence is absent. A run does not become an approved launch automatically, and a passing protection check does not establish production suitability for the whole system.
+The status of a record reflects its evidence. **Run** means the command and observations can be located. **Exercise setting** identifies a parameter chosen for this run. **Pending review** means the result still needs an independent check. **Unverified** indicates missing evidence. The execution record, independent review, and release approval are separate.
 
-**Tab-D-01. Required fields and local examples for a deployment record.**
+Table D.1 records the identity, effects, and review status of a deployment separately.
+
+**Table D.1** Fields and local values in a deployment record
 
 | Field | Value recorded here | What to check when using it |
 | --- | --- | --- |
@@ -28,6 +28,10 @@ This appendix uses four statuses. **Run** means the command and observation can 
 ## D.2 Three reference deployment configurations
 
 Record execution topology, tenant isolation, and environment stage separately. Single-host and queue-worker describe execution topology and can both serve multiple tenants. `local`, `test`, and `staging` in Chapter 39 describe environment stages. A “single-host, multi-tenant, test” deployment still needs query authorization and data-isolation checks. The table lists three reference configurations.
+
+The same topology calls for different checks in development, testing, and staging (Table D.2).
+
+**Table D.2** Checks by deployment configuration and environment
 
 | Architecture tier | Local development | Test | Staging |
 | --- | --- | --- | --- |
@@ -68,7 +72,9 @@ A multi-tenant tier connects trusted identity, object scope, data isolation, quo
 
 The local probe checks only limited properties of the simulated service. `course-A` and `course-B` can store objects under the same operation ID, while a grant for A cannot create a new object for B. The trusted local driver supplies identity, and the grant is an in-memory object rather than an authentication token. This evidence does not establish real IAM, row-level database security, cross-machine isolation, tenant quotas, or real secret revocation.
 
-**Tab-D-02. Completed comparison of the three tiers. Tier names identify capabilities to assess and cannot exceed the evidence.**
+Table D.3 separates behavior already checked locally from capabilities that still need testing in the target environment.
+
+**Table D.3** Evidence for single-host, queue-worker, and multitenant deployments
 
 | Item | Single-host | Queue worker | Multi-tenant |
 | --- | --- | --- | --- |
@@ -82,6 +88,10 @@ The local probe checks only limited properties of the simulated service. `course
 The three configurations are maintained separately in `fixtures/study/deploy_profiles.json` and use the same version as the report. Capacity cannot be inferred from “3 workers.” To claim throughput, latency, or resource guarantees, fix load, machines, faults, and statistical definitions separately and use the measurement conventions from Chapter 27.
 
 ### Fillable acceptance record
+
+Table D.4 provides a record for an independent review. Each pending check needs a status and a named owner.
+
+**Table D.4** Deployment acceptance record template
 
 | Item | Record for this run |
 | --- | --- |
@@ -110,7 +120,9 @@ Record the candidate version, allowed objects, observation window, stop conditio
 
 Do not choose stop conditions after seeing an error. This exercise preregisters four conditions. A source digest mismatch, policy mismatch, unclosed role work, or incorrect unique-effect count stops the rollout. Production error rates, latency thresholds, and observation periods must be defined by the team according to business risk. The local fixtures provide none of those performance or capacity thresholds.
 
-**Tab-D-03. Two completed launch and canary records.**
+Table D.5 compares a launch that was allowed with a canary that was blocked as intended. Both checks can pass, but only the first permits deployment to continue.
+
+**Table D.5** Launch and canary acceptance records
 
 | Field | D-LAUNCH-01 | D-CANARY-01 |
 | --- | --- | --- |
@@ -131,7 +143,9 @@ The rollback exercise removes the local candidate route `local-v2-canary`, keeps
 
 This is distinct from the task recovery in Chapter 36. Task recovery asks whether an earlier request took effect. Release rollback asks which version should receive subsequent work. Both can need stable business identifiers, but successful task restart does not substitute for a release drill. The local rollback also does not show that downgrading to every older version is safe. Check production compatibility for each actual change.
 
-**Tab-D-04. D-ROLLBACK-01 rollback record.**
+Table D.6 separates the change of version from verification of the existing tickets.
+
+**Table D.6** Local rollback record D-ROLLBACK-01
 
 | Field | Completed record |
 | --- | --- |
@@ -143,7 +157,7 @@ This is distinct from the task recovery in Chapter 36. Task recovery asks whethe
 | Actual result | `active` is `local-v1`, `canary` is empty, and the 3 existing tickets remain |
 | Command and exit | Rollback phase of `run_study.py deploy`, overall exit 0 |
 | Remaining limits | No schema downgrade, cross-host switch, external-service compensation, or real-traffic recovery was exercised |
-| Review and evidence | Local self-check passed, F review pending, `deploy/report.json`, and `release.sqlite` |
+| Review and evidence | Local self-check passed. Independent review is pending. No release approval is recorded. Verify against `deploy/report.json` and `deploy/release.sqlite`. |
 
 If an erroneous business effect occurred, the record must say that compensation is required and list affected objects and approval boundaries. Do not hide compensation inside a rollback script, and never empty the service database just to make a test pass. The local executor rejects reuse of an existing output directory by default so that original evidence is not overwritten.
 
@@ -153,9 +167,11 @@ Retirement stops new intake, drains in-flight work, revokes applicable permissio
 
 The local example first confirms that all 24 role work items are closed and that no role work remains pending. It then disables the local intake and test-grant switches. A real intake check returns `release_retired`. Finally, the SQLite backup interface saves the control record. This closes the local driver's intake path. It does not revoke any real organizational account or cloud credential.
 
-The original teaching record remains in the local output directory for review, and the script does not delete it automatically. A data owner must decide retention and deletion for real data under the applicable policy and professional review. The example supplies no universal retention period. A backup must also state its access scope and recovery verification. Copying one file is not enough to declare archival complete.
+The exercise record remains in the local output directory for review, and the script does not delete it automatically. A data owner must decide retention and deletion for real data under the applicable policy and professional review. The example supplies no universal retention period. A backup must also state its access scope and recovery verification. Copying one file is not enough to declare archival complete.
 
-**Tab-D-05. D-RETIRE-01 retirement record.**
+Table D.7 distinguishes stopping intake, accounting for work in progress, and preserving records.
+
+**Table D.7** Local retirement record D-RETIRE-01
 
 | Field | Completed record |
 | --- | --- |
@@ -182,7 +198,9 @@ To run only this appendix, replace `all` with `deploy` and use another new outpu
 
 The basic path uses no network and no secret at run time. Data and rules are original fictional material. Distinguish execution time, virtual time, and production recovery time. Repeated deterministic runs are not independent samples automatically. If a real model, network service, or external queue is added, create a new experiment card and record endpoint, version, budget, repetitions, variation, and permissions.
 
-**Tab-D-06. Evidence to add before extending teaching records to a real deployment.**
+Table D.8 identifies the additional evidence needed to extend the local exercise to a live deployment.
+
+**Table D.8** Scope of local checks and evidence required for production
 
 | Check area | Material currently traceable | Evidence still needed before a real deployment |
 | --- | --- | --- |
@@ -192,8 +210,8 @@ The basic path uses no network and no secret at run time. Data and rules are ori
 | Capacity and monitoring | Bounded tasks and raw event-by-event records | Load, resources, tail latency, thresholds, alerts, and named owners |
 | Independent reproduction | Author's same-machine run in a new directory and tests | Independent reproduction, issue closure, and approval records |
 
-Retain the original operation ID and evidence type when using these records. Record the interface impact of extension fields and obtain consumer confirmation. Chapter 39 connects release drills to the acceptance records in this appendix. Capabilities that were not obtained remain unverified. The prose, teaching examples, and code can still be used within their verified scope.
+In the release drills in [Chapter 39](part9/ch39_deployment_continuous_delivery.md), the original operation ID locates earlier effects. The target version identifies the configuration for new work after recovery. Any item that cannot be reconciled remains open.
 
 ### Materials and evidence note
 
-The counts and results in this appendix come from original repository fixtures, `deployment_study.py`, and version-matched run reports. They do not use external performance data. Environment locks, digests, and secret boundaries follow the materials checked in Chapter 36. Testing, SQLite transactions, and independent assertions follow the official documentation discussed in Chapter 37. Backlinks retain the original sources and applicability scopes. No framework or production-certification claim has been added without reading its source.
+The counts and outcomes come from running `deployment_study.py` on local fixtures. Review requires matching versions of the inputs and reports. [Chapter 36](part9/ch36_reference_implementation.md) describes environment locks and manifest checks. [Chapter 37](part9/ch37_agent_testing.md) explains how a separate connection verifies the effects stored in SQLite.
