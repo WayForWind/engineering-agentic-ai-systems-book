@@ -287,12 +287,13 @@
   "gemini": {
     "author": "Google",
     "year": "无日期",
-    "title": "Generating content",
-    "url": "https://aistudio.google.com/api-reference/generate-content",
-    "kind": "官方API文档",
-    "scope": "systemInstruction与contents的请求字段；不定义应用业务权限",
-    "checked_at": "2026-12-02",
-    "verification": "已打开官方来源核对题名与适用范围"
+    "title": "GenerativeService API definition",
+    "url": "https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/generative_service.proto",
+    "venue": "Google APIs, Generative Language v1beta",
+    "kind": "API 协议定义",
+    "scope": "GenerateContentRequest 用不同字段传递系统指令和会话内容。字段分离本身不授予业务权限。",
+    "checked_at": "2026-12-27",
+    "verification": "依据 Google 发布的 generative_service.proto 中 system_instruction 和 contents 的定义。"
   },
   "injection": {
     "author": "Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M",
@@ -316,13 +317,14 @@
   },
   "oaiPrompt": {
     "author": "OpenAI",
-    "year": "无日期",
-    "title": "Prompt engineering",
-    "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
-    "kind": "官方文档",
-    "scope": "目标、示例与提示组织方法；不作跨模型效果保证",
-    "checked_at": "2026-12-02",
-    "verification": "已打开官方来源核对题名与适用范围"
+    "year": "2025",
+    "title": "GPT-5 prompting guide",
+    "url": "https://cookbook.openai.com/examples/gpt-5/gpt-5_prompting_guide",
+    "venue": "OpenAI Cookbook",
+    "kind": "工程指南",
+    "scope": "明确任务目标与预期输出。退款字段和任务判分由本书定义。",
+    "checked_at": null,
+    "verification": "依据同名官方 Cookbook 笔记的归档副本，未将建议外推到其他模型或供应商。"
   },
   "hierarchy": {
     "author": "Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A",
@@ -357,33 +359,35 @@
   },
   "structured": {
     "author": "OpenAI",
-    "year": "无日期",
-    "title": "Structured model outputs",
-    "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
-    "kind": "官方文档",
-    "scope": "结构化输出接口与限制；结构符合不代表业务正确",
-    "checked_at": "2026-12-02",
-    "verification": "已打开官方来源核对题名与适用范围"
+    "year": "2024",
+    "title": "Introducing Structured Outputs in the API",
+    "url": "https://openai.com/index/introducing-structured-outputs-in-the-api/",
+    "kind": "官方发布说明",
+    "scope": "函数调用与结构化响应的区别、JSON 模式及受支持的 JSON Schema 子集。结构合规不能保证业务结果正确。",
+    "checked_at": "2026-12-27",
+    "verification": "采用服务发布说明中对两种接口及限制的描述。"
   },
   "claudeTools": {
     "author": "Anthropic",
     "year": "无日期",
-    "title": "Tool use with Claude",
-    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
-    "kind": "官方文档",
-    "scope": "工具名称、参数与结果事件；授权仍由应用执行",
-    "checked_at": "2026-12-02",
-    "verification": "已打开官方来源核对题名与适用范围"
+    "title": "ToolParam",
+    "url": "https://github.com/anthropics/anthropic-sdk-python/blob/main/src/anthropic/types/tool_param.py",
+    "venue": "Anthropic Python SDK",
+    "kind": "SDK 源码",
+    "scope": "工具声明中的 name 和 input_schema。接收端仍须检查参数和授权。",
+    "checked_at": "2026-12-27",
+    "verification": "依据官方 Python SDK 的 ToolParam 定义。分支路径会随版本更新。"
   },
   "geminiTools": {
     "author": "Google",
     "year": "无日期",
-    "title": "Function calling with the Gemini API",
-    "url": "https://aistudio.google.com/docs/function-calling",
-    "kind": "官方文档",
-    "scope": "函数声明、候选参数与函数响应；不自动批准动作",
-    "checked_at": "2026-12-02",
-    "verification": "已打开官方来源核对题名与适用范围"
+    "title": "Generative Language API content types",
+    "url": "https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/content.proto",
+    "venue": "Google APIs, Generative Language v1beta",
+    "kind": "API 协议定义",
+    "scope": "函数声明、调用参数和函数响应的数据结构。消息对象不表示动作已获批准。",
+    "checked_at": "2026-12-27",
+    "verification": "依据 content.proto 中 FunctionDeclaration、FunctionCall 和 FunctionResponse 的字段。"
   },
   "frugal": {
     "author": "Chen L, Zaharia M, Zou J",
@@ -499,12 +503,12 @@
     "author": "OpenTelemetry",
     "year": "无日期",
     "title": "OpenTelemetry Specification",
-    "url": "https://opentelemetry.io/docs/specs/otel/",
-    "venue": "查询版本1.63.0",
+    "url": "https://github.com/open-telemetry/opentelemetry-specification/blob/v1.63.0/specification/overview.md",
+    "venue": "OpenTelemetry Specification 1.63.0, Overview",
     "kind": "技术规范",
-    "scope": "遥测信号与关联机制；应用业务事件由本书设计",
+    "scope": "遥测信号及其关系。应用业务事件由本书定义。",
     "checked_at": "2026-12-02",
-    "verification": "已打开官方来源核对题名与适用范围"
+    "verification": "采用官方仓库中 v1.63.0 的规范概述。"
   },
   "atlas": {
     "author": "MITRE",
@@ -560,15 +564,16 @@
     "verification": "已打开官方来源核对题名与适用范围"
   },
   "budget": {
-    "author": "Google",
-    "year": "2018",
-    "title": "Example Error Budget Policy",
-    "url": "https://sre.google/workbook/error-budget-policy/",
-    "venue": "The Site Reliability Workbook, Appendix B",
+    "author": "Beyer B, Jones C, Petoff J, Murphy N R",
+    "year": "2016",
+    "title": "Site Reliability Engineering: How Google Runs Production Systems",
+    "url": "https://sre.google/sre-book/example-best-practices/",
+    "venue": "O’Reilly Media, Appendix B, Error Budgets",
+    "role": "editor",
     "kind": "工程专著附录",
-    "scope": "错误预算与发布决策；不提供通用告警参数",
-    "checked_at": "2026-12-02",
-    "verification": "已打开官方来源核对题名与适用范围"
+    "scope": "错误预算、冻结变更及安全修补与缺陷修复的例外。具体阈值由服务团队约定。",
+    "checked_at": null,
+    "verification": "依据 2016 年专著附录 B 的 Error Budgets 小节，核对同版书中冻结变更及例外的原文。"
   },
   "k8s": {
     "author": "Kubernetes",
