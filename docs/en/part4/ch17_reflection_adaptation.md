@@ -186,7 +186,7 @@ The verifier in Figure 17.2 supplies evidence for the decision. The release work
 
 <a id="fig-17-2"></a>
 
-**Fig. 17.2** Approval loop from feedback to update. Verification results and acceptance decisions are stored separately. Releases can be rolled back.
+**Fig. 17.2** Approval loop from feedback to update. Verification results and acceptance decisions are stored separately. Releases can be rolled back
 
 ### 17.3.4 Experience records connect events and rules
 
@@ -208,7 +208,7 @@ Figure 17.3 distinguishes changes by how long their effects last.
 
 <a id="fig-17-3"></a>
 
-**Fig. 17.3** Plan revision, experience updates, and parameter learning. Each path has a distinct scope and review cycle.
+**Fig. 17.3** Plan revision, experience updates, and parameter learning. Each path has a distinct scope and review cycle
 
 ### 17.3.6 Parameter updates
 

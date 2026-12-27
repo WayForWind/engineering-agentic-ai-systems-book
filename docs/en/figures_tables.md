@@ -118,7 +118,7 @@
 | [Table 7.2](part2/ch07_model_routing_contracts.md#tab-7-2) | Task cost ledger |
 | [Table 7.3](part2/ch07_model_routing_contracts.md#tab-7-3) | Capability registry for three simulated endpoints |
 | [Table 7.4](part2/ch07_model_routing_contracts.md#tab-7-4) | CPU simulation results for three routing strategies |
-| [Fig. 7.2](part2/ch07_model_routing_contracts.md#fig-7-2) | Quality and cost in the CPU simulation. Costs are in simulated units. Success rates cover only the 30 eligible tasks. |
+| [Fig. 7.2](part2/ch07_model_routing_contracts.md#fig-7-2) | Quality and cost in the CPU simulation. Costs are in simulated units. Success rates cover only the 30 eligible tasks |
 
 ## [Chapter 8: Reasoning with Foundation Models](part2/ch08_foundation_model_reasoning.md)
 
@@ -187,27 +187,27 @@
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 14.1](part4/ch14_state_working_memory_context.md#fig-14-1) | The summary and the current task state on a work desk. The note can omit a condition. The application on the clipboard still shows pending approval. Luggage and paperwork place the state in a concrete task. |
+| [Fig. 14.1](part4/ch14_state_working_memory_context.md#fig-14-1) | The summary and the current task state on a work desk. The note can omit a condition. The application on the clipboard still shows pending approval. Luggage and paperwork place the state in a concrete task |
 | [Table 14.1](part4/ch14_state_working_memory_context.md#tab-14-1) | Write authority and validity of state |
-| [Fig. 14.2](part4/ch14_state_working_memory_context.md#fig-14-2) | Task state, working memory, and model context. The blue path reads current business state directly before execution. A summary is derived working memory and has no authority to change approval or budget. The diagram omits model and storage adapters to show the two paths clearly. |
-| [Table 14.2](part4/ch14_state_working_memory_context.md#tab-14-2) | Task state fields and update responsibilities. The fields belong to this chapter's local schema. Validity limits use in a current check. Logs may follow a separate retention schedule. |
-| [Fig. 14.3](part4/ch14_state_working_memory_context.md#fig-14-3) | Sequence of a state update and summary generation. State version eight corresponds to fact revision four. During generation a new fact advances the state to version nine and the facts to revision five. Reject the old summary and reread before publishing. Solid lines show requests or data delivery. Dashed lines show responses. |
-| [Table 14.3](part4/ch14_state_working_memory_context.md#tab-14-3) | Handling summary omissions and state conflicts. The acceptance criteria are checks the receiving service can perform independently of model fluency. |
-| [Table 14.4](part4/ch14_state_working_memory_context.md#tab-14-4) | Local results for deterministic representation retention. Each condition uses 50 snapshots and 200 current facts. Sizes include the full serialized object. No language model was called. |
-| [Table 14.5](part4/ch14_state_working_memory_context.md#tab-14-5) | Capacity comparison for recent-utterance selection. Capacity limits utterance text. Data, selection order, and evaluator are fixed. |
+| [Fig. 14.2](part4/ch14_state_working_memory_context.md#fig-14-2) | Task state, working memory, and model context. The blue path reads current business state directly before execution. A summary is derived working memory and has no authority to change approval or budget. The diagram omits model and storage adapters to show the two paths clearly |
+| [Table 14.2](part4/ch14_state_working_memory_context.md#tab-14-2) | Task state fields and update responsibilities. The fields belong to this chapter's local schema. Validity limits use in a current check. Logs may follow a separate retention schedule |
+| [Fig. 14.3](part4/ch14_state_working_memory_context.md#fig-14-3) | Sequence of a state update and summary generation. State version eight corresponds to fact revision four. During generation a new fact advances the state to version nine and the facts to revision five. Reject the old summary and reread before publishing. Solid lines show requests or data delivery. Dashed lines show responses |
+| [Table 14.3](part4/ch14_state_working_memory_context.md#tab-14-3) | Handling summary omissions and state conflicts. The acceptance criteria are checks the receiving service can perform independently of model fluency |
+| [Table 14.4](part4/ch14_state_working_memory_context.md#tab-14-4) | Local results for deterministic representation retention. Each condition uses 50 snapshots and 200 current facts. Sizes include the full serialized object. No language model was called |
+| [Table 14.5](part4/ch14_state_working_memory_context.md#tab-14-5) | Capacity comparison for recent-utterance selection. Capacity limits utterance text. Data, selection order, and evaluator are fixed |
 | [Table 14.6](part4/ch14_state_working_memory_context.md#tab-14-6) | Key terms and boundaries |
 
 ## [Chapter 15: Long-Term Memory and Personalization](part4/ch15_long_term_memory.md)
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 15.1](part4/ch15_long_term_memory.md#fig-15-1) | A one-time ticket and a standing preference. The calendar gives the midday departure for this trip. The filing cabinet preserves the user's standing default. Both apply within their own scopes. |
+| [Fig. 15.1](part4/ch15_long_term_memory.md#fig-15-1) | A one-time ticket and a standing preference. The calendar gives the midday departure for this trip. The filing cabinet preserves the user's standing default. Both apply within their own scopes |
 | [Table 15.1](part4/ch15_long_term_memory.md#tab-15-1) | Scope of departure-time records |
-| [Fig. 15.2](part4/ch15_long_term_memory.md#fig-15-2) | Long-term memory lifecycle. Candidates and active records remain separate. Recall checks identity, scope, and validity before ranking. Correction and revocation reach the primary record and its derived layers. |
-| [Table 15.2](part4/ch15_long_term_memory.md#tab-15-2) | A memory card with a completed example. The validity interval governs use. Retention and deletion status are tracked separately. |
-| [Table 15.3](part4/ch15_long_term_memory.md#tab-15-3) | Deletion propagation and exercise results. Online objects are held in memory and backups are explicit snapshots. The exercise verifies logical propagation. |
-| [Fig. 15.3](part4/ch15_long_term_memory.md#fig-15-3) | Isolation boundaries for organization, user, and session. Shared knowledge, personal defaults, and temporary task requirements are managed separately. The model receives a filtered view. |
-| [Table 15.4](part4/ch15_long_term_memory.md#tab-15-4) | Deterministic selection experiment. Each strategy handles 30 queries. Error categories can overlap. |
+| [Fig. 15.2](part4/ch15_long_term_memory.md#fig-15-2) | Long-term memory lifecycle. Candidates and active records remain separate. Recall checks identity, scope, and validity before ranking. Correction and revocation reach the primary record and its derived layers |
+| [Table 15.2](part4/ch15_long_term_memory.md#tab-15-2) | A memory card with a completed example. The validity interval governs use. Retention and deletion status are tracked separately |
+| [Table 15.3](part4/ch15_long_term_memory.md#tab-15-3) | Deletion propagation and exercise results. Online objects are held in memory and backups are explicit snapshots. The exercise verifies logical propagation |
+| [Fig. 15.3](part4/ch15_long_term_memory.md#fig-15-3) | Isolation boundaries for organization, user, and session. Shared knowledge, personal defaults, and temporary task requirements are managed separately. The model receives a filtered view |
+| [Table 15.4](part4/ch15_long_term_memory.md#tab-15-4) | Deterministic selection experiment. Each strategy handles 30 queries. Error categories can overlap |
 | [Table 15.5](part4/ch15_long_term_memory.md#tab-15-5) | Key terms and definitions |
 
 ## [Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents](part4/ch16_retrieval_knowledge_agents.md)
@@ -234,8 +234,8 @@
 | [Table 17.1](part4/ch17_reflection_adaptation.md#tab-17-1) | Datasets for repairing and evaluating candidates |
 | [Table 17.2](part4/ch17_reflection_adaptation.md#tab-17-2) | Uses and costs of feedback |
 | [Table 17.3](part4/ch17_reflection_adaptation.md#tab-17-3) | Example experience update record |
-| [Fig. 17.2](part4/ch17_reflection_adaptation.md#fig-17-2) | Approval loop from feedback to update. Verification results and acceptance decisions are stored separately. Releases can be rolled back. |
-| [Fig. 17.3](part4/ch17_reflection_adaptation.md#fig-17-3) | Plan revision, experience updates, and parameter learning. Each path has a distinct scope and review cycle. |
+| [Fig. 17.2](part4/ch17_reflection_adaptation.md#fig-17-2) | Approval loop from feedback to update. Verification results and acceptance decisions are stored separately. Releases can be rolled back |
+| [Fig. 17.3](part4/ch17_reflection_adaptation.md#fig-17-3) | Plan revision, experience updates, and parameter learning. Each path has a distinct scope and review cycle |
 | [Table 17.4](part4/ch17_reflection_adaptation.md#tab-17-4) | Execution results for 30 scripted repair tasks |
 
 ## [Chapter 18: Multi-Agent Roles and Organizational Structures](part5/ch18_multi_agent_roles.md)

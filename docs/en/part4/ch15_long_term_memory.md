@@ -48,7 +48,7 @@ Figure 15.1 shows two departure records, one for a single trip and one for the s
 
 <a id="fig-15-1"></a>
 
-**Fig. 15.1** A one-time ticket and a standing preference. The calendar gives the midday departure for this trip. The filing cabinet preserves the user's standing default. Both apply within their own scopes.
+**Fig. 15.1** A one-time ticket and a standing preference. The calendar gives the midday departure for this trip. The filing cabinet preserves the user's standing default. Both apply within their own scopes
 
 ### 15.1.4 Which information belongs across tasks
 
@@ -124,7 +124,7 @@ Figure 15.2 shows how correction and revocation change future recall.
 
 <a id="fig-15-2"></a>
 
-**Fig. 15.2** Long-term memory lifecycle. Candidates and active records remain separate. Recall checks identity, scope, and validity before ranking. Correction and revocation reach the primary record and its derived layers.
+**Fig. 15.2** Long-term memory lifecycle. Candidates and active records remain separate. Recall checks identity, scope, and validity before ranking. Correction and revocation reach the primary record and its derived layers
 
 ### 15.2.6 A memory card and grounds for confidence
 
@@ -132,7 +132,7 @@ Table 15.2 gives a memory record with traceable provenance.
 
 <a id="tab-15-2"></a>
 
-**Table 15.2** A memory card with a completed example. The validity interval governs use. Retention and deletion status are tracked separately.
+**Table 15.2** A memory card with a completed example. The validity interval governs use. Retention and deletion status are tracked separately
 
 | Field | Meaning | Example |
 | --- | --- | --- |
@@ -254,7 +254,7 @@ Table 15.3 shows what the deletion exercise observes at each layer.
 
 <a id="tab-15-3"></a>
 
-**Table 15.3** Deletion propagation and exercise results. Online objects are held in memory and backups are explicit snapshots. The exercise verifies logical propagation.
+**Table 15.3** Deletion propagation and exercise results. Online objects are held in memory and backups are explicit snapshots. The exercise verifies logical propagation
 
 | Layer | Action | Acceptance check | Exercise status |
 | --- | --- | --- | --- |
@@ -273,7 +273,7 @@ Figure 15.3 distinguishes organization, user, and session visibility.
 
 <a id="fig-15-3"></a>
 
-**Fig. 15.3** Isolation boundaries for organization, user, and session. Shared knowledge, personal defaults, and temporary task requirements are managed separately. The model receives a filtered view.
+**Fig. 15.3** Isolation boundaries for organization, user, and session. Shared knowledge, personal defaults, and temporary task requirements are managed separately. The model receives a filtered view
 
 Isolation tests inspect which objects were read as well as the final reply. A reranker that receives unauthorized content widens access even if the generator omits it. Asking a model to ignore someone else's cached value offers no isolation.
 
@@ -331,7 +331,7 @@ Table 15.4 counts value and provenance outcomes separately.
 
 <a id="tab-15-4"></a>
 
-**Table 15.4** Deterministic selection experiment. Each strategy handles 30 queries. Error categories can overlap.
+**Table 15.4** Deterministic selection experiment. Each strategy handles 30 queries. Error categories can overlap
 
 | Strategy | Correct value | Cross-user use | Stale or out-of-session use |
 | --- | ---: | ---: | ---: |

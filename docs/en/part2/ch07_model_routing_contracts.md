@@ -330,7 +330,7 @@ Applying Eq. (7.1) to Table 7.4 with a requirement to complete all 30 eligible t
 
 <a id="fig-7-2"></a>
 
-**Fig. 7.2** Quality and cost in the CPU simulation. Costs are in simulated units. Success rates cover only the 30 eligible tasks.
+**Fig. 7.2** Quality and cost in the CPU simulation. Costs are in simulated units. Success rates cover only the 30 eligible tasks
 
 Figure 7.2 plots the same results. Use individual call events to account separately for retries, verification, escalation, and failure costs. Follow this section’s counting rules to reproduce the totals. For live models, replace simulated values with observed task pass rates, billable usage, and measured latency.
 
