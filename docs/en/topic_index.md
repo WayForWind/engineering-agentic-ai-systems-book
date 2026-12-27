@@ -1,6 +1,6 @@
 # Subject Index
 
-Chapter keywords link to the corresponding discussions.
+Chapter keywords link to the corresponding discussions across all nine parts. See [Appendix A](appendix_a_terms.md) for definitions and [Abbreviations and Symbols](abbreviations.md) for notation.
 
 | Entry | Locations |
 | --- | --- |

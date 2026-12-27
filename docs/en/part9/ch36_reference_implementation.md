@@ -399,39 +399,39 @@ The baseline links task inputs, fixed proposals, independent approval, business 
 <a id="fn:r36-sandve"></a>
 <a id="ref-36-1"></a>
 
-[1] Sandve G K, Nekrutenko A, Taylor J, Hovig E. Ten Simple Rules for Reproducible Computational Research. *PLoS Computational Biology*, 2013, 9(10): e1003285. Rules 1, 6, and 9 cover process tracing, randomness records, and linking claims to results. [DOI:10.1371/journal.pcbi.1003285](https://doi.org/10.1371/journal.pcbi.1003285)
+[1] Sandve G K, Nekrutenko A, Taylor J, Hovig E (2013) Ten Simple Rules for Reproducible Computational Research. *PLoS Computational Biology* 9(10):e1003285. Rules 1, 6, and 9 cover process tracing, randomness records, and linking claims to results. [DOI:10.1371/journal.pcbi.1003285](https://doi.org/10.1371/journal.pcbi.1003285)
 
 <a id="fn:r36-pyproject"></a>
 <a id="ref-36-2"></a>
 
-[2] Python Packaging Authority. Project metadata, dependency, and tool configuration. Verified 2026-11-11. [pyproject.toml specification](https://packaging.python.org/en/latest/specifications/pyproject-toml/)
+[2] Python Packaging Authority (n.d.) [pyproject.toml specification](https://packaging.python.org/en/latest/specifications/pyproject-toml/). Accessed 11 November 2026. Project metadata, dependency, and tool configuration.
 
 <a id="fn:r36-slsa"></a>
 <a id="ref-36-3"></a>
 
-[3] SLSA. General definition of provenance. Verified 2026-11-11. [Provenance, specification v1.2](https://slsa.dev/spec/v1.2/provenance)
+[3] SLSA (n.d.) [Provenance, specification v1.2](https://slsa.dev/spec/v1.2/provenance). Accessed 11 November 2026. General definition of provenance.
 
 <a id="fn:r36-venv"></a>
 <a id="ref-36-4"></a>
 
-[4] Python Software Foundation. Guidance on rebuilding nonportable environments. Verified 2026-11-11. [venv — Creation of virtual environments, Python 3.12](https://docs.python.org/3.12/library/venv.html)
+[4] Python Software Foundation (n.d.) [venv — Creation of virtual environments, Python 3.12](https://docs.python.org/3.12/library/venv.html). Accessed 11 November 2026. Guidance on rebuilding nonportable environments.
 
 <a id="fn:r36-uv"></a>
 <a id="ref-36-5"></a>
 
-[5] Astral. Lock validation, `--locked`, and `--frozen`. Verified 2026-11-11. [Locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/)
+[5] Astral (n.d.) [Locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/). Accessed 11 November 2026. Lock validation, `--locked`, and `--frozen`.
 
 <a id="fn:r36-owasp"></a>
 <a id="ref-36-6"></a>
 
-[6] OWASP. Secret management, audit, and lifecycle. Verified 2026-11-11. [Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
+[6] OWASP (n.d.) [Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html). Accessed 11 November 2026. Secret management, audit, and lifecycle.
 
 <a id="fn:r36-git"></a>
 <a id="ref-36-7"></a>
 
-[7] Git. Archiving a specified tree. Verified 2026-11-11. [git-archive documentation](https://git-scm.com/docs/git-archive)
+[7] Git (n.d.) [git-archive documentation](https://git-scm.com/docs/git-archive). Accessed 11 November 2026. Archiving a specified tree.
 
 <a id="fn:r36-semver"></a>
 <a id="ref-36-8"></a>
 
-[8] Preston-Werner T. Major, minor, and patch releases and public API compatibility. Verified 2026-11-11. [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
+[8] Preston-Werner T (n.d.) [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Accessed 11 November 2026. Major, minor, and patch releases and public API compatibility.

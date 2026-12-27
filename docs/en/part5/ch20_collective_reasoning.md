@@ -469,39 +469,39 @@ The sources below describe existing mechanisms and their limits. The chapter's f
 <a id="fn:r01"></a>
 <a id="ref-20-1"></a>
 
-[1] Lorenz, J., Rauhut, H., Schweitzer, F. & Helbing, D. How social influence can undermine the wisdom of crowd effect. *Proceedings of the National Academy of Sciences* **108**(22), 9020–9025 (2011). The citation and abstract indexed by Crossref were checked. The human experiment supplies no effect-size estimate for language models. [doi:10.1073/pnas.1008636108](https://doi.org/10.1073/pnas.1008636108)
+[1] Lorenz J, Rauhut H, Schweitzer F, Helbing D (2011) How social influence can undermine the wisdom of crowd effect. *Proceedings of the National Academy of Sciences* 108(22):9020–9025. The cited evidence is limited to the bibliographic record and abstract indexed by Crossref. The human experiment supplies no effect-size estimate for language models. [doi:10.1073/pnas.1008636108](https://doi.org/10.1073/pnas.1008636108)
 
 <a id="fn:r02"></a>
 <a id="ref-20-2"></a>
 
-[2] Du, Y., Li, S., Torralba, A., Tenenbaum, J. B. & Mordatch, I. Improving Factuality and Reasoning in Language Models through Multiagent Debate. *Proceedings of the 41st International Conference on Machine Learning*, PMLR **235**, 11733–11763 (2024). [Proceedings](https://proceedings.mlr.press/v235/du24e.html)
+[2] Du Y, Li S, Torralba A, Tenenbaum J B, Mordatch I (2024) Improving Factuality and Reasoning in Language Models through Multiagent Debate. *Proceedings of the 41st International Conference on Machine Learning*, PMLR 235, 11733–11763. [Proceedings](https://proceedings.mlr.press/v235/du24e.html)
 
 <a id="fn:r03"></a>
 <a id="ref-20-3"></a>
 
-[3] Wang, X. et al. Self-Consistency Improves Chain of Thought Reasoning in Language Models. ICLR 2023, arXiv:2203.11171v4 (2023-03-07). [Versioned preprint](https://arxiv.org/abs/2203.11171v4)
+[3] Wang X, et al. (2023) Self-Consistency Improves Chain of Thought Reasoning in Language Models. ICLR 2023, arXiv:2203.11171v4 (version dated 2023-03-07). [Versioned preprint](https://arxiv.org/abs/2203.11171v4)
 
 <a id="fn:r04"></a>
 <a id="ref-20-4"></a>
 
-[4] Dietterich, T. G. Ensemble Methods in Machine Learning. *Multiple Classifier Systems*, LNCS **1857**, 1–15 (2000). [doi:10.1007/3-540-45014-9_1](https://doi.org/10.1007/3-540-45014-9_1)
+[4] Dietterich T G (2000) Ensemble Methods in Machine Learning. *Multiple Classifier Systems*, LNCS 1857, 1–15. [doi:10.1007/3-540-45014-9_1](https://doi.org/10.1007/3-540-45014-9_1)
 
 <a id="fn:r05"></a>
 <a id="ref-20-5"></a>
 
-[5] Jennings, N. R., Faratin, P., Lomuscio, A. R., Parsons, S., Wooldridge, M. J. & Sierra, C. Automated Negotiation: Prospects, Methods and Challenges. *Group Decision and Negotiation* **10**(2), 199–215 (2001). Author order follows the publisher's version, which differs from the manuscript. [doi:10.1023/A:1008746126376](https://doi.org/10.1023/A:1008746126376) · [Author manuscript](https://www.cs.ox.ac.uk/people/michael.wooldridge/pubs/gdn2001.pdf)
+[5] Jennings N R, Faratin P, Lomuscio A R, Parsons S, Wooldridge M J, Sierra C (2001) Automated Negotiation: Prospects, Methods and Challenges. *Group Decision and Negotiation* 10(2):199–215. Author order follows the publisher's version, which differs from the manuscript. [doi:10.1023/A:1008746126376](https://doi.org/10.1023/A:1008746126376) · [Author manuscript](https://www.cs.ox.ac.uk/people/michael.wooldridge/pubs/gdn2001.pdf)
 
 <a id="fn:r06"></a>
 <a id="ref-20-6"></a>
 
-[6] Liang, T. et al. Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate. arXiv:2305.19118v4 (2024-10-09). [Versioned preprint](https://arxiv.org/abs/2305.19118v4)
+[6] Liang T, et al. (2023) Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate. arXiv:2305.19118v4 (version dated 2024-10-09). [Versioned preprint](https://arxiv.org/abs/2305.19118v4)
 
 <a id="fn:r07"></a>
 <a id="ref-20-7"></a>
 
-[7] Zheng, L. et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. arXiv:2306.05685v4 (2023-12-24). [Versioned preprint](https://arxiv.org/abs/2306.05685v4)
+[7] Zheng L, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. arXiv:2306.05685v4 (version dated 2023-12-24). [Versioned preprint](https://arxiv.org/abs/2306.05685v4)
 
 <a id="fn:r08"></a>
 <a id="ref-20-8"></a>
 
-[8] Sharma, M. et al. Towards Understanding Sycophancy in Language Models. arXiv:2310.13548v4 (2025-05-10). [Versioned preprint](https://arxiv.org/abs/2310.13548v4)
+[8] Sharma M, et al. (2023) Towards Understanding Sycophancy in Language Models. arXiv:2310.13548v4 (version dated 2025-05-10). [Versioned preprint](https://arxiv.org/abs/2310.13548v4)

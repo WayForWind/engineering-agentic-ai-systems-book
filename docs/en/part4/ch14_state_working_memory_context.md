@@ -560,49 +560,49 @@ A local transaction can combine approval checks and a write. For external bookin
 <a id="fn:r01"></a>
 <a id="ref-14-1"></a>
 
-[1] Baddeley, A. *Working Memory*. Science 255(5044), 556–559, 1992. <https://doi.org/10.1126/science.1736359>.
+[1] Baddeley A (1992) *Working Memory*. Science 255(5044):556–559. <https://doi.org/10.1126/science.1736359>.
 
 <a id="fn:r02"></a>
 <a id="ref-14-2"></a>
 
-[2] Sumers, T. R., Yao, S., Narasimhan, K., and Griffiths, T. L. *Cognitive Architectures for Language Agents*. arXiv:2309.02427, 2023. Version consulted: v3, 2024. [Paper](https://arxiv.org/abs/2309.02427).
+[2] Sumers T R, Yao S, Narasimhan K, Griffiths T L (2023) *Cognitive Architectures for Language Agents*. arXiv:2309.02427. Version consulted: v3, 2024. [Paper](https://arxiv.org/abs/2309.02427).
 
 <a id="fn:r03"></a>
 <a id="ref-14-3"></a>
 
-[3] Packer, C., Wooders, S., Lin, K., Fang, V., Patil, S. G., Stoica, I., and Gonzalez, J. E. *MemGPT: Towards LLMs as Operating Systems*. arXiv:2310.08560, 2023. Version consulted: v2, 2024. [Paper](https://arxiv.org/abs/2310.08560).
+[3] Packer C, Wooders S, Lin K, Fang V, Patil S G, Stoica I, Gonzalez J E (2023) *MemGPT: Towards LLMs as Operating Systems*. arXiv:2310.08560. Version consulted: v2, 2024. [Paper](https://arxiv.org/abs/2310.08560).
 
 <a id="fn:r04"></a>
 <a id="ref-14-4"></a>
 
-[4] Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., and Liang, P. *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172, 2023. Version consulted: v2. [Paper](https://arxiv.org/abs/2307.03172).
+[4] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2023) *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172. Version consulted: v2. [Paper](https://arxiv.org/abs/2307.03172).
 
 <a id="fn:r05"></a>
 <a id="ref-14-5"></a>
 
-[5] Fielding, R., Nottingham, M., and Reschke, J. (eds.). *HTTP Semantics*. RFC 9110, 2022, Sections 8.8, 13.1.1, and 13.2. [RFC](https://www.rfc-editor.org/rfc/rfc9110.html).
+[5] Fielding R T, Nottingham M, Reschke J (eds) (2022) *HTTP Semantics*. RFC 9110, Sections 8.8, 13.1.1, and 13.2. [RFC](https://www.rfc-editor.org/rfc/rfc9110.html).
 
 <a id="fn:r06"></a>
 <a id="ref-14-6"></a>
 
-[6] PostgreSQL Global Development Group. *PostgreSQL 18 Documentation: 13.2 Transaction Isolation*. Accessed 2026-11-09. [Documentation](https://www.postgresql.org/docs/18/transaction-iso.html).
+[6] PostgreSQL Global Development Group (n.d.) *PostgreSQL 18 Documentation: 13.2 Transaction Isolation*. Accessed 9 November 2026. [Documentation](https://www.postgresql.org/docs/18/transaction-iso.html).
 
 <a id="fn:r07"></a>
 <a id="ref-14-7"></a>
 
-[7] PostgreSQL Global Development Group. *PostgreSQL 18 Documentation: 13.3 Explicit Locking*, particularly the sections on row-level locks and deadlocks. Accessed 2026-11-09. [Documentation](https://www.postgresql.org/docs/18/explicit-locking.html).
+[7] PostgreSQL Global Development Group (n.d.) *PostgreSQL 18 Documentation: 13.3 Explicit Locking*, particularly the sections on row-level locks and deadlocks. Accessed 9 November 2026. [Documentation](https://www.postgresql.org/docs/18/explicit-locking.html).
 
 <a id="fn:r08"></a>
 <a id="ref-14-8"></a>
 
-[8] JSON Schema. *JSON Schema: A Media Type for Describing JSON Documents* and *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. Draft 2020-12. Accessed 2026-11-09. [Core specification](https://json-schema.org/draft/2020-12/json-schema-core), [validation vocabulary](https://json-schema.org/draft/2020-12/json-schema-validation).
+[8] JSON Schema (2022) *JSON Schema: A Media Type for Describing JSON Documents* and *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. Draft 2020-12. Accessed 9 November 2026. [Core specification](https://json-schema.org/draft/2020-12/json-schema-core), [validation vocabulary](https://json-schema.org/draft/2020-12/json-schema-validation).
 
 <a id="fn:r09"></a>
 <a id="ref-14-9"></a>
 
-[9] OWASP Gen AI Security Project. *LLM01:2025 Prompt Injection*. Accessed 2026-11-09. [Official entry](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
+[9] OWASP Gen AI Security Project (n.d.) *LLM01:2025 Prompt Injection*. Accessed 9 November 2026. [Official entry](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
 
 <a id="fn:r10"></a>
 <a id="ref-14-10"></a>
 
-[10] Park, J. S., O'Brien, J. C., Cai, C. J., Morris, M. R., Liang, P., and Bernstein, M. S. *Generative Agents: Interactive Simulacra of Human Behavior*. arXiv:2304.03442, 2023. Version consulted: v2. [Paper](https://arxiv.org/abs/2304.03442).
+[10] Park J S, O'Brien J C, Cai C J, Morris M R, Liang P, Bernstein M S (2023) *Generative Agents: Interactive Simulacra of Human Behavior*. arXiv:2304.03442. Version consulted: v2. [Paper](https://arxiv.org/abs/2304.03442).

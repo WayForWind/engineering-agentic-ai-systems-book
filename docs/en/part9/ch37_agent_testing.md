@@ -435,49 +435,49 @@ Test each business constraint with a normal path and a counterexample that trigg
 <a id="fn:r37-idempotency"></a>
 <a id="ref-37-1"></a>
 
-[1] Featonby M. *Making retries safe with idempotent APIs*. AWS Builders' Library. Covers caller-provided IDs, atomic recording of effects and IDs, and new intent under the same ID. Verified 2026-11-11. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
+[1] Featonby M (n.d.) *Making retries safe with idempotent APIs*. AWS Builders' Library. Covers caller-provided IDs, atomic recording of effects and IDs, and new intent under the same ID. Accessed 11 November 2026. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 
 <a id="fn:r37-pyramid"></a>
 <a id="ref-37-2"></a>
 
-[2] Vocke H. *The Practical Test Pyramid*, 2018-02-26. Ham Vocke's article on Martin Fowler's site, used here for layered organization. [Article](https://martinfowler.com/articles/practical-test-pyramid.html)
+[2] Vocke H (2018) *The Practical Test Pyramid*, 2018-02-26. Ham Vocke's article on Martin Fowler's site, used here for layered organization. [Article](https://martinfowler.com/articles/practical-test-pyramid.html)
 
 <a id="fn:r37-sqlite"></a>
 <a id="ref-37-3"></a>
 
-[3] SQLite. Read and write transactions, including `BEGIN IMMEDIATE`. Verified 2026-11-11. [Transaction](https://www.sqlite.org/lang_transaction.html)
+[3] SQLite (n.d.) [Transaction](https://www.sqlite.org/lang_transaction.html). Accessed 11 November 2026. Read and write transactions, including `BEGIN IMMEDIATE`.
 
 <a id="fn:r37-mock"></a>
 <a id="ref-37-4"></a>
 
-[4] Python Software Foundation. Object replacement, specifications, and where to patch. Verified 2026-11-11. [unittest.mock — mock object library, Python 3.12](https://docs.python.org/3.12/library/unittest.mock.html)
+[4] Python Software Foundation (n.d.) [unittest.mock — mock object library, Python 3.12](https://docs.python.org/3.12/library/unittest.mock.html). Accessed 11 November 2026. Object replacement, specifications, and where to patch.
 
 <a id="fn:r37-fixtures"></a>
 <a id="ref-37-5"></a>
 
-[5] pytest developers. Fixture scope and teardown. Verified 2026-11-11. [How to use fixtures, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/fixtures.html)
+[5] pytest developers (n.d.) [How to use fixtures, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/fixtures.html). Accessed 11 November 2026. Fixture scope and teardown.
 
 <a id="fn:r37-flaky"></a>
 <a id="ref-37-6"></a>
 
-[6] pytest developers. System state, isolation, and order dependencies. Verified 2026-11-11. [Flaky tests, pytest 8.3](https://docs.pytest.org/en/8.3.x/explanation/flaky.html)
+[6] pytest developers (n.d.) [Flaky tests, pytest 8.3](https://docs.pytest.org/en/8.3.x/explanation/flaky.html). Accessed 11 November 2026. System state, isolation, and order dependencies.
 
 <a id="fn:r37-monkeypatch"></a>
 <a id="ref-37-7"></a>
 
-[7] pytest developers. Replacement and automatic undo after a test. Verified 2026-11-11. [How to monkeypatch/mock modules and environments, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/monkeypatch.html)
+[7] pytest developers (n.d.) [How to monkeypatch/mock modules and environments, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/monkeypatch.html). Accessed 11 November 2026. Replacement and automatic undo after a test.
 
 <a id="fn:r37-hypothesis"></a>
 <a id="ref-37-8"></a>
 
-[8] Hypothesis. Rules and invariants for multi-step tests. Verified 2026-11-11. Used as background for a possible extension. [Stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html)
+[8] Hypothesis (n.d.) [Stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html). Accessed 11 November 2026. Rules and invariants for multi-step tests. Used as background for a possible extension.
 
 <a id="fn:r37-reports"></a>
 <a id="ref-37-9"></a>
 
-[9] pytest developers. JUnit XML output and timing conventions. Verified 2026-11-11. [Managing pytest's output, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/output.html)
+[9] pytest developers (n.d.) [Managing pytest's output, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/output.html). Accessed 11 November 2026. JUnit XML output and timing conventions.
 
 <a id="fn:r37-coverage"></a>
 <a id="ref-37-10"></a>
 
-[10] coverage.py. Branch execution statistics. Verified 2026-11-11. [Branch coverage measurement, version 7.6.1](https://coverage.readthedocs.io/en/7.6.1/branch.html)
+[10] coverage.py (n.d.) [Branch coverage measurement, version 7.6.1](https://coverage.readthedocs.io/en/7.6.1/branch.html). Accessed 11 November 2026. Branch execution statistics.

@@ -489,19 +489,19 @@ One deterministic simulation covered 20 synthetic instances from a common source
 
 <a id="ref-9-1"></a>
 
-[1] Fikes RE, Nilsson NJ (1971) STRIPS: A new approach to the application of theorem proving to problem solving. In: *Proceedings of IJCAI*, pp 608–619.
+[1] Fikes R E, Nilsson N J (1971) STRIPS: A new approach to the application of theorem proving to problem solving. In: *Proceedings of IJCAI*, pp 608–619. [Proceedings paper](https://ijcai.org/proceedings/1971/0063.pdf)
 
 <a id="ref-9-2"></a>
 
-[2] Penberthy JS, Weld DS (1992) UCPOP: A sound, complete, partial order planner for ADL. In: *Proceedings of KR*, pp 103–114.
+[2] Penberthy J S, Weld D S (1992) UCPOP: A sound, complete, partial order planner for ADL. In: *Proceedings of KR*, pp 103–114. [Paper](https://www.cs.uky.edu/~sgware/reading/papers/penberthy1992ucpop.pdf)
 
 <a id="ref-9-3"></a>
 
-[3] Erol K, Hendler J, Nau DS (1994) HTN planning: Complexity and expressivity. In: *Proceedings of AAAI*, pp 1123–1128.
+[3] Erol K, Hendler J, Nau D S (1994) HTN planning: Complexity and expressivity. In: *Proceedings of AAAI*, pp 1123–1128. [Proceedings paper](https://cdn.aaai.org/AAAI/1994/AAAI94-173.pdf)
 
 <a id="ref-9-4"></a>
 
-[4] Howey R, Long D, Fox M (2004) VAL: Automatic plan validation, continuous effects and mixed initiative planning using PDDL. In: *Proceedings of ICTAI*, pp 294–301. <https://doi.org/10.1109/ICTAI.2004.120>
+[4] Howey R, Long D, Fox M (2004) VAL: Automatic plan validation, continuous effects and mixed initiative planning using PDDL. In: *Proceedings of ICTAI*, pp 294–301. <https://doi.org/10.1109/ICTAI.2004.120>. [VAL project](https://github.com/KCL-Planning/VAL)
 
 <a id="ref-9-5"></a>
 
@@ -509,16 +509,16 @@ One deterministic simulation covered 20 synthetic instances from a common source
 
 <a id="ref-9-6"></a>
 
-[6] Kambhampati S et al (2024) Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. arXiv:2402.01817v3, 2024-06-12.
+[6] Kambhampati S, et al. (2024) Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. [arXiv:2402.01817v3](https://arxiv.org/abs/2402.01817v3), 2024-06-12.
 
 <a id="ref-9-7"></a>
 
-[7] Ahn M et al (2022) Do as I can, not as I say: Grounding language in robotic affordances. arXiv:2204.01691v2, 2022-08-16.
+[7] Ahn M, et al. (2022) Do as I can, not as I say: Grounding language in robotic affordances. [arXiv:2204.01691v2](https://arxiv.org/abs/2204.01691v2), 2022-08-16.
 
 <a id="ref-9-8"></a>
 
-[8] Yao S et al (2023) ReAct: Synergizing reasoning and acting in language models. *ICLR 2023*. arXiv:2210.03629v3, 2023-03-10.
+[8] Yao S, et al. (2023) ReAct: Synergizing reasoning and acting in language models. *ICLR 2023*. [arXiv:2210.03629v3](https://arxiv.org/abs/2210.03629v3), 2023-03-10.
 
 <a id="ref-9-9"></a>
 
-[9] Wright A, Andrews H, Hutton B (2022) JSON Schema Validation: A vocabulary for structural validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16 (work in progress, not an RFC).
+[9] Wright A, Andrews H, Hutton B (2022) JSON Schema Validation: A vocabulary for structural validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16 (work in progress, not an RFC). [Specification](https://json-schema.org/draft/2020-12/json-schema-validation)

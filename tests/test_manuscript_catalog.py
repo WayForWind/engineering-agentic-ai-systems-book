@@ -32,6 +32,10 @@ def test_name_index_groups_verified_aliases_by_work():
     names = book.names_index(book.collect(ROOT))
     entries = dict(tuple(cell.strip() for cell in row.split('|')[1:3])
                    for row in names.splitlines() if row.startswith('| ') and 'ref-' in row)
+    assert 'Jimenez Carlos' not in entries
+    assert all(f'#ref-{ref})' in entries['Jimenez C E'] for ref in ('26-3', '31-1', '35-2'))
+    assert 'ISO/IEC/IEEE' in entries and 'pytest developers' in entries
+    assert 'OWASP' in entries and 'OWASP GenAI Security Project' in entries
     assert 'Xie T' not in entries
     assert all(f'#ref-{ref})' in entries['Xie Tianbao'] for ref in ('21-4', '35-3'))
     assert 'Zhou S' not in entries

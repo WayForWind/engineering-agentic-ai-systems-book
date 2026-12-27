@@ -494,7 +494,7 @@ Multiple component versions jointly determine how a production agent behaves. De
 
 <a id="ref-30-1"></a>
 
-[1] Jones C, Wilkes J, Murphy N, Smith C (2016). [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). Site Reliability Engineering, Chapter 4.
+[1] Jones C, Wilkes J, Murphy N, Smith C (2016) [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). Site Reliability Engineering, Chapter 4.
 
 <a id="ref-30-2"></a>
 
@@ -502,32 +502,32 @@ Multiple component versions jointly determine how a production agent behaves. De
 
 <a id="ref-30-3"></a>
 
-[3] Kubernetes (n.d.). [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). [2026-12-02].
+[3] Kubernetes (n.d.) [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Accessed 2 December 2026.
 
 <a id="ref-30-4"></a>
 
-[4] NIST (2023). [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
+[4] NIST (2023) [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
 
 <a id="ref-30-5"></a>
 
-[5] OpenTelemetry (n.d.). [OpenTelemetry Specification](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.63.0/specification/overview.md). Version 1.63.0. [2026-12-02].
+[5] OpenTelemetry (n.d.) [OpenTelemetry Specification](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.63.0/specification/overview.md). Version 1.63.0. Accessed 2 December 2026.
 
 <a id="ref-30-6"></a>
 
-[6] European Union (2024). [Regulation (EU) 2024/1689 (Artificial Intelligence Act)](https://eur-lex.europa.eu/eli/reg/2024/1689).
+[6] European Union (2024) [Regulation (EU) 2024/1689 (Artificial Intelligence Act)](https://eur-lex.europa.eu/eli/reg/2024/1689).
 
 <a id="ref-30-7"></a>
 
-[7] Kubernetes (n.d.). [Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/). [2026-12-02].
+[7] Kubernetes (n.d.) [Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/). Accessed 2 December 2026.
 
 <a id="ref-30-8"></a>
 
-[8] Kubernetes (n.d.). [Pod Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). [2026-12-02].
+[8] Kubernetes (n.d.) [Pod Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). Accessed 2 December 2026.
 
 <a id="ref-30-9"></a>
 
-[9] Sculley D, Holt G, Golovin D, et al. (2015). [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
+[9] Sculley D, Holt G, Golovin D, et al. (2015) [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
 
 <a id="ref-30-10"></a>
 
-[10] Mitchell M, Wu S, Zaldivar A, et al. (2019). [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993). Proceedings of FAT* 2019, 220–229. DOI:10.1145/3287560.3287596.
+[10] Mitchell M, Wu S, Zaldivar A, et al. (2019) [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993). Proceedings of FAT* 2019, 220–229. DOI:10.1145/3287560.3287596.

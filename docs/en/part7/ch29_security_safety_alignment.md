@@ -466,40 +466,40 @@ Agent security starts with the assets at stake and the authority to act. Prompt 
 
 <a id="ref-29-1"></a>
 
-[1] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M (2023). [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
+[1] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M (2023) [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
 
 <a id="ref-29-2"></a>
 
-[2] MITRE (n.d.). [ATLAS: Adversarial Threat Landscape for AI Systems](https://atlas.mitre.org/). [2026-12-02].
+[2] MITRE (n.d.) [ATLAS: Adversarial Threat Landscape for AI Systems](https://atlas.mitre.org/). Accessed 2 December 2026.
 
 <a id="ref-29-3"></a>
 
-[3] NIST (2023). [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
+[3] NIST (2023) [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
 
 <a id="ref-29-4"></a>
 
-[4] NIST (2024). [Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile](https://doi.org/10.6028/NIST.AI.600-1).
+[4] NIST (2024) [Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile](https://doi.org/10.6028/NIST.AI.600-1).
 
 <a id="ref-29-5"></a>
 
-[5] OWASP GenAI Security Project (2026). [LLM01:2026 Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/). [2026-12-02].
+[5] OWASP GenAI Security Project (2026) [LLM01:2026 Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/). Accessed 2 December 2026.
 
 <a id="ref-29-6"></a>
 
-[6] OWASP (n.d.). [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html). [2026-12-02].
+[6] OWASP (n.d.) [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html). Accessed 2 December 2026.
 
 <a id="ref-29-7"></a>
 
-[7] OWASP (n.d.). [Server Side Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html). [2026-12-02].
+[7] OWASP (n.d.) [Server Side Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html). Accessed 2 December 2026.
 
 <a id="ref-29-8"></a>
 
-[8] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A (2024). [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
+[8] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A (2024) [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
 
 <a id="ref-29-9"></a>
 
-[9] Saltzer J H, Schroeder M D (1975). [The Protection of Information in Computer Systems](https://web.mit.edu/Saltzer/www/publications/protection/). Proceedings of the IEEE, 63(9):1278–1308. DOI:10.1109/PROC.1975.9939.
+[9] Saltzer J H, Schroeder M D (1975) [The Protection of Information in Computer Systems](https://web.mit.edu/Saltzer/www/publications/protection/). Proceedings of the IEEE, 63(9):1278–1308. DOI:10.1109/PROC.1975.9939.
 
 <a id="ref-29-10"></a>
 
-[10] Ruan Y, Dong H, Wang A, et al. (2024). [Identifying the Risks of LM Agents with an LM-Emulated Sandbox](https://arxiv.org/abs/2309.15817). arXiv:2309.15817v2, 2024-05-17.
+[10] Ruan Y, Dong H, Wang A, et al. (2024) [Identifying the Risks of LM Agents with an LM-Emulated Sandbox](https://arxiv.org/abs/2309.15817). arXiv:2309.15817v2, 2024-05-17.

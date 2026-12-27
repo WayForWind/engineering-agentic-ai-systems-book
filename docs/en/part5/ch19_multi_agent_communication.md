@@ -500,49 +500,49 @@ These sources document communication, authorization, and consistency mechanisms 
 <a id="fn:r01"></a>
 <a id="ref-19-1"></a>
 
-[1] Lamport, L. Time, clocks, and the ordering of events in a distributed system. *Communications of the ACM* **21**(7), 558–565 (1978). [doi:10.1145/359545.359563](https://doi.org/10.1145/359545.359563) · [Author's copy](https://lamport.azurewebsites.net/pubs/time-clocks.pdf)
+[1] Lamport L (1978) Time, clocks, and the ordering of events in a distributed system. *Communications of the ACM* 21(7):558–565. [doi:10.1145/359545.359563](https://doi.org/10.1145/359545.359563) · [Author's copy](https://lamport.azurewebsites.net/pubs/time-clocks.pdf)
 
 <a id="fn:r04"></a>
 <a id="ref-19-2"></a>
 
-[2] RabbitMQ. *Consumer Acknowledgements and Publisher Confirms* and *Reliability Guide*. Official documentation, version 4.4 at access. The pages can change. The example leaves the choice of broker open. [Acknowledgments](https://www.rabbitmq.com/docs/confirms) · [Reliability](https://www.rabbitmq.com/docs/reliability)
+[2] RabbitMQ (n.d.) *Consumer Acknowledgements and Publisher Confirms* and *Reliability Guide*. Official documentation, version 4.4 at access. The pages can change. The example leaves the choice of broker open. [Acknowledgments](https://www.rabbitmq.com/docs/confirms) · [Reliability](https://www.rabbitmq.com/docs/reliability)
 
 <a id="fn:r02"></a>
 <a id="ref-19-3"></a>
 
-[3] Nii, H. P. PART ONE: The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures. *AI Magazine* **7**(2), 38–53 (1986). [doi:10.1609/aimag.v7i2.537](https://doi.org/10.1609/aimag.v7i2.537) · [Publisher full text](https://onlinelibrary.wiley.com/doi/10.1609/aimag.v7i2.537)
+[3] Nii H P (1986) The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures. *AI Magazine* 7(2):38–53. [doi:10.1609/aimag.v7i2.537](https://doi.org/10.1609/aimag.v7i2.537) · [AAAI article and PDF](https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/view/537)
 
 <a id="fn:r03"></a>
 <a id="ref-19-4"></a>
 
-[4] Cloud Native Computing Foundation. *CloudEvents Specification*, version 1.0.2. The chapter uses the distinction between event source and identifier. [Versioned specification](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md)
+[4] Cloud Native Computing Foundation (2022) *CloudEvents Specification*, version 1.0.2. The chapter uses the distinction between event source and identifier. [Versioned specification](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md)
 
 <a id="fn:r05"></a>
 <a id="ref-19-5"></a>
 
-[5] Gray, C. G. & Cheriton, D. R. Leases: an efficient fault-tolerant mechanism for distributed file cache consistency. *Proceedings of the Twelfth ACM Symposium on Operating Systems Principles*, 202–210 (1989). [doi:10.1145/74850.74870](https://doi.org/10.1145/74850.74870) · [University-hosted paper](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15712-s12/www/papers/gray89.pdf)
+[5] Gray C G, Cheriton D R (1989) Leases: an efficient fault-tolerant mechanism for distributed file cache consistency. *Proceedings of the Twelfth ACM Symposium on Operating Systems Principles*, 202–210. [doi:10.1145/74850.74870](https://doi.org/10.1145/74850.74870) · [University-hosted paper](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15712-s12/www/papers/gray89.pdf)
 
 <a id="fn:r06"></a>
 <a id="ref-19-6"></a>
 
-[6] Burrows, M. The Chubby lock service for loosely-coupled distributed systems. *7th USENIX Symposium on Operating Systems Design and Implementation*, 335–350 (2006), especially §2.4. [Proceedings full text](https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows_html/)
+[6] Burrows M (2006) The Chubby lock service for loosely-coupled distributed systems. *7th USENIX Symposium on Operating Systems Design and Implementation*, 335–350, especially §2.4. [Proceedings full text](https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows_html/)
 
 <a id="fn:r07"></a>
 <a id="ref-19-7"></a>
 
-[7] etcd. *etcd API*, v3.6 documentation, “Transaction”. Illustrates conditional comparison and atomic updates. The local run uses SQLite. [Official versioned documentation](https://etcd.io/docs/v3.6/learning/api/#transaction)
+[7] etcd (n.d.) *etcd API*, v3.6 documentation, “Transaction”. Illustrates conditional comparison and atomic updates. The local run uses SQLite. [Official versioned documentation](https://etcd.io/docs/v3.6/learning/api/#transaction)
 
 <a id="fn:r10"></a>
 <a id="ref-19-8"></a>
 
-[8] etcd. *etcd API guarantees*, v3.6 documentation. The KV, Watch, and Lease guarantees each apply at their respective boundaries. [Official versioned documentation](https://etcd.io/docs/v3.6/learning/api_guarantees/)
+[8] etcd (n.d.) *etcd API guarantees*, v3.6 documentation. The KV, Watch, and Lease guarantees each apply at their respective boundaries. [Official versioned documentation](https://etcd.io/docs/v3.6/learning/api_guarantees/)
 
 <a id="fn:r08"></a>
 <a id="ref-19-9"></a>
 
-[9] Saltzer, J. H., Reed, D. P. & Clark, D. D. End-to-end arguments in system design. *ACM Transactions on Computer Systems* **2**(4), 277–288 (1984). [doi:10.1145/357401.357402](https://doi.org/10.1145/357401.357402) · [University-hosted paper](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15712-s12/www/papers/saltzer84.pdf)
+[9] Saltzer J H, Reed D P, Clark D D (1984) End-to-end arguments in system design. *ACM Transactions on Computer Systems* 2(4):277–288. [doi:10.1145/357401.357402](https://doi.org/10.1145/357401.357402) · [University-hosted paper](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15712-s12/www/papers/saltzer84.pdf)
 
 <a id="fn:r09"></a>
 <a id="ref-19-10"></a>
 
-[10] Fischer, M. J., Lynch, N. A. & Paterson, M. S. Impossibility of distributed consensus with one faulty process. *Journal of the ACM* **32**(2), 374–382 (1985). [doi:10.1145/3149.214121](https://doi.org/10.1145/3149.214121) · [Institutional copy](https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf)
+[10] Fischer M J, Lynch N A, Paterson M S (1985) Impossibility of distributed consensus with one faulty process. *Journal of the ACM* 32(2):374–382. [doi:10.1145/3149.214121](https://doi.org/10.1145/3149.214121) · [Institutional copy](https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf)

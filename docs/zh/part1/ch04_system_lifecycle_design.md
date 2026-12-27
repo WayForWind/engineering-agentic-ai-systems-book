@@ -833,15 +833,15 @@ ADR 中的证据字段不能只链接最终报告，还要注明支持哪个主�
 
 <a id="ref-4-1"></a>
 
-[1] Amershi S, Weld D, Vorvoreanu M, Fourney A, Nushi B, Collisson P, Suh J, Iqbal S, Bennett P N, Inkpen K, Teevan J, Kikin-Gil R, Horvitz E (2019) Guidelines for Human-AI Interaction. In: Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems, pp 1–13. https://doi.org/10.1145/3290605.3300233.
+[1] Amershi S, Weld D, Vorvoreanu M, Fourney A, Nushi B, Collisson P, Suh J, Iqbal S, Bennett P N, Inkpen K, Teevan J, Kikin-Gil R, Horvitz E (2019) Guidelines for Human-AI Interaction. In: Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems, pp 1–13. <https://doi.org/10.1145/3290605.3300233>.
 
 <a id="ref-4-2"></a>
 
-[2] Bass L, Clements P, Kazman R (2021) Software Architecture in Practice, 4th edn. Addison-Wesley. ISBN 9780136886099. https://www.informit.com/store/software-architecture-in-practice-9780136886099.
+[2] Bass L, Clements P, Kazman R (2021) Software Architecture in Practice, 4th edn. Addison-Wesley. ISBN 9780136886099. <https://www.informit.com/store/software-architecture-in-practice-9780136886099>.
 
 <a id="ref-4-3"></a>
 
-[3] Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media. https://sre.google/sre-book/table-of-contents/.
+[3] Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media. <https://sre.google/sre-book/table-of-contents/>.
 
 <a id="ref-4-4"></a>
 
@@ -857,16 +857,16 @@ ADR 中的证据字段不能只链接最终报告，还要注明支持哪个主�
 
 <a id="ref-4-7"></a>
 
-[7] Leveson N G (2012) Engineering a Safer World: Systems Thinking Applied to Safety. MIT Press. Electronic edition. ISBN 9780262298247. https://doi.org/10.7551/mitpress/8179.001.0001.
+[7] Leveson N G (2012) Engineering a Safer World: Systems Thinking Applied to Safety. MIT Press. Electronic edition. ISBN 9780262298247. <https://doi.org/10.7551/mitpress/8179.001.0001>.
 
 <a id="ref-4-8"></a>
 
-[8] National Institute of Standards and Technology (NIST) (2022) Secure Software Development Framework (SSDF) Version 1.1. NIST Special Publication 800-218. https://doi.org/10.6028/NIST.SP.800-218.
+[8] National Institute of Standards and Technology (NIST) (2022) Secure Software Development Framework (SSDF) Version 1.1. NIST Special Publication 800-218. <https://doi.org/10.6028/NIST.SP.800-218>.
 
 <a id="ref-4-9"></a>
 
-[9] National Institute of Standards and Technology (NIST) (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. https://doi.org/10.6028/NIST.AI.100-1.
+[9] National Institute of Standards and Technology (NIST) (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. <https://doi.org/10.6028/NIST.AI.100-1>.
 
 <a id="ref-4-10"></a>
 
-[10] Sculley D, Holt G, Golovin D, Davydov E, Phillips T, Ebner D, Chaudhary V, Young M, Crespo J-F, Dennison D (2015) Hidden Technical Debt in Machine Learning Systems. Advances in Neural Information Processing Systems 28:2503–2511. https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html.
+[10] Sculley D, Holt G, Golovin D, Davydov E, Phillips T, Ebner D, Chaudhary V, Young M, Crespo J-F, Dennison D (2015) Hidden Technical Debt in Machine Learning Systems. Advances in Neural Information Processing Systems 28:2503–2511. <https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html>.

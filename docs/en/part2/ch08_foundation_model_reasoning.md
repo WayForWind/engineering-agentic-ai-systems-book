@@ -446,40 +446,40 @@ Representation determines which constraints the solver sees. Sampling and search
 
 <a id="ref-8-1"></a>
 
-[1] Kadavath S, Conerly T, Askell A, et al. (2022). [Language Models (Mostly) Know What They Know](https://arxiv.org/abs/2207.05221).
+[1] Kadavath S, Conerly T, Askell A, et al. (2022) [Language Models (Mostly) Know What They Know](https://arxiv.org/abs/2207.05221).
 
 <a id="ref-8-2"></a>
 
-[2] Wang X, Wei J, Schuurmans D, Le Q, Chi E, Narang S, Chowdhery A, Zhou D (2023). [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171). ICLR 2023.
+[2] Wang X, Wei J, Schuurmans D, Le Q, Chi E, Narang S, Chowdhery A, Zhou D (2023) [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171). ICLR 2023.
 
 <a id="ref-8-3"></a>
 
-[3] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023). [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629). ICLR 2023.
+[3] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629). ICLR 2023.
 
 <a id="ref-8-4"></a>
 
-[4] Yao S, Yu D, Zhao J, Shafran I, Griffiths T, Cao Y, Narasimhan K (2023). [Tree of Thoughts: Deliberate Problem Solving with Large Language Models](https://proceedings.neurips.cc/paper_files/paper/2023/hash/271db9922b8d1f4dd7aaef84ed5ac703-Abstract-Conference.html). Advances in Neural Information Processing Systems, 36.
+[4] Yao S, Yu D, Zhao J, Shafran I, Griffiths T, Cao Y, Narasimhan K (2023) [Tree of Thoughts: Deliberate Problem Solving with Large Language Models](https://proceedings.neurips.cc/paper_files/paper/2023/hash/271db9922b8d1f4dd7aaef84ed5ac703-Abstract-Conference.html). Advances in Neural Information Processing Systems, 36.
 
 <a id="ref-8-5"></a>
 
-[5] Jiang Z, Araki J, Ding H, Neubig G (2021). [How Can We Know When Language Models Know? On the Calibration of Language Models for Question Answering](https://aclanthology.org/2021.tacl-1.57/). Transactions of the Association for Computational Linguistics, 9:962–977. DOI:10.1162/tacl_a_00407.
+[5] Jiang Z, Araki J, Ding H, Neubig G (2021) [How Can We Know When Language Models Know? On the Calibration of Language Models for Question Answering](https://aclanthology.org/2021.tacl-1.57/). Transactions of the Association for Computational Linguistics, 9:962–977. DOI:10.1162/tacl_a_00407.
 
 <a id="ref-8-6"></a>
 
-[6] DeepSeek (n.d.). [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
+[6] DeepSeek (n.d.) [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). Accessed 2 December 2026.
 
 <a id="ref-8-7"></a>
 
-[7] Wei J, Wang X, Schuurmans D, et al. (2022). [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903). Advances in Neural Information Processing Systems, 35:24824–24837.
+[7] Wei J, Wang X, Schuurmans D, et al. (2022) [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903). Advances in Neural Information Processing Systems, 35:24824–24837.
 
 <a id="ref-8-8"></a>
 
-[8] Lightman H, Kosaraju V, Burda Y, et al. (2023). [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050). arXiv:2305.20050.
+[8] Lightman H, Kosaraju V, Burda Y, et al. (2023) [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050). arXiv:2305.20050.
 
 <a id="ref-8-9"></a>
 
-[9] Turpin M, Michael J, Perez E, Bowman S R (2023). [Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting](https://arxiv.org/abs/2305.04388). Advances in Neural Information Processing Systems, 36.
+[9] Turpin M, Michael J, Perez E, Bowman S R (2023) [Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting](https://arxiv.org/abs/2305.04388). Advances in Neural Information Processing Systems, 36.
 
 <a id="ref-8-10"></a>
 
-[10] Guo C, Pleiss G, Sun Y, Weinberger K Q (2017). [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html). Proceedings of ICML 2017, PMLR 70:1321–1330.
+[10] Guo C, Pleiss G, Sun Y, Weinberger K Q (2017) [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html). Proceedings of ICML 2017, PMLR 70:1321–1330.

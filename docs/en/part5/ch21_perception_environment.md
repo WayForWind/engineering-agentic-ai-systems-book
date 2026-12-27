@@ -477,44 +477,44 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 <a id="fn:r01"></a>
 <a id="ref-21-1"></a>
 
-[1] Kaelbling, L. P., Littman, M. L. & Cassandra, A. R. Planning and acting in partially observable stochastic domains. *Artificial Intelligence* **101**(1–2), 99–134 (1998). [doi:10.1016/S0004-3702(98)00023-X](https://doi.org/10.1016/S0004-3702(98)00023-X) · [Author's copy](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf)
+[1] Kaelbling L P, Littman M L, Cassandra A R (1998) Planning and acting in partially observable stochastic domains. *Artificial Intelligence* 101(1–2):99–134. [doi:10.1016/S0004-3702(98)00023-X](https://doi.org/10.1016/S0004-3702(98)00023-X) · [Author's copy](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf)
 
 <a id="fn:r02"></a>
 <a id="ref-21-2"></a>
 
-[2] Farama Foundation. *Gymnasium Documentation*: Env and Handling Time Limits. Consulted for interface semantics. [Environment API](https://gymnasium.farama.org/api/env/) · [Handling Time Limits](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/)
+[2] Farama Foundation (n.d.) *Gymnasium Documentation*: Env and Handling Time Limits. Consulted for interface semantics. [Environment API](https://gymnasium.farama.org/api/env/) · [Handling Time Limits](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/)
 
 <a id="fn:r03"></a>
 <a id="ref-21-3"></a>
 
-[3] Zhou, S. et al. WebArena: A Realistic Web Environment for Building Autonomous Agents. arXiv:2307.13854v4 (2024-04-16). [Versioned preprint](https://arxiv.org/abs/2307.13854v4)
+[3] Zhou S, et al. (2023) WebArena: A Realistic Web Environment for Building Autonomous Agents. arXiv:2307.13854v4 (version dated 2024-04-16). [Versioned preprint](https://arxiv.org/abs/2307.13854v4)
 
 <a id="fn:r04"></a>
 <a id="ref-21-4"></a>
 
-[4] Xie, T. et al. OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments. arXiv:2404.07972v2 (2024-05-30). [Versioned preprint](https://arxiv.org/abs/2404.07972v2)
+[4] Xie T, et al. (2024) OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments. arXiv:2404.07972v2 (version dated 2024-05-30). [Versioned preprint](https://arxiv.org/abs/2404.07972v2)
 
 <a id="fn:r05"></a>
 <a id="ref-21-5"></a>
 
-[5] Fielding, R., Nottingham, M. & Reschke, J. (eds.). *HTTP Semantics*. RFC 9110 (2022), §§8.8.3, 13.1.1, 13.2, and 15.3.3. [Specification](https://www.rfc-editor.org/rfc/rfc9110.html)
+[5] Fielding R T, Nottingham M, Reschke J (eds) (2022) *HTTP Semantics*. RFC 9110, §§8.8.3, 13.1.1, 13.2, and 15.3.3. [Specification](https://www.rfc-editor.org/rfc/rfc9110.html)
 
 <a id="fn:r06"></a>
 <a id="ref-21-6"></a>
 
-[6] Amodei, D. et al. Concrete Problems in AI Safety. arXiv:1606.06565v2 (2016-07-25). [Versioned preprint](https://arxiv.org/abs/1606.06565v2)
+[6] Amodei D, et al. (2016) Concrete Problems in AI Safety. arXiv:1606.06565v2 (version dated 2016-07-25). [Versioned preprint](https://arxiv.org/abs/1606.06565v2)
 
 <a id="fn:r07"></a>
 <a id="ref-21-7"></a>
 
-[7] Ahn, M. et al. Do As I Can and Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691 (2022). The original system's feedback limitations are described in the project FAQ. [Paper](https://arxiv.org/abs/2204.01691) · [Project](https://say-can.github.io/)
+[7] Ahn M, et al. (2022) Do As I Can and Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691. The original system's feedback limitations are described in the project FAQ. [Paper](https://arxiv.org/abs/2204.01691) · [Project](https://say-can.github.io/)
 
 <a id="fn:r08"></a>
 <a id="ref-21-8"></a>
 
-[8] Brohan, A. et al. RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control. arXiv:2307.15818 (2023). [Paper](https://arxiv.org/abs/2307.15818) · [Project](https://robotics-transformer2.github.io/)
+[8] Brohan A, et al. (2023) RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control. arXiv:2307.15818. [Paper](https://arxiv.org/abs/2307.15818) · [Project](https://robotics-transformer2.github.io/)
 
 <a id="fn:r09"></a>
 <a id="ref-21-9"></a>
 
-[9] Tobin, J., Fong, R., Ray, A., Schneider, J., Zaremba, W. & Abbeel, P. Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World. arXiv:1703.06907v1 (2017-03-20). [Versioned preprint](https://arxiv.org/abs/1703.06907v1)
+[9] Tobin J, Fong R, Ray A, Schneider J, Zaremba W, Abbeel P (2017) Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World. arXiv:1703.06907v1 (version dated 2017-03-20). [Versioned preprint](https://arxiv.org/abs/1703.06907v1)

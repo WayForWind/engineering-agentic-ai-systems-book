@@ -324,24 +324,24 @@ The identity directory, arrival interval, and labor times in this chapter come f
 <a id="fn:work"></a>
 <a id="ref-33-1"></a>
 
-[1] Brynjolfsson, E., Li, D., and Raymond, L. R. *Generative AI at Work*. NBER Working Paper 31161, first issued in 2023 and subsequently revised. [Working paper](https://www.nber.org/papers/w31161), accessed 2026-11-09. We use the work setting and the heterogeneity of effects without importing its estimates into the scenario.
+[1] Brynjolfsson E, Li D, Raymond L R (2023) *Generative AI at Work*. NBER Working Paper 31161, first issued in 2023 and subsequently revised. [Working paper](https://www.nber.org/papers/w31161). Accessed 9 November 2026. We use the work setting and the heterogeneity of effects without importing its estimates into the scenario.
 
 <a id="fn:oauth"></a>
 <a id="ref-33-2"></a>
 
-[2] Lodderstedt, T., Bradley, J., Labunets, A., and Fett, D. *Best Current Practice for OAuth 2.0 Security*. RFC 9700, 2025. [RFC](https://www.rfc-editor.org/rfc/rfc9700.html).
+[2] Lodderstedt T, Bradley J, Labunets A, Fett D (2025) *Best Current Practice for OAuth 2.0 Security*. RFC 9700. [RFC](https://www.rfc-editor.org/rfc/rfc9700.html).
 
 <a id="fn:revocation"></a>
 <a id="ref-33-3"></a>
 
-[3] Lodderstedt, T. (ed.), Dronia, S., and Scurtescu, M. *OAuth 2.0 Token Revocation*. RFC 7009, 2013. [RFC](https://www.rfc-editor.org/rfc/rfc7009.html).
+[3] Lodderstedt T (ed), Dronia S, Scurtescu M (2013) *OAuth 2.0 Token Revocation*. RFC 7009. [RFC](https://www.rfc-editor.org/rfc/rfc7009.html).
 
 <a id="fn:introspection"></a>
 <a id="ref-33-4"></a>
 
-[4] Richer, J. (ed.). *OAuth 2.0 Token Introspection*. RFC 7662, 2015. [RFC](https://www.rfc-editor.org/rfc/rfc7662.html).
+[4] Richer J (ed) (2015) *OAuth 2.0 Token Introspection*. RFC 7662. [RFC](https://www.rfc-editor.org/rfc/rfc7662.html).
 
 <a id="fn:prov"></a>
 <a id="ref-33-5"></a>
 
-[5] Moreau, L., and Missier, P. (eds.). *PROV-DM: The PROV Data Model*. W3C, 2013. [Recommendation](https://www.w3.org/TR/prov-dm/).
+[5] Moreau L, Missier P (eds) (2013) *PROV-DM: The PROV Data Model*. W3C. [Recommendation](https://www.w3.org/TR/prov-dm/).

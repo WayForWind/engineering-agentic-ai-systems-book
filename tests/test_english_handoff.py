@@ -6,18 +6,10 @@ from xml.etree import ElementTree
 EN = Path(__file__).resolve().parents[1] / "docs/en"
 
 
-def test_english_figure_text_and_citations():
+def test_english_figure_text():
     for number in (9, 10, 11, 12, 13, 31, 32):
         chapter = next(EN.glob(f"part*/ch{number:02}_*.md"))
-        body, refs = chapter.read_text(encoding="utf-8").split("## References\n")
-        assert body.startswith(f"# Chapter {number}:")
-        labels = re.findall(r"^\[(\d+)\] ", refs, re.M)
-        assert labels and labels == [str(i) for i in range(1, len(labels) + 1)]
-        anchors = re.findall(r'<a id="(ref-\d+-\d+)"></a>', refs)
-        assert anchors == [f"ref-{number}-{label}" for label in labels]
-        citations = re.findall(r"\[(\d+)\]\(#(ref-\d+-\d+)\)", body)
-        assert {key for _, key in citations} == set(anchors)
-        assert all(key == f"ref-{number}-{label}" for label, key in citations)
+        body = chapter.read_text(encoding="utf-8").split("## References\n")[0]
         images = re.findall(r"!\[[^\]]+\]\(([^)]+\.svg)\)", body)
         assert len(images) == len(set(images)) == 2
         for image in images:

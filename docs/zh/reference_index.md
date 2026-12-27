@@ -26,57 +26,57 @@
 
 [返回本章](part1/ch02_from_llms_to_agents.md)。
 
-**[1](part1/ch02_from_llms_to_agents.md#ref-2-1)** Brown T B, Mann B, Ryder N, Subbiah M, Kaplan J, Dhariwal P, Neelakantan A, Shyam P, Sastry G, Askell A, Agarwal S, Herbert-Voss A, Krueger G, Henighan T, Child R, Ramesh A, Ziegler D M, Wu J, Winter C, Hesse C, Chen M, Sigler E, Litwin M, Gray S, Chess B, Clark J, Berner C, McCandlish S, Radford A, Sutskever I, Amodei D (2020) Language Models are Few-Shot Learners. Advances in Neural Information Processing Systems 33:1877–1901. https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html.
+**[1](part1/ch02_from_llms_to_agents.md#ref-2-1)** Brown T B, Mann B, Ryder N, Subbiah M, Kaplan J, Dhariwal P, Neelakantan A, Shyam P, Sastry G, Askell A, Agarwal S, Herbert-Voss A, Krueger G, Henighan T, Child R, Ramesh A, Ziegler D M, Wu J, Winter C, Hesse C, Chen M, Sigler E, Litwin M, Gray S, Chess B, Clark J, Berner C, McCandlish S, Radford A, Sutskever I, Amodei D (2020) Language Models are Few-Shot Learners. Advances in Neural Information Processing Systems 33:1877–1901. <https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html>.
 
-**[2](part1/ch02_from_llms_to_agents.md#ref-2-2)** Guo C, Pleiss G, Sun Y, Weinberger K Q (2017) On Calibration of Modern Neural Networks. Proceedings of the 34th International Conference on Machine Learning, PMLR 70:1321–1330. https://proceedings.mlr.press/v70/guo17a.html.
+**[2](part1/ch02_from_llms_to_agents.md#ref-2-2)** Guo C, Pleiss G, Sun Y, Weinberger K Q (2017) On Calibration of Modern Neural Networks. Proceedings of the 34th International Conference on Machine Learning, PMLR 70:1321–1330. <https://proceedings.mlr.press/v70/guo17a.html>.
 
-**[3](part1/ch02_from_llms_to_agents.md#ref-2-3)** Ji Z, Lee N, Frieske R, Yu T, Su D, Xu Y, Ishii E, Bang Y J, Madotto A, Fung P (2023) Survey of Hallucination in Natural Language Generation. ACM Computing Surveys 55(12), Article 248. https://doi.org/10.1145/3571730.
+**[3](part1/ch02_from_llms_to_agents.md#ref-2-3)** Ji Z, Lee N, Frieske R, Yu T, Su D, Xu Y, Ishii E, Bang Y J, Madotto A, Fung P (2023) Survey of Hallucination in Natural Language Generation. ACM Computing Surveys 55(12), Article 248. <https://doi.org/10.1145/3571730>.
 
-**[4](part1/ch02_from_llms_to_agents.md#ref-2-4)** Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024) Lost in the Middle: How Language Models Use Long Contexts. Transactions of the Association for Computational Linguistics 12:157–173. https://doi.org/10.1162/tacl_a_00638.
+**[4](part1/ch02_from_llms_to_agents.md#ref-2-4)** Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024) Lost in the Middle: How Language Models Use Long Contexts. Transactions of the Association for Computational Linguistics 12:157–173. <https://doi.org/10.1162/tacl_a_00638>.
 
-**[5](part1/ch02_from_llms_to_agents.md#ref-2-5)** Schick T, Dwivedi-Yu J, Dessì R, Raileanu R, Lomeli M, Hambro E, Zettlemoyer L, Cancedda N, Scialom T (2023) Toolformer: Language Models Can Teach Themselves to Use Tools. Advances in Neural Information Processing Systems 36:68539–68551. https://proceedings.neurips.cc/paper_files/paper/2023/hash/d842425e4bf79ba039352da0f658a906-Abstract-Conference.html.
+**[5](part1/ch02_from_llms_to_agents.md#ref-2-5)** Schick T, Dwivedi-Yu J, Dessì R, Raileanu R, Lomeli M, Hambro E, Zettlemoyer L, Cancedda N, Scialom T (2023) Toolformer: Language Models Can Teach Themselves to Use Tools. Advances in Neural Information Processing Systems 36:68539–68551. <https://proceedings.neurips.cc/paper_files/paper/2023/hash/d842425e4bf79ba039352da0f658a906-Abstract-Conference.html>.
 
-**[6](part1/ch02_from_llms_to_agents.md#ref-2-6)** Wei J, Wang X, Schuurmans D, Bosma M, Ichter B, Xia F, Chi E, Le Q V, Zhou D (2022) Chain-of-Thought Prompting Elicits Reasoning in Large Language Models. Advances in Neural Information Processing Systems 35:24824–24837. https://proceedings.neurips.cc/paper_files/paper/2022/hash/9d5609613524ecf4f15af0f7b31abca4-Abstract-Conference.html.
+**[6](part1/ch02_from_llms_to_agents.md#ref-2-6)** Wei J, Wang X, Schuurmans D, Bosma M, Ichter B, Xia F, Chi E, Le Q V, Zhou D (2022) Chain-of-Thought Prompting Elicits Reasoning in Large Language Models. Advances in Neural Information Processing Systems 35:24824–24837. <https://proceedings.neurips.cc/paper_files/paper/2022/hash/9d5609613524ecf4f15af0f7b31abca4-Abstract-Conference.html>.
 
-**[7](part1/ch02_from_llms_to_agents.md#ref-2-7)** Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. https://openreview.net/forum?id=WE_vluYUL-X.
+**[7](part1/ch02_from_llms_to_agents.md#ref-2-7)** Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. <https://openreview.net/forum?id=WE_vluYUL-X>.
 
-**[8](part1/ch02_from_llms_to_agents.md#ref-2-8)** Yao Y, Duan J, Xu K, Cai Y, Sun Z, Zhang Y (2024) A Survey on Large Language Model (LLM) Security and Privacy: The Good, the Bad, and the Ugly. High-Confidence Computing 4(2), Article 100211. https://doi.org/10.1016/j.hcc.2024.100211.
+**[8](part1/ch02_from_llms_to_agents.md#ref-2-8)** Yao Y, Duan J, Xu K, Cai Y, Sun Z, Zhang Y (2024) A Survey on Large Language Model (LLM) Security and Privacy: The Good, the Bad, and the Ugly. High-Confidence Computing 4(2), Article 100211. <https://doi.org/10.1016/j.hcc.2024.100211>.
 
 ## 第3章 智能体架构基础
 
 [返回本章](part1/ch03_agent_architecture.md)。
 
-**[1](part1/ch03_agent_architecture.md#ref-3-1)** Brooks R A (1986) A Robust Layered Control System for a Mobile Robot. IEEE Journal on Robotics and Automation 2(1):14–23. https://doi.org/10.1109/JRA.1986.1087032.
+**[1](part1/ch03_agent_architecture.md#ref-3-1)** Brooks R A (1986) A Robust Layered Control System for a Mobile Robot. IEEE Journal on Robotics and Automation 2(1):14–23. <https://doi.org/10.1109/JRA.1986.1087032>.
 
-**[2](part1/ch03_agent_architecture.md#ref-3-2)** Cloud Native Computing Foundation (CNCF) (2022) CloudEvents Specification, Version 1.0.2. https://github.com/cloudevents/spec/tree/v1.0.2.
+**[2](part1/ch03_agent_architecture.md#ref-3-2)** Cloud Native Computing Foundation (CNCF) (2022) CloudEvents Specification, Version 1.0.2. <https://github.com/cloudevents/spec/tree/v1.0.2>.
 
-**[3](part1/ch03_agent_architecture.md#ref-3-3)** Cockburn A (2005) Hexagonal Architecture. https://alistair.cockburn.us/hexagonal-architecture/.
+**[3](part1/ch03_agent_architecture.md#ref-3-3)** Cockburn A (2005) Hexagonal Architecture. <https://alistair.cockburn.us/hexagonal-architecture/>.
 
-**[4](part1/ch03_agent_architecture.md#ref-3-4)** Fowler M (2002) Patterns of Enterprise Application Architecture. Addison-Wesley. ISBN 9780321127426. https://martinfowler.com/books/eaa.html.
+**[4](part1/ch03_agent_architecture.md#ref-3-4)** Fowler M (2002) Patterns of Enterprise Application Architecture. Addison-Wesley. ISBN 9780321127426. <https://martinfowler.com/books/eaa.html>.
 
-**[5](part1/ch03_agent_architecture.md#ref-3-5)** Hohpe G, Woolf B (2003) Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions. Addison-Wesley. ISBN 9780321200686. https://www.informit.com/store/enterprise-integration-patterns-designing-building-and-9780321200686.
+**[5](part1/ch03_agent_architecture.md#ref-3-5)** Hohpe G, Woolf B (2003) Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions. Addison-Wesley. ISBN 9780321200686. <https://www.informit.com/store/enterprise-integration-patterns-designing-building-and-9780321200686>.
 
-**[6](part1/ch03_agent_architecture.md#ref-3-6)** JSON Schema (2022) JSON Schema Core, Draft 2020-12. https://json-schema.org/draft/2020-12/json-schema-core.
+**[6](part1/ch03_agent_architecture.md#ref-3-6)** JSON Schema (2022) JSON Schema Core, Draft 2020-12. <https://json-schema.org/draft/2020-12/json-schema-core>.
 
-**[7](part1/ch03_agent_architecture.md#ref-3-7)** Nottingham M, Wilde E, Dalal S (2023) Problem Details for HTTP APIs. RFC 9457. Internet Engineering Task Force. https://www.rfc-editor.org/rfc/rfc9457.
+**[7](part1/ch03_agent_architecture.md#ref-3-7)** Nottingham M, Wilde E, Dalal S (2023) Problem Details for HTTP APIs. RFC 9457. Internet Engineering Task Force. <https://www.rfc-editor.org/rfc/rfc9457>.
 
-**[8](part1/ch03_agent_architecture.md#ref-3-8)** Rao A S, Georgeff M P (1995) BDI Agents: From Theory to Practice. In: Proceedings of the First International Conference on Multiagent Systems, pp 312–319. https://cdn.aaai.org/ICMAS/1995/ICMAS95-042.pdf.
+**[8](part1/ch03_agent_architecture.md#ref-3-8)** Rao A S, Georgeff M P (1995) BDI Agents: From Theory to Practice. In: Proceedings of the First International Conference on Multiagent Systems, pp 312–319. <https://cdn.aaai.org/ICMAS/1995/ICMAS95-042.pdf>.
 
-**[9](part1/ch03_agent_architecture.md#ref-3-9)** Russell S J, Norvig P (2020) Artificial Intelligence: A Modern Approach, 4th edn. Pearson. ISBN 9780134610993. https://aima.cs.berkeley.edu/.
+**[9](part1/ch03_agent_architecture.md#ref-3-9)** Russell S J, Norvig P (2020) Artificial Intelligence: A Modern Approach, 4th edn. Pearson. ISBN 9780134610993. <https://aima.cs.berkeley.edu/>.
 
-**[10](part1/ch03_agent_architecture.md#ref-3-10)** Wooldridge M, Jennings N R (1995) Intelligent Agents: Theory and Practice. The Knowledge Engineering Review 10(2):115–152. https://doi.org/10.1017/S0269888900008122.
+**[10](part1/ch03_agent_architecture.md#ref-3-10)** Wooldridge M, Jennings N R (1995) Intelligent Agents: Theory and Practice. The Knowledge Engineering Review 10(2):115–152. <https://doi.org/10.1017/S0269888900008122>.
 
-**[11](part1/ch03_agent_architecture.md#ref-3-11)** Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. https://openreview.net/forum?id=WE_vluYUL-X.
+**[11](part1/ch03_agent_architecture.md#ref-3-11)** Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. <https://openreview.net/forum?id=WE_vluYUL-X>.
 
 ## 第4章 智能体系统生命周期与设计原则
 
 [返回本章](part1/ch04_system_lifecycle_design.md)。
 
-**[1](part1/ch04_system_lifecycle_design.md#ref-4-1)** Amershi S, Weld D, Vorvoreanu M, Fourney A, Nushi B, Collisson P, Suh J, Iqbal S, Bennett P N, Inkpen K, Teevan J, Kikin-Gil R, Horvitz E (2019) Guidelines for Human-AI Interaction. In: Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems, pp 1–13. https://doi.org/10.1145/3290605.3300233.
+**[1](part1/ch04_system_lifecycle_design.md#ref-4-1)** Amershi S, Weld D, Vorvoreanu M, Fourney A, Nushi B, Collisson P, Suh J, Iqbal S, Bennett P N, Inkpen K, Teevan J, Kikin-Gil R, Horvitz E (2019) Guidelines for Human-AI Interaction. In: Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems, pp 1–13. <https://doi.org/10.1145/3290605.3300233>.
 
-**[2](part1/ch04_system_lifecycle_design.md#ref-4-2)** Bass L, Clements P, Kazman R (2021) Software Architecture in Practice, 4th edn. Addison-Wesley. ISBN 9780136886099. https://www.informit.com/store/software-architecture-in-practice-9780136886099.
+**[2](part1/ch04_system_lifecycle_design.md#ref-4-2)** Bass L, Clements P, Kazman R (2021) Software Architecture in Practice, 4th edn. Addison-Wesley. ISBN 9780136886099. <https://www.informit.com/store/software-architecture-in-practice-9780136886099>.
 
-**[3](part1/ch04_system_lifecycle_design.md#ref-4-3)** Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media. https://sre.google/sre-book/table-of-contents/.
+**[3](part1/ch04_system_lifecycle_design.md#ref-4-3)** Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media. <https://sre.google/sre-book/table-of-contents/>.
 
 **[4](part1/ch04_system_lifecycle_design.md#ref-4-4)** DORA (n.d.) [Working in small batches](https://dora.dev/capabilities/working-in-small-batches/).
 
@@ -84,13 +84,13 @@
 
 **[6](part1/ch04_system_lifecycle_design.md#ref-4-6)** ISO/IEC/IEEE (2023) 15288:2023 Systems and software engineering — System life cycle processes. [IEEE Standards Association](https://standards.ieee.org/ieee/15288/10424/).
 
-**[7](part1/ch04_system_lifecycle_design.md#ref-4-7)** Leveson N G (2012) Engineering a Safer World: Systems Thinking Applied to Safety. MIT Press. Electronic edition. ISBN 9780262298247. https://doi.org/10.7551/mitpress/8179.001.0001.
+**[7](part1/ch04_system_lifecycle_design.md#ref-4-7)** Leveson N G (2012) Engineering a Safer World: Systems Thinking Applied to Safety. MIT Press. Electronic edition. ISBN 9780262298247. <https://doi.org/10.7551/mitpress/8179.001.0001>.
 
-**[8](part1/ch04_system_lifecycle_design.md#ref-4-8)** National Institute of Standards and Technology (NIST) (2022) Secure Software Development Framework (SSDF) Version 1.1. NIST Special Publication 800-218. https://doi.org/10.6028/NIST.SP.800-218.
+**[8](part1/ch04_system_lifecycle_design.md#ref-4-8)** National Institute of Standards and Technology (NIST) (2022) Secure Software Development Framework (SSDF) Version 1.1. NIST Special Publication 800-218. <https://doi.org/10.6028/NIST.SP.800-218>.
 
-**[9](part1/ch04_system_lifecycle_design.md#ref-4-9)** National Institute of Standards and Technology (NIST) (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. https://doi.org/10.6028/NIST.AI.100-1.
+**[9](part1/ch04_system_lifecycle_design.md#ref-4-9)** National Institute of Standards and Technology (NIST) (2023) Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1. <https://doi.org/10.6028/NIST.AI.100-1>.
 
-**[10](part1/ch04_system_lifecycle_design.md#ref-4-10)** Sculley D, Holt G, Golovin D, Davydov E, Phillips T, Ebner D, Chaudhary V, Young M, Crespo J-F, Dennison D (2015) Hidden Technical Debt in Machine Learning Systems. Advances in Neural Information Processing Systems 28:2503–2511. https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html.
+**[10](part1/ch04_system_lifecycle_design.md#ref-4-10)** Sculley D, Holt G, Golovin D, Davydov E, Phillips T, Ebner D, Chaudhary V, Young M, Crespo J-F, Dennison D (2015) Hidden Technical Debt in Machine Learning Systems. Advances in Neural Information Processing Systems 28:2503–2511. <https://proceedings.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html>.
 
 ## 第5章 提示与指令层级
 
@@ -298,9 +298,9 @@
 
 **[5](part3/ch13_action_traces_recovery.md#ref-13-5)** Fowler, M. 2005. Event Sourcing. 12 December 2005，作者注明为draft。参见External Updates与External Queries。 [原文](https://martinfowler.com/eaaDev/EventSourcing.html)
 
-**[6](part3/ch13_action_traces_recovery.md#ref-13-6)** Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024，arXiv:2307.13854v4（初版2023）。参见§3.2。 [原文](https://arxiv.org/abs/2307.13854)
+**[6](part3/ch13_action_traces_recovery.md#ref-13-6)** Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024，arXiv:2307.13854v4（初版2023）。参见§3.2。 [原文](https://arxiv.org/abs/2307.13854v4)
 
-**[7](part3/ch13_action_traces_recovery.md#ref-13-7)** Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv:2406.12045v1。参见§3、§4.2。 [原文](https://arxiv.org/abs/2406.12045)
+**[7](part3/ch13_action_traces_recovery.md#ref-13-7)** Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv:2406.12045v1。参见§3、§4.2。 [原文](https://arxiv.org/abs/2406.12045v1)
 
 **[8](part3/ch13_action_traces_recovery.md#ref-13-8)** Saltzer, J. H., Reed, D. P., Clark, D. D. 1984. End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277—288. DOI: 10.1145/357401.357402。参见作者重印本pp.2—4。 [原文](https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)
 
@@ -418,7 +418,7 @@
 
 **[2](part5/ch19_multi_agent_communication.md#ref-19-2)** RabbitMQ. *Consumer Acknowledgements and Publisher Confirms*；*Reliability Guide*. 官方文档，访问版本 4.4. [确认机制](https://www.rabbitmq.com/docs/confirms)；[可靠性说明](https://www.rabbitmq.com/docs/reliability)。文档可能继续变化；本章未据此选择消息代理。
 
-**[3](part5/ch19_multi_agent_communication.md#ref-19-3)** Nii, H. P. PART ONE: The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures. *AI Magazine* **7**(2), 38–53 (1986). [doi:10.1609/aimag.v7i2.537](https://doi.org/10.1609/aimag.v7i2.537)；[出版方全文页面](https://onlinelibrary.wiley.com/doi/10.1609/aimag.v7i2.537)。
+**[3](part5/ch19_multi_agent_communication.md#ref-19-3)** Nii, H. P. The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures. *AI Magazine* **7**(2), 38–53 (1986). [doi:10.1609/aimag.v7i2.537](https://doi.org/10.1609/aimag.v7i2.537)；[AAAI 文章及 PDF 入口](https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/view/537)。
 
 **[4](part5/ch19_multi_agent_communication.md#ref-19-4)** Cloud Native Computing Foundation. *CloudEvents Specification*, version 1.0.2. [版本化规范原文](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md)。本章使用其事件来源与标识的区分，不把它当作完整任务协议。
 
@@ -562,35 +562,35 @@
 
 **[2](part7/ch26_evaluation_methods.md#ref-26-2)** National Institute of Standards and Technology (2024) Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile. NIST AI 600-1. <https://doi.org/10.6028/NIST.AI.600-1>.
 
-**[3](part7/ch26_evaluation_methods.md#ref-26-3)** Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=VTF8yNQM66.
+**[3](part7/ch26_evaluation_methods.md#ref-26-3)** Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In: The Twelfth International Conference on Learning Representations. <https://openreview.net/forum?id=VTF8yNQM66>.
 
 **[4](part7/ch26_evaluation_methods.md#ref-26-4)** Krippendorff K (2013) [Computing Krippendorff’s Alpha-Reliability](https://www.asc.upenn.edu/sites/default/files/2021-03/Computing%20Krippendorff%27s%20Alpha-Reliability.pdf). University of Pennsylvania.
 
-**[5](part7/ch26_evaluation_methods.md#ref-26-5)** Liang P, Bommasani R, Lee T, et al. (2023) Holistic Evaluation of Language Models. Transactions on Machine Learning Research. https://openreview.net/forum?id=iO4LZibEqW.
+**[5](part7/ch26_evaluation_methods.md#ref-26-5)** Liang P, Bommasani R, Lee T, et al. (2023) Holistic Evaluation of Language Models. Transactions on Machine Learning Research. <https://openreview.net/forum?id=iO4LZibEqW>.
 
-**[6](part7/ch26_evaluation_methods.md#ref-26-6)** Liu X, Yu H, Zhang H, et al. (2024) AgentBench: Evaluating LLMs as Agents. In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=zAdUB0aCTQ.
+**[6](part7/ch26_evaluation_methods.md#ref-26-6)** Liu X, Yu H, Zhang H, et al. (2024) AgentBench: Evaluating LLMs as Agents. In: The Twelfth International Conference on Learning Representations. <https://openreview.net/forum?id=zAdUB0aCTQ>.
 
-**[7](part7/ch26_evaluation_methods.md#ref-26-7)** National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework 1.0. https://doi.org/10.6028/NIST.AI.100-1.
+**[7](part7/ch26_evaluation_methods.md#ref-26-7)** National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework 1.0. <https://doi.org/10.6028/NIST.AI.100-1>.
 
-**[8](part7/ch26_evaluation_methods.md#ref-26-8)** Northcutt C G, Athalye A, Mueller J (2021) Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks. Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks 1. https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/f2217062e9a397a1dca429e7d70bc6ca-Abstract-round1.html.
+**[8](part7/ch26_evaluation_methods.md#ref-26-8)** Northcutt C G, Athalye A, Mueller J (2021) Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks. Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks 1. <https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/f2217062e9a397a1dca429e7d70bc6ca-Abstract-round1.html>.
 
-**[9](part7/ch26_evaluation_methods.md#ref-26-9)** Raji I D, Smart A, White R N, et al. (2020) Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing. In: Proceedings of FAT* 2020, pp 33–44. https://doi.org/10.1145/3351095.3372873.
+**[9](part7/ch26_evaluation_methods.md#ref-26-9)** Raji I D, Smart A, White R N, et al. (2020) Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing. In: Proceedings of FAT* 2020, pp 33–44. <https://doi.org/10.1145/3351095.3372873>.
 
 **[10](part7/ch26_evaluation_methods.md#ref-26-10)** Zheng L, Chiang W L, Sheng Y, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. Advances in Neural Information Processing Systems 36. [公开版本](https://arxiv.org/abs/2306.05685v4)。
 
-**[11](part7/ch26_evaluation_methods.md#ref-26-11)** Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=oKn9c6ytLx.
+**[11](part7/ch26_evaluation_methods.md#ref-26-11)** Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. <https://openreview.net/forum?id=oKn9c6ytLx>.
 
 ## 第27章 基准测试、性能分析与容量规划
 
 [返回本章](part7/ch27_benchmarking_capacity.md)。
 
-**[1](part7/ch27_benchmarking_capacity.md#ref-27-1)** Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. https://doi.org/10.1007/978-3-031-01741-4.
+**[1](part7/ch27_benchmarking_capacity.md#ref-27-1)** Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. <https://doi.org/10.1007/978-3-031-01741-4>.
 
-**[2](part7/ch27_benchmarking_capacity.md#ref-27-2)** Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. https://doi.org/10.1145/2408776.2408794.
+**[2](part7/ch27_benchmarking_capacity.md#ref-27-2)** Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. <https://doi.org/10.1145/2408776.2408794>.
 
 **[3](part7/ch27_benchmarking_capacity.md#ref-27-3)** Gregg B (n.d.) [Performance Analysis Methodology](https://www.brendangregg.com/methodology.html). Scientific Method.
 
-**[4](part7/ch27_benchmarking_capacity.md#ref-27-4)** Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. https://doi.org/10.1007/978-3-540-31010-5.
+**[4](part7/ch27_benchmarking_capacity.md#ref-27-4)** Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. <https://doi.org/10.1007/978-3-540-31010-5>.
 
 **[5](part7/ch27_benchmarking_capacity.md#ref-27-5)** Jain R (1991) The Art of Computer Systems Performance Analysis. Wiley. [出版说明与目录](https://www.wiley.com/en-us/The+Art+of+Computer+Systems+Performance+Analysis%3A+Techniques+for+Experimental+Design%2C+Measurement%2C+Simulation%2C+and+Modeling-p-9780471503361)。
 
@@ -598,15 +598,15 @@
 
 **[7](part7/ch27_benchmarking_capacity.md#ref-27-7)** OpenTelemetry (n.d.) [Metrics Data Model](https://opentelemetry.io/docs/specs/otel/metrics/data-model/). Sums and aggregation temporality.
 
-**[8](part7/ch27_benchmarking_capacity.md#ref-27-8)** Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. https://doi.org/10.1287/opre.9.3.383.
+**[8](part7/ch27_benchmarking_capacity.md#ref-27-8)** Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. <https://doi.org/10.1287/opre.9.3.383>.
 
-**[9](part7/ch27_benchmarking_capacity.md#ref-27-9)** Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall.
+**[9](part7/ch27_benchmarking_capacity.md#ref-27-9)** Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall. [出版者目录](https://www.informit.com/store/performance-by-design-computer-capacity-planning-by-9780130906731)
 
-**[10](part7/ch27_benchmarking_capacity.md#ref-27-10)** NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. https://doi.org/10.6028/NIST.SP.800-145.
+**[10](part7/ch27_benchmarking_capacity.md#ref-27-10)** NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. <https://doi.org/10.6028/NIST.SP.800-145>.
 
-**[11](part7/ch27_benchmarking_capacity.md#ref-27-11)** Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale.
+**[11](part7/ch27_benchmarking_capacity.md#ref-27-11)** Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. <https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale>.
 
-**[12](part7/ch27_benchmarking_capacity.md#ref-27-12)** Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley.
+**[12](part7/ch27_benchmarking_capacity.md#ref-27-12)** Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley. [出版者目录](https://www.informit.com/store/performance-solutions-a-practical-guide-to-creating-9780201722291)
 
 ## 第28章 可靠性与故障工程
 

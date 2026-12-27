@@ -446,40 +446,40 @@ Endpoint contracts determine where a request may go. Path comparisons allocate r
 
 <a id="ref-7-1"></a>
 
-[1] Chen L, Zaharia M, Zou J (2024). [FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance](https://openreview.net/forum?id=cSimKw5p6R). Transactions on Machine Learning Research.
+[1] Chen L, Zaharia M, Zou J (2024) [FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance](https://openreview.net/forum?id=cSimKw5p6R). Transactions on Machine Learning Research.
 
 <a id="ref-7-2"></a>
 
-[2] Ong I, Almahairi A, Wu V, Chiang W L, Wu T, Gonzalez J E, Kadous M, Stoica I (2025). [RouteLLM: Learning to Route LLMs from Preference Data](https://proceedings.iclr.cc/paper_files/paper/2025/hash/5503a7c69d48a2f86fc00b3dc09de686-Abstract-Conference.html). ICLR 2025.
+[2] Ong I, Almahairi A, Wu V, Chiang W L, Wu T, Gonzalez J E, Kadous M, Stoica I (2025) [RouteLLM: Learning to Route LLMs from Preference Data](https://proceedings.iclr.cc/paper_files/paper/2025/hash/5503a7c69d48a2f86fc00b3dc09de686-Abstract-Conference.html). ICLR 2025.
 
 <a id="ref-7-3"></a>
 
-[3] Ulrich M (2016). [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/). Site Reliability Engineering, Chapter 22.
+[3] Ulrich M (2016) [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/). Site Reliability Engineering, Chapter 22.
 
 <a id="ref-7-4"></a>
 
-[4] Brooker M (2019). [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). [2026-12-02].
+[4] Brooker M (2019) [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). Accessed 2 December 2026.
 
 <a id="ref-7-5"></a>
 
-[5] Ding D, Mallick A, Wang C, Sim R, Mukherjee S, Ruhle V, Lakshmanan L V S, Awadallah A H (2024). [Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing](https://arxiv.org/abs/2404.14618). ICLR 2024. arXiv:2404.14618.
+[5] Ding D, Mallick A, Wang C, Sim R, Mukherjee S, Ruhle V, Lakshmanan L V S, Awadallah A H (2024) [Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing](https://arxiv.org/abs/2404.14618). ICLR 2024. arXiv:2404.14618.
 
 <a id="ref-7-6"></a>
 
-[6] Shnitzer T, Ou A, Silva M, Soule K, Sun Y, Solomon J, Thompson N, Yurochkin M (2023). [Large Language Model Routing with Benchmark Datasets](https://arxiv.org/abs/2309.15789). arXiv:2309.15789.
+[6] Shnitzer T, Ou A, Silva M, Soule K, Sun Y, Solomon J, Thompson N, Yurochkin M (2023) [Large Language Model Routing with Benchmark Datasets](https://arxiv.org/abs/2309.15789). arXiv:2309.15789.
 
 <a id="ref-7-7"></a>
 
-[7] Šakota M, Peyrard M, West R (2024). [Fly-Swat or Cannon? Cost-Effective Language Model Choice via Meta-Modeling](https://arxiv.org/abs/2308.06077). Proceedings of WSDM 2024. DOI:10.1145/3616855.3635825.
+[7] Šakota M, Peyrard M, West R (2024) [Fly-Swat or Cannon? Cost-Effective Language Model Choice via Meta-Modeling](https://arxiv.org/abs/2308.06077). Proceedings of WSDM 2024. DOI:10.1145/3616855.3635825.
 
 <a id="ref-7-8"></a>
 
-[8] Sculley D, Holt G, Golovin D, et al. (2015). [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
+[8] Sculley D, Holt G, Golovin D, et al. (2015) [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
 
 <a id="ref-7-9"></a>
 
-[9] Dean J, Barroso L A (2013). [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/). Communications of the ACM, 56(2):74–80. DOI:10.1145/2408776.2408794.
+[9] Dean J, Barroso L A (2013) [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/). Communications of the ACM, 56(2):74–80. DOI:10.1145/2408776.2408794.
 
 <a id="ref-7-10"></a>
 
-[10] Nottingham M, Wilde E, Dalal S (2023). [Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html). RFC 9457. DOI:10.17487/RFC9457.
+[10] Nottingham M, Wilde E, Dalal S (2023) [Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html). RFC 9457. DOI:10.17487/RFC9457.
