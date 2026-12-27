@@ -136,7 +136,7 @@ Route format to schema validation, numbers to structured comparison, citations t
 
 If a candidate says a new rule applies to all expenses, look for another category, a historical date, an amount above the limit, or a request lacking approval. An informative counterexample exposes an overbroad rule even when enumeration is impossible.
 
-Narrow the candidate or add a precondition when a counterexample appears. If it belongs to another policy scope, document that boundary and decide whether it belongs in the change. Fix acceptance criteria before comparing candidates.
+A counterexample may call for a narrower change or an additional precondition. Keep the counterexample in the evaluation set even if removing it would restore the previous score. If it falls under a different policy, document the boundary and decide whether the change should cover that case. Set the acceptance criteria before comparing candidates.
 
 Open-ended tasks have no exhaustive set of counterexamples. Tie conclusions to the checked scope and observe staged releases. Explicit scope helps select more discriminating tasks for later evaluations.
 
@@ -292,7 +292,7 @@ External verification checked 55 candidates, including 30 first candidates and 2
 
 To separate feedback quality from persistence, one comparison could fix candidate order and check counts, vary only the feedback source and measure false acceptance and rejection on identical candidates. A second could fix the selected patch and vary whether it persists beyond the current task. New errors would be measured on subsequent requests excluded from selection. The first comparison tests recognition of a repair. The second tests the longer-term value of retaining it.
 
-Applying Eq. (17.1) to Table 17.4 gives a net gain of $(70-55)/120=0.125$ for self-rating. Five previously correct inputs became incorrect, so $70-55+5=20$ errors were corrected. Another 50 inputs remained incorrect and 45 remained correct. These 20 corrected regression inputs have a different unit from the 10 original failing tasks repaired in the table. The new-error rate uses the 50 previously correct inputs as its denominator and equals 10%.
+Applying Eq. (17.1) to Table 17.4 gives a net gain of $(70-55)/120=0.125$ for the self-assessment rule. Five previously correct inputs became incorrect, so $70-55+5=20$ errors were corrected. Another 50 inputs remained incorrect and 45 remained correct. These 20 corrected regression inputs have a different unit from the 10 original failing tasks repaired in the table. The new-error rate uses the 50 previously correct inputs as its denominator and equals 10%.
 
 ### 17.5.3 Tracing a repair with negative effects
 
@@ -308,7 +308,7 @@ In the feedback condition, validation determines acceptance. Each task has six s
 
 ### 17.5.5 Isolating judge errors
 
-The current self-assessment path passes every first candidate to model extreme self-confirmation. For a study of judge accuracy, prepare a separate candidate set, hide correct labels from the judge, and compare false acceptances and false rejections.
+The self-assessment rule accepts the first candidate for every task. This deliberately extreme case illustrates how a system can confirm its own errors. For a study of judge accuracy, prepare a separate candidate set, hide correct labels from the judge, and compare false acceptances and false rejections.
 
 An overly conservative judge raises the cost of accepting correct candidates. A permissive judge spreads failures. Break down acceptance by error type to see whether the judge handles format and factual errors differently. Changing judge and generator together complicates attribution.
 
@@ -334,7 +334,7 @@ Suppose a new policy incorrectly rejects several eligible requests. Restoring th
 
 Classify outcomes into unchanged decisions, cases needing another approval, and cases with external effects. Route the latter two to business review or remediation. Record policy restoration, request review, and resolution of external effects separately.
 
-### 17.6.3 Key terms and scope
+### 17.6.3 Key terms and limitations of this chapter
 
 A **repair set** reproduces known failures. A **validation set** informs candidate selection. A **holdout set** measures degradation after selection. **Runtime adaptation** changes records or policies used by later tasks. Offline training changes model weights.
 

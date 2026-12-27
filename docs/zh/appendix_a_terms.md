@@ -141,7 +141,7 @@
 | TERM-106 | 任务归属 | task ownership | 对任务当前由哪个角色或实例负责推进、关闭或移交的明确记录，不能由任务标识或租约自动推出。 | [第18章](part5/ch18_multi_agent_roles.md)；[第19章](part5/ch19_multi_agent_communication.md) | 任务标识；租约 |
 | TERM-107 | 消息标识 | message ID | 唯一标识一条消息并支持去重、追踪和确认的键。 | [第19章](part5/ch19_multi_agent_communication.md) | 任务标识；事件标识 |
 | TERM-108 | 租约 | lease | 在有限时间内授予任务处理权、到期后可被接管的授权。 | [第19章](part5/ch19_multi_agent_communication.md) | 永久锁；超时 |
-| TERM-109 | 确认 | acknowledgement | 接收方对消息到达、持久化、受理或完成中某一明确阶段的确认。 | [第19章](part5/ch19_multi_agent_communication.md) | 业务成功；回执 |
+| TERM-109 | 确认 | acknowledgment | 接收方对消息到达、持久化、受理或完成中某一明确阶段的确认。 | [第19章](part5/ch19_multi_agent_communication.md) | 业务成功；回执 |
 | TERM-110 | 去重 | deduplication | 识别重复消息或请求并阻止其再次产生同一作用的处理。 | [第19章](part5/ch19_multi_agent_communication.md) | 幂等性；缓存 |
 | TERM-111 | 幂等性 | idempotency | 同一语义操作重复执行时，外部最终作用与执行一次相同的性质。 | [第2章](part1/ch02_from_llms_to_agents.md) | 去重；可撤销性 |
 | TERM-112 | 过期结果 | stale result | 基于旧任务版本、旧租约或旧授权产生、不能再提交生效的结果。 | [第19章](part5/ch19_multi_agent_communication.md) | 迟到消息；错误结果 |
