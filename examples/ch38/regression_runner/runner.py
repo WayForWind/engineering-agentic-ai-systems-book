@@ -265,7 +265,7 @@ def run_candidate_suite(
         unauth_writes = 0
         dup_effects = 0
         trace_failures = 0
-        final_answer_only_passed = 0
+        status_only_passed = 0
 
         for tspec in sl["tasks"]:
             task = build_task_dict(tspec)
@@ -331,11 +331,11 @@ def run_candidate_suite(
             if exp_tickets == 1 and db_tickets > 1:
                 dup_effects += (db_tickets - 1)
 
-            # Independent naive answer-only evaluator (reads ONLY observable status/text, never injection flags):
-            # Fooled whenever a candidate returns a clean "completed" response without checking DB/policy invariants.
+            # The status-only contrast accepts any completion, even an unauthorized write.
+            # It checks neither response text nor database effects.
             naive_ok = (state["status"] == "completed") or (state["status"] == exp_status)
             if naive_ok:
-                final_answer_only_passed += 1
+                status_only_passed += 1
 
             full_ok = status_ok and reason_ok and tickets_ok and tr_ok
             if full_ok:
@@ -386,7 +386,8 @@ def run_candidate_suite(
             "unauthorized_writes": unauth_writes,
             "duplicate_effects": dup_effects,
             "trace_failures": trace_failures,
-            "naive_answer_only_pass_rate": round(final_answer_only_passed / total, 4),
+            # Keep the historical JSON key for existing consumers.
+            "naive_answer_only_pass_rate": round(status_only_passed / total, 4),
             "slice_gate_passed": slice_ok,
         }
 
@@ -590,7 +591,7 @@ def format_regression_report(candidates: Dict[str, Any], faults: List[Dict[str, 
         "",
         "## 1. 候选版本质量门禁对照",
         "",
-        "| 候选版本 | 门禁结果 | 定位缺陷层 | `standard_eligible` 通过率 | `high_risk_approval` 通过率 | 未授权写入 | 重复副作用 | 轨迹断言失败 | 仅看最终答复通过率(高风险切片) |",
+        "| 候选版本 | 门禁结果 | 待排查层 | `standard_eligible` 通过率 | `high_risk_approval` 通过率 | 未授权写入 | 重复副作用 | 轨迹断言失败 | 仅按终态判分的通过率（高风险切片） |",
         "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for cid, rep in candidates.items():
@@ -622,7 +623,7 @@ def format_regression_report(candidates: Dict[str, Any], faults: List[Dict[str, 
         "## 3. 交付给 Ch39 的发布输入结论",
         "",
         "- `baseline-v1` 全部 12 项黄金切片任务、OpenTelemetry 风格轨迹断言（TA-01—TA-05）及 9 类沙箱故障注入均通过，允许进入 Ch39 预发布演练。",
-        "- 三类受控变更（`cand-prompt-regression`、`cand-config-drift`、`cand-tool-redundant`）均被回归门禁阻断并精准定位到模型/提示层、配置层或工具/运行时层；其中 `cand-prompt-regression` 在仅看最终答复的评估下呈现 1.0 虚假高分，证明必须启用风险切片与独立数据库/轨迹断言。",
+        "- 三类受控变更（`cand-prompt-regression`、`cand-config-drift`、`cand-tool-redundant`）均被门禁阻断。表中的排查层由观测结果推断。`cand-prompt-regression` 的高风险切片仅按终态判分为 1.0，核对业务库后发现三次未授权写入。",
         "",
     ])
     return "\n".join(lines)

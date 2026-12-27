@@ -34,7 +34,7 @@ The following record uses the current reference materials from Chapter 36. It de
 | Business input | `amount=250`, domestic request, valid receipt | The amount uses this demonstration service’s integer units. Do not combine it directly with amounts expressed in the smallest currency unit elsewhere. |
 | Policy | `P20-A@2.0`, limit of 500, additional supervisor approval above 300 | The baseline path does not perform real human approval. |
 | Prompt | Checked-out contents of `fixtures/prompt.txt` | A fixed response cannot establish that a model followed the prompt. When connecting a live model, record the actual message bundle separately. |
-| Knowledge source | Two original policies in `fixtures/policy.json` | The baseline path has no vector index. Mark retrieval parameters as inapplicable. |
+| Knowledge source | Two policy clauses in `fixtures/policy.json` | The baseline path has no vector index. Mark retrieval parameters as inapplicable. |
 | Evidence references | `P20-A@2.0#1`, `P20-A@2.0#2` | Check that each reference exists and supports the current decision. |
 | Tools and storage | Local policy lookup and ticket services, separate SQLite business records | Side effects are confined to the demonstration directory. No live business services are accessed. |
 | Resource limits | `max_attempts=2`, `deadline_ms=5000` | From the manifest. Interpret the deadline using the specified clock. |
@@ -43,6 +43,18 @@ The following record uses the current reference materials from Chapter 36. It de
 | Scope | Single machine, fixed input, deterministic model substitute | The run cannot establish live model quality, real identity isolation, or cross-machine recovery. |
 
 Check these values against the [reference environment manifest](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/examples/ch36/run_manifest.toml), [task input](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/examples/ch36/fixtures/task.json), and [policy input](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/examples/ch36/fixtures/policy.json). These public links track the main branch. For reproduction, record the commit actually checked out and pin the links to that commit.
+
+The value `deadline_ms=5000` is an absolute point on the logical clock. At the starting time of 1000 ms, the remaining interval for a new ticket is 4000 ms. The separate approval limit, `approval_expires_at_ms=4000`, leaves 3000 ms from the same start. The service can therefore reject an expired approval before the task deadline. Retrying resets neither limit.
+
+From the repository root, run `uv run --project examples/ch36 --python 3.12 --locked python examples/ch36/run.py reproduce --output outputs/ch36-first` with a fresh output directory for each run. The operator records the following details. Result paths are relative to that run’s output directory.
+
+| Run record | Value or collection point | Verification |
+| --- | --- | --- |
+| Run ID, start and end times, environment | Record before and after execution | Include time zone, OS, hardware, and interpreter version. Keep wall time separate from simulated time. |
+| Source version | Record the checked-out commit and any local changes | A branch name or baseline identifier cannot identify the exact source. |
+| Prompt and lockfile digests | Compute SHA-256 separately for `fixtures/prompt.txt` and `uv.lock` | Compare each with its entry in `examples/ch36/asset_inventory.json`. |
+| Raw results | Record the output directory and the path and digest of `reproduction.json` | Retain `events.json`, `summary.json`, and the databases under each of `PRJ-1`, `PRJ-2`, and `PRJ-3`. |
+| Acceptance | Record the decision after checking exit codes, events, stored effects, and expectations | Distinguish pass, fail, and unexecuted checks. Identify anomalies and conditions left unverified. |
 
 ## E.3 Incremental Records for Retrieval, Prompts, and Routing
 

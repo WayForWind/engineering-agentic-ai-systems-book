@@ -34,7 +34,7 @@
 | 业务输入 | `amount=250`；境内申请；票据有效 | 金额采用该教学服务的整数单位，不能与其他章的最小货币单位直接混合 |
 | 政策 | `P20-A@2.0`；上限500；超过300另需主管批准 | 基础路径不代办真实人工审批 |
 | 提示 | `fixtures/prompt.txt`的检出内容 | 固定响应路径不证明模型遵循该提示；接入真实模型时须另记实际消息包 |
-| 知识来源 | `fixtures/policy.json`中的两条原创政策 | 基础路径没有向量索引；检索参数记为“不适用” |
+| 知识来源 | `fixtures/policy.json` 中一项政策的两条条款 | 基础路径没有向量索引；检索参数记为“不适用” |
 | 证据引用 | `P20-A@2.0#1`、`P20-A@2.0#2` | 引用存在还需检查是否支持当前判断 |
 | 工具与存储 | 本地政策查询与工单服务；独立SQLite业务记录 | 外部作用局限于教学目录；不访问现实业务服务 |
 | 资源边界 | `max_attempts=2`；`deadline_ms=5000` | 来自清单；调用期限与时钟口径一起解释 |
@@ -43,6 +43,18 @@
 | 适用限制 | 单机、固定输入、确定性模型替身 | 不证明真实模型质量、真实身份隔离或跨机器恢复 |
 
 这些值可从[参考环境清单](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/examples/ch36/run_manifest.toml)、[任务输入](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/examples/ch36/fixtures/task.json)及[政策输入](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/examples/ch36/fixtures/policy.json)核对。公开链接随主分支演进；复现时应记录实际检出的提交号，并将链接固定到该提交。
+
+清单中的 `deadline_ms=5000` 是逻辑时钟上的截止点。时钟从 1000 ms 开始，新建工单的初始剩余时间为 4000 ms。另一个字段 `approval_expires_at_ms=4000` 限定批准的有效期。从同一起点算起，批准在 3000 ms 后到期。因而即使尚未到达任务截止点，服务也可能拒绝已到期的批准。两项时限都不随重试重新起算。
+
+复现时从仓库根目录运行 `uv run --project examples/ch36 --python 3.12 --locked python examples/ch36/run.py reproduce --output outputs/ch36-first`，并为每次运行指定一个新的空目录。以下字段由执行者记录，路径相对于本次输出目录。
+
+| 执行记录 | 取值或填写时机 | 核对方法 |
+| --- | --- | --- |
+| 运行 ID、起止时间、执行环境 | 待填，在运行前后记录 | 记录时区、操作系统、硬件及实际解释器版本，区分墙钟与模拟时间 |
+| 源码版本 | 待填，记录实际检出的提交及本地改动 | 不能用分支名或基线名代替提交号 |
+| 提示与依赖锁摘要 | 待填，分别计算 `fixtures/prompt.txt` 和 `uv.lock` 的 SHA-256 | 与 `examples/ch36/asset_inventory.json` 中相应文件的值逐项比对 |
+| 原始结果 | 待填，记录输出根目录和 `reproduction.json` 的位置及摘要 | 在 `PRJ-1`、`PRJ-2`、`PRJ-3` 下分别保留 `events.json`、`summary.json` 和相应的数据库 |
+| 验收记录 | 待填，复核命令退出码、事件、业务库和预期后再写结论 | 区分通过、失败和未执行，列出异常及未验证条件 |
 
 ## E.3 检索、提示与路由的增量记录
 

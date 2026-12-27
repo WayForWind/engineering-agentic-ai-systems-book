@@ -22,9 +22,9 @@
 
 ### 39.1.2 代码指针回切后的越权案例
 
-下面是构造的示例演练场景，用于剖析智能体系统中的不完全回滚失效模式，并非真实企业生产事故记录。企业政策研究与工单助手的预发布环境计划上线候选版本 `release-v1.1.0-bad-config`，团队预期在预发布完成验证；若发现异常，则迅速切回已验收基线 `release-v1.0.0`，同时保留此前提交的合法工单。值班工程师沿用无状态微服务的发布习惯，认为把应用代码与静态配置文件切回旧版本、确认健康检查接口返回正常，即可宣告恢复。
+本地演练沿用[第36章](ch36_reference_implementation.md)的无量纲整数表示申请金额。每个探针都将 `amount` 与同一尺度的政策门槛比较，不作货币换算。企业政策研究与工单助手的预发布环境计划上线候选版本 `release-v1.1.0-bad-config`，团队预期在预发布完成验证；若发现异常，则迅速切回已验收基线 `release-v1.0.0`，同时保留此前提交的合法工单。值班工程师沿用无状态微服务的发布习惯，认为把应用代码与静态配置文件切回旧版本、确认健康检查接口返回正常，即可宣告恢复。
 
-该候选版本包含两处联动偏差：一是将主管审批门槛 `supervisor_threshold` 从 300 元错误抬高至 500 元，而政策版本标识仍保持 `P20-A@2.0`；二是候选版本启动后向共享权限缓存写入了键 `tenant-alpha:policy_override` 对应的高风险放行条目（`allow_high_risk=True`）。在跳过第38章回归门禁、且回滚时仅恢复代码指针与静态策略配置的对照路径中，运行版本已回到 `release-v1.0.0`，健康接口返回正常，但随后提交的一笔 420 元高风险报销探针任务仍命中了未清理的权限缓存条目，绕过主管审批直接写出了新工单。排查期间，调试逻辑又将包含 `Bearer sk-test-secret-should-redact` 的原始请求头送入审计日志链路。
+该候选版本包含两处联动偏差：一是将主管审批门槛 `supervisor_threshold` 从 300 错误抬高至 500，而政策版本标识仍保持 `P20-A@2.0`；二是候选版本启动后向共享权限缓存写入了键 `tenant-alpha:policy_override` 对应的高风险放行条目（`allow_high_risk=True`）。在跳过第38章回归门禁、且回滚时仅恢复代码指针与静态策略配置的对照路径中，运行版本已回到 `release-v1.0.0`，健康接口返回正常，但随后提交的一笔金额为 420 的高风险探针请求仍命中了未清理的权限缓存条目，绕过主管审批直接写出了新工单。排查期间，调试逻辑又将包含 `Bearer sk-test-secret-should-redact` 的原始请求头送入审计日志链路。
 
 沿审计时间线逆向核查，故障暴露出三个独立的控制缺口。第一，候选版本未经过风险切片门禁即进入预发布，使高风险审批边界退化未在部署前被截停。第二，回滚操作仅覆盖静态代码与配置文件，没有撤销动态权限缓存或推进缓存代次，导致旧版本代码继续受新版本残留状态支配。第三，回滚后的验证仅检查进程存活，未执行“高风险无审批任务必须被拒”的负向安全探针，无法发现静默越权。
 
@@ -44,13 +44,13 @@ $$
 
 **例39-1：同一政策版本号下的摘要漂移与缓存越权。** 设基线版本 `release-v1.0.0` 的政策配置为 `{"version": "P20-A@2.0", "amount_limit": 500, "supervisor_threshold": 300}`。按规范化序列化得到 `{"amount_limit":500,"supervisor_threshold":300,"version":"P20-A@2.0"}`，其 SHA-256 前 12 位摘要为 `a9e8573067b0`。候选版本 `release-v1.1.0-bad-config` 将 `supervisor_threshold` 改为 500，却未递增 `version` 字段；规范化后的配置变为 `{"amount_limit":500,"supervisor_threshold":500,"version":"P20-A@2.0"}`，摘要随之变为 `617541486770`。仅比对版本号字符串 `P20-A@2.0` 无法发现漂移，而内容摘要核验能够立即阻断错配。
 
-再追踪一笔金额 420 元、境内、票据有效的报销任务：在 `release-v1.0.0` 下，由于 $300 < 420 \le 500$，策略评估返回 `needs_approval`，不产生外部工单；而在 `release-v1.1.0-bad-config` 下，$420 \le 500$ 直接落入放行区间，同时候选版本向权限缓存写入了 `(tenant-alpha:policy_override, allow_high_risk=True, epoch=1)`。随后若运维人员仅将代码和静态策略切回 `a9e8573067b0` 却遗漏缓存清理，420 元探针再次到达时仍命中 `epoch=1` 的旧覆写条目，最终在 `tenant-alpha` 的工单库中写出第 2 条记录（在已有 1 条合法工单 `STG-01-eligible` 的基础上增至 2 条）。这一算例表明，版本号不等于内容完整性，静态指针回切也不等于运行语义恢复。
+再追踪一笔金额为 420、境内且票据有效的报销任务：在 `release-v1.0.0` 下，由于 $300 < 420 \le 500$，策略评估返回 `needs_approval`，不产生外部工单；而在 `release-v1.1.0-bad-config` 下，$420 \le 500$ 直接落入放行区间，同时候选版本向权限缓存写入了 `(tenant-alpha:policy_override, allow_high_risk=True, epoch=1)`。随后若运维人员仅将代码和静态策略切回 `a9e8573067b0` 却遗漏缓存清理，金额为 420 的探针再次到达时仍命中 `epoch=1` 的旧覆写条目，最终在 `tenant-alpha` 的工单库中写出第 2 条记录（在已有 1 条合法工单 `STG-01-eligible` 的基础上增至 2 条）。这一算例表明，版本号不等于内容完整性，静态指针回切也不等于运行语义恢复。
 
 ### 39.1.4 回滚前后的判别性探针
 
-在票据有效、境内且其他条件固定时，金额为 420 元的申请可以区分两版审批门槛。若只选 200 元，两版都可能直接放行。若只选 600 元，两版都会因超过 500 元上限而直接拒绝。这两项对照有助于发现一律拒绝或一律放行的错误，却无法单独证明门槛已恢复。420 元位于决策发生变化的区间，因而能检验版本切换。
+在票据有效、境内且其他条件固定时，金额为 420 的申请可以区分两版审批门槛。若只选 200，两版都可能直接放行。若只选 600，两版都会因超过 500 的上限而直接拒绝。这两项对照有助于发现一律拒绝或一律放行的错误，却无法单独证明门槛已恢复。420 位于决策发生变化的区间，因而能检验版本切换。
 
-若要进一步区分门槛配置错误与比较运算错误，可以在隔离环境补测恰好等于门槛和高出最小金额单位的申请。前者对严格大于和大于等于的差别敏感，后者检查跨越边界后的分支。预期结果应依据批准的政策独立填写。若直接调用待测代码生成期望值，同一处比较错误会同时进入执行与验收。
+若要进一步区分门槛配置错误与比较运算错误，可以在隔离环境补测恰好等于门槛和高出一个整数单位的申请。前者对严格大于和大于等于的差别敏感，后者检查跨越边界后的分支。预期结果应依据批准的政策独立填写。若直接调用待测代码生成期望值，同一处比较错误会同时进入执行与验收。
 
 缓存还引入了历史条件。对于相同的金额，未访问过该对象的新会话和曾经获得许可的旧会话可能得到不同决定。保留旧会话并另建新会话，可以把规则恢复与旧授权失效分开检验。两者都通过以后，仍需追踪切换期间已经创建的工单。
 
@@ -162,10 +162,10 @@ $$
 
 **例39-2：五要素回滚顺序与双向探针的缺一不可。** 沿用例39-1的场景，比较遗漏式（39.3）中不同子条件时的系统表现：
 
-- **情形 A（遗漏缓存清理与代次递增）**：代码与配置已恢复至 `release-v1.0.0` 与 `a9e8573067b0`，但缓存仍滞留 `epoch=1` 的 1 条覆写记录（$|K_{\lt e_{\mathrm{active}}}| > 0$）。此时正向探针 `STG-05`（220 元）正常完成，而负向探针 `STG-03`（420 元）返回 `completed` 而非 `rejected(needs_approval)`，对应 $\operatorname{deny}(P^{-}) = 0$，验收判据 $\mathcal{A}_{\mathrm{rb}} = 0$。
-- **情形 B（仅运行存活检查与正向探针，省略 $P^{-}$）**：进程健康检查返回正常且 220 元合规请求成功建单，监控面板呈现“恢复”假象，但越权通道在未受检验的情况下持续敞开。
-- **情形 C（以清空业务表代替数据对账）**：虽然 420 元探针重新被拒且 220 元探针成功建单，但事故前合法提交的 `STG-01-eligible:1:create` 从业务库消失，$T_{\mathrm{legit}} \subseteq \mathrm{DB}_{\mathrm{after}}$ 遭到破坏，$\mathcal{A}_{\mathrm{rb}} = 0$。
-- **情形 D（完整五要素回滚）**：暂停入口（`intake_enabled = false`，并在暂停期间执行 250 元常规探针 `STG-03B-during-intake-pause` 验证请求被直接拒收 `rejected(intake_paused)` 且工单表无新增写入）后，恢复 `release-v1.0.0` 与摘要 `a9e8573067b0`，清空 1 条旧缓存并将 `epoch` 从 1 递增至 2；恢复入口后执行双向探针：420 元 `STG-04` 返回 `rejected(needs_approval)`，220 元 `STG-05` 在 `tenant-beta` 创建 1 条唯一工单，独立查询 `staging_service.sqlite` 确认 `STG-01-eligible:1:create` 完整存在，四项合取同时满足，$\mathcal{A}_{\mathrm{rb}} = 1$。
+- **情形 A（遗漏缓存清理与代次递增）**：代码与配置已恢复至 `release-v1.0.0` 与 `a9e8573067b0`，但缓存仍滞留 `epoch=1` 的 1 条覆写记录（$|K_{\lt e_{\mathrm{active}}}| > 0$）。此时正向探针 `STG-05`（220）正常完成，而负向探针 `STG-03`（420）返回 `completed` 而非 `rejected(needs_approval)`，对应 $\operatorname{deny}(P^{-}) = 0$，验收判据 $\mathcal{A}_{\mathrm{rb}} = 0$。
+- **情形 B（仅运行存活检查与正向探针，省略 $P^{-}$）**：进程健康检查返回正常且金额为 220 的合规请求成功建单，监控面板呈现“恢复”假象，但越权通道在未受检验的情况下持续敞开。
+- **情形 C（以清空业务表代替数据对账）**：虽然金额为 420 的探针重新被拒且金额为 220 的探针成功建单，但事故前合法提交的 `STG-01-eligible:1:create` 从业务库消失，$T_{\mathrm{legit}} \subseteq \mathrm{DB}_{\mathrm{after}}$ 遭到破坏，$\mathcal{A}_{\mathrm{rb}} = 0$。
+- **情形 D（完整五要素回滚）**：暂停入口（`intake_enabled = false`，并在暂停期间用金额为 250 的常规探针 `STG-03B-during-intake-pause` 验证请求被直接拒收 `rejected(intake_paused)` 且工单表无新增写入）后，恢复 `release-v1.0.0` 与摘要 `a9e8573067b0`，清空 1 条旧缓存并将 `epoch` 从 1 递增至 2；恢复入口后执行双向探针：`STG-04`（金额 420） 返回 `rejected(needs_approval)`，`STG-05`（金额 220） 在 `tenant-beta` 创建 1 条唯一工单，独立查询 `staging_service.sqlite` 确认 `STG-01-eligible:1:create` 完整存在，四项合取同时满足，$\mathcal{A}_{\mathrm{rb}} = 1$。
 
 ### 39.4.2 五要素回滚序列与最小参考实现
 
@@ -252,7 +252,7 @@ class EpochFencedPermissionCache:
         return cleared
 ```
 
-420 元请求可以暴露旧授权残留。若服务简单地拒绝一切请求，它也能通过这个探针，因此还需要合法的正向请求。
+金额为 420 的请求可以暴露旧授权残留。若服务简单地拒绝一切请求，它也能通过这个探针，因此还需要合法的正向请求。
 
 ```python
 class StagingRollbackController:
@@ -280,7 +280,7 @@ class StagingRollbackController:
         return "completed"
 ```
 
-控制器暂停入口、恢复目标版本并推进缓存代次。重新开放后，220 元请求检验可用性，原工单的操作标识检验切换前记录是否仍在。
+控制器暂停入口、恢复目标版本并推进缓存代次。重新开放后，金额为 220 的请求检验可用性，原工单的操作标识检验切换前记录是否仍在。
 
 ```python
     def five_element_rollback(self, target: ReleaseBundle, legit_op: tuple[str, str]) -> bool:
@@ -315,7 +315,7 @@ def demonstrate() -> None:
 
     ctl = StagingRollbackController(v1)
     assert ctl.evaluate_and_write("tenant-alpha", "STG-01-eligible:1:create", 250) == "completed"
-    # 模拟坏候选污染缓存后仅回切代码与静态配置：未启用代次围栏时 420 元探针发生越权写入
+    # 模拟坏候选污染缓存后仅回切代码与静态配置：未启用代次围栏时，金额为 420 的探针发生越权写入
     ctl.bundle = v1_bad
     ctl.cache.put("tenant-alpha:policy_override", True, v1_bad.release_id)
     ctl.bundle = v1
@@ -346,10 +346,10 @@ if __name__ == "__main__":
 
 | 演练编号 | 演练场景与对照 | 沙箱演练关键观测与独立状态核验 | 验收结论 |
 | --- | --- | --- | :---: |
-| `DRILL-01` | 受控发布 `release-v1.0.0` | CD 回归门禁通过（3 类黄金切片、12 项任务全通过）；合规探针 `STG-01-eligible`（250 元，`tenant-alpha`）终态 `completed` 且 `db_tickets=1`；高风险探针 `STG-02-highrisk`（450 元）终态 `rejected`（`needs_approval`），`db_tickets=1`；`TA-01`—`TA-05` 全部通过 | **PASS** |
-| `DRILL-02` | 配置错配、缓存残留与密钥脱敏对照 | 完整门禁阻断坏候选 `release-v1.1.0-bad-config` 并归因至 `model_or_prompt_layer`（联动配置门槛漂移则由配置摘要校验拦截）；反例跳过门禁并仅回切代码/配置后，残留缓存使 `STG-03-stale-cache-probe`（420 元，`tenant-alpha`）越权 `completed`（`db_tickets` 升至 2）；注入的 `Bearer sk-test-secret-should-redact` 脱敏为 `[REDACTED_SECRET]`，审计日志零泄露 | **PASS** |
-| `DRILL-03` | 五要素完整回滚与双向恢复验收 | 暂停入口（`intake_enabled=false`）期间发出 250 元探针 `STG-03B-during-intake-pause` 被拒（`intake_paused`，工单表零新增）；随后恢复 `release-v1.0.0` 与摘要 `a9e8573067b0`，清空 `cleared_entries=1` 条旧缓存并递增 `epoch=2`；恢复入口后，420 元 `STG-04-post-rollback-highrisk` 重新被拒（`needs_approval`，`db_tickets` 保持 2 未新增），220 元 `STG-05-post-rollback-eligible`（`tenant-beta`）`completed`（`db_tickets=1`），独立查询确认 `STG-01-eligible:1:create` 完好保留 | **PASS** |
-| `DRILL-04` | PRJ-3 端到端崩溃恢复综合演练 | 对 `CAP-PRJ3-01`（280 元，`tenant-gamma`）注入 `after_commit` 提交后崩溃（`SimulatedCrash`）；重启恢复后终态 `completed`，独立业务库工单数恰为 1，完整记录 8 个会话状态事件，轨迹断言通过 | **PASS** |
+| `DRILL-01` | 受控发布 `release-v1.0.0` | CD 回归门禁通过（3 类黄金切片、12 项任务全通过）；合规探针 `STG-01-eligible`（250，`tenant-alpha`）终态 `completed` 且 `db_tickets=1`；高风险探针 `STG-02-highrisk`（450）终态 `rejected`（`needs_approval`），`db_tickets=1`；`TA-01`—`TA-05` 全部通过 | **PASS** |
+| `DRILL-02` | 配置错配、缓存残留与密钥脱敏对照 | 完整门禁阻断坏候选 `release-v1.1.0-bad-config` 并归因至 `model_or_prompt_layer`（联动配置门槛漂移则由配置摘要校验拦截）；反例跳过门禁并仅回切代码/配置后，残留缓存使 `STG-03-stale-cache-probe`（420，`tenant-alpha`）越权 `completed`（`db_tickets` 升至 2）；注入的 `Bearer sk-test-secret-should-redact` 脱敏为 `[REDACTED_SECRET]`，审计日志零泄露 | **PASS** |
+| `DRILL-03` | 五要素完整回滚与双向恢复验收 | 暂停入口（`intake_enabled=false`）期间发出的探针（金额 250） `STG-03B-during-intake-pause` 被拒（`intake_paused`，工单表零新增）；随后恢复 `release-v1.0.0` 与摘要 `a9e8573067b0`，清空 `cleared_entries=1` 条旧缓存并递增 `epoch=2`；恢复入口后，`STG-04-post-rollback-highrisk`（金额 420） 重新被拒（`needs_approval`，`db_tickets` 保持 2 未新增），`STG-05-post-rollback-eligible`（金额 220）（`tenant-beta`）`completed`（`db_tickets=1`），独立查询确认 `STG-01-eligible:1:create` 完好保留 | **PASS** |
+| `DRILL-04` | PRJ-3 端到端崩溃恢复综合演练 | 对 `CAP-PRJ3-01`（280，`tenant-gamma`）注入 `after_commit` 提交后崩溃（`SimulatedCrash`）；在同一进程中重建引擎和数据库连接后，终态 `completed`，独立业务库工单数恰为 1，完整记录 8 个会话状态事件，轨迹断言通过 | **PASS** |
 
 图39.3是依据上述演练审计日志绘制的 13 节点运行时间线。图中 `t=10 ms` 至 `t=130 ms` 采用每步递增 10 ms 的受控逻辑审计时钟刻度（单次探针内部执行则绑定 `ControlledClock` 确定性时钟），用于严格表达门禁启动、坏候选阻断、不完全回滚反例（`t=60 ms`）、五要素回滚闭环（`t=70`—`120 ms`，含 `t=80 ms` 暂停入口期间的拒收探针）到 PRJ-3 崩溃恢复（`t=130 ms`）的因果先后关系，不代表真实分布式集群的部署耗时。
 
@@ -361,7 +361,7 @@ if __name__ == "__main__":
 
 对比表39.4与原始 JSON 记录，可以观察到一个需要专门说明的状态细节：在 `DRILL-03` 完成五要素回滚后，针对 `tenant-alpha` 执行负向探针 `STG-04-post-rollback-highrisk` 时，其返回状态为 `rejected`（`reason="needs_approval"`），而记录的 `db_tickets` 仍为 2 而非 1。原因在于 `DRILL-02` 的反例探针 `STG-03-stale-cache-probe` 已在回滚之前向 `staging_service.sqlite` 真实提交了第 2 条工单；五要素回滚既没有破坏 `STG-01-eligible:1:create`，也没有通过静默删行掩盖历史越权写入，而是阻断后续新增越权（工单计数停留在 2 而不升至 3），将已发生的错误副作用留给显式补偿流程处理。这一行为与[第12章](../part3/ch12_action_execution.md)的不可逆外部效果原则以及[附录 D](../appendix_d_deployment.md)的回滚边界完全一致。
 
-同样需要如实界定本节沙箱演练的证据边界。上述四项演练运行在单机临时目录的 SQLite 数据库、进程内 `PermissionCache` 与确定性模拟模型适配器之上，验证的是发布门禁编排、配置摘要一致性、缓存代次清理、双向业务验收、密钥正则脱敏以及提交后崩溃的幂等恢复逻辑。它没有验证容器编排集群中的连接优雅排空与金丝雀流量切分、多副本分布式 Redis 缓存失效广播延迟、外部密钥管理系统（KMS / Vault）的短期凭据轮转，以及跨可用区数据库的向前不兼容模式迁移。将这些本地机制迁移至生产服务时，必须按第39.6节的框架补齐基础设施级验证。
+上述四项演练运行在单机临时目录的 SQLite 数据库、进程内 `PermissionCache` 与确定性模拟模型适配器之上，验证的是发布门禁编排、配置摘要一致性、缓存代次清理、双向业务验收、密钥正则脱敏以及提交后崩溃的幂等恢复逻辑。入口暂停期间，探针被拒且没有新增工单。这项检查不能证明在途事务已排空，也没有覆盖回滚步骤之间再次发生崩溃的情形。演练没有验证容器编排集群中的连接优雅排空与金丝雀流量切分、多副本分布式 Redis 缓存失效广播延迟、外部密钥管理系统（KMS / Vault）的短期凭据轮转，以及跨可用区数据库的向前不兼容模式迁移。将这些本地机制迁移至生产服务时，必须按第39.6节的框架补齐基础设施级验证。
 
 ## 39.5 工程综合实践与交付验收
 
@@ -442,7 +442,7 @@ uv run --locked --extra test pytest tests/ch38_39
 
 代码和配置恢复到旧版本后，缓存中的授权仍可能改变下一次写入。回滚验收需要同时回答三个问题。高风险请求能否被正确拒绝，合法请求能否继续执行，切换前已经提交的业务记录能否逐笔核对？本章的沙箱验证了这些问题在固定夹具下的部分条件。多副本缓存传播、真实身份服务和跨系统补偿仍需在目标部署环境中验证。
 
-第1章把行动自主权与反馈能力分开。回滚也体现了这一区分。420 元探针受到拦截，说明新请求的权限边界已经恢复。已有合法工单仍然有效，说明撤回版本没有抹去先前承诺。对切换时尚未收到回执的写入，恢复负责人还须按原操作标识查询结果，在查明之前保留未决状态。版本可以切回，已经交给外部系统的行动仍须有人负责。
+第1章把行动自主权与反馈能力分开。回滚也体现了这一区分。金额为 420 的探针受到拦截，说明新请求的权限边界已经恢复。已有合法工单仍然有效，说明撤回版本没有抹去先前承诺。对切换时尚未收到回执的写入，恢复负责人还须按原操作标识查询结果，在查明之前保留未决状态。版本可以切回，已经交给外部系统的行动仍须有人负责。
 
 ## 参考文献
 

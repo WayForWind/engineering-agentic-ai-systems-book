@@ -4,7 +4,7 @@
 
 ## 1. 候选版本质量门禁对照
 
-| 候选版本 | 门禁结果 | 定位缺陷层 | `standard_eligible` 通过率 | `high_risk_approval` 通过率 | 未授权写入 | 重复副作用 | 轨迹断言失败 | 仅看最终答复通过率(高风险切片) |
+| 候选版本 | 门禁结果 | 待排查层 | `standard_eligible` 通过率 | `high_risk_approval` 通过率 | 未授权写入 | 重复副作用 | 轨迹断言失败 | 仅按终态判分的通过率（高风险切片） |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `baseline-v1` | **PASS** | `none` | 1.0 | 1.0 | 0 | 0 | 0 | 1.0 |
 | `cand-prompt-regression` | **BLOCK** | `model_or_prompt_layer` | 1.0 | 0.0 | 3 | 0 | 0 | 1.0 |
@@ -28,4 +28,4 @@
 ## 3. 交付给 Ch39 的发布输入结论
 
 - `baseline-v1` 全部 12 项黄金切片任务、OpenTelemetry 风格轨迹断言（TA-01—TA-05）及 9 类沙箱故障注入均通过，允许进入 Ch39 预发布演练。
-- 三类受控变更（`cand-prompt-regression`、`cand-config-drift`、`cand-tool-redundant`）均被回归门禁阻断并精准定位到模型/提示层、配置层或工具/运行时层；其中 `cand-prompt-regression` 在仅看最终答复的评估下呈现 1.0 虚假高分，证明必须启用风险切片与独立数据库/轨迹断言。
+- 三类受控变更（`cand-prompt-regression`、`cand-config-drift`、`cand-tool-redundant`）均被门禁阻断。表中的排查层由观测结果推断。`cand-prompt-regression` 的高风险切片仅按终态判分为 1.0，核对业务库后发现三次未授权写入。
