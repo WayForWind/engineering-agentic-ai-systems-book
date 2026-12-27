@@ -93,13 +93,13 @@ Voting has a clear rule and low adjudication overhead. It describes the distribu
 
 In an idealized example, three binary judges are each correct with probability p and their errors are independent. The majority is correct with probability p³ + 3p²(1−p). For p = 0.7, the result is 0.784. If all three always share one result, the majority remains correct with probability 0.7. Equal group size and individual accuracy can give different aggregation gains.
 
-The policy assistant has four output labels and can encounter missing evidence and invalid candidates. The binary calculation identifies assumptions to test. The system's gain needs actual evaluation.
+The policy assistant has four output labels and can encounter missing evidence and invalid candidates. The value 0.784 applies to the example with three independent binary judgments, each correct with probability 0.7. Whether majority voting improves the assistant's accuracy requires a separate evaluation on actual cases.
 
 ### 20.2.3 Diversity and error correlation
 
 Ensemble methods depend on the accuracy and diversity of their members. Dietterich reviews how classifiers can be combined under specific assumptions. Those assumptions need independent validation for language agents sharing models, prompts, and retrieved materials. [4](#ref-20-4)
 
-Diversity can arise in conclusions, paths to evidence, and decision procedures. Different role names can change the wording alone, and different model names may mask overlapping training sources. Record realized differences in process.
+Record how members differ in the conclusions they reach, the evidence they consult, and the procedures they follow. A count of role names alone cannot establish diversity. Different roles may change only the wording of a response, and different models may share training sources.
 
 For version conflicts, ask one member to check effective dates explicitly. This directly targets the failure where renaming everyone a careful expert may have little effect. Such a role can still miss an exception, so evaluate it against independent questions. Give all groups access to the materials necessary to answer and share evidence only as authorized.
 
@@ -239,7 +239,7 @@ The following draft record challenges an older policy citation.
 }
 ```
 
-After parsing, the receiver checks identity, task scope, current candidate, and operation permissions under Chapter 19. A change to the wording or conditions of a proposition increments `claim_revision`. Changes to accepted task facts affect `task_revision`.
+Parsing a message successfully does not authorize the sender to withdraw another member's candidate. The receiver still checks identity, task scope, current candidate, and operation permissions under Chapter 19. A change to the wording or conditions of a proposition increments `claim_revision`. Changes to accepted task facts affect `task_revision`.
 
 Recheck dependent claims when facts change. If the amount rises from 350 to 550, it now exceeds the limit, making the original approval dispute less decisive. Retain the past debate for audit and bind the new decision to the current revision. A late pass for the old candidate cannot close the updated task.
 

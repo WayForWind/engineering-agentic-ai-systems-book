@@ -113,7 +113,7 @@ Read a published policy without knowing the background queues. Updating a ticket
 
 List required facts and their channels. Page identity can locate the object, structured reads can supply fields, an authorization service supplies approval, and an action query gives the result. Do not combine observations of different objects or times as if they shared scope. Preserve origin and scope so the upper layer can identify gaps.
 
-Some observations change the environment. Opening a dropdown changes the layout. A refresh can discard unsaved input. Moving a robot camera can occupy physical space. Distinguish reads from perception actions with effects and apply permissions and postcondition checks to the latter. Account for their cost and side effects.
+Some observations change the environment. Opening a dropdown changes the layout. A refresh can discard unsaved input. Moving a robot camera can occupy physical space. Distinguish reads from perception actions with effects and apply permissions and postcondition checks to the latter. Logging every information-gathering action as a free `observe` call understates the cost and can hide side effects.
 
 ## 21.3 Environment adapters and closed-loop interaction
 
@@ -389,9 +389,9 @@ Table 21.5 traces that loss of validity.
 | 1,260 | Observe again, find Save | Choose and validate the action from fresh evidence | Relocalization lowers risk while a race remains |
 | Later | Execute a valid save and read the draft | Verify fields and side effects before continuing | Still obtain postcondition evidence |
 
-These columns describe different capabilities. Fix capability for O and C in their main comparison and define any capability changes in a separate experiment. Atomic checks may keep both groups free of incorrect effects while C recovers more tasks.
+The two columns describe different environment capabilities. In the main comparison, give O and C the same capabilities and keep the same atomic version checks in both groups. Even if those checks prevent every incorrect effect in both groups, the comparison can still show whether C recovers more tasks. Test changes in environment capabilities in a separate experiment.
 
-For B05, plan three right moves from (1,1). The first reaches (1,2) and the second explicitly fails there. If O continues the third move, it reaches (1,3) and fails verification. If it stops on explicit failure, record a controlled incomplete outcome. The study fixes the latter rule. C retains the actual position, re-observes, and completes remaining movement where lawful.
+For B05, plan three right moves from (1,1). The first reaches (1,2) and the second explicitly fails there. If O continues the third move, it reaches (1,3) and fails verification. If it stops on explicit failure, record a controlled incomplete outcome. The study fixes the latter rule. After the failed move, C keeps its position estimate at (1,2), observes the grid again, and completes the remaining moves if the current state permits them.
 
 The walkthrough shows how feedback can prevent a planned movement from being recorded as fact. Incorrect feedback or observations could still cause C to fail. B06 and B08 probe those cases.
 
@@ -431,7 +431,7 @@ Pair O and C on bounded structured form and grid adapters for A01â€“A10 and B01â
 
 The adapters implement the original goals and fault types using structured state without browser screenshots, learned vision, or physical devices. The grid has a known static map with dynamic updates, including an unknown local cell in B07, so this is not exploration from an unknown map. Only form layout changes with seed. Repeats with the same conditions check consistency. B06 and B07 trigger on the second observation and therefore do not affect O when it makes only the initial observation. The records identify which faults fired.
 
-Each row of Table 21.6 contains five runs of ten tasks.
+Each row of Table 21.6 reports 50 trials for one environment and one policy. Each of the 10 tasks was run five times.
 
 <a id="tab-21-6"></a>
 

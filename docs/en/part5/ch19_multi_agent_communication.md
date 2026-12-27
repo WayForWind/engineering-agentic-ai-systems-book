@@ -200,7 +200,7 @@ When a durable receipt exists, compare the payload and return the recorded outco
 
 A **lease** is an authorization with an expiration. When a worker fails to return, expiry lets the system recover without waiting indefinitely for release. Gray and Cheriton studied leases and their timing assumptions for distributed cache consistency. Task scheduling borrows the mechanism of time-limited authorization. [5](#ref-19-5)
 
-The authoritative service checks expiration. A new submission can be accepted only if the grant is valid and the authoritative processing time is strictly before the deadline. Arrival exactly at the deadline is expired. A worker's claim that it finished earlier cannot settle that check because messages can stall and client clocks can be unreliable. Allow time for transmission and processing.
+When deciding whether to accept a candidate for the first time, the authority checks the grant and its own clock at the instant the conditional update takes effect. The grant must still be valid, and the time must be strictly earlier than both the lease expiration time and the task deadline. Reaching either limit rules out a new submission. The worker's reported finish time cannot settle this check because messages can stall and client clocks can be unreliable. Allow time for transmission and processing.
 
 A local worker clock schedules reminders and early renewal attempts. The current holder requests renewal using the existing epoch and lease identity. Accept it while the old lease is still valid, subject to the root deadline, remaining budget, and maximum duration. A late request cannot revive an expired grant.
 
@@ -296,7 +296,7 @@ Table 19.2 links recovery actions with the roles that can perform them.
 
 ### 19.4.2 Out-of-order delivery and fencing stale grants
 
-A fresh message ID can carry an expired authorization. A can submit an ID never seen before after B takes over. Reject it by checking epoch, lease, revision, and state in addition to deduplication.
+After B takes over, A may send a message with a previously unseen `message_id`. The message passes the duplicate check, but A no longer holds the grant. Check the assignment epoch, lease, task revision, and current state before accepting a new submission.
 
 If old workers can still reach an external resource, the receiving resource must reject stale grants. A fencing token can increase with each new grant so the service rejects an older token. Chubby's sequencer illustrates checking sequence information at the receiver of a protected operation. [6](#ref-19-6)
 
@@ -376,9 +376,9 @@ One implementation can separate starts of groups of three tasks by twenty ticks 
 | T09 | Pass for a returned candidate arrives after its replacement | Verification is bound to a candidate, revision, and effective state | Whether an old pass applies to the new draft |
 | T10 | Old worker's renewal arrives after reassignment | Old lease cannot be revived or extend the new grant | Ambiguous authorization or duplicate execution |
 | T11 | Receipt for initial grant is lost | Same claim returns the grant or current expiry without a new lease | Whether a worker that never starts stalls the task, and what redispatch changes |
-| T12 | Candidate accepted, submission receipt lost | Query or replay returns the earlier outcome without repeating the effect | Whether retransmission writes again or drives closure again |
+| T12 | Candidate accepted, submission receipt lost | Return the stored receipt when the same sender retries the original message unchanged. Do not accept the candidate again | Whether a retry repeats a write or triggers closure again |
 | T13 | First candidate submission is lost before arrival | Bounded retry still checks expiry and hands off on expiration | Whether the task lacks a result after the worker reports finishing |
-| T14–T16 | Submit before, exactly at, and after expiry | Respectively check valid, expired, and expired authorization, retaining race order | Whether work already relinquished is accepted |
+| T14–T16 | First submission at tick 5, 6, or 7 with a lease expiring at tick 6 | Only tick 5 passes the time check. Reject the original worker's submission at ticks 6 and 7 | Whether the system accepts a result after the worker loses authority |
 | T17 | Member exits after claiming and before submitting | Bounded takeover or escalation after revocation, with accountability retained | Whether work stalls or repeats concurrently after timeout |
 | T18 | Member exits after durable candidate acceptance | Preserve the candidate and continue verification through the old expiry | Whether accepted work is treated as unexecuted |
 | T19 | Cancellation takes effect before the candidate arrives | Preserve cancellation and reject reactivation | Whether a late result creates a completion |
@@ -386,7 +386,7 @@ One implementation can separate starts of groups of three tasks by twenty ticks 
 
 T11–T13 lose messages at different points. After a grant receipt is lost, the worker is uncertain about authorization. After a submission receipt is lost, it is uncertain about acceptance. When the submission itself is lost, the authority can still be waiting for a candidate. The recovery action depends on where the loss occurs.
 
-For T14–T16, the authority accepts a submission at the effective point of the conditional update. A submission already past expiry at that point is rejected even if the timeout scanner still shows `leased`. Test time and state conditions separately.
+T14–T16 test the first acceptance of a candidate. At the instant the conditional update takes effect, reject a new submission if the authoritative clock has reached either the lease expiration time or the task deadline, even if the record still shows `leased`. In these scripts the lease expires at tick 6 relative to the start of each task. The original worker's submission passes the time check at tick 5 in T14. The authority rejects it exactly at expiry in T15 (tick 6) and after expiry in T16 (tick 7). Test the time and state conditions separately.
 
 T20 assumes the accountable role can still update the authority and record escalation. If the owner too loses access, it can report a local stop while waiting for recovery. Test that extended case separately from durable escalation.
 
@@ -415,9 +415,9 @@ The timeline shows 12 ticks from initial grant to closure and 6 ticks from expir
 
 ### 19.5.4 Lost acknowledgments after successful effects
 
-In T12, W2 submits candidate M at tick 3. The authority atomically accepts it and stores the receipt, but the reply is lost. The verifier processes M at tick 4. On local timeout, W2 repeats the original payload with the same message ID. After authentication and schema checks, the receiver finds the settled request and returns its receipt and current state. Candidate acceptance and closure remain single effects.
+In T12, W3 submits candidate M at tick 3 relative to the task start. The authority accepts M and stores the receipt atomically, but the reply is lost. At tick 4, W3 resends the original message unchanged. The authority returns the stored receipt, and the verifier then processes M once.
 
-If the task has reached `completed`, retain the record that the submission was accepted earlier. If the same ID comes with a different candidate, return a payload conflict.
+Even after the lease expires or the task deadline passes, the same authenticated sender can retrieve a stored receipt by retrying with the same `message_id` and an unchanged message body, including the payload. When returning the receipt, the authority must neither accept M again nor restart closure. The receipt records the original decision even if the task has since reached `completed`. Report the current state separately from that decision. If the sender reuses the ID with a different payload, report a conflict.
 
 A lost grant receipt follows the same rule. When the initial lease ends at 6 and the worker queries at 5, a historical receipt confirms one tick remains. A query at 7 can still retrieve the original grant and must also report its expiration. The worker has no current authority to start.
 
