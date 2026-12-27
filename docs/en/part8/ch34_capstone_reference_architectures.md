@@ -50,7 +50,7 @@ With the business task held fixed, the three projects shift attention from a sin
 
 <a id="fig-34-1"></a>
 
-**Fig. 34.1** From a desktop assistant to a collaboration studio and runtime platform
+**Fig. 34.1** From a desktop assistant to a collaboration studio and runtime platform (scene illustration)
 
 ### 34.1.5 Common interfaces and limits on operations
 
@@ -69,7 +69,7 @@ Table 34.1 lists the fields and acceptance rules shared by the projects. A task 
 | Tool | `query_ticket, create_ticket` | Query by task and create at most one ticket per task | `1.0` |
 | Execution | `release, stage, generation, cancelled` | Resume or stop the task with compatible release state | `teaching-0.1` |
 
-The original policy dataset is `original-policies-0.1`, with a reference date of 9 November 2026. SQLite acts as the local business endpoint. The example uses no live enterprise, email, payment, or identity service. A language model can later replace the deterministic proposer while leaving the acceptance and submission interfaces in place. Fig. 34.2 shows where role handoffs and persistent execution extend the shared task logic.
+The original policy dataset is `original-policies-0.1`, with a reference date of November 9, 2026. SQLite acts as the local business endpoint. The example uses no live enterprise, email, payment, or identity service. A language model can later replace the deterministic proposer while leaving the acceptance and submission interfaces in place. Fig. 34.2 shows where role handoffs and persistent execution extend the shared task logic.
 
 ![PRJ-1 pairs shared evidence and tools with one controller. PRJ-2 adds handoffs among research, verification, and execution. PRJ-3 adds checkpoints, event streaming, cancellation, and release controls.](../../images/ch34/fig-34-02-project-progression-en.svg)
 

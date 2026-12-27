@@ -445,7 +445,7 @@
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 34.1](part8/ch34_capstone_reference_architectures.md#fig-34-1) | From a desktop assistant to a collaboration studio and runtime platform |
+| [Fig. 34.1](part8/ch34_capstone_reference_architectures.md#fig-34-1) | From a desktop assistant to a collaboration studio and runtime platform (scene illustration) |
 | [Table 34.1](part8/ch34_capstone_reference_architectures.md#tab-34-1) | Objects and versions shared across the projects |
 | [Fig. 34.2](part8/ch34_capstone_reference_architectures.md#fig-34-2) | Architecture progression across the three projects |
 | [Fig. 34.3](part8/ch34_capstone_reference_architectures.md#fig-34-3) | Task and evidence flow in PRJ-1 |
@@ -458,7 +458,7 @@
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 35.1](part8/ch35_open_problems.md#fig-35-1) | A research journey toward long-horizon autonomy |
+| [Fig. 35.1](part8/ch35_open_problems.md#fig-35-1) | A research journey toward long-horizon autonomy (scene illustration) |
 | [Fig. 35.2](part8/ch35_open_problems.md#fig-35-2) | Evidence map for engineering mechanisms and research claims |
 | [Fig. 35.3](part8/ch35_open_problems.md#fig-35-3) | State, learning, and responsibility in long-horizon autonomy |
 | [Table 35.1](part8/ch35_open_problems.md#tab-35-1) | Proposed comparisons and counterevidence for nine open questions |

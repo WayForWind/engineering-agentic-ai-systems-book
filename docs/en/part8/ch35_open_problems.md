@@ -42,7 +42,7 @@ A longer context window gives the model more room to read. The system still has 
 
 <a id="fig-35-1"></a>
 
-**Fig. 35.1** A research journey toward long-horizon autonomy
+**Fig. 35.1** A research journey toward long-horizon autonomy (scene illustration)
 
 ### 35.1.4 Assessing maturity from the scope of evidence
 
