@@ -446,44 +446,44 @@ The sources below support the concepts, organizational mechanisms, and implement
 <a id="fn:r01"></a>
 <a id="ref-18-1"></a>
 
-[1] Shoham, Y. & Leyton-Brown, K. *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*. Cambridge University Press (2009). The authors' page links to an authorized electronic edition. [Book site](https://www.masfoundations.org/)
+[1] Shoham Y, Leyton-Brown K (2009) *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*. Cambridge University Press. The authors' page links to an authorized electronic edition. [Book site](https://www.masfoundations.org/)
 
 <a id="fn:r02"></a>
 <a id="ref-18-2"></a>
 
-[2] Horling, B. & Lesser, V. A survey of multi-agent organizational paradigms. *The Knowledge Engineering Review* **19**(4), 281–316 (2004 issue, published online in 2005). [doi:10.1017/S0269888905000317](https://doi.org/10.1017/S0269888905000317)
+[2] Horling B, Lesser V (2004) A survey of multi-agent organizational paradigms. *The Knowledge Engineering Review* 19(4):281–316. Published online in 2005. [doi:10.1017/S0269888905000317](https://doi.org/10.1017/S0269888905000317)
 
 <a id="fn:r03"></a>
 <a id="ref-18-3"></a>
 
-[3] Smith, R. G. The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver. *IEEE Transactions on Computers* **C-29**(12), 1104–1113 (1980). [doi:10.1109/TC.1980.1675516](https://doi.org/10.1109/TC.1980.1675516)
+[3] Smith R G (1980) The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver. *IEEE Transactions on Computers* C-29(12):1104–1113. [doi:10.1109/TC.1980.1675516](https://doi.org/10.1109/TC.1980.1675516)
 
 <a id="fn:r04"></a>
 <a id="ref-18-4"></a>
 
-[4] Malone, T. W. & Crowston, K. The interdisciplinary study of coordination. *ACM Computing Surveys* **26**(1), 87–119 (1994). [doi:10.1145/174666.174668](https://doi.org/10.1145/174666.174668)
+[4] Malone T W, Crowston K (1994) The interdisciplinary study of coordination. *ACM Computing Surveys* 26(1):87–119. [doi:10.1145/174666.174668](https://doi.org/10.1145/174666.174668)
 
 <a id="fn:r05"></a>
 <a id="ref-18-5"></a>
 
-[5] Wu, Q., Bansal, G., Zhang, J. et al. AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation. *arXiv* 2308.08155v2 (2023). The discussion refers to this version of the paper. [Original preprint](https://arxiv.org/abs/2308.08155v2)
+[5] Wu Q, Bansal G, Zhang J, et al. (2023) AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation. *arXiv* 2308.08155v2. The discussion refers to this version of the paper. [Original preprint](https://arxiv.org/abs/2308.08155v2)
 
 <a id="fn:r06"></a>
 <a id="ref-18-6"></a>
 
-[6] Hong, S., Zhuge, M., Chen, J. et al. MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. *International Conference on Learning Representations* (2024). [ICLR proceedings](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6507b115562bb0a305f1958ccc87355a-Abstract-Conference.html)
+[6] Hong S, Zhuge M, Chen J, et al. (2024) MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. *International Conference on Learning Representations*. [ICLR proceedings](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6507b115562bb0a305f1958ccc87355a-Abstract-Conference.html)
 
 <a id="fn:r07"></a>
 <a id="ref-18-7"></a>
 
-[7] Cemri, M., Pan, M. Z., Yang, S. et al. Why Do Multi-Agent LLM Systems Fail? *Advances in Neural Information Processing Systems* **38**, Datasets and Benchmarks Track (2025). [Proceedings](https://proceedings.neurips.cc/paper_files/paper/2025/hash/b1041e52d3be19f0a9bc491657488e4a-Abstract-Datasets_and_Benchmarks_Track.html)
+[7] Cemri M, Pan M Z, Yang S, et al. (2025) Why Do Multi-Agent LLM Systems Fail? *Advances in Neural Information Processing Systems* 38, Datasets and Benchmarks Track. [Proceedings](https://proceedings.neurips.cc/paper_files/paper/2025/hash/b1041e52d3be19f0a9bc491657488e4a-Abstract-Datasets_and_Benchmarks_Track.html)
 
 <a id="fn:r08"></a>
 <a id="ref-18-8"></a>
 
-[8] Anthropic. How we built our multi-agent research system. Engineering report, 2025-06-13, describing one implementation and its results. [Official report](https://www.anthropic.com/research/multi-agent-research-system)
+[8] Anthropic (2025) How we built our multi-agent research system. Engineering report, 2025-06-13, describing one implementation and its results. [Official report](https://www.anthropic.com/research/multi-agent-research-system)
 
 <a id="fn:r09"></a>
 <a id="ref-18-9"></a>
 
-[9] Microsoft. Application Stack. *AutoGen Core* development documentation. Accessed on 2026-11-04. This development page may change. The example does not need an AutoGen installation. [Official documentation](https://microsoft.github.io/autogen/dev/user-guide/core-user-guide/core-concepts/application-stack.html)
+[9] Microsoft (n.d.) Application Stack. *AutoGen Core* development documentation. Accessed 4 November 2026. This development page may change. The example does not need an AutoGen installation. [Official documentation](https://microsoft.github.io/autogen/dev/user-guide/core-user-guide/core-concepts/application-stack.html)

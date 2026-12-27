@@ -436,7 +436,7 @@ Preserve the scope of external studies as well. Educational research in a partic
 
 <a id="ref-32-1"></a>
 
-[1] Wang RE, Ribeiro AT, Robinson CD, Loeb S, Demszky D (2026) Tutor CoPilot: A human-AI approach for scaling real-time expertise. arXiv preprint arXiv:2410.03017v3 (first version 2024). <https://doi.org/10.48550/arXiv.2410.03017>
+[1] Wang R E, Ribeiro A T, Robinson C D, Loeb S, Demszky D (2026) Tutor CoPilot: A human-AI approach for scaling real-time expertise. arXiv preprint arXiv:2410.03017v3 (first version 2024). <https://doi.org/10.48550/arXiv.2410.03017>
 
 <a id="ref-32-2"></a>
 

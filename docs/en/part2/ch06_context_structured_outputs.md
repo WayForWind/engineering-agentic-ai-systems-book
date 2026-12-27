@@ -531,11 +531,11 @@ Context is adequate only relative to the distinctions a task requires. Access an
 
 <a id="ref-6-1"></a>
 
-[1] Wright A, Andrews H, Hutton B, Dennis G (2022). [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12). [2026-12-02].
+[1] Wright A, Andrews H, Hutton B, Dennis G (2022) [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12). Accessed 2 December 2026.
 
 <a id="ref-6-2"></a>
 
-[2] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024). [Lost in the Middle: How Language Models Use Long Contexts](https://aclanthology.org/2024.tacl-1.9/). Transactions of the Association for Computational Linguistics, 12:157–173. DOI:10.1162/tacl_a_00638.
+[2] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024) [Lost in the Middle: How Language Models Use Long Contexts](https://aclanthology.org/2024.tacl-1.9/). Transactions of the Association for Computational Linguistics, 12:157–173. DOI:10.1162/tacl_a_00638.
 
 <a id="ref-6-3"></a>
 
@@ -551,20 +551,20 @@ Context is adequate only relative to the distinctions a task requires. Access an
 
 <a id="ref-6-6"></a>
 
-[6] Wright A, Andrews H, Hutton B (2022). [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). draft-bhutton-json-schema-validation-01. [2026-12-02].
+[6] Wright A, Andrews H, Hutton B (2022) [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). draft-bhutton-json-schema-validation-01. Accessed 2 December 2026.
 
 <a id="ref-6-7"></a>
 
-[7] Wright A, Andrews H, Hutton B, Dennis G (2022). [JSON Schema: A Media Type for Describing JSON Documents](https://json-schema.org/draft/2020-12/json-schema-core). draft-bhutton-json-schema-01. [2026-12-02].
+[7] Wright A, Andrews H, Hutton B, Dennis G (2022) [JSON Schema: A Media Type for Describing JSON Documents](https://json-schema.org/draft/2020-12/json-schema-core). draft-bhutton-json-schema-01. Accessed 2 December 2026.
 
 <a id="ref-6-8"></a>
 
-[8] DeepSeek (n.d.). [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
+[8] DeepSeek (n.d.) [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). Accessed 2 December 2026.
 
 <a id="ref-6-9"></a>
 
-[9] Lewis P, Perez E, Piktus A, et al. (2020). [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://papers.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html). Advances in Neural Information Processing Systems, 33:9459–9474.
+[9] Lewis P, Perez E, Piktus A, et al. (2020) [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://papers.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html). Advances in Neural Information Processing Systems, 33:9459–9474.
 
 <a id="ref-6-10"></a>
 
-[10] Jiang H, Wu Q, Lin C Y, Yang Y, Qiu L (2023). [LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models](https://aclanthology.org/2023.emnlp-main.825/). Proceedings of EMNLP 2023, 13358–13376. DOI:10.18653/v1/2023.emnlp-main.825.
+[10] Jiang H, Wu Q, Lin C Y, Yang Y, Qiu L (2023) [LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models](https://aclanthology.org/2023.emnlp-main.825/). Proceedings of EMNLP 2023, 13358–13376. DOI:10.18653/v1/2023.emnlp-main.825.

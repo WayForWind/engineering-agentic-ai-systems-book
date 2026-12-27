@@ -522,15 +522,15 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 <a id="ref-11-1"></a>
 
-[1] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. <https://doi.org/10.48550/arXiv.2302.04761>
+[1] Schick T, Dwivedi-Yu J, Dessì R, et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. <https://doi.org/10.48550/arXiv.2302.04761>
 
 <a id="ref-11-2"></a>
 
-[2] Yao, S., Zhao, J., Yu, D., et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: *International Conference on Learning Representations (ICLR 2023)* (camera-ready; arXiv:2210.03629v3, first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>
+[2] Yao S, Zhao J, Yu D, et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: *International Conference on Learning Representations (ICLR 2023)* (camera-ready; arXiv:2210.03629v3, first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>
 
 <a id="ref-11-3"></a>
 
-[3] Qin, Y., Liang, S., Ye, Y., et al. (2023) ToolLLM: Facilitating large language models to master 16000+ real-world APIs. arXiv:2307.16789v2. <https://doi.org/10.48550/arXiv.2307.16789>
+[3] Qin Y, Liang S, Ye Y, et al. (2023) ToolLLM: Facilitating large language models to master 16000+ real-world APIs. arXiv:2307.16789v2. <https://doi.org/10.48550/arXiv.2307.16789>
 
 <a id="ref-11-4"></a>
 
@@ -550,8 +550,8 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 <a id="ref-11-8"></a>
 
-[8] Wright, A., Andrews, H., Hutton, B. (2022) *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 16 June 2022 (draft in the 2020-12 family). <https://json-schema.org/draft/2020-12/json-schema-validation> (accessed 2 November 2026)
+[8] Wright A, Andrews H, Hutton B (2022) *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 16 June 2022 (draft in the 2020-12 family). <https://json-schema.org/draft/2020-12/json-schema-validation> (accessed 2 November 2026)
 
 <a id="ref-11-9"></a>
 
-[9] Lodderstedt, T., Bradley, J., Labunets, A., Fett, D. (2025) *Best Current Practice for OAuth 2.0 Security*, RFC 9700 / BCP 240. <https://doi.org/10.17487/RFC9700>
+[9] Lodderstedt T, Bradley J, Labunets A, Fett D (2025) *Best Current Practice for OAuth 2.0 Security*, RFC 9700 / BCP 240. <https://doi.org/10.17487/RFC9700>

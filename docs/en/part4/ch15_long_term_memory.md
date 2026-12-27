@@ -407,34 +407,34 @@ Auditing only incorrect answers will therefore miss some unauthorized reads. Inc
 <a id="fn:ga"></a>
 <a id="ref-15-1"></a>
 
-[1] Park, J. S., O'Brien, J. C., Cai, C. J., et al. *Generative Agents: Interactive Simulacra of Human Behavior*. Preprint first posted in 2023. Version consulted: v2 (2023-08-06). [arXiv:2304.03442v2](https://arxiv.org/abs/2304.03442v2).
+[1] Park J S, O'Brien J C, Cai C J, et al. (2023) *Generative Agents: Interactive Simulacra of Human Behavior*. Preprint first posted in 2023. Version consulted: v2 (2023-08-06). [arXiv:2304.03442v2](https://arxiv.org/abs/2304.03442v2).
 
 <a id="fn:memgpt"></a>
 <a id="ref-15-2"></a>
 
-[2] Packer, C., Wooders, S., Lin, K., et al. *MemGPT: Towards LLMs as Operating Systems*. Preprint first posted in 2023. Version consulted: v2 (2024-02-12). [arXiv:2310.08560v2](https://arxiv.org/abs/2310.08560v2).
+[2] Packer C, Wooders S, Lin K, et al. (2023) *MemGPT: Towards LLMs as Operating Systems*. Preprint first posted in 2023. Version consulted: v2 (2024-02-12). [arXiv:2310.08560v2](https://arxiv.org/abs/2310.08560v2).
 
 <a id="fn:bank"></a>
 <a id="ref-15-3"></a>
 
-[3] Zhong, W., Guo, L., Gao, Q., et al. *MemoryBank: Enhancing Large Language Models with Long-Term Memory*. Preprint first posted in 2023. Version consulted: v3 (2023-05-21). [arXiv:2305.10250v3](https://arxiv.org/abs/2305.10250v3).
+[3] Zhong W, Guo L, Gao Q, et al. (2023) *MemoryBank: Enhancing Large Language Models with Long-Term Memory*. Preprint first posted in 2023. Version consulted: v3 (2023-05-21). [arXiv:2305.10250v3](https://arxiv.org/abs/2305.10250v3).
 
 <a id="fn:locomo"></a>
 <a id="ref-15-4"></a>
 
-[4] Maharana, A., Lee, D.-H., Tulyakov, S., et al. *Evaluating Very Long-Term Conversational Memory of LLM Agents*. Preprint first posted in 2024. Version consulted: v1 (2024-02-27). [arXiv:2402.17753v1](https://arxiv.org/abs/2402.17753v1).
+[4] Maharana A, Lee D-H, Tulyakov S, et al. (2024) *Evaluating Very Long-Term Conversational Memory of LLM Agents*. Preprint first posted in 2024. Version consulted: v1 (2024-02-27). [arXiv:2402.17753v1](https://arxiv.org/abs/2402.17753v1).
 
 <a id="fn:longmem"></a>
 <a id="ref-15-5"></a>
 
-[5] Wu, D., Wang, H., Yu, W., et al. *LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory*. Preprint first posted in 2024. Version consulted: v2 (2025-03-04). [arXiv:2410.10813v2](https://arxiv.org/abs/2410.10813v2).
+[5] Wu D, Wang H, Yu W, et al. (2024) *LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory*. Preprint first posted in 2024. Version consulted: v2 (2025-03-04). [arXiv:2410.10813v2](https://arxiv.org/abs/2410.10813v2).
 
 <a id="fn:coala"></a>
 <a id="ref-15-6"></a>
 
-[6] Sumers, T. R., Yao, S., Narasimhan, K., et al. *Cognitive Architectures for Language Agents*. Preprint first posted in 2023. Version consulted: v3 (2024-03-15). [arXiv:2309.02427v3](https://arxiv.org/abs/2309.02427v3).
+[6] Sumers T R, Yao S, Narasimhan K, et al. (2023) *Cognitive Architectures for Language Agents*. Preprint first posted in 2023. Version consulted: v3 (2024-03-15). [arXiv:2309.02427v3](https://arxiv.org/abs/2309.02427v3).
 
 <a id="fn:owasp"></a>
 <a id="ref-15-7"></a>
 
-[7] OWASP. *LLM01:2025 Prompt Injection*. Accessed 2026-11-09. [Official entry](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
+[7] OWASP (n.d.) *LLM01:2025 Prompt Injection*. Accessed 9 November 2026. [Official entry](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).

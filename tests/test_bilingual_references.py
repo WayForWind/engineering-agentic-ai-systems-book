@@ -2,6 +2,7 @@
 
 import re
 from collections import Counter
+from html import unescape
 from pathlib import Path
 
 from markdown import markdown
@@ -11,9 +12,27 @@ from scripts.book_catalog import without_code
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 
 
+def source_identifiers(entry):
+    """Compare rendered URLs and DOIs without mistaking a DOI parenthesis for a link end."""
+    rendered = markdown(entry)
+    urls = {unescape(url) for url in re.findall(r'href="(https?://[^"]+)"', rendered)}
+    assert urls, f"No clickable source for {entry}"
+    # A chapter may link to the proceedings page in Chinese and the DOI in English.
+    visible = unescape(re.sub(r"<[^>]+>", " ", rendered))
+    dois = re.findall(r"\b10\.\d{4,9}/[-._;()/:A-Za-z0-9]+", " ".join([visible, *urls]))
+    return urls | {doi.rstrip(".").casefold() for doi in dois}
+
+
+def test_source_identity_does_not_truncate_parenthesized_dois():
+    doi = "10.1016/S0004-3702(98)00023-X"
+    linked = source_identifiers(f"[Article](https://doi.org/{doi})")
+    printed = source_identifiers(f"DOI: {doi}. [Author copy](https://example.org/paper)")
+    assert linked & printed == {doi.casefold()}
+
+
 def test_bibliographies_have_matching_in_text_citations():
     usage = {"zh": {}, "en": {}}
-    sources = {"zh": set(), "en": set()}
+    sources = {"zh": {}, "en": {}}
     for lang, heading in (("zh", "参考文献"), ("en", "References")):
         for path in (DOCS / lang).glob("part*/ch*.md"):
             number = int(path.name[2:4])
@@ -36,14 +55,16 @@ def test_bibliographies_have_matching_in_text_citations():
 
             # A URL printed as prose might look like a link but have no href.
             for label, entry in re.findall(r"^\[(\d+)\] (.+)", entries, re.M):
-                if "https://" in entry or "http://" in entry:
-                    assert re.search(r'href="https?://', markdown(entry)), (path, label)
-                    sources[lang].add((number, label))
+                if lang == "en":
+                    assert re.match(r"^.+? \((?:\d{4}[a-z]?|n\.d\.)\) \S", entry), (path, label)
+                sources[lang][number, label] = source_identifiers(entry)
 
     assert usage["zh"].keys() == usage["en"].keys()
     for number, zh_counts in usage["zh"].items():
         assert zh_counts == usage["en"][number], f"citation counts differ in chapter {number}"
-    assert sources["zh"] == sources["en"], "source links missing in one edition"
+    assert sources["zh"].keys() == sources["en"].keys()
+    for key, identifiers in sources["zh"].items():
+        assert identifiers & sources["en"][key], f"No common URL or DOI for {key}"
 
 
 def test_numbered_tables_start_in_a_separate_markdown_block():

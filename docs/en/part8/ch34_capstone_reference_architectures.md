@@ -352,4 +352,4 @@ In this chapter's restart scenario no ticket has been submitted. The independent
 <a id="fn:sqlite"></a>
 <a id="ref-34-1"></a>
 
-[1] SQLite. *Transaction*. [Official documentation](https://www.sqlite.org/lang_transaction.html). Accessed 9 November 2026. This chapter uses local transactions and unique keys for the guarantees described within one database.
+[1] SQLite (n.d.) *Transaction*. [Official documentation](https://www.sqlite.org/lang_transaction.html). Accessed 9 November 2026. This chapter uses local transactions and unique keys for the guarantees described within one database.

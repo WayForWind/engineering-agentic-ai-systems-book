@@ -442,36 +442,36 @@ An unresolved task can advance when new evidence changes the decision. A committ
 
 <a id="ref-13-1"></a>
 
-[1] Fielding, R. T., Nottingham, M., Reschke, J. (eds.). 2022. HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
+[1] Fielding R T, Nottingham M, Reschke J (eds) (2022) HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
 
 <a id="ref-13-2"></a>
 
-[2] Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-dm-20130430/>. See §§5.1–5.3.
+[2] Moreau L, Missier P (eds) (2013) PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-dm-20130430/>. See §§5.1–5.3.
 
 <a id="ref-13-3"></a>
 
-[3] Cheney, J., Missier, P., Moreau, L. (eds.), De Nies, T. (author). 2013. Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-constraints-20130430/>. See §§2, 6–7.
+[3] Cheney J, Missier P, Moreau L (eds), De Nies T (author) (2013) Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-constraints-20130430/>. See §§2, 6–7.
 
 <a id="ref-13-4"></a>
 
-[4] OpenTelemetry Authors. Traces. Official documentation, accessed 2026-11-02. <https://opentelemetry.io/docs/concepts/signals/traces/>. See Span Context, Span Links, and Span Status.
+[4] OpenTelemetry Authors (n.d.) Traces. Official documentation. Accessed 2 November 2026. <https://opentelemetry.io/docs/concepts/signals/traces/>. See Span Context, Span Links, and Span Status.
 
 <a id="ref-13-5"></a>
 
-[5] Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. <https://martinfowler.com/eaaDev/EventSourcing.html>. See External Updates and External Queries.
+[5] Fowler M (2005) Event Sourcing. 12 December 2005, marked as a draft by the author. <https://martinfowler.com/eaaDev/EventSourcing.html>. See External Updates and External Queries.
 
 <a id="ref-13-6"></a>
 
-[6] Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, [arXiv:2307.13854v4](https://arxiv.org/abs/2307.13854v4) (first version 2023). See §3.2.
+[6] Zhou S, Xu F F, Zhu H, Zhou X, Lo R, Sridhar A, Cheng X, Ou T, Bisk Y, Fried D, Alon U, Neubig G (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, [arXiv:2307.13854v4](https://arxiv.org/abs/2307.13854v4) (first version 2023). See §3.2.
 
 <a id="ref-13-7"></a>
 
-[7] Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. [arXiv:2406.12045v1](https://arxiv.org/abs/2406.12045v1). See §§3, 4.2.
+[7] Yao S, Shinn N, Razavi P, Narasimhan K (2024) τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. [arXiv:2406.12045v1](https://arxiv.org/abs/2406.12045v1). See §§3, 4.2.
 
 <a id="ref-13-8"></a>
 
-[8] Saltzer, J. H., Reed, D. P., Clark, D. D. 1984. End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4. [Authors’ reprint](https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)
+[8] Saltzer J H, Reed D P, Clark D D (1984) End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4. [Authors’ reprint](https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)
 
 <a id="ref-13-9"></a>
 
-[9] Garcia-Molina, H., Salem, K. 1987. Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper. [Paper](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf)
+[9] Garcia-Molina H, Salem K (1987) Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper. [Paper](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf)

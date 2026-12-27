@@ -418,7 +418,7 @@
 
 **[2](part5/ch19_multi_agent_communication.md#ref-19-2)** RabbitMQ. *Consumer Acknowledgements and Publisher Confirms*；*Reliability Guide*. 官方文档，访问版本 4.4. [确认机制](https://www.rabbitmq.com/docs/confirms)；[可靠性说明](https://www.rabbitmq.com/docs/reliability)。文档可能继续变化；本章未据此选择消息代理。
 
-**[3](part5/ch19_multi_agent_communication.md#ref-19-3)** Nii, H. P. PART ONE: The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures. *AI Magazine* **7**(2), 38–53 (1986). [doi:10.1609/aimag.v7i2.537](https://doi.org/10.1609/aimag.v7i2.537)；[出版方全文页面](https://onlinelibrary.wiley.com/doi/10.1609/aimag.v7i2.537)。
+**[3](part5/ch19_multi_agent_communication.md#ref-19-3)** Nii, H. P. The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures. *AI Magazine* **7**(2), 38–53 (1986). [doi:10.1609/aimag.v7i2.537](https://doi.org/10.1609/aimag.v7i2.537)；[AAAI 文章及 PDF 入口](https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/view/537)。
 
 **[4](part5/ch19_multi_agent_communication.md#ref-19-4)** Cloud Native Computing Foundation. *CloudEvents Specification*, version 1.0.2. [版本化规范原文](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md)。本章使用其事件来源与标识的区分，不把它当作完整任务协议。
 

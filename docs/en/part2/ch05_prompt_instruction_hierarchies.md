@@ -460,7 +460,7 @@ Instruction hierarchy determines which requirements apply to an operation. Promp
 
 <a id="ref-5-1"></a>
 
-[1] Anthropic (n.d.). [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview). [2026-12-02].
+[1] Anthropic (n.d.) [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview). Accessed 2 December 2026.
 
 <a id="ref-5-2"></a>
 
@@ -468,11 +468,11 @@ Instruction hierarchy determines which requirements apply to an operation. Promp
 
 <a id="ref-5-3"></a>
 
-[3] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M (2023). [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
+[3] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M (2023) [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
 
 <a id="ref-5-4"></a>
 
-[4] OpenAI (2025). [Model Spec: Instructions and levels of authority / The chain of command](https://model-spec.openai.com/2025-10-27.html). [2026-12-02].
+[4] OpenAI (2025) [Model Spec: Instructions and levels of authority / The chain of command](https://model-spec.openai.com/2025-10-27.html). Accessed 2 December 2026.
 
 <a id="ref-5-5"></a>
 
@@ -480,20 +480,20 @@ Instruction hierarchy determines which requirements apply to an operation. Promp
 
 <a id="ref-5-6"></a>
 
-[6] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A (2024). [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
+[6] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A (2024) [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
 
 <a id="ref-5-7"></a>
 
-[7] Anthropic (n.d.). [Create a Message](https://platform.claude.com/docs/en/api/messages/create). [2026-12-02].
+[7] Anthropic (n.d.) [Create a Message](https://platform.claude.com/docs/en/api/messages/create). Accessed 2 December 2026.
 
 <a id="ref-5-8"></a>
 
-[8] DeepSeek (n.d.). [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
+[8] DeepSeek (n.d.) [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). Accessed 2 December 2026.
 
 <a id="ref-5-9"></a>
 
-[9] Brown T B, Mann B, Ryder N, et al. (2020). [Language Models are Few-Shot Learners](https://papers.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html). Advances in Neural Information Processing Systems, 33:1877–1901.
+[9] Brown T B, Mann B, Ryder N, et al. (2020) [Language Models are Few-Shot Learners](https://papers.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html). Advances in Neural Information Processing Systems, 33:1877–1901.
 
 <a id="ref-5-10"></a>
 
-[10] Sclar M, Choi Y, Tsvetkov Y, Suhr A (2024). [Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6c0e99d736da621403018ca7b32b1a4d-Abstract-Conference.html). ICLR 2024.
+[10] Sclar M, Choi Y, Tsvetkov Y, Suhr A (2024) [Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6c0e99d736da621403018ca7b32b1a4d-Abstract-Conference.html). ICLR 2024.

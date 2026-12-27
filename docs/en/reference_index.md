@@ -86,31 +86,31 @@ An entry records the source cited. It does not establish independent replication
 
 ## [Chapter 5: Prompting and Instruction Hierarchies](part2/ch05_prompt_instruction_hierarchies.md)
 
-[[1](part2/ch05_prompt_instruction_hierarchies.md#ref-5-1)] Anthropic (n.d.). [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview). [2026-12-02].
+[[1](part2/ch05_prompt_instruction_hierarchies.md#ref-5-1)] Anthropic (n.d.) [Prompt engineering overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview). Accessed 2 December 2026.
 
 [[2](part2/ch05_prompt_instruction_hierarchies.md#ref-5-2)] Google (n.d.) [GenerativeService API definition](https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/generative_service.proto). GenerateContentRequest.
 
-[[3](part2/ch05_prompt_instruction_hierarchies.md#ref-5-3)] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M (2023). [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
+[[3](part2/ch05_prompt_instruction_hierarchies.md#ref-5-3)] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M (2023) [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
 
-[[4](part2/ch05_prompt_instruction_hierarchies.md#ref-5-4)] OpenAI (2025). [Model Spec: Instructions and levels of authority / The chain of command](https://model-spec.openai.com/2025-10-27.html). [2026-12-02].
+[[4](part2/ch05_prompt_instruction_hierarchies.md#ref-5-4)] OpenAI (2025) [Model Spec: Instructions and levels of authority / The chain of command](https://model-spec.openai.com/2025-10-27.html). Accessed 2 December 2026.
 
 [[5](part2/ch05_prompt_instruction_hierarchies.md#ref-5-5)] OpenAI (2025) [GPT-5 prompting guide](https://cookbook.openai.com/examples/gpt-5/gpt-5_prompting_guide). OpenAI Cookbook.
 
-[[6](part2/ch05_prompt_instruction_hierarchies.md#ref-5-6)] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A (2024). [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
+[[6](part2/ch05_prompt_instruction_hierarchies.md#ref-5-6)] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A (2024) [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
 
-[[7](part2/ch05_prompt_instruction_hierarchies.md#ref-5-7)] Anthropic (n.d.). [Create a Message](https://platform.claude.com/docs/en/api/messages/create). [2026-12-02].
+[[7](part2/ch05_prompt_instruction_hierarchies.md#ref-5-7)] Anthropic (n.d.) [Create a Message](https://platform.claude.com/docs/en/api/messages/create). Accessed 2 December 2026.
 
-[[8](part2/ch05_prompt_instruction_hierarchies.md#ref-5-8)] DeepSeek (n.d.). [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
+[[8](part2/ch05_prompt_instruction_hierarchies.md#ref-5-8)] DeepSeek (n.d.) [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). Accessed 2 December 2026.
 
-[[9](part2/ch05_prompt_instruction_hierarchies.md#ref-5-9)] Brown T B, Mann B, Ryder N, et al. (2020). [Language Models are Few-Shot Learners](https://papers.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html). Advances in Neural Information Processing Systems, 33:1877–1901.
+[[9](part2/ch05_prompt_instruction_hierarchies.md#ref-5-9)] Brown T B, Mann B, Ryder N, et al. (2020) [Language Models are Few-Shot Learners](https://papers.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html). Advances in Neural Information Processing Systems, 33:1877–1901.
 
-[[10](part2/ch05_prompt_instruction_hierarchies.md#ref-5-10)] Sclar M, Choi Y, Tsvetkov Y, Suhr A (2024). [Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6c0e99d736da621403018ca7b32b1a4d-Abstract-Conference.html). ICLR 2024.
+[[10](part2/ch05_prompt_instruction_hierarchies.md#ref-5-10)] Sclar M, Choi Y, Tsvetkov Y, Suhr A (2024) [Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6c0e99d736da621403018ca7b32b1a4d-Abstract-Conference.html). ICLR 2024.
 
 ## [Chapter 6: Context Engineering and Structured Outputs](part2/ch06_context_structured_outputs.md)
 
-[[1](part2/ch06_context_structured_outputs.md#ref-6-1)] Wright A, Andrews H, Hutton B, Dennis G (2022). [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12). [2026-12-02].
+[[1](part2/ch06_context_structured_outputs.md#ref-6-1)] Wright A, Andrews H, Hutton B, Dennis G (2022) [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12). Accessed 2 December 2026.
 
-[[2](part2/ch06_context_structured_outputs.md#ref-6-2)] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024). [Lost in the Middle: How Language Models Use Long Contexts](https://aclanthology.org/2024.tacl-1.9/). Transactions of the Association for Computational Linguistics, 12:157–173. DOI:10.1162/tacl_a_00638.
+[[2](part2/ch06_context_structured_outputs.md#ref-6-2)] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024) [Lost in the Middle: How Language Models Use Long Contexts](https://aclanthology.org/2024.tacl-1.9/). Transactions of the Association for Computational Linguistics, 12:157–173. DOI:10.1162/tacl_a_00638.
 
 [[3](part2/ch06_context_structured_outputs.md#ref-6-3)] OpenAI (2024) [Introducing Structured Outputs in the API](https://openai.com/index/introducing-structured-outputs-in-the-api/).
 
@@ -118,77 +118,77 @@ An entry records the source cited. It does not establish independent replication
 
 [[5](part2/ch06_context_structured_outputs.md#ref-6-5)] Google (n.d.) [Generative Language API content types](https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/content.proto). FunctionDeclaration, FunctionCall and FunctionResponse.
 
-[[6](part2/ch06_context_structured_outputs.md#ref-6-6)] Wright A, Andrews H, Hutton B (2022). [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). draft-bhutton-json-schema-validation-01. [2026-12-02].
+[[6](part2/ch06_context_structured_outputs.md#ref-6-6)] Wright A, Andrews H, Hutton B (2022) [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). draft-bhutton-json-schema-validation-01. Accessed 2 December 2026.
 
-[[7](part2/ch06_context_structured_outputs.md#ref-6-7)] Wright A, Andrews H, Hutton B, Dennis G (2022). [JSON Schema: A Media Type for Describing JSON Documents](https://json-schema.org/draft/2020-12/json-schema-core). draft-bhutton-json-schema-01. [2026-12-02].
+[[7](part2/ch06_context_structured_outputs.md#ref-6-7)] Wright A, Andrews H, Hutton B, Dennis G (2022) [JSON Schema: A Media Type for Describing JSON Documents](https://json-schema.org/draft/2020-12/json-schema-core). draft-bhutton-json-schema-01. Accessed 2 December 2026.
 
-[[8](part2/ch06_context_structured_outputs.md#ref-6-8)] DeepSeek (n.d.). [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
+[[8](part2/ch06_context_structured_outputs.md#ref-6-8)] DeepSeek (n.d.) [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). Accessed 2 December 2026.
 
-[[9](part2/ch06_context_structured_outputs.md#ref-6-9)] Lewis P, Perez E, Piktus A, et al. (2020). [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://papers.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html). Advances in Neural Information Processing Systems, 33:9459–9474.
+[[9](part2/ch06_context_structured_outputs.md#ref-6-9)] Lewis P, Perez E, Piktus A, et al. (2020) [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://papers.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html). Advances in Neural Information Processing Systems, 33:9459–9474.
 
-[[10](part2/ch06_context_structured_outputs.md#ref-6-10)] Jiang H, Wu Q, Lin C Y, Yang Y, Qiu L (2023). [LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models](https://aclanthology.org/2023.emnlp-main.825/). Proceedings of EMNLP 2023, 13358–13376. DOI:10.18653/v1/2023.emnlp-main.825.
+[[10](part2/ch06_context_structured_outputs.md#ref-6-10)] Jiang H, Wu Q, Lin C Y, Yang Y, Qiu L (2023) [LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models](https://aclanthology.org/2023.emnlp-main.825/). Proceedings of EMNLP 2023, 13358–13376. DOI:10.18653/v1/2023.emnlp-main.825.
 
 ## [Chapter 7: Model Selection, Routing, and Capability Contracts](part2/ch07_model_routing_contracts.md)
 
-[[1](part2/ch07_model_routing_contracts.md#ref-7-1)] Chen L, Zaharia M, Zou J (2024). [FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance](https://openreview.net/forum?id=cSimKw5p6R). Transactions on Machine Learning Research.
+[[1](part2/ch07_model_routing_contracts.md#ref-7-1)] Chen L, Zaharia M, Zou J (2024) [FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance](https://openreview.net/forum?id=cSimKw5p6R). Transactions on Machine Learning Research.
 
-[[2](part2/ch07_model_routing_contracts.md#ref-7-2)] Ong I, Almahairi A, Wu V, Chiang W L, Wu T, Gonzalez J E, Kadous M, Stoica I (2025). [RouteLLM: Learning to Route LLMs from Preference Data](https://proceedings.iclr.cc/paper_files/paper/2025/hash/5503a7c69d48a2f86fc00b3dc09de686-Abstract-Conference.html). ICLR 2025.
+[[2](part2/ch07_model_routing_contracts.md#ref-7-2)] Ong I, Almahairi A, Wu V, Chiang W L, Wu T, Gonzalez J E, Kadous M, Stoica I (2025) [RouteLLM: Learning to Route LLMs from Preference Data](https://proceedings.iclr.cc/paper_files/paper/2025/hash/5503a7c69d48a2f86fc00b3dc09de686-Abstract-Conference.html). ICLR 2025.
 
-[[3](part2/ch07_model_routing_contracts.md#ref-7-3)] Ulrich M (2016). [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/). Site Reliability Engineering, Chapter 22.
+[[3](part2/ch07_model_routing_contracts.md#ref-7-3)] Ulrich M (2016) [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/). Site Reliability Engineering, Chapter 22.
 
-[[4](part2/ch07_model_routing_contracts.md#ref-7-4)] Brooker M (2019). [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). [2026-12-02].
+[[4](part2/ch07_model_routing_contracts.md#ref-7-4)] Brooker M (2019) [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). Accessed 2 December 2026.
 
-[[5](part2/ch07_model_routing_contracts.md#ref-7-5)] Ding D, Mallick A, Wang C, Sim R, Mukherjee S, Ruhle V, Lakshmanan L V S, Awadallah A H (2024). [Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing](https://arxiv.org/abs/2404.14618). ICLR 2024. arXiv:2404.14618.
+[[5](part2/ch07_model_routing_contracts.md#ref-7-5)] Ding D, Mallick A, Wang C, Sim R, Mukherjee S, Ruhle V, Lakshmanan L V S, Awadallah A H (2024) [Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing](https://arxiv.org/abs/2404.14618). ICLR 2024. arXiv:2404.14618.
 
-[[6](part2/ch07_model_routing_contracts.md#ref-7-6)] Shnitzer T, Ou A, Silva M, Soule K, Sun Y, Solomon J, Thompson N, Yurochkin M (2023). [Large Language Model Routing with Benchmark Datasets](https://arxiv.org/abs/2309.15789). arXiv:2309.15789.
+[[6](part2/ch07_model_routing_contracts.md#ref-7-6)] Shnitzer T, Ou A, Silva M, Soule K, Sun Y, Solomon J, Thompson N, Yurochkin M (2023) [Large Language Model Routing with Benchmark Datasets](https://arxiv.org/abs/2309.15789). arXiv:2309.15789.
 
-[[7](part2/ch07_model_routing_contracts.md#ref-7-7)] Šakota M, Peyrard M, West R (2024). [Fly-Swat or Cannon? Cost-Effective Language Model Choice via Meta-Modeling](https://arxiv.org/abs/2308.06077). Proceedings of WSDM 2024. DOI:10.1145/3616855.3635825.
+[[7](part2/ch07_model_routing_contracts.md#ref-7-7)] Šakota M, Peyrard M, West R (2024) [Fly-Swat or Cannon? Cost-Effective Language Model Choice via Meta-Modeling](https://arxiv.org/abs/2308.06077). Proceedings of WSDM 2024. DOI:10.1145/3616855.3635825.
 
-[[8](part2/ch07_model_routing_contracts.md#ref-7-8)] Sculley D, Holt G, Golovin D, et al. (2015). [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
+[[8](part2/ch07_model_routing_contracts.md#ref-7-8)] Sculley D, Holt G, Golovin D, et al. (2015) [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
 
-[[9](part2/ch07_model_routing_contracts.md#ref-7-9)] Dean J, Barroso L A (2013). [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/). Communications of the ACM, 56(2):74–80. DOI:10.1145/2408776.2408794.
+[[9](part2/ch07_model_routing_contracts.md#ref-7-9)] Dean J, Barroso L A (2013) [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/). Communications of the ACM, 56(2):74–80. DOI:10.1145/2408776.2408794.
 
-[[10](part2/ch07_model_routing_contracts.md#ref-7-10)] Nottingham M, Wilde E, Dalal S (2023). [Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html). RFC 9457. DOI:10.17487/RFC9457.
+[[10](part2/ch07_model_routing_contracts.md#ref-7-10)] Nottingham M, Wilde E, Dalal S (2023) [Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html). RFC 9457. DOI:10.17487/RFC9457.
 
 ## [Chapter 8: Reasoning with Foundation Models](part2/ch08_foundation_model_reasoning.md)
 
-[[1](part2/ch08_foundation_model_reasoning.md#ref-8-1)] Kadavath S, Conerly T, Askell A, et al. (2022). [Language Models (Mostly) Know What They Know](https://arxiv.org/abs/2207.05221).
+[[1](part2/ch08_foundation_model_reasoning.md#ref-8-1)] Kadavath S, Conerly T, Askell A, et al. (2022) [Language Models (Mostly) Know What They Know](https://arxiv.org/abs/2207.05221).
 
-[[2](part2/ch08_foundation_model_reasoning.md#ref-8-2)] Wang X, Wei J, Schuurmans D, Le Q, Chi E, Narang S, Chowdhery A, Zhou D (2023). [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171). ICLR 2023.
+[[2](part2/ch08_foundation_model_reasoning.md#ref-8-2)] Wang X, Wei J, Schuurmans D, Le Q, Chi E, Narang S, Chowdhery A, Zhou D (2023) [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171). ICLR 2023.
 
-[[3](part2/ch08_foundation_model_reasoning.md#ref-8-3)] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023). [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629). ICLR 2023.
+[[3](part2/ch08_foundation_model_reasoning.md#ref-8-3)] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629). ICLR 2023.
 
-[[4](part2/ch08_foundation_model_reasoning.md#ref-8-4)] Yao S, Yu D, Zhao J, Shafran I, Griffiths T, Cao Y, Narasimhan K (2023). [Tree of Thoughts: Deliberate Problem Solving with Large Language Models](https://proceedings.neurips.cc/paper_files/paper/2023/hash/271db9922b8d1f4dd7aaef84ed5ac703-Abstract-Conference.html). Advances in Neural Information Processing Systems, 36.
+[[4](part2/ch08_foundation_model_reasoning.md#ref-8-4)] Yao S, Yu D, Zhao J, Shafran I, Griffiths T, Cao Y, Narasimhan K (2023) [Tree of Thoughts: Deliberate Problem Solving with Large Language Models](https://proceedings.neurips.cc/paper_files/paper/2023/hash/271db9922b8d1f4dd7aaef84ed5ac703-Abstract-Conference.html). Advances in Neural Information Processing Systems, 36.
 
-[[5](part2/ch08_foundation_model_reasoning.md#ref-8-5)] Jiang Z, Araki J, Ding H, Neubig G (2021). [How Can We Know When Language Models Know? On the Calibration of Language Models for Question Answering](https://aclanthology.org/2021.tacl-1.57/). Transactions of the Association for Computational Linguistics, 9:962–977. DOI:10.1162/tacl_a_00407.
+[[5](part2/ch08_foundation_model_reasoning.md#ref-8-5)] Jiang Z, Araki J, Ding H, Neubig G (2021) [How Can We Know When Language Models Know? On the Calibration of Language Models for Question Answering](https://aclanthology.org/2021.tacl-1.57/). Transactions of the Association for Computational Linguistics, 9:962–977. DOI:10.1162/tacl_a_00407.
 
-[[6](part2/ch08_foundation_model_reasoning.md#ref-8-6)] DeepSeek (n.d.). [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
+[[6](part2/ch08_foundation_model_reasoning.md#ref-8-6)] DeepSeek (n.d.) [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). Accessed 2 December 2026.
 
-[[7](part2/ch08_foundation_model_reasoning.md#ref-8-7)] Wei J, Wang X, Schuurmans D, et al. (2022). [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903). Advances in Neural Information Processing Systems, 35:24824–24837.
+[[7](part2/ch08_foundation_model_reasoning.md#ref-8-7)] Wei J, Wang X, Schuurmans D, et al. (2022) [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903). Advances in Neural Information Processing Systems, 35:24824–24837.
 
-[[8](part2/ch08_foundation_model_reasoning.md#ref-8-8)] Lightman H, Kosaraju V, Burda Y, et al. (2023). [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050). arXiv:2305.20050.
+[[8](part2/ch08_foundation_model_reasoning.md#ref-8-8)] Lightman H, Kosaraju V, Burda Y, et al. (2023) [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050). arXiv:2305.20050.
 
-[[9](part2/ch08_foundation_model_reasoning.md#ref-8-9)] Turpin M, Michael J, Perez E, Bowman S R (2023). [Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting](https://arxiv.org/abs/2305.04388). Advances in Neural Information Processing Systems, 36.
+[[9](part2/ch08_foundation_model_reasoning.md#ref-8-9)] Turpin M, Michael J, Perez E, Bowman S R (2023) [Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting](https://arxiv.org/abs/2305.04388). Advances in Neural Information Processing Systems, 36.
 
-[[10](part2/ch08_foundation_model_reasoning.md#ref-8-10)] Guo C, Pleiss G, Sun Y, Weinberger K Q (2017). [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html). Proceedings of ICML 2017, PMLR 70:1321–1330.
+[[10](part2/ch08_foundation_model_reasoning.md#ref-8-10)] Guo C, Pleiss G, Sun Y, Weinberger K Q (2017) [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html). Proceedings of ICML 2017, PMLR 70:1321–1330.
 
 ## [Chapter 9: Task Decomposition and Planning](part3/ch09_task_decomposition_planning.md)
 
-[[1](part3/ch09_task_decomposition_planning.md#ref-9-1)] Fikes RE, Nilsson NJ (1971) STRIPS: A new approach to the application of theorem proving to problem solving. In: *Proceedings of IJCAI*, pp 608–619. [Proceedings paper](https://ijcai.org/proceedings/1971/0063.pdf)
+[[1](part3/ch09_task_decomposition_planning.md#ref-9-1)] Fikes R E, Nilsson N J (1971) STRIPS: A new approach to the application of theorem proving to problem solving. In: *Proceedings of IJCAI*, pp 608–619. [Proceedings paper](https://ijcai.org/proceedings/1971/0063.pdf)
 
-[[2](part3/ch09_task_decomposition_planning.md#ref-9-2)] Penberthy JS, Weld DS (1992) UCPOP: A sound, complete, partial order planner for ADL. In: *Proceedings of KR*, pp 103–114. [Paper](https://www.cs.uky.edu/~sgware/reading/papers/penberthy1992ucpop.pdf)
+[[2](part3/ch09_task_decomposition_planning.md#ref-9-2)] Penberthy J S, Weld D S (1992) UCPOP: A sound, complete, partial order planner for ADL. In: *Proceedings of KR*, pp 103–114. [Paper](https://www.cs.uky.edu/~sgware/reading/papers/penberthy1992ucpop.pdf)
 
-[[3](part3/ch09_task_decomposition_planning.md#ref-9-3)] Erol K, Hendler J, Nau DS (1994) HTN planning: Complexity and expressivity. In: *Proceedings of AAAI*, pp 1123–1128. [Proceedings paper](https://cdn.aaai.org/AAAI/1994/AAAI94-173.pdf)
+[[3](part3/ch09_task_decomposition_planning.md#ref-9-3)] Erol K, Hendler J, Nau D S (1994) HTN planning: Complexity and expressivity. In: *Proceedings of AAAI*, pp 1123–1128. [Proceedings paper](https://cdn.aaai.org/AAAI/1994/AAAI94-173.pdf)
 
 [[4](part3/ch09_task_decomposition_planning.md#ref-9-4)] Howey R, Long D, Fox M (2004) VAL: Automatic plan validation, continuous effects and mixed initiative planning using PDDL. In: *Proceedings of ICTAI*, pp 294–301. <https://doi.org/10.1109/ICTAI.2004.120>. [VAL project](https://github.com/KCL-Planning/VAL)
 
 [[5](part3/ch09_task_decomposition_planning.md#ref-9-5)] Valmeekam K, Marquez M, Sreedharan S, Kambhampati S (2023) On the planning abilities of large language models: A critical investigation. *Advances in Neural Information Processing Systems (NeurIPS)* 36. <https://doi.org/10.52202/075280-3320>
 
-[[6](part3/ch09_task_decomposition_planning.md#ref-9-6)] Kambhampati S et al (2024) Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. [arXiv:2402.01817v3](https://arxiv.org/abs/2402.01817v3), 2024-06-12.
+[[6](part3/ch09_task_decomposition_planning.md#ref-9-6)] Kambhampati S, et al. (2024) Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. [arXiv:2402.01817v3](https://arxiv.org/abs/2402.01817v3), 2024-06-12.
 
-[[7](part3/ch09_task_decomposition_planning.md#ref-9-7)] Ahn M et al (2022) Do as I can, not as I say: Grounding language in robotic affordances. [arXiv:2204.01691v2](https://arxiv.org/abs/2204.01691v2), 2022-08-16.
+[[7](part3/ch09_task_decomposition_planning.md#ref-9-7)] Ahn M, et al. (2022) Do as I can, not as I say: Grounding language in robotic affordances. [arXiv:2204.01691v2](https://arxiv.org/abs/2204.01691v2), 2022-08-16.
 
-[[8](part3/ch09_task_decomposition_planning.md#ref-9-8)] Yao S et al (2023) ReAct: Synergizing reasoning and acting in language models. *ICLR 2023*. [arXiv:2210.03629v3](https://arxiv.org/abs/2210.03629v3), 2023-03-10.
+[[8](part3/ch09_task_decomposition_planning.md#ref-9-8)] Yao S, et al. (2023) ReAct: Synergizing reasoning and acting in language models. *ICLR 2023*. [arXiv:2210.03629v3](https://arxiv.org/abs/2210.03629v3), 2023-03-10.
 
 [[9](part3/ch09_task_decomposition_planning.md#ref-9-9)] Wright A, Andrews H, Hutton B (2022) JSON Schema Validation: A vocabulary for structural validation of JSON. Draft 2020-12 validation, draft-bhutton-json-schema-validation-01, 2022-06-16 (work in progress, not an RFC). [Specification](https://json-schema.org/draft/2020-12/json-schema-validation)
 
@@ -216,11 +216,11 @@ An entry records the source cited. It does not establish independent replication
 
 Online documentation was accessed on 2 November 2026. Section and page numbers refer to the cited editions.
 
-[[1](part3/ch11_tool_discovery_calling.md#ref-11-1)] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. <https://doi.org/10.48550/arXiv.2302.04761>
+[[1](part3/ch11_tool_discovery_calling.md#ref-11-1)] Schick T, Dwivedi-Yu J, Dessì R, et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. <https://doi.org/10.48550/arXiv.2302.04761>
 
-[[2](part3/ch11_tool_discovery_calling.md#ref-11-2)] Yao, S., Zhao, J., Yu, D., et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: *International Conference on Learning Representations (ICLR 2023)* (camera-ready; arXiv:2210.03629v3, first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>
+[[2](part3/ch11_tool_discovery_calling.md#ref-11-2)] Yao S, Zhao J, Yu D, et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: *International Conference on Learning Representations (ICLR 2023)* (camera-ready; arXiv:2210.03629v3, first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>
 
-[[3](part3/ch11_tool_discovery_calling.md#ref-11-3)] Qin, Y., Liang, S., Ye, Y., et al. (2023) ToolLLM: Facilitating large language models to master 16000+ real-world APIs. arXiv:2307.16789v2. <https://doi.org/10.48550/arXiv.2307.16789>
+[[3](part3/ch11_tool_discovery_calling.md#ref-11-3)] Qin Y, Liang S, Ye Y, et al. (2023) ToolLLM: Facilitating large language models to master 16000+ real-world APIs. arXiv:2307.16789v2. <https://doi.org/10.48550/arXiv.2307.16789>
 
 [[4](part3/ch11_tool_discovery_calling.md#ref-11-4)] Model Context Protocol contributors (2025) *Tools*, specification 2025-06-18. <https://modelcontextprotocol.io/specification/2025-06-18/server/tools> (accessed 2 November 2026)
 
@@ -230,91 +230,91 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 [[7](part3/ch11_tool_discovery_calling.md#ref-11-7)] Microsoft (n.d.) *Structured outputs*. Azure OpenAI documentation, JSON Schema support and limitations. <https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/structured-outputs> (accessed 2 November 2026)
 
-[[8](part3/ch11_tool_discovery_calling.md#ref-11-8)] Wright, A., Andrews, H., Hutton, B. (2022) *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 16 June 2022 (draft in the 2020-12 family). <https://json-schema.org/draft/2020-12/json-schema-validation> (accessed 2 November 2026)
+[[8](part3/ch11_tool_discovery_calling.md#ref-11-8)] Wright A, Andrews H, Hutton B (2022) *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 16 June 2022 (draft in the 2020-12 family). <https://json-schema.org/draft/2020-12/json-schema-validation> (accessed 2 November 2026)
 
-[[9](part3/ch11_tool_discovery_calling.md#ref-11-9)] Lodderstedt, T., Bradley, J., Labunets, A., Fett, D. (2025) *Best Current Practice for OAuth 2.0 Security*, RFC 9700 / BCP 240. <https://doi.org/10.17487/RFC9700>
+[[9](part3/ch11_tool_discovery_calling.md#ref-11-9)] Lodderstedt T, Bradley J, Labunets A, Fett D (2025) *Best Current Practice for OAuth 2.0 Security*, RFC 9700 / BCP 240. <https://doi.org/10.17487/RFC9700>
 
 ## [Chapter 12: Action Execution and External Operations](part3/ch12_action_execution.md)
 
-[[1](part3/ch12_action_execution.md#ref-12-1)] Fielding R T, Nottingham M, Reschke J. *HTTP Semantics*. RFC 9110, 2022. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, §13.1.1, and §15.3.2–3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
+[[1](part3/ch12_action_execution.md#ref-12-1)] Fielding R T, Nottingham M, Reschke J (eds) (2022) *HTTP Semantics*. RFC 9110. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, §13.1.1, and §15.3.2–3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
 
-[[2](part3/ch12_action_execution.md#ref-12-2)] Featonby M. *Making retries safe with idempotent APIs*. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
+[[2](part3/ch12_action_execution.md#ref-12-2)] Featonby M (n.d.) *Making retries safe with idempotent APIs*. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 
-[[3](part3/ch12_action_execution.md#ref-12-3)] Brooker M. *Timeouts, retries, and backoff with jitter*. AWS Builders’ Library, 5 December 2019. See the discussion of retries across layers, local budgets, and jitter. [Article](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
+[[3](part3/ch12_action_execution.md#ref-12-3)] Brooker M (2019) *Timeouts, retries, and backoff with jitter*. AWS Builders’ Library, 5 December 2019. See the discussion of retries across layers, local budgets, and jitter. [Article](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 
-[[4](part3/ch12_action_execution.md#ref-12-4)] Stripe. *Idempotent requests*. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins. [API reference](https://docs.stripe.com/api/idempotent_requests)
+[[4](part3/ch12_action_execution.md#ref-12-4)] Stripe (n.d.) *Idempotent requests*. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins. [API reference](https://docs.stripe.com/api/idempotent_requests)
 
-[[5](part3/ch12_action_execution.md#ref-12-5)] Stripe. *Advanced error handling*. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry. [Documentation](https://docs.stripe.com/error-low-level?locale=en-US)
+[[5](part3/ch12_action_execution.md#ref-12-5)] Stripe (n.d.) *Advanced error handling*. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry. [Documentation](https://docs.stripe.com/error-low-level?locale=en-US)
 
-[[6](part3/ch12_action_execution.md#ref-12-6)] Garcia-Molina H, Salem K. *Sagas*. Proceedings of ACM SIGMOD, 1987:249–259. <https://doi.org/10.1145/38713.38742>. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.
+[[6](part3/ch12_action_execution.md#ref-12-6)] Garcia-Molina H, Salem K (1987) *Sagas*. Proceedings of ACM SIGMOD, pp 249–259. <https://doi.org/10.1145/38713.38742>. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.
 
-[[7](part3/ch12_action_execution.md#ref-12-7)] PostgreSQL Global Development Group. *PostgreSQL 18 Documentation: 13.2. Transaction Isolation*. See isolation levels and transaction retries after serialization failures in the official documentation. [PostgreSQL 18](https://www.postgresql.org/docs/18/transaction-iso.html)
+[[7](part3/ch12_action_execution.md#ref-12-7)] PostgreSQL Global Development Group (n.d.) *PostgreSQL 18 Documentation: 13.2. Transaction Isolation*. See isolation levels and transaction retries after serialization failures in the official documentation. [PostgreSQL 18](https://www.postgresql.org/docs/18/transaction-iso.html)
 
-[[8](part3/ch12_action_execution.md#ref-12-8)] SQLite. *Atomic Commit In SQLite*. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details. [SQLite documentation](https://www.sqlite.org/atomiccommit.html)
+[[8](part3/ch12_action_execution.md#ref-12-8)] SQLite (n.d.) *Atomic Commit In SQLite*. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details. [SQLite documentation](https://www.sqlite.org/atomiccommit.html)
 
-[[9](part3/ch12_action_execution.md#ref-12-9)] Python Software Foundation. *subprocess — Subprocess management*. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations. [Python 3.11](https://docs.python.org/3.11/library/subprocess.html)
+[[9](part3/ch12_action_execution.md#ref-12-9)] Python Software Foundation (n.d.) *subprocess — Subprocess management*. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations. [Python 3.11](https://docs.python.org/3.11/library/subprocess.html)
 
-[[10](part3/ch12_action_execution.md#ref-12-10)] SQLite. *Transaction*. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation. [SQLite documentation](https://www.sqlite.org/lang_transaction.html)
+[[10](part3/ch12_action_execution.md#ref-12-10)] SQLite (n.d.) *Transaction*. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation. [SQLite documentation](https://www.sqlite.org/lang_transaction.html)
 
-[[11](part3/ch12_action_execution.md#ref-12-11)] Python Software Foundation. *sqlite3 — DB-API 2.0 interface for SQLite databases*. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control. [Python 3.11](https://docs.python.org/3.11/library/sqlite3.html)
+[[11](part3/ch12_action_execution.md#ref-12-11)] Python Software Foundation (n.d.) *sqlite3 — DB-API 2.0 interface for SQLite databases*. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control. [Python 3.11](https://docs.python.org/3.11/library/sqlite3.html)
 
 ## [Chapter 13: Action Traces, Verification, and Recovery](part3/ch13_action_traces_recovery.md)
 
-[[1](part3/ch13_action_traces_recovery.md#ref-13-1)] Fielding, R. T., Nottingham, M., Reschke, J. (eds.). 2022. HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
+[[1](part3/ch13_action_traces_recovery.md#ref-13-1)] Fielding R T, Nottingham M, Reschke J (eds) (2022) HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
 
-[[2](part3/ch13_action_traces_recovery.md#ref-13-2)] Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-dm-20130430/>. See §§5.1–5.3.
+[[2](part3/ch13_action_traces_recovery.md#ref-13-2)] Moreau L, Missier P (eds) (2013) PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-dm-20130430/>. See §§5.1–5.3.
 
-[[3](part3/ch13_action_traces_recovery.md#ref-13-3)] Cheney, J., Missier, P., Moreau, L. (eds.), De Nies, T. (author). 2013. Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-constraints-20130430/>. See §§2, 6–7.
+[[3](part3/ch13_action_traces_recovery.md#ref-13-3)] Cheney J, Missier P, Moreau L (eds), De Nies T (author) (2013) Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-constraints-20130430/>. See §§2, 6–7.
 
-[[4](part3/ch13_action_traces_recovery.md#ref-13-4)] OpenTelemetry Authors. Traces. Official documentation, accessed 2026-11-02. <https://opentelemetry.io/docs/concepts/signals/traces/>. See Span Context, Span Links, and Span Status.
+[[4](part3/ch13_action_traces_recovery.md#ref-13-4)] OpenTelemetry Authors (n.d.) Traces. Official documentation. Accessed 2 November 2026. <https://opentelemetry.io/docs/concepts/signals/traces/>. See Span Context, Span Links, and Span Status.
 
-[[5](part3/ch13_action_traces_recovery.md#ref-13-5)] Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. <https://martinfowler.com/eaaDev/EventSourcing.html>. See External Updates and External Queries.
+[[5](part3/ch13_action_traces_recovery.md#ref-13-5)] Fowler M (2005) Event Sourcing. 12 December 2005, marked as a draft by the author. <https://martinfowler.com/eaaDev/EventSourcing.html>. See External Updates and External Queries.
 
-[[6](part3/ch13_action_traces_recovery.md#ref-13-6)] Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, [arXiv:2307.13854v4](https://arxiv.org/abs/2307.13854v4) (first version 2023). See §3.2.
+[[6](part3/ch13_action_traces_recovery.md#ref-13-6)] Zhou S, Xu F F, Zhu H, Zhou X, Lo R, Sridhar A, Cheng X, Ou T, Bisk Y, Fried D, Alon U, Neubig G (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, [arXiv:2307.13854v4](https://arxiv.org/abs/2307.13854v4) (first version 2023). See §3.2.
 
-[[7](part3/ch13_action_traces_recovery.md#ref-13-7)] Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. [arXiv:2406.12045v1](https://arxiv.org/abs/2406.12045v1). See §§3, 4.2.
+[[7](part3/ch13_action_traces_recovery.md#ref-13-7)] Yao S, Shinn N, Razavi P, Narasimhan K (2024) τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. [arXiv:2406.12045v1](https://arxiv.org/abs/2406.12045v1). See §§3, 4.2.
 
-[[8](part3/ch13_action_traces_recovery.md#ref-13-8)] Saltzer, J. H., Reed, D. P., Clark, D. D. 1984. End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4. [Authors’ reprint](https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)
+[[8](part3/ch13_action_traces_recovery.md#ref-13-8)] Saltzer J H, Reed D P, Clark D D (1984) End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4. [Authors’ reprint](https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)
 
-[[9](part3/ch13_action_traces_recovery.md#ref-13-9)] Garcia-Molina, H., Salem, K. 1987. Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper. [Paper](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf)
+[[9](part3/ch13_action_traces_recovery.md#ref-13-9)] Garcia-Molina H, Salem K (1987) Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper. [Paper](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf)
 
 ## [Chapter 14: Agent State, Working Memory, and Context Management](part4/ch14_state_working_memory_context.md)
 
-[[1](part4/ch14_state_working_memory_context.md#ref-14-1)] Baddeley, A. *Working Memory*. Science 255(5044), 556–559, 1992. <https://doi.org/10.1126/science.1736359>.
+[[1](part4/ch14_state_working_memory_context.md#ref-14-1)] Baddeley A (1992) *Working Memory*. Science 255(5044):556–559. <https://doi.org/10.1126/science.1736359>.
 
-[[2](part4/ch14_state_working_memory_context.md#ref-14-2)] Sumers, T. R., Yao, S., Narasimhan, K., and Griffiths, T. L. *Cognitive Architectures for Language Agents*. arXiv:2309.02427, 2023. Version consulted: v3, 2024. [Paper](https://arxiv.org/abs/2309.02427).
+[[2](part4/ch14_state_working_memory_context.md#ref-14-2)] Sumers T R, Yao S, Narasimhan K, Griffiths T L (2023) *Cognitive Architectures for Language Agents*. arXiv:2309.02427. Version consulted: v3, 2024. [Paper](https://arxiv.org/abs/2309.02427).
 
-[[3](part4/ch14_state_working_memory_context.md#ref-14-3)] Packer, C., Wooders, S., Lin, K., Fang, V., Patil, S. G., Stoica, I., and Gonzalez, J. E. *MemGPT: Towards LLMs as Operating Systems*. arXiv:2310.08560, 2023. Version consulted: v2, 2024. [Paper](https://arxiv.org/abs/2310.08560).
+[[3](part4/ch14_state_working_memory_context.md#ref-14-3)] Packer C, Wooders S, Lin K, Fang V, Patil S G, Stoica I, Gonzalez J E (2023) *MemGPT: Towards LLMs as Operating Systems*. arXiv:2310.08560. Version consulted: v2, 2024. [Paper](https://arxiv.org/abs/2310.08560).
 
-[[4](part4/ch14_state_working_memory_context.md#ref-14-4)] Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., and Liang, P. *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172, 2023. Version consulted: v2. [Paper](https://arxiv.org/abs/2307.03172).
+[[4](part4/ch14_state_working_memory_context.md#ref-14-4)] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2023) *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172. Version consulted: v2. [Paper](https://arxiv.org/abs/2307.03172).
 
-[[5](part4/ch14_state_working_memory_context.md#ref-14-5)] Fielding, R., Nottingham, M., and Reschke, J. (eds.). *HTTP Semantics*. RFC 9110, 2022, Sections 8.8, 13.1.1, and 13.2. [RFC](https://www.rfc-editor.org/rfc/rfc9110.html).
+[[5](part4/ch14_state_working_memory_context.md#ref-14-5)] Fielding R T, Nottingham M, Reschke J (eds) (2022) *HTTP Semantics*. RFC 9110, Sections 8.8, 13.1.1, and 13.2. [RFC](https://www.rfc-editor.org/rfc/rfc9110.html).
 
-[[6](part4/ch14_state_working_memory_context.md#ref-14-6)] PostgreSQL Global Development Group. *PostgreSQL 18 Documentation: 13.2 Transaction Isolation*. Accessed 2026-11-09. [Documentation](https://www.postgresql.org/docs/18/transaction-iso.html).
+[[6](part4/ch14_state_working_memory_context.md#ref-14-6)] PostgreSQL Global Development Group (n.d.) *PostgreSQL 18 Documentation: 13.2 Transaction Isolation*. Accessed 9 November 2026. [Documentation](https://www.postgresql.org/docs/18/transaction-iso.html).
 
-[[7](part4/ch14_state_working_memory_context.md#ref-14-7)] PostgreSQL Global Development Group. *PostgreSQL 18 Documentation: 13.3 Explicit Locking*, particularly the sections on row-level locks and deadlocks. Accessed 2026-11-09. [Documentation](https://www.postgresql.org/docs/18/explicit-locking.html).
+[[7](part4/ch14_state_working_memory_context.md#ref-14-7)] PostgreSQL Global Development Group (n.d.) *PostgreSQL 18 Documentation: 13.3 Explicit Locking*, particularly the sections on row-level locks and deadlocks. Accessed 9 November 2026. [Documentation](https://www.postgresql.org/docs/18/explicit-locking.html).
 
-[[8](part4/ch14_state_working_memory_context.md#ref-14-8)] JSON Schema. *JSON Schema: A Media Type for Describing JSON Documents* and *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. Draft 2020-12. Accessed 2026-11-09. [Core specification](https://json-schema.org/draft/2020-12/json-schema-core), [validation vocabulary](https://json-schema.org/draft/2020-12/json-schema-validation).
+[[8](part4/ch14_state_working_memory_context.md#ref-14-8)] JSON Schema (2022) *JSON Schema: A Media Type for Describing JSON Documents* and *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. Draft 2020-12. Accessed 9 November 2026. [Core specification](https://json-schema.org/draft/2020-12/json-schema-core), [validation vocabulary](https://json-schema.org/draft/2020-12/json-schema-validation).
 
-[[9](part4/ch14_state_working_memory_context.md#ref-14-9)] OWASP Gen AI Security Project. *LLM01:2025 Prompt Injection*. Accessed 2026-11-09. [Official entry](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
+[[9](part4/ch14_state_working_memory_context.md#ref-14-9)] OWASP Gen AI Security Project (n.d.) *LLM01:2025 Prompt Injection*. Accessed 9 November 2026. [Official entry](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
 
-[[10](part4/ch14_state_working_memory_context.md#ref-14-10)] Park, J. S., O'Brien, J. C., Cai, C. J., Morris, M. R., Liang, P., and Bernstein, M. S. *Generative Agents: Interactive Simulacra of Human Behavior*. arXiv:2304.03442, 2023. Version consulted: v2. [Paper](https://arxiv.org/abs/2304.03442).
+[[10](part4/ch14_state_working_memory_context.md#ref-14-10)] Park J S, O'Brien J C, Cai C J, Morris M R, Liang P, Bernstein M S (2023) *Generative Agents: Interactive Simulacra of Human Behavior*. arXiv:2304.03442. Version consulted: v2. [Paper](https://arxiv.org/abs/2304.03442).
 
 ## [Chapter 15: Long-Term Memory and Personalization](part4/ch15_long_term_memory.md)
 
-[[1](part4/ch15_long_term_memory.md#ref-15-1)] Park, J. S., O'Brien, J. C., Cai, C. J., et al. *Generative Agents: Interactive Simulacra of Human Behavior*. Preprint first posted in 2023. Version consulted: v2 (2023-08-06). [arXiv:2304.03442v2](https://arxiv.org/abs/2304.03442v2).
+[[1](part4/ch15_long_term_memory.md#ref-15-1)] Park J S, O'Brien J C, Cai C J, et al. (2023) *Generative Agents: Interactive Simulacra of Human Behavior*. Preprint first posted in 2023. Version consulted: v2 (2023-08-06). [arXiv:2304.03442v2](https://arxiv.org/abs/2304.03442v2).
 
-[[2](part4/ch15_long_term_memory.md#ref-15-2)] Packer, C., Wooders, S., Lin, K., et al. *MemGPT: Towards LLMs as Operating Systems*. Preprint first posted in 2023. Version consulted: v2 (2024-02-12). [arXiv:2310.08560v2](https://arxiv.org/abs/2310.08560v2).
+[[2](part4/ch15_long_term_memory.md#ref-15-2)] Packer C, Wooders S, Lin K, et al. (2023) *MemGPT: Towards LLMs as Operating Systems*. Preprint first posted in 2023. Version consulted: v2 (2024-02-12). [arXiv:2310.08560v2](https://arxiv.org/abs/2310.08560v2).
 
-[[3](part4/ch15_long_term_memory.md#ref-15-3)] Zhong, W., Guo, L., Gao, Q., et al. *MemoryBank: Enhancing Large Language Models with Long-Term Memory*. Preprint first posted in 2023. Version consulted: v3 (2023-05-21). [arXiv:2305.10250v3](https://arxiv.org/abs/2305.10250v3).
+[[3](part4/ch15_long_term_memory.md#ref-15-3)] Zhong W, Guo L, Gao Q, et al. (2023) *MemoryBank: Enhancing Large Language Models with Long-Term Memory*. Preprint first posted in 2023. Version consulted: v3 (2023-05-21). [arXiv:2305.10250v3](https://arxiv.org/abs/2305.10250v3).
 
-[[4](part4/ch15_long_term_memory.md#ref-15-4)] Maharana, A., Lee, D.-H., Tulyakov, S., et al. *Evaluating Very Long-Term Conversational Memory of LLM Agents*. Preprint first posted in 2024. Version consulted: v1 (2024-02-27). [arXiv:2402.17753v1](https://arxiv.org/abs/2402.17753v1).
+[[4](part4/ch15_long_term_memory.md#ref-15-4)] Maharana A, Lee D-H, Tulyakov S, et al. (2024) *Evaluating Very Long-Term Conversational Memory of LLM Agents*. Preprint first posted in 2024. Version consulted: v1 (2024-02-27). [arXiv:2402.17753v1](https://arxiv.org/abs/2402.17753v1).
 
-[[5](part4/ch15_long_term_memory.md#ref-15-5)] Wu, D., Wang, H., Yu, W., et al. *LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory*. Preprint first posted in 2024. Version consulted: v2 (2025-03-04). [arXiv:2410.10813v2](https://arxiv.org/abs/2410.10813v2).
+[[5](part4/ch15_long_term_memory.md#ref-15-5)] Wu D, Wang H, Yu W, et al. (2024) *LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory*. Preprint first posted in 2024. Version consulted: v2 (2025-03-04). [arXiv:2410.10813v2](https://arxiv.org/abs/2410.10813v2).
 
-[[6](part4/ch15_long_term_memory.md#ref-15-6)] Sumers, T. R., Yao, S., Narasimhan, K., et al. *Cognitive Architectures for Language Agents*. Preprint first posted in 2023. Version consulted: v3 (2024-03-15). [arXiv:2309.02427v3](https://arxiv.org/abs/2309.02427v3).
+[[6](part4/ch15_long_term_memory.md#ref-15-6)] Sumers T R, Yao S, Narasimhan K, et al. (2023) *Cognitive Architectures for Language Agents*. Preprint first posted in 2023. Version consulted: v3 (2024-03-15). [arXiv:2309.02427v3](https://arxiv.org/abs/2309.02427v3).
 
-[[7](part4/ch15_long_term_memory.md#ref-15-7)] OWASP. *LLM01:2025 Prompt Injection*. Accessed 2026-11-09. [Official entry](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
+[[7](part4/ch15_long_term_memory.md#ref-15-7)] OWASP (n.d.) *LLM01:2025 Prompt Injection*. Accessed 9 November 2026. [Official entry](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
 
 ## [Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents](part4/ch16_retrieval_knowledge_agents.md)
 
@@ -352,89 +352,89 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 The sources below support the concepts, organizational mechanisms, and implementations discussed in the chapter. The worked data come from an internal simulation of original tasks. Online sources were verified on 2026-11-04.
 
-[[1](part5/ch18_multi_agent_roles.md#ref-18-1)] Shoham, Y. & Leyton-Brown, K. *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*. Cambridge University Press (2009). The authors' page links to an authorized electronic edition. [Book site](https://www.masfoundations.org/)
+[[1](part5/ch18_multi_agent_roles.md#ref-18-1)] Shoham Y, Leyton-Brown K (2009) *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*. Cambridge University Press. The authors' page links to an authorized electronic edition. [Book site](https://www.masfoundations.org/)
 
-[[2](part5/ch18_multi_agent_roles.md#ref-18-2)] Horling, B. & Lesser, V. A survey of multi-agent organizational paradigms. *The Knowledge Engineering Review* **19**(4), 281–316 (2004 issue, published online in 2005). [doi:10.1017/S0269888905000317](https://doi.org/10.1017/S0269888905000317)
+[[2](part5/ch18_multi_agent_roles.md#ref-18-2)] Horling B, Lesser V (2004) A survey of multi-agent organizational paradigms. *The Knowledge Engineering Review* 19(4):281–316. Published online in 2005. [doi:10.1017/S0269888905000317](https://doi.org/10.1017/S0269888905000317)
 
-[[3](part5/ch18_multi_agent_roles.md#ref-18-3)] Smith, R. G. The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver. *IEEE Transactions on Computers* **C-29**(12), 1104–1113 (1980). [doi:10.1109/TC.1980.1675516](https://doi.org/10.1109/TC.1980.1675516)
+[[3](part5/ch18_multi_agent_roles.md#ref-18-3)] Smith R G (1980) The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver. *IEEE Transactions on Computers* C-29(12):1104–1113. [doi:10.1109/TC.1980.1675516](https://doi.org/10.1109/TC.1980.1675516)
 
-[[4](part5/ch18_multi_agent_roles.md#ref-18-4)] Malone, T. W. & Crowston, K. The interdisciplinary study of coordination. *ACM Computing Surveys* **26**(1), 87–119 (1994). [doi:10.1145/174666.174668](https://doi.org/10.1145/174666.174668)
+[[4](part5/ch18_multi_agent_roles.md#ref-18-4)] Malone T W, Crowston K (1994) The interdisciplinary study of coordination. *ACM Computing Surveys* 26(1):87–119. [doi:10.1145/174666.174668](https://doi.org/10.1145/174666.174668)
 
-[[5](part5/ch18_multi_agent_roles.md#ref-18-5)] Wu, Q., Bansal, G., Zhang, J. et al. AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation. *arXiv* 2308.08155v2 (2023). The discussion refers to this version of the paper. [Original preprint](https://arxiv.org/abs/2308.08155v2)
+[[5](part5/ch18_multi_agent_roles.md#ref-18-5)] Wu Q, Bansal G, Zhang J, et al. (2023) AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation. *arXiv* 2308.08155v2. The discussion refers to this version of the paper. [Original preprint](https://arxiv.org/abs/2308.08155v2)
 
-[[6](part5/ch18_multi_agent_roles.md#ref-18-6)] Hong, S., Zhuge, M., Chen, J. et al. MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. *International Conference on Learning Representations* (2024). [ICLR proceedings](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6507b115562bb0a305f1958ccc87355a-Abstract-Conference.html)
+[[6](part5/ch18_multi_agent_roles.md#ref-18-6)] Hong S, Zhuge M, Chen J, et al. (2024) MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. *International Conference on Learning Representations*. [ICLR proceedings](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6507b115562bb0a305f1958ccc87355a-Abstract-Conference.html)
 
-[[7](part5/ch18_multi_agent_roles.md#ref-18-7)] Cemri, M., Pan, M. Z., Yang, S. et al. Why Do Multi-Agent LLM Systems Fail? *Advances in Neural Information Processing Systems* **38**, Datasets and Benchmarks Track (2025). [Proceedings](https://proceedings.neurips.cc/paper_files/paper/2025/hash/b1041e52d3be19f0a9bc491657488e4a-Abstract-Datasets_and_Benchmarks_Track.html)
+[[7](part5/ch18_multi_agent_roles.md#ref-18-7)] Cemri M, Pan M Z, Yang S, et al. (2025) Why Do Multi-Agent LLM Systems Fail? *Advances in Neural Information Processing Systems* 38, Datasets and Benchmarks Track. [Proceedings](https://proceedings.neurips.cc/paper_files/paper/2025/hash/b1041e52d3be19f0a9bc491657488e4a-Abstract-Datasets_and_Benchmarks_Track.html)
 
-[[8](part5/ch18_multi_agent_roles.md#ref-18-8)] Anthropic. How we built our multi-agent research system. Engineering report, 2025-06-13, describing one implementation and its results. [Official report](https://www.anthropic.com/research/multi-agent-research-system)
+[[8](part5/ch18_multi_agent_roles.md#ref-18-8)] Anthropic (2025) How we built our multi-agent research system. Engineering report, 2025-06-13, describing one implementation and its results. [Official report](https://www.anthropic.com/research/multi-agent-research-system)
 
-[[9](part5/ch18_multi_agent_roles.md#ref-18-9)] Microsoft. Application Stack. *AutoGen Core* development documentation. Accessed on 2026-11-04. This development page may change. The example does not need an AutoGen installation. [Official documentation](https://microsoft.github.io/autogen/dev/user-guide/core-user-guide/core-concepts/application-stack.html)
+[[9](part5/ch18_multi_agent_roles.md#ref-18-9)] Microsoft (n.d.) Application Stack. *AutoGen Core* development documentation. Accessed 4 November 2026. This development page may change. The example does not need an AutoGen installation. [Official documentation](https://microsoft.github.io/autogen/dev/user-guide/core-user-guide/core-concepts/application-stack.html)
 
 ## [Chapter 19: Multi-Agent Communication and Coordination](part5/ch19_multi_agent_communication.md)
 
 These sources document communication, authorization, and consistency mechanisms and their limits. The protocol, task schedule, and timelines were developed for this chapter. Online sources were verified on 2026-11-06.
 
-[[1](part5/ch19_multi_agent_communication.md#ref-19-1)] Lamport, L. Time, clocks, and the ordering of events in a distributed system. *Communications of the ACM* **21**(7), 558–565 (1978). [doi:10.1145/359545.359563](https://doi.org/10.1145/359545.359563) · [Author's copy](https://lamport.azurewebsites.net/pubs/time-clocks.pdf)
+[[1](part5/ch19_multi_agent_communication.md#ref-19-1)] Lamport L (1978) Time, clocks, and the ordering of events in a distributed system. *Communications of the ACM* 21(7):558–565. [doi:10.1145/359545.359563](https://doi.org/10.1145/359545.359563) · [Author's copy](https://lamport.azurewebsites.net/pubs/time-clocks.pdf)
 
-[[2](part5/ch19_multi_agent_communication.md#ref-19-2)] RabbitMQ. *Consumer Acknowledgements and Publisher Confirms* and *Reliability Guide*. Official documentation, version 4.4 at access. The pages can change. The example leaves the choice of broker open. [Acknowledgments](https://www.rabbitmq.com/docs/confirms) · [Reliability](https://www.rabbitmq.com/docs/reliability)
+[[2](part5/ch19_multi_agent_communication.md#ref-19-2)] RabbitMQ (n.d.) *Consumer Acknowledgements and Publisher Confirms* and *Reliability Guide*. Official documentation, version 4.4 at access. The pages can change. The example leaves the choice of broker open. [Acknowledgments](https://www.rabbitmq.com/docs/confirms) · [Reliability](https://www.rabbitmq.com/docs/reliability)
 
-[[3](part5/ch19_multi_agent_communication.md#ref-19-3)] Nii, H. P. PART ONE: The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures. *AI Magazine* **7**(2), 38–53 (1986). [doi:10.1609/aimag.v7i2.537](https://doi.org/10.1609/aimag.v7i2.537) · [Publisher full text](https://onlinelibrary.wiley.com/doi/10.1609/aimag.v7i2.537)
+[[3](part5/ch19_multi_agent_communication.md#ref-19-3)] Nii H P (1986) The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures. *AI Magazine* 7(2):38–53. [doi:10.1609/aimag.v7i2.537](https://doi.org/10.1609/aimag.v7i2.537) · [AAAI article and PDF](https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/view/537)
 
-[[4](part5/ch19_multi_agent_communication.md#ref-19-4)] Cloud Native Computing Foundation. *CloudEvents Specification*, version 1.0.2. The chapter uses the distinction between event source and identifier. [Versioned specification](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md)
+[[4](part5/ch19_multi_agent_communication.md#ref-19-4)] Cloud Native Computing Foundation (2022) *CloudEvents Specification*, version 1.0.2. The chapter uses the distinction between event source and identifier. [Versioned specification](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md)
 
-[[5](part5/ch19_multi_agent_communication.md#ref-19-5)] Gray, C. G. & Cheriton, D. R. Leases: an efficient fault-tolerant mechanism for distributed file cache consistency. *Proceedings of the Twelfth ACM Symposium on Operating Systems Principles*, 202–210 (1989). [doi:10.1145/74850.74870](https://doi.org/10.1145/74850.74870) · [University-hosted paper](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15712-s12/www/papers/gray89.pdf)
+[[5](part5/ch19_multi_agent_communication.md#ref-19-5)] Gray C G, Cheriton D R (1989) Leases: an efficient fault-tolerant mechanism for distributed file cache consistency. *Proceedings of the Twelfth ACM Symposium on Operating Systems Principles*, 202–210. [doi:10.1145/74850.74870](https://doi.org/10.1145/74850.74870) · [University-hosted paper](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15712-s12/www/papers/gray89.pdf)
 
-[[6](part5/ch19_multi_agent_communication.md#ref-19-6)] Burrows, M. The Chubby lock service for loosely-coupled distributed systems. *7th USENIX Symposium on Operating Systems Design and Implementation*, 335–350 (2006), especially §2.4. [Proceedings full text](https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows_html/)
+[[6](part5/ch19_multi_agent_communication.md#ref-19-6)] Burrows M (2006) The Chubby lock service for loosely-coupled distributed systems. *7th USENIX Symposium on Operating Systems Design and Implementation*, 335–350, especially §2.4. [Proceedings full text](https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows_html/)
 
-[[7](part5/ch19_multi_agent_communication.md#ref-19-7)] etcd. *etcd API*, v3.6 documentation, “Transaction”. Illustrates conditional comparison and atomic updates. The local run uses SQLite. [Official versioned documentation](https://etcd.io/docs/v3.6/learning/api/#transaction)
+[[7](part5/ch19_multi_agent_communication.md#ref-19-7)] etcd (n.d.) *etcd API*, v3.6 documentation, “Transaction”. Illustrates conditional comparison and atomic updates. The local run uses SQLite. [Official versioned documentation](https://etcd.io/docs/v3.6/learning/api/#transaction)
 
-[[8](part5/ch19_multi_agent_communication.md#ref-19-8)] etcd. *etcd API guarantees*, v3.6 documentation. The KV, Watch, and Lease guarantees each apply at their respective boundaries. [Official versioned documentation](https://etcd.io/docs/v3.6/learning/api_guarantees/)
+[[8](part5/ch19_multi_agent_communication.md#ref-19-8)] etcd (n.d.) *etcd API guarantees*, v3.6 documentation. The KV, Watch, and Lease guarantees each apply at their respective boundaries. [Official versioned documentation](https://etcd.io/docs/v3.6/learning/api_guarantees/)
 
-[[9](part5/ch19_multi_agent_communication.md#ref-19-9)] Saltzer, J. H., Reed, D. P. & Clark, D. D. End-to-end arguments in system design. *ACM Transactions on Computer Systems* **2**(4), 277–288 (1984). [doi:10.1145/357401.357402](https://doi.org/10.1145/357401.357402) · [University-hosted paper](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15712-s12/www/papers/saltzer84.pdf)
+[[9](part5/ch19_multi_agent_communication.md#ref-19-9)] Saltzer J H, Reed D P, Clark D D (1984) End-to-end arguments in system design. *ACM Transactions on Computer Systems* 2(4):277–288. [doi:10.1145/357401.357402](https://doi.org/10.1145/357401.357402) · [University-hosted paper](https://www.cs.cmu.edu/afs/cs.cmu.edu/academic/class/15712-s12/www/papers/saltzer84.pdf)
 
-[[10](part5/ch19_multi_agent_communication.md#ref-19-10)] Fischer, M. J., Lynch, N. A. & Paterson, M. S. Impossibility of distributed consensus with one faulty process. *Journal of the ACM* **32**(2), 374–382 (1985). [doi:10.1145/3149.214121](https://doi.org/10.1145/3149.214121) · [Institutional copy](https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf)
+[[10](part5/ch19_multi_agent_communication.md#ref-19-10)] Fischer M J, Lynch N A, Paterson M S (1985) Impossibility of distributed consensus with one faulty process. *Journal of the ACM* 32(2):374–382. [doi:10.1145/3149.214121](https://doi.org/10.1145/3149.214121) · [Institutional copy](https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf)
 
 ## [Chapter 20: Collective Reasoning, Debate, and Negotiation](part5/ch20_collective_reasoning.md)
 
 The sources below describe existing mechanisms and their limits. The chapter's fictional policies, questions, workflow, and budget traces are original. Online sources were verified on 2026-11-10. Preprints are cited by the versions read.
 
-[[1](part5/ch20_collective_reasoning.md#ref-20-1)] Lorenz, J., Rauhut, H., Schweitzer, F. & Helbing, D. How social influence can undermine the wisdom of crowd effect. *Proceedings of the National Academy of Sciences* **108**(22), 9020–9025 (2011). The citation and abstract indexed by Crossref were checked. The human experiment supplies no effect-size estimate for language models. [doi:10.1073/pnas.1008636108](https://doi.org/10.1073/pnas.1008636108)
+[[1](part5/ch20_collective_reasoning.md#ref-20-1)] Lorenz J, Rauhut H, Schweitzer F, Helbing D (2011) How social influence can undermine the wisdom of crowd effect. *Proceedings of the National Academy of Sciences* 108(22):9020–9025. The cited evidence is limited to the bibliographic record and abstract indexed by Crossref. The human experiment supplies no effect-size estimate for language models. [doi:10.1073/pnas.1008636108](https://doi.org/10.1073/pnas.1008636108)
 
-[[2](part5/ch20_collective_reasoning.md#ref-20-2)] Du, Y., Li, S., Torralba, A., Tenenbaum, J. B. & Mordatch, I. Improving Factuality and Reasoning in Language Models through Multiagent Debate. *Proceedings of the 41st International Conference on Machine Learning*, PMLR **235**, 11733–11763 (2024). [Proceedings](https://proceedings.mlr.press/v235/du24e.html)
+[[2](part5/ch20_collective_reasoning.md#ref-20-2)] Du Y, Li S, Torralba A, Tenenbaum J B, Mordatch I (2024) Improving Factuality and Reasoning in Language Models through Multiagent Debate. *Proceedings of the 41st International Conference on Machine Learning*, PMLR 235, 11733–11763. [Proceedings](https://proceedings.mlr.press/v235/du24e.html)
 
-[[3](part5/ch20_collective_reasoning.md#ref-20-3)] Wang, X. et al. Self-Consistency Improves Chain of Thought Reasoning in Language Models. ICLR 2023, arXiv:2203.11171v4 (2023-03-07). [Versioned preprint](https://arxiv.org/abs/2203.11171v4)
+[[3](part5/ch20_collective_reasoning.md#ref-20-3)] Wang X, et al. (2023) Self-Consistency Improves Chain of Thought Reasoning in Language Models. ICLR 2023, arXiv:2203.11171v4 (version dated 2023-03-07). [Versioned preprint](https://arxiv.org/abs/2203.11171v4)
 
-[[4](part5/ch20_collective_reasoning.md#ref-20-4)] Dietterich, T. G. Ensemble Methods in Machine Learning. *Multiple Classifier Systems*, LNCS **1857**, 1–15 (2000). [doi:10.1007/3-540-45014-9_1](https://doi.org/10.1007/3-540-45014-9_1)
+[[4](part5/ch20_collective_reasoning.md#ref-20-4)] Dietterich T G (2000) Ensemble Methods in Machine Learning. *Multiple Classifier Systems*, LNCS 1857, 1–15. [doi:10.1007/3-540-45014-9_1](https://doi.org/10.1007/3-540-45014-9_1)
 
-[[5](part5/ch20_collective_reasoning.md#ref-20-5)] Jennings, N. R., Faratin, P., Lomuscio, A. R., Parsons, S., Wooldridge, M. J. & Sierra, C. Automated Negotiation: Prospects, Methods and Challenges. *Group Decision and Negotiation* **10**(2), 199–215 (2001). Author order follows the publisher's version, which differs from the manuscript. [doi:10.1023/A:1008746126376](https://doi.org/10.1023/A:1008746126376) · [Author manuscript](https://www.cs.ox.ac.uk/people/michael.wooldridge/pubs/gdn2001.pdf)
+[[5](part5/ch20_collective_reasoning.md#ref-20-5)] Jennings N R, Faratin P, Lomuscio A R, Parsons S, Wooldridge M J, Sierra C (2001) Automated Negotiation: Prospects, Methods and Challenges. *Group Decision and Negotiation* 10(2):199–215. Author order follows the publisher's version, which differs from the manuscript. [doi:10.1023/A:1008746126376](https://doi.org/10.1023/A:1008746126376) · [Author manuscript](https://www.cs.ox.ac.uk/people/michael.wooldridge/pubs/gdn2001.pdf)
 
-[[6](part5/ch20_collective_reasoning.md#ref-20-6)] Liang, T. et al. Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate. arXiv:2305.19118v4 (2024-10-09). [Versioned preprint](https://arxiv.org/abs/2305.19118v4)
+[[6](part5/ch20_collective_reasoning.md#ref-20-6)] Liang T, et al. (2023) Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate. arXiv:2305.19118v4 (version dated 2024-10-09). [Versioned preprint](https://arxiv.org/abs/2305.19118v4)
 
-[[7](part5/ch20_collective_reasoning.md#ref-20-7)] Zheng, L. et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. arXiv:2306.05685v4 (2023-12-24). [Versioned preprint](https://arxiv.org/abs/2306.05685v4)
+[[7](part5/ch20_collective_reasoning.md#ref-20-7)] Zheng L, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. arXiv:2306.05685v4 (version dated 2023-12-24). [Versioned preprint](https://arxiv.org/abs/2306.05685v4)
 
-[[8](part5/ch20_collective_reasoning.md#ref-20-8)] Sharma, M. et al. Towards Understanding Sycophancy in Language Models. arXiv:2310.13548v4 (2025-05-10). [Versioned preprint](https://arxiv.org/abs/2310.13548v4)
+[[8](part5/ch20_collective_reasoning.md#ref-20-8)] Sharma M, et al. (2023) Towards Understanding Sycophancy in Language Models. arXiv:2310.13548v4 (version dated 2025-05-10). [Versioned preprint](https://arxiv.org/abs/2310.13548v4)
 
 ## [Chapter 21: Agent Perception and Environment Interaction](part5/ch21_perception_environment.md)
 
 Online material was verified on 2026-11-10. The simulation environments, timelines, and parameters are original. The cited experiments support concepts within their own conditions. Pin actual dependency versions when implementing against changing API documentation.
 
-[[1](part5/ch21_perception_environment.md#ref-21-1)] Kaelbling, L. P., Littman, M. L. & Cassandra, A. R. Planning and acting in partially observable stochastic domains. *Artificial Intelligence* **101**(1–2), 99–134 (1998). [doi:10.1016/S0004-3702(98)00023-X](https://doi.org/10.1016/S0004-3702(98)00023-X) · [Author's copy](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf)
+[[1](part5/ch21_perception_environment.md#ref-21-1)] Kaelbling L P, Littman M L, Cassandra A R (1998) Planning and acting in partially observable stochastic domains. *Artificial Intelligence* 101(1–2):99–134. [doi:10.1016/S0004-3702(98)00023-X](https://doi.org/10.1016/S0004-3702(98)00023-X) · [Author's copy](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf)
 
-[[2](part5/ch21_perception_environment.md#ref-21-2)] Farama Foundation. *Gymnasium Documentation*: Env and Handling Time Limits. Consulted for interface semantics. [Environment API](https://gymnasium.farama.org/api/env/) · [Handling Time Limits](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/)
+[[2](part5/ch21_perception_environment.md#ref-21-2)] Farama Foundation (n.d.) *Gymnasium Documentation*: Env and Handling Time Limits. Consulted for interface semantics. [Environment API](https://gymnasium.farama.org/api/env/) · [Handling Time Limits](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/)
 
-[[3](part5/ch21_perception_environment.md#ref-21-3)] Zhou, S. et al. WebArena: A Realistic Web Environment for Building Autonomous Agents. arXiv:2307.13854v4 (2024-04-16). [Versioned preprint](https://arxiv.org/abs/2307.13854v4)
+[[3](part5/ch21_perception_environment.md#ref-21-3)] Zhou S, et al. (2023) WebArena: A Realistic Web Environment for Building Autonomous Agents. arXiv:2307.13854v4 (version dated 2024-04-16). [Versioned preprint](https://arxiv.org/abs/2307.13854v4)
 
-[[4](part5/ch21_perception_environment.md#ref-21-4)] Xie, T. et al. OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments. arXiv:2404.07972v2 (2024-05-30). [Versioned preprint](https://arxiv.org/abs/2404.07972v2)
+[[4](part5/ch21_perception_environment.md#ref-21-4)] Xie T, et al. (2024) OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments. arXiv:2404.07972v2 (version dated 2024-05-30). [Versioned preprint](https://arxiv.org/abs/2404.07972v2)
 
-[[5](part5/ch21_perception_environment.md#ref-21-5)] Fielding, R., Nottingham, M. & Reschke, J. (eds.). *HTTP Semantics*. RFC 9110 (2022), §§8.8.3, 13.1.1, 13.2, and 15.3.3. [Specification](https://www.rfc-editor.org/rfc/rfc9110.html)
+[[5](part5/ch21_perception_environment.md#ref-21-5)] Fielding R T, Nottingham M, Reschke J (eds) (2022) *HTTP Semantics*. RFC 9110, §§8.8.3, 13.1.1, 13.2, and 15.3.3. [Specification](https://www.rfc-editor.org/rfc/rfc9110.html)
 
-[[6](part5/ch21_perception_environment.md#ref-21-6)] Amodei, D. et al. Concrete Problems in AI Safety. arXiv:1606.06565v2 (2016-07-25). [Versioned preprint](https://arxiv.org/abs/1606.06565v2)
+[[6](part5/ch21_perception_environment.md#ref-21-6)] Amodei D, et al. (2016) Concrete Problems in AI Safety. arXiv:1606.06565v2 (version dated 2016-07-25). [Versioned preprint](https://arxiv.org/abs/1606.06565v2)
 
-[[7](part5/ch21_perception_environment.md#ref-21-7)] Ahn, M. et al. Do As I Can and Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691 (2022). The original system's feedback limitations are described in the project FAQ. [Paper](https://arxiv.org/abs/2204.01691) · [Project](https://say-can.github.io/)
+[[7](part5/ch21_perception_environment.md#ref-21-7)] Ahn M, et al. (2022) Do As I Can and Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691. The original system's feedback limitations are described in the project FAQ. [Paper](https://arxiv.org/abs/2204.01691) · [Project](https://say-can.github.io/)
 
-[[8](part5/ch21_perception_environment.md#ref-21-8)] Brohan, A. et al. RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control. arXiv:2307.15818 (2023). [Paper](https://arxiv.org/abs/2307.15818) · [Project](https://robotics-transformer2.github.io/)
+[[8](part5/ch21_perception_environment.md#ref-21-8)] Brohan A, et al. (2023) RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control. arXiv:2307.15818. [Paper](https://arxiv.org/abs/2307.15818) · [Project](https://robotics-transformer2.github.io/)
 
-[[9](part5/ch21_perception_environment.md#ref-21-9)] Tobin, J., Fong, R., Ray, A., Schneider, J., Zaremba, W. & Abbeel, P. Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World. arXiv:1703.06907v1 (2017-03-20). [Versioned preprint](https://arxiv.org/abs/1703.06907v1)
+[[9](part5/ch21_perception_environment.md#ref-21-9)] Tobin J, Fong R, Ray A, Schneider J, Zaremba W, Abbeel P (2017) Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World. arXiv:1703.06907v1 (version dated 2017-03-20). [Versioned preprint](https://arxiv.org/abs/1703.06907v1)
 
 ## [Chapter 22: Agent Orchestration and Execution Runtimes](part6/ch22_orchestration_runtime.md)
 
@@ -556,83 +556,83 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 
 [[1](part7/ch28_reliability_failure.md#ref-28-1)] Basiri A, Behnam N, de Rooij R, Hochstein L, Kosewski L, Reynolds J, Rosenthal C (2016) Chaos Engineering. IEEE Software 33(3):35–41. <https://doi.org/10.1109/MS.2016.60>. [author’s manuscript](https://arxiv.org/abs/1702.05843).
 
-[[2](part7/ch28_reliability_failure.md#ref-28-2)] Ulrich M (2016). [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/). Site Reliability Engineering, Chapter 22.
+[[2](part7/ch28_reliability_failure.md#ref-28-2)] Ulrich M (2016) [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/). Site Reliability Engineering, Chapter 22.
 
-[[3](part7/ch28_reliability_failure.md#ref-28-3)] Brooker M (2019). [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). [2026-12-02].
+[[3](part7/ch28_reliability_failure.md#ref-28-3)] Brooker M (2019) [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/). Accessed 2 December 2026.
 
-[[4](part7/ch28_reliability_failure.md#ref-28-4)] Featonby M (n.d.). [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). Amazon Builders’ Library. [2026-12-07].
+[[4](part7/ch28_reliability_failure.md#ref-28-4)] Featonby M (n.d.) [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). Amazon Builders’ Library. Accessed 7 December 2026.
 
-[[5](part7/ch28_reliability_failure.md#ref-28-5)] Garcia-Molina H, Salem K (1987). [Sagas](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf). Proceedings of ACM SIGMOD 1987, 249–259. DOI:10.1145/38713.38742.
+[[5](part7/ch28_reliability_failure.md#ref-28-5)] Garcia-Molina H, Salem K (1987) [Sagas](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf). Proceedings of ACM SIGMOD 1987, 249–259. DOI:10.1145/38713.38742.
 
-[[6](part7/ch28_reliability_failure.md#ref-28-6)] Gray C G, Cheriton D R (1989). [Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency](https://web.eecs.umich.edu/~mosharaf/Readings/Leases.pdf). Proceedings of the Twelfth ACM Symposium on Operating Systems Principles, 202–210.
+[[6](part7/ch28_reliability_failure.md#ref-28-6)] Gray C G, Cheriton D R (1989) [Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency](https://web.eecs.umich.edu/~mosharaf/Readings/Leases.pdf). Proceedings of the Twelfth ACM Symposium on Operating Systems Principles, 202–210.
 
-[[7](part7/ch28_reliability_failure.md#ref-28-7)] Kleppmann M (2016). [How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html). 2016-02-08.
+[[7](part7/ch28_reliability_failure.md#ref-28-7)] Kleppmann M (2016) [How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html). 2016-02-08.
 
-[[8](part7/ch28_reliability_failure.md#ref-28-8)] Fielding R T, Nottingham M, Reschke J (2022). [HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html). RFC 9110, Sections 9.2.1–9.2.2. DOI:10.17487/RFC9110.
+[[8](part7/ch28_reliability_failure.md#ref-28-8)] Fielding R T, Nottingham M, Reschke J (2022) [HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html). RFC 9110, Sections 9.2.1–9.2.2. DOI:10.17487/RFC9110.
 
-[[9](part7/ch28_reliability_failure.md#ref-28-9)] Forero Cuervo A (2016). [Handling Overload](https://sre.google/sre-book/handling-overload/). Site Reliability Engineering, Chapter 21.
+[[9](part7/ch28_reliability_failure.md#ref-28-9)] Forero Cuervo A (2016) [Handling Overload](https://sre.google/sre-book/handling-overload/). Site Reliability Engineering, Chapter 21.
 
-[[10](part7/ch28_reliability_failure.md#ref-28-10)] Alvaro P, Rosen J, Hellerstein J M (2015). [Lineage-driven Fault Injection](https://people.ucsc.edu/~palvaro/molly.pdf). Proceedings of ACM SIGMOD 2015. DOI:10.1145/2723372.2723711.
+[[10](part7/ch28_reliability_failure.md#ref-28-10)] Alvaro P, Rosen J, Hellerstein J M (2015) [Lineage-driven Fault Injection](https://people.ucsc.edu/~palvaro/molly.pdf). Proceedings of ACM SIGMOD 2015. DOI:10.1145/2723372.2723711.
 
-[[11](part7/ch28_reliability_failure.md#ref-28-11)] Little J D C (1961). [A Proof for the Queuing Formula: L = λW](https://pubsonline.informs.org/doi/10.1287/opre.9.3.383). Operations Research, 9(3):383–387. DOI:10.1287/opre.9.3.383.
+[[11](part7/ch28_reliability_failure.md#ref-28-11)] Little J D C (1961) [A Proof for the Queuing Formula: L = λW](https://pubsonline.informs.org/doi/10.1287/opre.9.3.383). Operations Research, 9(3):383–387. DOI:10.1287/opre.9.3.383.
 
 ## [Chapter 29: Security, System Safety, and Alignment](part7/ch29_security_safety_alignment.md)
 
-[[1](part7/ch29_security_safety_alignment.md#ref-29-1)] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M (2023). [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
+[[1](part7/ch29_security_safety_alignment.md#ref-29-1)] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M (2023) [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
 
-[[2](part7/ch29_security_safety_alignment.md#ref-29-2)] MITRE (n.d.). [ATLAS: Adversarial Threat Landscape for AI Systems](https://atlas.mitre.org/). [2026-12-02].
+[[2](part7/ch29_security_safety_alignment.md#ref-29-2)] MITRE (n.d.) [ATLAS: Adversarial Threat Landscape for AI Systems](https://atlas.mitre.org/). Accessed 2 December 2026.
 
-[[3](part7/ch29_security_safety_alignment.md#ref-29-3)] NIST (2023). [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
+[[3](part7/ch29_security_safety_alignment.md#ref-29-3)] NIST (2023) [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
 
-[[4](part7/ch29_security_safety_alignment.md#ref-29-4)] NIST (2024). [Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile](https://doi.org/10.6028/NIST.AI.600-1).
+[[4](part7/ch29_security_safety_alignment.md#ref-29-4)] NIST (2024) [Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile](https://doi.org/10.6028/NIST.AI.600-1).
 
-[[5](part7/ch29_security_safety_alignment.md#ref-29-5)] OWASP GenAI Security Project (2026). [LLM01:2026 Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/). [2026-12-02].
+[[5](part7/ch29_security_safety_alignment.md#ref-29-5)] OWASP GenAI Security Project (2026) [LLM01:2026 Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/). Accessed 2 December 2026.
 
-[[6](part7/ch29_security_safety_alignment.md#ref-29-6)] OWASP (n.d.). [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html). [2026-12-02].
+[[6](part7/ch29_security_safety_alignment.md#ref-29-6)] OWASP (n.d.) [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html). Accessed 2 December 2026.
 
-[[7](part7/ch29_security_safety_alignment.md#ref-29-7)] OWASP (n.d.). [Server Side Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html). [2026-12-02].
+[[7](part7/ch29_security_safety_alignment.md#ref-29-7)] OWASP (n.d.) [Server Side Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html). Accessed 2 December 2026.
 
-[[8](part7/ch29_security_safety_alignment.md#ref-29-8)] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A (2024). [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
+[[8](part7/ch29_security_safety_alignment.md#ref-29-8)] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A (2024) [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
 
-[[9](part7/ch29_security_safety_alignment.md#ref-29-9)] Saltzer J H, Schroeder M D (1975). [The Protection of Information in Computer Systems](https://web.mit.edu/Saltzer/www/publications/protection/). Proceedings of the IEEE, 63(9):1278–1308. DOI:10.1109/PROC.1975.9939.
+[[9](part7/ch29_security_safety_alignment.md#ref-29-9)] Saltzer J H, Schroeder M D (1975) [The Protection of Information in Computer Systems](https://web.mit.edu/Saltzer/www/publications/protection/). Proceedings of the IEEE, 63(9):1278–1308. DOI:10.1109/PROC.1975.9939.
 
-[[10](part7/ch29_security_safety_alignment.md#ref-29-10)] Ruan Y, Dong H, Wang A, et al. (2024). [Identifying the Risks of LM Agents with an LM-Emulated Sandbox](https://arxiv.org/abs/2309.15817). arXiv:2309.15817v2, 2024-05-17.
+[[10](part7/ch29_security_safety_alignment.md#ref-29-10)] Ruan Y, Dong H, Wang A, et al. (2024) [Identifying the Risks of LM Agents with an LM-Emulated Sandbox](https://arxiv.org/abs/2309.15817). arXiv:2309.15817v2, 2024-05-17.
 
 ## [Chapter 30: Production Deployment, Monitoring, and Governance](part7/ch30_production_governance.md)
 
-[[1](part7/ch30_production_governance.md#ref-30-1)] Jones C, Wilkes J, Murphy N, Smith C (2016). [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). Site Reliability Engineering, Chapter 4.
+[[1](part7/ch30_production_governance.md#ref-30-1)] Jones C, Wilkes J, Murphy N, Smith C (2016) [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). Site Reliability Engineering, Chapter 4.
 
 [[2](part7/ch30_production_governance.md#ref-30-2)] Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media, Appendix B, Error Budgets. [online edition](https://sre.google/sre-book/example-best-practices/).
 
-[[3](part7/ch30_production_governance.md#ref-30-3)] Kubernetes (n.d.). [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). [2026-12-02].
+[[3](part7/ch30_production_governance.md#ref-30-3)] Kubernetes (n.d.) [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Accessed 2 December 2026.
 
-[[4](part7/ch30_production_governance.md#ref-30-4)] NIST (2023). [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
+[[4](part7/ch30_production_governance.md#ref-30-4)] NIST (2023) [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
 
-[[5](part7/ch30_production_governance.md#ref-30-5)] OpenTelemetry (n.d.). [OpenTelemetry Specification](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.63.0/specification/overview.md). Version 1.63.0. [2026-12-02].
+[[5](part7/ch30_production_governance.md#ref-30-5)] OpenTelemetry (n.d.) [OpenTelemetry Specification](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.63.0/specification/overview.md). Version 1.63.0. Accessed 2 December 2026.
 
-[[6](part7/ch30_production_governance.md#ref-30-6)] European Union (2024). [Regulation (EU) 2024/1689 (Artificial Intelligence Act)](https://eur-lex.europa.eu/eli/reg/2024/1689).
+[[6](part7/ch30_production_governance.md#ref-30-6)] European Union (2024) [Regulation (EU) 2024/1689 (Artificial Intelligence Act)](https://eur-lex.europa.eu/eli/reg/2024/1689).
 
-[[7](part7/ch30_production_governance.md#ref-30-7)] Kubernetes (n.d.). [Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/). [2026-12-02].
+[[7](part7/ch30_production_governance.md#ref-30-7)] Kubernetes (n.d.) [Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/). Accessed 2 December 2026.
 
-[[8](part7/ch30_production_governance.md#ref-30-8)] Kubernetes (n.d.). [Pod Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). [2026-12-02].
+[[8](part7/ch30_production_governance.md#ref-30-8)] Kubernetes (n.d.) [Pod Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). Accessed 2 December 2026.
 
-[[9](part7/ch30_production_governance.md#ref-30-9)] Sculley D, Holt G, Golovin D, et al. (2015). [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
+[[9](part7/ch30_production_governance.md#ref-30-9)] Sculley D, Holt G, Golovin D, et al. (2015) [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
 
-[[10](part7/ch30_production_governance.md#ref-30-10)] Mitchell M, Wu S, Zaldivar A, et al. (2019). [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993). Proceedings of FAT* 2019, 220–229. DOI:10.1145/3287560.3287596.
+[[10](part7/ch30_production_governance.md#ref-30-10)] Mitchell M, Wu S, Zaldivar A, et al. (2019) [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993). Proceedings of FAT* 2019, 220–229. DOI:10.1145/3287560.3287596.
 
 ## [Chapter 31: Agentic AI for Software Engineering and Knowledge Work](part8/ch31_software_knowledge_work.md)
 
 The following entries identify original papers or official documentation. Online materials were accessed on 2026-11-02.
 
-[[1](part8/ch31_software_knowledge_work.md#ref-31-1)] Jimenez CE, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can language models resolve real-world GitHub issues? In: *Proceedings of the International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.06770. Original conference version, §2.2 and §7. [Conference paper](https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html)
+[[1](part8/ch31_software_knowledge_work.md#ref-31-1)] Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can language models resolve real-world GitHub issues? In: *Proceedings of the International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.06770. Original conference version, §2.2 and §7. [Conference paper](https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html)
 
-[[2](part8/ch31_software_knowledge_work.md#ref-31-2)] Yang J, Jimenez CE, Wettig A, Lieret K, Yao S, Narasimhan K, Press O (2024) SWE-agent: Agent-computer interfaces enable automated software engineering. *Advances in Neural Information Processing Systems (NeurIPS)* 37. <https://doi.org/10.52202/079017-1601>; arXiv:2405.15793. Methods in §2–3.
+[[2](part8/ch31_software_knowledge_work.md#ref-31-2)] Yang J, Jimenez C E, Wettig A, Lieret K, Yao S, Narasimhan K, Press O (2024) SWE-agent: Agent-computer interfaces enable automated software engineering. *Advances in Neural Information Processing Systems (NeurIPS)* 37. <https://doi.org/10.52202/079017-1601>; arXiv:2405.15793. Methods in §2–3.
 
 [[3](part8/ch31_software_knowledge_work.md#ref-31-3)] Gao T, Yen H, Yu J, Chen D (2023) Enabling large language models to generate text with citations. In: *Proceedings of EMNLP*, pp 6465–6488. <https://doi.org/10.18653/v1/2023.emnlp-main.398>. Citation metrics in §3.3 and Limitations.
 
-[[4](part8/ch31_software_knowledge_work.md#ref-31-4)] Min S, Krishna K, Lyu X, Lewis M, Yih W, Koh PW, Iyyer M, Zettlemoyer L, Hajishirzi H (2023) FActScore: Fine-grained atomic evaluation of factual precision in long form text generation. In: *Proceedings of EMNLP*, pp 12076–12100. <https://doi.org/10.18653/v1/2023.emnlp-main.741>. Definition in §3.1; Limitations spans PDF pp. 9–10.
+[[4](part8/ch31_software_knowledge_work.md#ref-31-4)] Min S, Krishna K, Lyu X, Lewis M, Yih W, Koh P W, Iyyer M, Zettlemoyer L, Hajishirzi H (2023) FActScore: Fine-grained atomic evaluation of factual precision in long form text generation. In: *Proceedings of EMNLP*, pp 12076–12100. <https://doi.org/10.18653/v1/2023.emnlp-main.741>. Definition in §3.1; Limitations spans PDF pp. 9–10.
 
-[[5](part8/ch31_software_knowledge_work.md#ref-31-5)] Shao Y, Jiang Y, Kanell TA, Xu P, Khattab O, Lam MS (2024) Assisting in writing Wikipedia-like articles from scratch with large language models. In: *Proceedings of NAACL-HLT*, pp 6252–6278. <https://doi.org/10.18653/v1/2024.naacl-long.347>. Methods in §3; human evaluation and failure analysis in §5–6.
+[[5](part8/ch31_software_knowledge_work.md#ref-31-5)] Shao Y, Jiang Y, Kanell T A, Xu P, Khattab O, Lam M S (2024) Assisting in writing Wikipedia-like articles from scratch with large language models. In: *Proceedings of NAACL-HLT*, pp 6252–6278. <https://doi.org/10.18653/v1/2024.naacl-long.347>. Methods in §3; human evaluation and failure analysis in §5–6.
 
 [[6](part8/ch31_software_knowledge_work.md#ref-31-6)] Becker J, Rush N, Barnes B, Rein D (2025) Measuring the impact of early-2025 AI on experienced open-source developer productivity. METR research report, 50-page PDF snapshot from the official website. Related arXiv:2507.09089 (the 51-page arXiv v2 has different pagination). Methods in §2, results in §3, discussion in §4. [METR report](https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf)
 
@@ -644,7 +644,7 @@ The following entries identify original papers or official documentation. Online
 
 ## [Chapter 32: Agentic AI in Education, Healthcare, and Finance](part8/ch32_education_healthcare_finance.md)
 
-[[1](part8/ch32_education_healthcare_finance.md#ref-32-1)] Wang RE, Ribeiro AT, Robinson CD, Loeb S, Demszky D (2026) Tutor CoPilot: A human-AI approach for scaling real-time expertise. arXiv preprint arXiv:2410.03017v3 (first version 2024). <https://doi.org/10.48550/arXiv.2410.03017>
+[[1](part8/ch32_education_healthcare_finance.md#ref-32-1)] Wang R E, Ribeiro A T, Robinson C D, Loeb S, Demszky D (2026) Tutor CoPilot: A human-AI approach for scaling real-time expertise. arXiv preprint arXiv:2410.03017v3 (first version 2024). <https://doi.org/10.48550/arXiv.2410.03017>
 
 [[2](part8/ch32_education_healthcare_finance.md#ref-32-2)] Kestin G, Miller K, Klales A, Milbourne T, Ponti G (2025) AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting. Scientific Reports 15:17458. <https://doi.org/10.1038/s41598-025-97652-6>
 
@@ -662,19 +662,19 @@ The following entries identify original papers or official documentation. Online
 
 ## [Chapter 33: Enterprise Agent Systems and Practice Adoption](part8/ch33_enterprise_adoption.md)
 
-[[1](part8/ch33_enterprise_adoption.md#ref-33-1)] Brynjolfsson, E., Li, D., and Raymond, L. R. *Generative AI at Work*. NBER Working Paper 31161, first issued in 2023 and subsequently revised. [Working paper](https://www.nber.org/papers/w31161), accessed 2026-11-09. We use the work setting and the heterogeneity of effects without importing its estimates into the scenario.
+[[1](part8/ch33_enterprise_adoption.md#ref-33-1)] Brynjolfsson E, Li D, Raymond L R (2023) *Generative AI at Work*. NBER Working Paper 31161, first issued in 2023 and subsequently revised. [Working paper](https://www.nber.org/papers/w31161). Accessed 9 November 2026. We use the work setting and the heterogeneity of effects without importing its estimates into the scenario.
 
-[[2](part8/ch33_enterprise_adoption.md#ref-33-2)] Lodderstedt, T., Bradley, J., Labunets, A., and Fett, D. *Best Current Practice for OAuth 2.0 Security*. RFC 9700, 2025. [RFC](https://www.rfc-editor.org/rfc/rfc9700.html).
+[[2](part8/ch33_enterprise_adoption.md#ref-33-2)] Lodderstedt T, Bradley J, Labunets A, Fett D (2025) *Best Current Practice for OAuth 2.0 Security*. RFC 9700. [RFC](https://www.rfc-editor.org/rfc/rfc9700.html).
 
-[[3](part8/ch33_enterprise_adoption.md#ref-33-3)] Lodderstedt, T. (ed.), Dronia, S., and Scurtescu, M. *OAuth 2.0 Token Revocation*. RFC 7009, 2013. [RFC](https://www.rfc-editor.org/rfc/rfc7009.html).
+[[3](part8/ch33_enterprise_adoption.md#ref-33-3)] Lodderstedt T (ed), Dronia S, Scurtescu M (2013) *OAuth 2.0 Token Revocation*. RFC 7009. [RFC](https://www.rfc-editor.org/rfc/rfc7009.html).
 
-[[4](part8/ch33_enterprise_adoption.md#ref-33-4)] Richer, J. (ed.). *OAuth 2.0 Token Introspection*. RFC 7662, 2015. [RFC](https://www.rfc-editor.org/rfc/rfc7662.html).
+[[4](part8/ch33_enterprise_adoption.md#ref-33-4)] Richer J (ed) (2015) *OAuth 2.0 Token Introspection*. RFC 7662. [RFC](https://www.rfc-editor.org/rfc/rfc7662.html).
 
-[[5](part8/ch33_enterprise_adoption.md#ref-33-5)] Moreau, L., and Missier, P. (eds.). *PROV-DM: The PROV Data Model*. W3C, 2013. [Recommendation](https://www.w3.org/TR/prov-dm/).
+[[5](part8/ch33_enterprise_adoption.md#ref-33-5)] Moreau L, Missier P (eds) (2013) *PROV-DM: The PROV Data Model*. W3C. [Recommendation](https://www.w3.org/TR/prov-dm/).
 
 ## [Chapter 34: Capstone Projects and Reference Architectures](part8/ch34_capstone_reference_architectures.md)
 
-[[1](part8/ch34_capstone_reference_architectures.md#ref-34-1)] SQLite. *Transaction*. [Official documentation](https://www.sqlite.org/lang_transaction.html). Accessed 9 November 2026. This chapter uses local transactions and unique keys for the guarantees described within one database.
+[[1](part8/ch34_capstone_reference_architectures.md#ref-34-1)] SQLite (n.d.) *Transaction*. [Official documentation](https://www.sqlite.org/lang_transaction.html). Accessed 9 November 2026. This chapter uses local transactions and unique keys for the guarantees described within one database.
 
 ## [Chapter 35: Open Problems and Future Directions](part8/ch35_open_problems.md)
 
@@ -698,43 +698,43 @@ The following entries identify original papers or official documentation. Online
 
 ## [Chapter 36: Reference Implementation Architecture, Configuration, and Reproducible Environments](part9/ch36_reference_implementation.md)
 
-[[1](part9/ch36_reference_implementation.md#ref-36-1)] Sandve G K, Nekrutenko A, Taylor J, Hovig E. Ten Simple Rules for Reproducible Computational Research. *PLoS Computational Biology*, 2013, 9(10): e1003285. Rules 1, 6, and 9 cover process tracing, randomness records, and linking claims to results. [DOI:10.1371/journal.pcbi.1003285](https://doi.org/10.1371/journal.pcbi.1003285)
+[[1](part9/ch36_reference_implementation.md#ref-36-1)] Sandve G K, Nekrutenko A, Taylor J, Hovig E (2013) Ten Simple Rules for Reproducible Computational Research. *PLoS Computational Biology* 9(10):e1003285. Rules 1, 6, and 9 cover process tracing, randomness records, and linking claims to results. [DOI:10.1371/journal.pcbi.1003285](https://doi.org/10.1371/journal.pcbi.1003285)
 
-[[2](part9/ch36_reference_implementation.md#ref-36-2)] Python Packaging Authority. Project metadata, dependency, and tool configuration. Verified 2026-11-11. [pyproject.toml specification](https://packaging.python.org/en/latest/specifications/pyproject-toml/)
+[[2](part9/ch36_reference_implementation.md#ref-36-2)] Python Packaging Authority (n.d.) [pyproject.toml specification](https://packaging.python.org/en/latest/specifications/pyproject-toml/). Accessed 11 November 2026. Project metadata, dependency, and tool configuration.
 
-[[3](part9/ch36_reference_implementation.md#ref-36-3)] SLSA. General definition of provenance. Verified 2026-11-11. [Provenance, specification v1.2](https://slsa.dev/spec/v1.2/provenance)
+[[3](part9/ch36_reference_implementation.md#ref-36-3)] SLSA (n.d.) [Provenance, specification v1.2](https://slsa.dev/spec/v1.2/provenance). Accessed 11 November 2026. General definition of provenance.
 
-[[4](part9/ch36_reference_implementation.md#ref-36-4)] Python Software Foundation. Guidance on rebuilding nonportable environments. Verified 2026-11-11. [venv — Creation of virtual environments, Python 3.12](https://docs.python.org/3.12/library/venv.html)
+[[4](part9/ch36_reference_implementation.md#ref-36-4)] Python Software Foundation (n.d.) [venv — Creation of virtual environments, Python 3.12](https://docs.python.org/3.12/library/venv.html). Accessed 11 November 2026. Guidance on rebuilding nonportable environments.
 
-[[5](part9/ch36_reference_implementation.md#ref-36-5)] Astral. Lock validation, `--locked`, and `--frozen`. Verified 2026-11-11. [Locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/)
+[[5](part9/ch36_reference_implementation.md#ref-36-5)] Astral (n.d.) [Locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/). Accessed 11 November 2026. Lock validation, `--locked`, and `--frozen`.
 
-[[6](part9/ch36_reference_implementation.md#ref-36-6)] OWASP. Secret management, audit, and lifecycle. Verified 2026-11-11. [Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
+[[6](part9/ch36_reference_implementation.md#ref-36-6)] OWASP (n.d.) [Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html). Accessed 11 November 2026. Secret management, audit, and lifecycle.
 
-[[7](part9/ch36_reference_implementation.md#ref-36-7)] Git. Archiving a specified tree. Verified 2026-11-11. [git-archive documentation](https://git-scm.com/docs/git-archive)
+[[7](part9/ch36_reference_implementation.md#ref-36-7)] Git (n.d.) [git-archive documentation](https://git-scm.com/docs/git-archive). Accessed 11 November 2026. Archiving a specified tree.
 
-[[8](part9/ch36_reference_implementation.md#ref-36-8)] Preston-Werner T. Major, minor, and patch releases and public API compatibility. Verified 2026-11-11. [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
+[[8](part9/ch36_reference_implementation.md#ref-36-8)] Preston-Werner T (n.d.) [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Accessed 11 November 2026. Major, minor, and patch releases and public API compatibility.
 
 ## [Chapter 37: Agent Unit, Integration, and End-to-End Testing](part9/ch37_agent_testing.md)
 
-[[1](part9/ch37_agent_testing.md#ref-37-1)] Featonby M. *Making retries safe with idempotent APIs*. AWS Builders' Library. Covers caller-provided IDs, atomic recording of effects and IDs, and new intent under the same ID. Verified 2026-11-11. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
+[[1](part9/ch37_agent_testing.md#ref-37-1)] Featonby M (n.d.) *Making retries safe with idempotent APIs*. AWS Builders' Library. Covers caller-provided IDs, atomic recording of effects and IDs, and new intent under the same ID. Accessed 11 November 2026. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 
-[[2](part9/ch37_agent_testing.md#ref-37-2)] Vocke H. *The Practical Test Pyramid*, 2018-02-26. Ham Vocke's article on Martin Fowler's site, used here for layered organization. [Article](https://martinfowler.com/articles/practical-test-pyramid.html)
+[[2](part9/ch37_agent_testing.md#ref-37-2)] Vocke H (2018) *The Practical Test Pyramid*, 2018-02-26. Ham Vocke's article on Martin Fowler's site, used here for layered organization. [Article](https://martinfowler.com/articles/practical-test-pyramid.html)
 
-[[3](part9/ch37_agent_testing.md#ref-37-3)] SQLite. Read and write transactions, including `BEGIN IMMEDIATE`. Verified 2026-11-11. [Transaction](https://www.sqlite.org/lang_transaction.html)
+[[3](part9/ch37_agent_testing.md#ref-37-3)] SQLite (n.d.) [Transaction](https://www.sqlite.org/lang_transaction.html). Accessed 11 November 2026. Read and write transactions, including `BEGIN IMMEDIATE`.
 
-[[4](part9/ch37_agent_testing.md#ref-37-4)] Python Software Foundation. Object replacement, specifications, and where to patch. Verified 2026-11-11. [unittest.mock — mock object library, Python 3.12](https://docs.python.org/3.12/library/unittest.mock.html)
+[[4](part9/ch37_agent_testing.md#ref-37-4)] Python Software Foundation (n.d.) [unittest.mock — mock object library, Python 3.12](https://docs.python.org/3.12/library/unittest.mock.html). Accessed 11 November 2026. Object replacement, specifications, and where to patch.
 
-[[5](part9/ch37_agent_testing.md#ref-37-5)] pytest developers. Fixture scope and teardown. Verified 2026-11-11. [How to use fixtures, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/fixtures.html)
+[[5](part9/ch37_agent_testing.md#ref-37-5)] pytest developers (n.d.) [How to use fixtures, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/fixtures.html). Accessed 11 November 2026. Fixture scope and teardown.
 
-[[6](part9/ch37_agent_testing.md#ref-37-6)] pytest developers. System state, isolation, and order dependencies. Verified 2026-11-11. [Flaky tests, pytest 8.3](https://docs.pytest.org/en/8.3.x/explanation/flaky.html)
+[[6](part9/ch37_agent_testing.md#ref-37-6)] pytest developers (n.d.) [Flaky tests, pytest 8.3](https://docs.pytest.org/en/8.3.x/explanation/flaky.html). Accessed 11 November 2026. System state, isolation, and order dependencies.
 
-[[7](part9/ch37_agent_testing.md#ref-37-7)] pytest developers. Replacement and automatic undo after a test. Verified 2026-11-11. [How to monkeypatch/mock modules and environments, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/monkeypatch.html)
+[[7](part9/ch37_agent_testing.md#ref-37-7)] pytest developers (n.d.) [How to monkeypatch/mock modules and environments, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/monkeypatch.html). Accessed 11 November 2026. Replacement and automatic undo after a test.
 
-[[8](part9/ch37_agent_testing.md#ref-37-8)] Hypothesis. Rules and invariants for multi-step tests. Verified 2026-11-11. Used as background for a possible extension. [Stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html)
+[[8](part9/ch37_agent_testing.md#ref-37-8)] Hypothesis (n.d.) [Stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html). Accessed 11 November 2026. Rules and invariants for multi-step tests. Used as background for a possible extension.
 
-[[9](part9/ch37_agent_testing.md#ref-37-9)] pytest developers. JUnit XML output and timing conventions. Verified 2026-11-11. [Managing pytest's output, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/output.html)
+[[9](part9/ch37_agent_testing.md#ref-37-9)] pytest developers (n.d.) [Managing pytest's output, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/output.html). Accessed 11 November 2026. JUnit XML output and timing conventions.
 
-[[10](part9/ch37_agent_testing.md#ref-37-10)] coverage.py. Branch execution statistics. Verified 2026-11-11. [Branch coverage measurement, version 7.6.1](https://coverage.readthedocs.io/en/7.6.1/branch.html)
+[[10](part9/ch37_agent_testing.md#ref-37-10)] coverage.py (n.d.) [Branch coverage measurement, version 7.6.1](https://coverage.readthedocs.io/en/7.6.1/branch.html). Accessed 11 November 2026. Branch execution statistics.
 
 ## [Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing](part9/ch38_regression_fault_injection.md)
 

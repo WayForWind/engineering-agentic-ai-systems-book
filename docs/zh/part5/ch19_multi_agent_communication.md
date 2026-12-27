@@ -508,7 +508,7 @@ T20 限定负责者仍能更新权威状态，所以可以形成升级记录。�
 <a id="fn:r02"></a>
 <a id="ref-19-3"></a>
 
-[3] Nii, H. P. PART ONE: The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures. *AI Magazine* **7**(2), 38–53 (1986). [doi:10.1609/aimag.v7i2.537](https://doi.org/10.1609/aimag.v7i2.537)；[出版方全文页面](https://onlinelibrary.wiley.com/doi/10.1609/aimag.v7i2.537)。
+[3] Nii, H. P. The Blackboard Model of Problem Solving and the Evolution of Blackboard Architectures. *AI Magazine* **7**(2), 38–53 (1986). [doi:10.1609/aimag.v7i2.537](https://doi.org/10.1609/aimag.v7i2.537)；[AAAI 文章及 PDF 入口](https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/view/537)。
 
 <a id="fn:r03"></a>
 <a id="ref-19-4"></a>
