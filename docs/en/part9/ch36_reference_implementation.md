@@ -74,7 +74,7 @@ examples/
 
 <a id="fig-36-1"></a>
 
-**Figure 36.1** The baseline entry point and engineering extension share a business core. The baseline demonstrates sequential work and process recovery. The engineering extension adds a persistent task board and independent role processes.
+**Fig. 36.1** The baseline entry point and engineering extension share a business core. The baseline demonstrates sequential work and process recovery. The engineering extension adds a persistent task board and independent role processes
 
 Direct dependencies toward stable contracts. The engine needs the proposal, prior operation state, and verification result. An adapter translates external responses into the contract and preserves rejection, timeout, and unknown outcomes. This concentrates the checks for a replacement model or tool at one boundary.
 
@@ -155,7 +155,7 @@ The writing plan's `environment.lock` corresponds here to `pyproject.toml` plus 
 
 <a id="tab-36-1"></a>
 
-**Table 36.1** Responsibilities of run manifest fields and result records. Example values come from the local baseline. The runtime records digests and the actual environment.
+**Table 36.1** Responsibilities of run manifest fields and result records. Example values come from the local baseline. The runtime records digests and the actual environment
 
 | Object or field | Local form and meaning | Handling absence or change |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ The parser checks types and ordering. Start precedes grant expiry, which is no l
 
 <a id="fig-36-2"></a>
 
-**Figure 36.2** Locate inputs through the release commit and inventory, then check business facts against persistent state, events, and summary. Content digests detect drift.
+**Fig. 36.2** Locate inputs through the release commit and inventory, then check business facts against persistent state, events, and summary. Content digests detect drift
 
 SLSA describes provenance as verifiable information about where, when, and how a software artifact was produced. [3](#ref-36-3) The local JSON reports help trace artifacts and the processes that produced them. They do not establish compliance with any SLSA level. Git commits, digests, timestamps, and review serve different purposes. Trusted distribution also needs signatures and verification provided by the release process.
 
@@ -254,7 +254,7 @@ Install uv and Python 3.12. Obtaining the interpreter or root project test depen
 
 <a id="tab-36-2"></a>
 
-**Table 36.2** Checklist for reproduction in a clean environment. Record actual evidence and identify the operator on each run.
+**Table 36.2** Checklist for reproduction in a clean environment. Record actual evidence and identify the operator on each run
 
 | Checkpoint | Acceptance condition | Evidence to retain |
 | --- | --- | --- |
@@ -346,7 +346,7 @@ Figure colors and manuscript wording generally lie outside the runtime inventory
 
 <a id="fig-36-3"></a>
 
-**Figure 36.3** Configuration and change review. The local entry point uses no implicit environment overrides. It saves effective identity after verifying configuration and content. After locating and testing a change, a maintainer explicitly updates the inventory. The dashed path returns to reproduction with the new baseline. Original illustration.
+**Fig. 36.3** Configuration and change review. The local entry point uses no implicit environment overrides. It saves effective identity after verifying configuration and content. After locating and testing a change, a maintainer explicitly updates the inventory. The dashed path returns to reproduction with the new baseline. Original illustration
 
 ### 36.5.2 Version numbers as compatibility information
 

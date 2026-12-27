@@ -69,6 +69,8 @@ The request amount of 250, the supervisor threshold of 300, and the policy limit
 | Finding | Suitable for explaining offline mechanisms. Real identity, real approval, and production isolation remain unverified. |
 | Reassessment triggers | Introduction of a live model, external write service, real identity, shared storage, or new policy |
 
+Each finding applies only to the stated scope. For SEC-01, *Met* means that the documentation defines the task objective and its limits. The document contains no record of an actual execution and cannot establish whether the run passed acceptance checks.
+
 | Check | Finding | Evidence and follow-up |
 | --- | --- | --- |
 | SEC-01 Objective and scope | Met for documentation | The fixed task and policy define inputs, limits, and approval conditions. Runtime acceptance requires separate checks. |

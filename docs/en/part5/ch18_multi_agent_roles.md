@@ -66,7 +66,7 @@ Organizational design has at least three connected dimensions. **Topology** dete
 
 <a id="fig-18-1"></a>
 
-**Figure 18.1** Four views of organizational design: supervisor-led, peer-to-peer, role-based, and market-based. Panels A and B show topology, panel C shows the division of responsibilities, and panel D shows task allocation. A design can combine all three dimensions. The star in the peer-to-peer panel marks the accountable role for the task.
+**Fig. 18.1** Four views of organizational design: supervisor-led, peer-to-peer, role-based, and market-based. Panels A and B show topology, panel C shows the division of responsibilities, and panel D shows task allocation. A design can combine all three dimensions. The star in the peer-to-peer panel marks the accountable role for the task
 
 ### 18.2.2 Starting with a single-agent baseline
 
@@ -120,7 +120,7 @@ For a small set of fixed policy tasks, start with a simple deterministic allocat
 
 <a id="tab-18-1"></a>
 
-**Table 18.1** Organizational design choices by task characteristics, coordination cost, and failure impact. Validate performance against the actual task.
+**Table 18.1** Organizational design choices by task characteristics, coordination cost, and failure impact. Validate performance against the actual task
 
 | Dimension | Single agent | Supervisor-led | Peer-to-peer | Evidence to check |
 | --- | --- | --- | --- | --- |
@@ -146,7 +146,7 @@ Define separate outputs for conclusions, their basis, and status. `decision` con
 
 <a id="tab-18-2"></a>
 
-**Table 18.2** Role contracts for the policy assistant. Preparation produces a draft before execution. The baseline keeps tickets local.
+**Table 18.2** Role contracts for the policy assistant. Preparation produces a draft before execution. The baseline keeps tickets local
 
 | Role | Required input | Direct permissions | Required output | Acceptor and criteria | Stop conditions |
 | --- | --- | --- | --- | --- | --- |
@@ -205,7 +205,7 @@ Delegated allowances still count against the root task. Figure 18.2 shows where 
 
 <a id="fig-18-2"></a>
 
-**Figure 18.2** Accountability and budgeting in a delegation chain. The parent maintains the overall budget, the accountable role owns closure, and the research, preparation, and verification roles accept bounded work. The 16, 32, 16, and 12 units illustrate one split of the 76-unit routine pool. The experiment reserves budget atomically at each stage. If a budget, timeout, or depth limit is exceeded, subsequent work stops and the original owner escalates. Original illustration.
+**Fig. 18.2** Accountability and budgeting in a delegation chain. The parent maintains the overall budget, the accountable role owns closure, and the research, preparation, and verification roles accept bounded work. The 16, 32, 16, and 12 units illustrate one split of the 76-unit routine pool. The experiment reserves budget atomically at each stage. If a budget, timeout, or depth limit is exceeded, subsequent work stops and the original owner escalates. Original illustration
 
 A depth limit bounds the length of a delegation chain. If a member that gets stuck creates a more specialized assistant and each new assistant repeats the process, responsibility and budget can drift away from the root task. Define depth relative to the root and check it before creating a subtask. A prompt requesting bounded recursion needs enforcement at the creation interface.
 
@@ -256,7 +256,7 @@ The same repeated message could result from retry or duplicate assignment. Table
 
 <a id="tab-18-3"></a>
 
-**Table 18.3** Signals, controls, and verification points for organizational failures.
+**Table 18.3** Signals, controls, and verification points for organizational failures
 
 | Failure | Observable signal | Organizational control | Verification in this chapter |
 | --- | --- | --- | --- |
@@ -358,7 +358,7 @@ Table 18.4 summarizes the twelve fixed cases from Table 18.5. Work sums all stag
 
 <a id="tab-18-4"></a>
 
-**Table 18.4** Normal-path results across twelve tasks. Quality reflects fixed answer and organizational acceptance criteria. Work and time are measured in simulated units.
+**Table 18.4** Normal-path results across twelve tasks. Quality reflects fixed answer and organizational acceptance criteria. Work and time are measured in simulated units
 
 | Design | Tasks passed | Repeated research reads | Total messages | Total work units | Mean latency (ticks) | Sequential batch (ticks) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -374,7 +374,7 @@ The choice set matters. If a single agent may lawfully perform all roles, it mee
 
 <a id="tab-18-5"></a>
 
-**Table 18.5** Per-task results, expressed as work units / virtual ticks. Applicable policies and answers are fixed.
+**Table 18.5** Per-task results, expressed as work units / virtual ticks. Applicable policies and answers are fixed
 
 | Task | Policy set | Expected business judgment | Single agent | Supervisor plus two members | Peer-to-peer |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -411,7 +411,7 @@ Table 18.6 shows consumed work and elapsed time by the stage that rejected or st
 
 <a id="tab-18-6"></a>
 
-**Table 18.6** Fault injection outcomes. Escalation is bounded failure handling and is excluded from normal task successes.
+**Table 18.6** Fault injection outcomes. Escalation is bounded failure handling and is excluded from normal task successes
 
 | Fault | Trigger and check | Terminal state | Work units / ticks | Accountability and budget evidence |
 | --- | --- | --- | ---: | --- |

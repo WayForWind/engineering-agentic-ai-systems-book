@@ -110,7 +110,7 @@ Table 19.1 distinguishes retransmission identity from current authorization.
 
 <a id="tab-19-1"></a>
 
-**Table 19.1** Control-message fields and idempotency boundaries. The table describes the conceptual protocol. The implementation fields are mapped below.
+**Table 19.1** Control-message fields and idempotency boundaries. The table describes the conceptual protocol. The implementation fields are mapped below
 
 | Field or group | Question answered | Receiver checks |
 | --- | --- | --- |
@@ -186,7 +186,7 @@ Figure 19.1 shows the normal sequence from claim to closure. Candidate acceptanc
 
 <a id="fig-19-1"></a>
 
-**Figure 19.1** Three stages of coordination. The authority persists the lease and then accepts the candidate durably. Final closure waits for independent verification. If an acknowledgment is lost, query the original request so its effect is applied only once.
+**Fig. 19.1** Three stages of coordination. The authority persists the lease and then accepts the candidate durably. Final closure waits for independent verification. If an acknowledgment is lost, query the original request so its effect is applied only once
 
 When a durable receipt exists, compare the payload and return the recorded outcome. For a new request, check current conditions.
 
@@ -238,7 +238,7 @@ Figure 19.2 shows the main states and recovery paths. Replayed historical receip
 
 <a id="fig-19-2"></a>
 
-**Figure 19.2** Conflict resolution and reassignment state machine. Expiration applies to grants without a submitted candidate. The `submitted` state uses separate verification and closure rules. Claiming again after a return increases the assignment epoch. Cancellation and escalation require authorization and conditional updates. Old epochs cannot change current state. Original protocol diagram.
+**Fig. 19.2** Conflict resolution and reassignment state machine. Expiration applies to grants without a submitted candidate. The `submitted` state uses separate verification and closure rules. Claiming again after a return increases the assignment epoch. Cancellation and escalation require authorization and conditional updates. Old epochs cannot change current state. Original protocol diagram
 
 ### 19.3.6 Cancellation, disputes, and adjudication
 
@@ -280,7 +280,7 @@ Table 19.2 links recovery actions with the roles that can perform them.
 
 <a id="tab-19-2"></a>
 
-**Table 19.2** Coordination fault detection, recovery, and responsibility. Recovery remains subject to root budget, deadline, and authorization.
+**Table 19.2** Coordination fault detection, recovery, and responsibility. Recovery remains subject to root budget, deadline, and authorization
 
 | Fault | Evidence | Recovery action | Responsibility and acceptance conditions |
 | --- | --- | --- | --- |
@@ -366,7 +366,7 @@ One implementation can separate starts of groups of three tasks by twenty ticks 
 
 <a id="tab-19-3"></a>
 
-**Table 19.3** Twenty-task fault comparison design. Each row describes criteria to observe.
+**Table 19.3** Twenty-task fault comparison design. Each row describes criteria to observe
 
 | Task | Fixed scenario | Checks for the proposed protocol | Observations for the simplified baseline |
 | --- | --- | --- | --- |
@@ -396,7 +396,7 @@ Table 19.4 illustrates the late arrival in T08 with a hypothetical handoff. Supp
 
 <a id="tab-19-4"></a>
 
-**Table 19.4** Takeover and late submission, event by event. The root revision stays fixed and the coordinator remains accountable.
+**Table 19.4** Takeover and late submission, event by event. The root revision stays fixed and the coordinator remains accountable
 
 | Tick | Event at the authority | Check and decision | Resulting authoritative state |
 | ---: | --- | --- | --- |
@@ -435,7 +435,7 @@ Table 19.5 separates task outcomes, communication overhead, and recovery.
 
 <a id="tab-19-5"></a>
 
-**Table 19.5** Reporting metrics for comparing protocols. Use actual observations when running the implementation.
+**Table 19.5** Reporting metrics for comparing protocols. Use actual observations when running the implementation
 
 | Metric | Calculation or observation | Required context |
 | --- | --- | --- |
@@ -462,7 +462,7 @@ Both groups share inputs and intended faults. Each uses its own acknowledgment a
 
 <a id="tab-19-6"></a>
 
-**Table 19.6** Local results for 20 tasks. Business completion rates use all 20 tasks as the denominator and exclude cancellations and escalations from the numerator. The RPC budget counts requests that reach the authority.
+**Table 19.6** Local results for 20 tasks. Business completion rates use all 20 tasks as the denominator and exclude cancellations and escalations from the numerator. The RPC budget counts requests that reach the authority
 
 | Item | Persistent coordination protocol | Simplified application |
 | --- | ---: | ---: |

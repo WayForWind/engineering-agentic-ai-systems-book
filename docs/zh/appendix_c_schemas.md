@@ -40,7 +40,7 @@
 | 第19章本地协调消息 | `coordination-local-1` | `revision`、`epoch`、`lease_until`、`candidate_id` | 由 `Board.envelope` 生成，`Board.submit` 接收；模式在 `examples/ch36/fixtures/study/message_schema.json`，不接收第19章概念JSON的字段拼写 |
 | 第36章任务夹具 | `demo-1` | `task_id`、`tenant`、`revision`、`assignment_epoch`、`amount`、`policy_version` | 受信本地输入，不提供真实身份、租约服务或开放工具协议 |
 
-[接口来源记录](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/manuscript_metadata/interfaces.json)登记了表中前六项的 JSON 模式文件及声明字段。后两项由本地实现定义。第19章使用 `examples/ch36/fixtures/study/message_schema.json` 中的 `coordination-local-1`，第36章使用本地输入契约校验 `demo-1`。复现实验时，应将文件固定到所用的提交版本。模式校验只覆盖声明的结构，身份、权限、时效和业务目标仍需通过执行逻辑与独立观察核实。
+[接口来源记录](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/manuscript_metadata/interfaces.json)登记了表中前六项的 JSON 模式文件及声明字段。后两项由本地实现定义。第19章使用 `examples/ch36/fixtures/study/message_schema.json` 中的 `coordination-local-1`，第36章在 `examples/ch36/fixtures/study/project_tasks.json` 中给出 `demo-1` 任务实例。字段约束由 `examples/ch36/src/book_reference/contracts.py` 中的 `validate_task` 执行。复现实验须把输入、校验程序和模式文件固定到实验使用的提交版本。模式校验只覆盖声明的结构，身份、权限、时效和业务目标仍需通过执行逻辑与独立观察核实。
 
 ## C.3 字段映射与禁止合并的身份
 
@@ -123,4 +123,4 @@
 
 增加可选字段是否兼容，取决于消费者是否拒绝未知字段；更改字段名称、单位、枚举或终态语义通常需要显式适配。读时升级只改变内存中的解释，不覆盖历史原始事件。新消费者遇到未知主版本时，应有明确的拒绝、迁移或降级路径。
 
-跨章整合至少检查：正常载荷、缺字段、未知字段、旧版本、重复身份、同身份异内容、过期状态、旧代次结果和未知外部作用。验证记录关联生产者版本、消费者版本、输入样例和实际判定。只有这些组合获得证据之后，才适合在具体发布范围内声明兼容；本附录的语义映射本身不构成对所有实现的兼容承诺。
+跨章整合测试至少应覆盖正常载荷、缺少字段、未知字段、旧版本、重复标识、同一标识下的内容冲突、过期状态版本、旧代次结果和未能确认的外部作用。每项验证记录须关联生产者版本、消费者版本、输入样例和实际判定。只有这些组合获得证据之后，才适合在具体发布范围内声明兼容；本附录的语义映射本身不构成对所有实现的兼容承诺。
