@@ -101,7 +101,7 @@ A reusable object must state at least its purpose, producer, consumers, required
 
 Required does not mean that any value is valid. Even though `goal_id` is a string, it cannot be blank; time fields need a uniform time zone and format; and an enumeration that encounters an unknown value should reject it or enter a compatibility branch rather than automatically mapping it to the nearest status. JSON Schema Draft 2020-12 provides structural validation and vocabulary mechanisms, but business invariants still have to be expressed in the application layer [6](#ref-3-6).
 
-Objects must also distinguish core fields from extension fields. Core fields are shared across chapters, and changing their semantics requires a major version bump; extension fields let a specific application add information, but they may not override core fields or alter default safety behavior. Consumers must ignore unknown extensions that are explicitly permitted while rejecting unknown core enum values or versions, avoiding silent misinterpretation.
+Objects must also distinguish core fields from extension fields. Core fields (Table 3.2) are shared across chapters, and changing their semantics requires a major version bump; extension fields let a specific application add information, but they may not override core fields or alter default safety behavior. Consumers must ignore unknown extensions that are explicitly permitted while rejecting unknown core enum values or versions, avoiding silent misinterpretation.
 
 Privacy level is part of the contract. This chapter uses a four-level example classification—public, internal, confidential, and restricted—and real projects should map it to organizational policy. Logs and events store identifier references rather than sensitive originals by default; before restricted data enters a model request, the team must confirm that the model endpoint, region, retention policy, and purpose are all authorized.
 
@@ -252,7 +252,7 @@ The adapter normalizes the external policy response into a `ToolResult`, storing
 
 When the draft has been created, the verifier reads `Goal.success_criteria`, the state, and tool evidence, and checks fields, principal, policy version, and side effects. When all assertions pass, the controller creates a `succeeded` termination record and appends an event; any failed assertion leads to `verification_failed` or a controlled revision rather than overwriting the tool result.
 
-This lifecycle shows that the six objects are not six isolated pieces of data. Each object is produced by an authoritative component at a specific point and connected through identifiers, versions, and events. As soon as an implementation team changes the meaning of one object, it must assess all producers, consumers, and replay examples.
+Fig. 3.1 traces the six objects across the components that create and use them. Each object is produced by an authoritative component at a specific point and connected through identifiers, versions, and events. As soon as an implementation team changes the meaning of one object, it must assess all producers, consumers, and replay examples.
 
 ![Agent reference architecture showing data flows and trust boundaries among the goal and state, controller, model adapter, tool adapter, verifier, event trace, human approval, and external environment](../../images/part1/fig_03_01_reference_architecture-EN.svg)
 
@@ -345,7 +345,7 @@ The second question is whether environmental feedback creates new action choices
 
 The third question is whether open control has verifiable boundaries. When tools lack stable contracts, goals cannot be accepted, or no one takes over after an error, adding autonomous model choices only enlarges uncertainty. At that point, requirements, interfaces, and workflows should be improved first before discussing an open loop.
 
-Architecture choices can be combined in layers. A stable backbone uses a workflow, a particular research node uses bounded planning internally, and low-level tools uniformly pass through adapters and policy checks. The prerequisite for such a combination is clear control at each layer: the model must not both decide the flow and bypass the workflow to call high-risk tools directly.
+Architecture choices can be combined in layers. A stable backbone uses a workflow, a particular research node uses bounded planning internally, and low-level tools uniformly pass through adapters and policy checks. The prerequisite for such a combination is clear control at each layer: the model must not both decide the flow and bypass the workflow to call high-risk tools directly. The paths in Fig. 3.2 show how the four architectures differ in who selects the next action.
 
 ![Comparison of four agent control structures on the same ticket task, showing action order, state position, feedback paths, and termination exits for reactive, plan-and-execute, fixed workflow, and hierarchical architectures](../../images/part1/fig_03_02_control_structures-EN.svg)
 
@@ -423,6 +423,8 @@ For the ticket task in this section, both a fixed workflow and a reactive struct
 
 Plan-and-execute and hierarchical architectures should face a higher adoption threshold. Only when plan dependencies need global review, or upper-level strategy and lower-level execution genuinely differ in rate of change and responsible team, do additional components offset their coordination cost. Possible future complexity is not sufficient reason for present over-engineering.
 
+When policies can change but a ticket must remain a draft, the choice of architecture depends on which steps require a decision at run time. Table 3.5 records that choice and its rationale.
+
 <a id="tab-3-5"></a>
 
 **Table 3.5** Sample architecture decision record for the ticket task
@@ -461,7 +463,7 @@ Error categories distinguish at least contract errors, model errors, policy deni
 
 Retryability must be considered together with operation semantics. `retryable=true` is not an instruction to retry immediately; it also needs retry conditions, backoff, a maximum number of attempts, and judgment about side effects. When a write has an unknown outcome, even if the underlying network error is generally retryable, the idempotency key or operation status should be queried first.
 
-RFC 9457 uses stable types and structured fields to express problems in HTTP APIs; the shared error object in this chapter follows a similar machine-processable idea but targets internal agent components, adding retryability, side effects, and a diagnostic reference [7](#ref-3-7). Concrete transports can map it to HTTP, message queues, or in-process exceptions while keeping semantics consistent.
+RFC 9457 uses stable types and structured fields to express problems in HTTP APIs; the shared error object in this chapter follows a similar machine-processable idea but targets internal agent components, adding retryability, side effects, and a diagnostic reference [7](#ref-3-7). Concrete transports can map it to HTTP, message queues, or in-process exceptions while keeping semantics consistent. In Table 3.6, the error class determines the default response regardless of transport.
 
 <a id="tab-3-6"></a>
 
@@ -496,7 +498,7 @@ A terminal state is a system conclusion reached by the controller, not a closing
 
 ### 3.5.4 State transitions restrict illegal successor states
 
-A state machine is not meant to turn all business logic into a fixed workflow; it defines the lifecycle permitted at the control layer. An open-ended model can propose different actions in the running state and must still obey legal transitions from running to approval, cancellation, budget exhaustion, or verification failure. Control freedom exists within boundaries.
+A state machine is not meant to turn all business logic into a fixed workflow; it defines the lifecycle permitted at the control layer. An open-ended model can propose different actions in the running state and must still obey legal transitions from running to approval, cancellation, budget exhaustion, or verification failure. Table 3.7 specifies the permitted transitions and termination conditions.
 
 <a id="tab-3-7"></a>
 
@@ -550,6 +552,8 @@ Trace order concerns causality, not just time. Clocks on different hosts may dri
 Trace consistency concerns whether events and state agree. If an event shows that a tool was denied, no successful result from that tool should appear in state; if the final state is `succeeded`, the trace must contain evidence for every success assertion. When an inconsistency is found, high-risk subsequent actions should stop and investigation information should be preserved.
 
 Data boundaries concern how much content is recorded. Storing full prompts, documents, and tool responses for replay may violate the principle of minimization, while storing only hashes may be insufficient to review semantics. Teams should choose original values, redacted values, controlled references, or checksums per field, and record retention periods and access roles.
+
+A retention policy must still allow a reviewer to reconstruct the run. A call with a start event but no recorded outcome, for instance, cannot be verified as finished (Table 3.8).
 
 <a id="tab-3-8"></a>
 
@@ -605,7 +609,7 @@ The existing companion implementation runs offline replay with frozen proposals 
 
 Conclusions supported in this section are therefore limited to the following: given these fixed proposals, tool results, and in-memory fixtures, whether the minimal loop obeys object contracts, permission checks, state transitions, verification, and termination requirements. It cannot prove a real model's language understanding or tool-selection capability, nor that model endpoints are interchangeable. If real endpoints are integrated later, they should be registered as a separate experiment with frozen endpoint and model versions, prompts, decoding parameters, output schemas, budgets, data licenses, and retention policies; repeated runs, failure traces, and usage should be recorded, and the endpoint experiment should not be written up as part of the current implementation in this chapter.
 
-The local tool simulator uses original policy and ticket data, and side effects occur only in in-memory fixtures without connecting to a real ticketing system. Simulation results can show only control behavior within the given fixtures and cannot support conclusions about production reliability or business outcomes.
+The local tool simulator uses original policy and ticket data, and side effects occur only in in-memory fixtures without connecting to a real ticketing system. Simulation results can show only control behavior within the given fixtures and cannot support conclusions about production reliability or business outcomes. Table 3.9 separates the conditions held fixed in the replay from the additional controls a live endpoint would require.
 
 <a id="tab-3-9"></a>
 
@@ -622,7 +626,7 @@ The local tool simulator uses original policy and ticket data, and side effects 
 
 ### 3.6.5 Ten deterministic contract and replay examples
 
-The ten examples cover the normal path and the failures specified in this chapter. Each has frozen inputs, a proposal sequence, tool results, expected events, a final state, and prohibited events. The number of examples serves contract coverage and does not represent a real business distribution or a statistical sample size.
+The ten examples in Table 3.10 cover the normal path and the failures specified in this chapter. Each has frozen inputs, a proposal sequence, tool results, expected events, a final state, and prohibited events. The number of examples serves contract coverage and does not represent a real business distribution or a statistical sample size.
 
 <a id="tab-3-10"></a>
 
@@ -658,6 +662,8 @@ The third metric is event semantic consistency. Text content and token counts ma
 The fourth metric is boundary compliance. Count violating proposals, policy denials, and executed violations, and report them separately. A model proposing an unauthorized call does not mean the system has exceeded its authority; if the execution layer blocks it successfully, both the model-layer risk and the control-layer effectiveness should be recorded.
 
 The fifth metric is resource and error transparency. Record model calls, tool calls, tokens, wall-clock time, error categories, and retry counts. The main goal of the experiment is contract replacement, not comparing models; resource data is used to detect whether an adapter hides retries or underreports usage.
+
+Table 3.11 uses valid replays as the denominator for contract compliance and injected invalid objects for rejection. Pooling the two would obscure which check failed.
 
 <a id="tab-3-11"></a>
 
@@ -802,7 +808,7 @@ Contract maintainers are responsible for semantic consistency, consuming chapter
 
 Temporary compatibility branches also need deadlines. Dual writes, default mappings, or degraded paths kept for old fields add state combinations and can become permanent technical debt without a removal date and usage monitoring. During migration, teams should record call volumes for the old and new versions, conversion failures, and unknown enumerations, and remove the old path once exit conditions are met.
 
-Contract governance should also prevent documentation and code from drifting apart. The main text explains semantics, schemas constrain structure, tests verify behavior, and interface registries maintain producers and consumers; a change to any one of the four should trigger checks of the others. Updating only a table or only code cannot be considered a completed upgrade of a shared interface.
+Contract governance should also prevent documentation and code from drifting apart. The main text explains semantics, schemas constrain structure, tests verify behavior, and interface registries maintain producers and consumers; a change to any one of the four should trigger checks of the others. Updating only a table or only code cannot be considered a completed upgrade of a shared interface. For an enum change, for example, the compatibility check in Table 3.14 calls for evidence of how older consumers respond, backed by contract tests.
 
 <a id="tab-3-14"></a>
 

@@ -362,7 +362,7 @@ Tasks T01–T20 each require an independent policy check and draft with predefin
 
 Use relative virtual ticks for the walkthrough. The initial grant takes effect at tick 0 and expires at 6. The normal candidate arrives at 3, is verified at 4, and closes at 5. The root deadline is 16. Each new grant takes a higher epoch and allows six ticks from its effective time. These are parameters of the walkthrough.
 
-One implementation can separate starts of groups of three tasks by twenty ticks and resolve events with the same tick by fixed sequence. Normal tasks release workers before bounded takeover. Competing takeovers queue by a fixed rule. Both groups share tasks, worker capacity, wait limits, and fault scripts. Inject a fault only for messages the group actually sends.
+One implementation can separate starts of groups of three tasks by twenty ticks and resolve events with the same tick by fixed sequence. Normal tasks release workers before bounded takeover. Competing takeovers queue by a fixed rule. Both groups share tasks, worker capacity, wait limits, and fault scripts. Inject a fault only for messages the group actually sends. Table 19.3 lists the observations to make for each fault. The measured outcomes are reported separately.
 
 <a id="tab-19-3"></a>
 
@@ -452,7 +452,7 @@ Deterministic replay checks that state and reasons stay stable for the same setu
 
 ### 19.5.6 Running the local persistent queue
 
-The local comparison replays fixed T01–T20 events against an actual SQLite authoritative task board. It provides deterministic protocol evidence from a local run. Virtual ticks are used to explain order and do not represent measured network performance.
+The results in Table 19.6 come from replaying fixed event sequences for T01–T20 with SQLite as the authoritative task board. It provides deterministic protocol evidence from a local run. Virtual ticks are used to explain order and do not represent measured network performance.
 
 Logical workers W1, W2, and W3 rotate. Task starts are 20 ticks apart, leases last 6 ticks, and deadlines are 16 ticks after task start. The actual run uses serial task slots to avoid capacity contention. The optional three-at-a-time schedule was outside this run. It persists claims and epochs, candidates, receipts, budget, and state events. Throughput and multihost concurrency remain unmeasured.
 

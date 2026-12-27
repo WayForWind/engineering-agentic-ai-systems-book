@@ -129,7 +129,7 @@ Verification can use rules, execution, retrieved evidence, people, or another mo
 
 Verifiers can make two critical errors. False acceptance treats an incorrect candidate as correct and directly harms task quality. False rejection discards a correct candidate and increases retries and cost. Reporting only the final success rate hides both. Keep verification data separate from candidate-generation data and cover the boundaries where verifiers are likely to be confused.
 
-A model verifier is less independent when it shares the generator’s biases. Use different prompts, another model family, executable assertions, or human spot checks. Even a stronger model must be measured on fixed samples.
+A model verifier is less independent when it shares the generator’s biases. Use different prompts, another model family, executable assertions, or human spot checks. Even a stronger model must be measured on fixed samples. Table 8.1 compares where each method spends its computation budget and how the result is checked.
 
 <a id="tab-8-1"></a>
 
@@ -188,7 +188,7 @@ Tree of Thoughts organizes intermediate steps into expandable and reversible sea
 
 With $b$ successors per state and depth $d$ below the root, a full tree without pruning or state merging contains $1+b+\cdots+b^d$ nodes. For $b=4$ and $d=3$ this gives 85 nodes. Retaining only the two highest-scoring states at each level for further expansion generates 4, 8 and 8 successors at successive levels, requiring 20 candidate evaluations if each is scored individually. A model can return multiple successors per call, so call counts and candidate counts must be recorded separately.
 
-Search quality depends on state representation and the verifier. A biased scoring function may prune the correct branch too early; increasing width can make exploration of wrong regions more expensive. Record every expansion, score, and backtrack in the budget ledger. When the budget is exhausted, return a budget-exhausted status with the best candidate found so far.
+Search quality depends on state representation and the verifier. A biased scoring function may prune the correct branch too early; increasing width can make exploration of wrong regions more expensive. Record every expansion, score, and backtrack in the budget ledger. When the budget is exhausted, return a budget-exhausted status with the best candidate found so far. The paths from candidate generation to verification in Fig. 8.1 distinguish a single answer from parallel comparison and stepwise search.
 
 ![Direct solution, task decomposition, candidate sampling, and tree search with their respective checks, merge validation, voting, pruning, and expansion steps.](../../images/part2/fig_08_01_reasoning_search-EN.svg)
 
@@ -314,7 +314,7 @@ The experiment used 30 four-person assignment problems. Each person had to occup
 
 The experiment compared direct answers, explicit constraint summaries, and three candidates with verification. Direct answers used one call per problem. Explicit summaries asked the model to list constraints and then provide an assignment, also using one call. The third strategy generated three assignments per problem and used a CPU checker to select a valid one. All groups used the same model and sampling settings, with one run per problem and strategy: 30, 30, and 90 calls. The DeepSeek Chat Completions API [6](#ref-8-6) reported alias `deepseek-flash`; temperature was 0.7 and thinking was disabled. Tasks and simulated business data were synthetic. The service returned only an alias, so the underlying model build cannot be independently confirmed. These small-sample results support per-case analysis, not population-level significance or general claims about reasoning ability.
 
-Direct answers and explicit constraint summaries allowed up to 384 output tokens per call. The three-candidate strategy allowed 128 per call, also totaling 384 per problem, but repeated input transmission increased its total usage. “Explicit constraint summary” means the response visibly lists constraints and an assignment.
+Direct answers and explicit constraint summaries allowed up to 384 output tokens per call. The three-candidate strategy allowed 128 per call, also totaling 384 per problem, but repeated input transmission increased its total usage. “Explicit constraint summary” means the response visibly lists constraints and an assignment. Table 8.2 reports correct answers alongside call counts and actual input and output usage to compare total costs under the same output limit.
 
 <a id="tab-8-2"></a>
 
@@ -372,7 +372,7 @@ Change one attributable factor at a time. To test verifier feedback, hold the or
 
 Engineering logs should help reproduce actions without preserving the model’s full internal reasoning. Suitable records include shareable subproblems after decomposition, candidate IDs, tool calls and results, brief decision summaries, verifier inputs and outputs, termination reasons, and budget usage.
 
-A shareable plan states a checkable next step, such as “check refund conditions after querying the order status.” It does not require the model to reveal token-by-token internal reasoning. A decision summary says which candidate was selected, which verification results supported it, and which candidates were discarded. Redact personal information, secrets, and protected business data by field, with retention controls.
+A shareable plan states a checkable next step, such as “check refund conditions after querying the order status.” It does not require the model to reveal token-by-token internal reasoning. A decision summary says which candidate was selected, which verification results supported it, and which candidates were discarded. Redact personal information, secrets, and protected business data by field, with retention controls. Fig. 8.2 shows how the evidence needed to review a choice enters the audit record.
 
 ![Subproblem and candidate IDs, tool events, decision summaries, and verification evidence feed into an audit record linked to the task, trace, versions, and retention policy.](../../images/part2/fig_08_02_reasoning_artifacts-EN.svg)
 

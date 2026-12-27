@@ -348,7 +348,7 @@ The run allows 12 actions, 20 observations, 20 queries, and a 30-second virtual 
 
 This design example uses a 6 × 6 grid with 1-based row and column coordinates. The default start is (1,1), the goal is (1,4), the known forbidden cell is (2,3), and every other cell is initially traversable. Moves are one cell in cardinal directions, with wait and observe also available. The action checker enforces boundaries and forbidden cells. An observation exposes current position, cells within Manhattan distance 1, and a timestamped goal beacon. Only the scorer sees the full map state.
 
-In this design, a move takes 200 ms by default. The fixture controls the clock and action queue. Observation takes time without moving the agent. Record capture and execution times separately. The same 12/20/20 limits and 30-second deadline apply, with a bounded allowance for stopping and necessary reconciliation. Section 21.5.7 describes the different grid configuration used for the measurements in Table 21.6.
+In this design, a move takes 200 ms by default. The fixture controls the clock and action queue. Observation takes time without moving the agent. Record capture and execution times separately. The same 12/20/20 limits and 30-second deadline apply, with a bounded allowance for stopping and necessary reconciliation. These parameters apply to the task design in Table 21.4. The measurements in Section 21.5.7 use a different grid configuration.
 
 Table 21.4 lists grid disturbances and relevant checks.
 

@@ -52,7 +52,7 @@ Figure 14.1 places the summary on a note beside the approval state on the applic
 
 <a id="fig-14-1"></a>
 
-**Fig. 14.1** The summary and the current task state on a work desk. The note can omit a condition. The application on the clipboard still shows pending approval. Luggage and paperwork place the state in a concrete task.
+**Fig. 14.1** The summary and the current task state on a work desk. The note can omit a condition. The application on the clipboard still shows pending approval. Luggage and paperwork place the state in a concrete task
 
 ### 14.1.4 Locate the problem at three boundaries
 
@@ -124,7 +124,7 @@ Figure 14.2 distinguishes the model's information path from the tool's authoriza
 
 <a id="fig-14-2"></a>
 
-**Fig. 14.2** Task state, working memory, and model context. The blue path reads current business state directly before execution. A summary is derived working memory and has no authority to change approval or budget. The diagram omits model and storage adapters to show the two paths clearly.
+**Fig. 14.2** Task state, working memory, and model context. The blue path reads current business state directly before execution. A summary is derived working memory and has no authority to change approval or budget. The diagram omits model and storage adapters to show the two paths clearly
 
 ### 14.2.4 Observations, inferences, verified facts, and cached summaries
 
@@ -144,7 +144,7 @@ Table 14.2 assigns responsibility for state updates.
 
 <a id="tab-14-2"></a>
 
-**Table 14.2** Task state fields and update responsibilities. The fields belong to this chapter's local schema. Validity limits use in a current check. Logs may follow a separate retention schedule.
+**Table 14.2** Task state fields and update responsibilities. The fields belong to this chapter's local schema. Validity limits use in a current check. Logs may follow a separate retention schedule
 
 | Field | Meaning and source | Write authority | Version and validity |
 | --- | --- | --- | --- |
@@ -269,7 +269,7 @@ Figure 14.3 shows a fact update that commits while the previous summary is still
 
 <a id="fig-14-3"></a>
 
-**Fig. 14.3** Sequence of a state update and summary generation. State version eight corresponds to fact revision four. During generation a new fact advances the state to version nine and the facts to revision five. Reject the old summary and reread before publishing. Solid lines show requests or data delivery. Dashed lines show responses.
+**Fig. 14.3** Sequence of a state update and summary generation. State version eight corresponds to fact revision four. During generation a new fact advances the state to version nine and the facts to revision five. Reject the old summary and reread before publishing. Solid lines show requests or data delivery. Dashed lines show responses
 
 The summary should also retain negation, conditions, and unresolved items. Rewriting “approval is still pending” as “one step remains” sounds coherent and drops a business condition. A structure that lists outstanding requirements can be checked against authoritative state. The execution entry point still reads the original fields even if that check misses a contradiction.
 
@@ -343,7 +343,7 @@ Table 14.3 connects common conflicts to executable checks.
 
 <a id="tab-14-3"></a>
 
-**Table 14.3** Handling summary omissions and state conflicts. The acceptance criteria are checks the receiving service can perform independently of model fluency.
+**Table 14.3** Handling summary omissions and state conflicts. The acceptance criteria are checks the receiving service can perform independently of model fluency
 
 | Symptom or input | Evidence to check | Handling rule | Acceptance after recovery |
 | --- | --- | --- | --- |
@@ -434,7 +434,7 @@ Table 14.4 uses an identical fact denominator for all three representations.
 
 <a id="tab-14-4"></a>
 
-**Table 14.4** Local results for deterministic representation retention. Each condition uses 50 snapshots and 200 current facts. Sizes include the full serialized object. No language model was called.
+**Table 14.4** Local results for deterministic representation retention. Each condition uses 50 snapshots and 200 current facts. Sizes include the full serialized object. No language model was called
 
 | Representation | Facts correctly retained | Retention | Stale facts | Mean UTF-8 bytes | Mean code points |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -458,7 +458,7 @@ Retention depends on capacity and fact position. Increasing capacity from 120 to
 
 <a id="tab-14-5"></a>
 
-**Table 14.5** Capacity comparison for recent-utterance selection. Capacity limits utterance text. Data, selection order, and evaluator are fixed.
+**Table 14.5** Capacity comparison for recent-utterance selection. Capacity limits utterance text. Data, selection order, and evaluator are fixed
 
 | Text limit (code points) | Facts retained | Retention | Mean bytes for full object |
 | ---: | ---: | ---: | ---: |

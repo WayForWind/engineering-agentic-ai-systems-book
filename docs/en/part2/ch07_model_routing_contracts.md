@@ -57,7 +57,7 @@ The business value of routing depends on the task mix. When most requests are si
 
 ### 7.2.1 Registering Capabilities and Their Scope
 
-Maintain the model registry with automated probes and human review. At a minimum, record endpoint ID, provider model version, supported modalities, input and output limits, tool protocol, structured-output schemas, data residency, retention policy, rate limits, timeouts, pricing-source date, and the task sets used for verification.
+Maintain the model registry with automated probes and human review. At a minimum, record endpoint ID, provider model version, supported modalities, input and output limits, tool protocol, structured-output schemas, data residency, retention policy, rate limits, timeouts, pricing-source date, and the task sets used for verification (Table 7.1).
 
 <a id="tab-7-1"></a>
 
@@ -152,7 +152,7 @@ Escalation has path dependencies. If L receives both S’s error classification 
 
 Rate limits, timeouts, and service unavailability are operational failures. The controller determines whether a safe retry is possible, then applies backoff, jitter, and an overall time limit. Standby endpoints must pass protocol and data-policy checks. If no compatible endpoint is available, queue the task, return a recoverable error, or use a manual process [3](#ref-7-3) [4](#ref-7-4).
 
-A healthy endpoint without image support cannot perform a vision task, no matter how often the caller retries. Use distinct event codes for permanent incompatibility, transient service failure, and inadequate output quality so operators can see why the router acted.
+A healthy endpoint without image support cannot perform a vision task, no matter how often the caller retries. Use distinct event codes for permanent incompatibility, transient service failure, and inadequate output quality so operators can see why the router acted. Fig. 7.1 traces the separate paths for initial selection, escalation after a quality shortfall, and failover after a service fault.
 
 ![Capability, privacy, and budget checks identify compatible endpoints. A verified quality shortfall triggers escalation. A service failure triggers failover. Without a compatible route, the task is queued, stopped, or handed off.](../../images/part2/fig_07_01_routing_fallback-EN.svg)
 
@@ -186,7 +186,7 @@ Streaming services need a clear delivery boundary. If the primary has displayed 
 
 ## 7.4 Total Cost, Deadlines, and Adoption Criteria
 
-Total task cost is the sum of primary invocation, retries, escalation, verification, and cache or storage costs. Allocate costs from failed tasks across successfully completed tasks when reporting cost per success. If every attempt fails, report “no successful tasks” and total consumption; do not substitute zero.
+Total task cost is the sum of primary invocation, retries, escalation, verification, and cache or storage costs. Allocate costs from failed tasks across successfully completed tasks when reporting cost per success. If every attempt fails, report “no successful tasks” and total consumption; do not substitute zero. Table 7.2 identifies costs that a ledger confined to the initial call would miss.
 
 <a id="tab-7-2"></a>
 
@@ -306,7 +306,7 @@ If the user agrees to asynchronous processing, establish a new deadline and deli
 
 ### 7.5.2 Simulating Three Strategies and Recalculating the Results
 
-The experiment ran 60 synthetic tasks under each of three strategies, for 180 local runs. Thirty tasks met the contract; the other 30 should stop because of schema incompatibility, region restrictions, or expired deadlines. The program is configured so S handles simple text but fails on difficult text, while L handles all eligible tasks.
+The experiment ran 60 synthetic tasks under each of three strategies, for 180 local runs. Thirty tasks met the contract; the other 30 should stop because of schema incompatibility, region restrictions, or expired deadlines. The program is configured so S handles simple text but fails on difficult text, while L handles all eligible tasks. Accordingly, Table 7.4 measures business success over the 30 eligible tasks and correct handling over all 60.
 
 The program injects rate limiting on the first call every seven tasks and permits a limited retry. Each attempt is recorded: S costs 1 unit, L costs 5, verification costs 0.5; simulated durations are 80, 220, and 20 ms, respectively.
 
@@ -324,13 +324,13 @@ Static routing cost the least but failed on 10 difficult text tasks. Escalation 
 
 Relative to static routing, escalation spends 75 additional units for ten more successes, or 7.5 units per additional success. This differs from the average cost per success in the table. Requiring all difficult requests to succeed first excludes static routing. Escalation then saves 17 units over fixed L at the cost of a simulated P95 increase from 440 to 460 ms.
 
-Applying Eq. (7.1) to Table 7.4 with a requirement to complete all 30 eligible tasks eliminates static routing. A simulated P95 ceiling of 450 ms leaves fixed L as the only feasible policy. Relaxing the ceiling to 470 ms makes escalation after verification the less expensive qualifying option. Both ceilings are illustrative. Simulated times cannot establish a latency commitment for a live service.
+Applying Eq. (7.1) to Table 7.4 with a requirement to complete all 30 eligible tasks eliminates static routing. A simulated P95 ceiling of 450 ms leaves fixed L as the only feasible policy. Relaxing the ceiling to 470 ms makes escalation after verification the less expensive qualifying option. Both ceilings are illustrative. Simulated times cannot establish a latency commitment for a live service. Fig. 7.2 plots success against cost. The latency constraint must be checked separately.
 
 ![Simulated cost per successful business task on the horizontal axis and success rate on 30 eligible tasks on the vertical axis, comparing fixed L, static contract routing, and escalation after verification.](../../images/part2/fig_07_02_quality_cost_frontier-EN.svg)
 
 <a id="fig-7-2"></a>
 
-**Fig. 7.2** Quality and cost in the CPU simulation. Costs are in simulated units. Success rates cover only the 30 eligible tasks.
+**Fig. 7.2** Quality and cost in the CPU simulation. Costs are in simulated units. Success rates cover only the 30 eligible tasks
 
 Figure 7.2 plots the same results. Use individual call events to account separately for retries, verification, escalation, and failure costs. Follow this section’s counting rules to reproduce the totals. For live models, replace simulated values with observed task pass rates, billable usage, and measured latency.
 

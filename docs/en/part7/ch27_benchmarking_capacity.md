@@ -74,7 +74,7 @@ Service time is the time a request actually occupies a resource for processing, 
 
 System time can be expressed as the sum of service time and waiting time for each critical-path stage, plus transport and rendering overhead. For parallel branches, take the longest branch that determines when subsequent steps can start rather than summing all branches. Retries and fallbacks form new stages and should be counted along the actual trajectory.
 
-Human approval time belongs to business turnaround time. Capacity reports can give system active processing time, system queueing time, and human wait time separately, so that technical optimization and process optimization each have a clear object.
+Human approval time belongs to business turnaround time. Capacity reports can give system active processing time, system queueing time, and human wait time separately, so that technical optimization and process optimization each have a clear object. The parallel calls in Fig. 27.1 illustrate why adding component durations can count the same interval twice.
 
 ![End-to-end waterfall for an agent task showing scheduling waits, model calls, retrieval, parallel tools, verification, state writes, transport, and rendering, with service time and waiting time distinguished](../../images/part7/fig_27_01_end_to_end_waterfall-EN.svg)
 
@@ -144,7 +144,7 @@ The staircase experiment in this chapter uses seven load levels: an idle baselin
 
 Each level warms up first, then holds a fixed measurement window, and ends with cool-down or reset. A window that is too short is dominated by caches, connection establishment, and random fluctuation; a window that is too long raises cost and increases environment drift. The protocol records the duration, concurrency limit, arrival rate, and sample count for each level.
 
-As load rises, observe successful throughput, P50, P95, P99, queue length, waiting time, error rate, and resource utilization together. Throughput that stops growing while latency continues to rise usually indicates that the system has passed effective capacity.
+As load rises, observe successful throughput, P50, P95, P99, queue length, waiting time, error rate, and resource utilization together. Throughput that stops growing while latency continues to rise usually indicates that the system has passed effective capacity. Table 27.1 identifies the signals to monitor at each load level.
 
 <a id="tab-27-1"></a>
 
@@ -242,7 +242,7 @@ Multiple generators can raise load but require a common clock and task identifie
 
 ### 27.4.6 Joint curves identify effective capacity
 
-Judging by the throughput curve alone is prone to error. Load, successful throughput, P95 latency, error rate, and queue length should share one time axis or one load axis. When arrival rate keeps rising, successful throughput flattens, and P95 and error rate rise markedly, the system is approaching or passing the capacity knee.
+Judging by the throughput curve alone is prone to error. Load, successful throughput, P95 latency, error rate, and queue length should share one time axis or one load axis. When arrival rate keeps rising, successful throughput flattens, and P95 and error rate rise markedly, the system is approaching or passing the capacity knee. Fig. 27.2 shows qualitative trends. The threshold must be measured under the intended workload.
 
 ![Successful throughput, P95 latency, and error rate curves across load levels, marking the linear region, queueing region, saturation point, and protection region](../../images/part7/fig_27_02_load_capacity_curves-EN.svg)
 
@@ -251,6 +251,8 @@ Judging by the throughput curve alone is prone to error. Load, successful throug
 **Fig. 27.2** Relationship among load, successful throughput, P95 end-to-end task latency, and error rate. The curves show qualitative trends
 
 The recommended operating limit is usually below the experimental saturation point to absorb traffic fluctuations, failures, and external service jitter. Margin size is determined by business deadlines, scale-out speed, and risk and cannot be fixed at a simple percentage.
+
+A growing queue can reflect several different resource constraints. Table 27.2 pairs each suspected bottleneck with an experiment that can test the diagnosis.
 
 <a id="tab-27-2"></a>
 
@@ -282,7 +284,7 @@ The numerator of cost per successful task is all relevant costs in the observati
 
 Cost can be broken down into model input and output tokens, retrieval and tool calls, compute instances, storage and network, third-party services, and necessary human processing. Fixed costs are allocated within the selected window under consistent rules, and reports also give variable cost to facilitate comparison across scales.
 
-Quality, latency, and cost must be compared on the same task set and budget. A low-cost candidate with a lower success rate may have a higher cost per successful task, and a high-quality candidate with too many calls may exceed what the business can accept.
+Quality, latency, and cost must be compared on the same task set and budget. A low-cost candidate with a lower success rate may have a higher cost per successful task, and a high-quality candidate with too many calls may exceed what the business can accept (Table 27.3).
 
 <a id="tab-27-3"></a>
 
@@ -335,7 +337,7 @@ Capacity tables should list the measured ceiling, recommended operating limit, p
 
 Capacity model inputs include peak arrival rate, task proportions, service demand for each task class, quality targets, latency targets, external quotas, growth forecasts, and failure margin. Outputs include instance count, workers, concurrency limits, queue limits, connection pools, model and tool quotas, cost, and scale-out triggers.
 
-The model first establishes single-task resource demand from low-load measurements, then corrects for contention effects using mixed load. Gunther organizes capacity planning as a continuous process of assessment and adjustment [4](#ref-27-4). When estimating contention for shared resources, Menascé et al.'s modeling methods for software contention can be consulted [9](#ref-27-9). The chapter uses step and burst experiments to check estimation error and then revises the model accordingly.
+The model first establishes single-task resource demand from low-load measurements, then corrects for contention effects using mixed load. Gunther organizes capacity planning as a continuous process of assessment and adjustment [4](#ref-27-4). When estimating contention for shared resources, Menascé et al.'s modeling methods for software contention can be consulted [9](#ref-27-9). The chapter uses step and burst experiments to check estimation error and then revises the model accordingly. Table 27.4 lists the inputs to a capacity estimate and the outputs to check against measurements.
 
 <a id="tab-27-4"></a>
 
@@ -395,6 +397,8 @@ The three files are obtained through the [companion resources](../asset_contract
 The local load generator in the [companion resources](../asset_contract.md) records scheduled dispatch, receipt, service start, and completion separately. A task that joins the queue during warm-up and succeeds inside the measurement window contributes to successful throughput but falls outside the latency cohort defined by arrivals in that window. Conversely, tasks arriving near the end of the window must be followed to completion to avoid missing the longest waits. The simulated quote service uses timed waits, so measurements include local scheduling overhead.
 
 ### 27.6.3 Performance reports use a unified structure
+
+A capacity claim depends on the task mix, quality threshold, and operating environment. Table 27.5 records these conditions alongside the load profile and timing breakdown.
 
 <a id="tab-27-5"></a>
 

@@ -44,13 +44,17 @@ The common dataset covers 20 expense topics with three variants each. These are 
 
 The `topic` field represents the business category selected by the user and narrows retrieval. The original archived run passed the entire task record, and the retriever selected policies by category and query. The revised entry point passes the business fields alone, excluding `document_id` and both evaluation labels, `expected_action` and `expected_evidence`. This structured input differs from the free-form retrieval questions in Chapter 16, so the two accuracy measures have different denominators and meanings.
 
+With the business task held fixed, the three projects shift attention from a single assistant to collaboration and then to platform operation (Fig. 34.1).
+
 ![Three scenes show PRJ-1 at a single workbench, PRJ-2 at a shared table for role handoffs and checks, and PRJ-3 beside a server rack for durable execution and control.](../../images/ch34/fig-34-01-project-workshop-scene-en.svg)
 
 <a id="fig-34-1"></a>
 
-**Fig. 34.1** From a desktop assistant to a collaboration studio and runtime platform
+**Fig. 34.1** From a desktop assistant to a collaboration studio and runtime platform (scene illustration)
 
 ### 34.1.5 Common interfaces and limits on operations
+
+Table 34.1 lists the fields and acceptance rules shared by the projects. A task identifier, for example, must retain the same payload across execution paths.
 
 <a id="tab-34-1"></a>
 
@@ -65,7 +69,7 @@ The `topic` field represents the business category selected by the user and narr
 | Tool | `query_ticket, create_ticket` | Query by task and create at most one ticket per task | `1.0` |
 | Execution | `release, stage, generation, cancelled` | Resume or stop the task with compatible release state | `teaching-0.1` |
 
-The original policy dataset is `original-policies-0.1`, with a reference date of 9 November 2026. SQLite acts as the local business endpoint. The example uses no live enterprise, email, payment, or identity service. A language model can later replace the deterministic proposer while leaving the acceptance and submission interfaces in place.
+The original policy dataset is `original-policies-0.1`, with a reference date of November 9, 2026. SQLite acts as the local business endpoint. The example uses no live enterprise, email, payment, or identity service. A language model can later replace the deterministic proposer while leaving the acceptance and submission interfaces in place. Fig. 34.2 shows where role handoffs and persistent execution extend the shared task logic.
 
 ![PRJ-1 pairs shared evidence and tools with one controller. PRJ-2 adds handoffs among research, verification, and execution. PRJ-3 adds checkpoints, event streaming, cancellation, and release controls.](../../images/ch34/fig-34-02-project-progression-en.svg)
 
@@ -99,7 +103,7 @@ The reference plan has four conditional steps. Retrieve the applicable policy, v
 
 `research()` filters by tenant, department, and date, then retrieves the current standard policy for the form category. It returns the quotation and limit. `verify()` checks the task, generation, release, evidence category, permissions, and quotation against the source before producing `create` or `hold`. A model's assertion of compliance must pass the same checks.
 
-The business tools are `query_ticket(task_id)` and the submission path for `create_ticket`. The first looks up a prior result. The second checks cancellation and version inside a transaction and uses a unique task key to write the ticket. Retrieval is a separate, read-only evidence interface.
+The business tools are `query_ticket(task_id)` and the submission path for `create_ticket`. The first looks up a prior result. The second checks cancellation and version inside a transaction and uses a unique task key to write the ticket. Retrieval is a separate, read-only evidence interface. On the write path in Fig. 34.3, the executor looks for an existing ticket before attempting to create one.
 
 ![The agent reads the current policy and verifies the request. Missing conditions lead to a hold. An eligible request triggers a ticket lookup and, if no ticket exists, creation with a check at commit.](../../images/ch34/fig-34-03-single-agent-chain-en.svg)
 
@@ -159,7 +163,7 @@ A message can include natural-language explanation alongside machine-checked con
 
 ### 34.3.3 Responsibilities, budgets, and the final decision
 
-The researcher cites the current accessible policy and has no approval or creation authority. The verifier checks the input and evidence without modifying the policy. The executor uses decisions that passed verification. The controller owns the total budget, stopping, and human handoff, so a failure does not circulate indefinitely between roles.
+In the handoff shown in Fig. 34.4, the researcher cites the current accessible policy and has no approval or creation authority. The verifier checks the input and evidence without modifying the policy. The executor uses decisions that passed verification. The controller owns the total budget, stopping, and human handoff, so a failure does not circulate indefinitely between roles.
 
 The reference path allows at most three candidate steps in a fixed topology and does not delegate recursively. A broader implementation decrements a shared budget at each handoff and uses the acknowledgment, lease, and reassignment protocol in Chapter 19.
 
@@ -239,7 +243,7 @@ For a cancellation after evidence is ready and before submission, the observed s
 
 The local example uses a fixed department B context and current-policy filtering. Approval comes from the fixture. A production platform verifies identity, approval records, tool authorization, and propagation of revocation. A client-supplied `approved=true` field has no independent authority.
 
-On the ordinary path, compare each of the 60 decisions with the expected action and count tickets. The runtime verifies evidence, while the reported count of correct decisions only compares the action. Fault tests address cancellation, recovery, and duplicates. Observability connects each task with its stages, event sequence, and rejection reasons. A finished model response alone says little about business completion.
+On the ordinary path, compare each of the 60 decisions with the expected action and count tickets. The runtime verifies evidence, while the reported count of correct decisions only compares the action. Fault tests address cancellation, recovery, and duplicates. Observability connects each task with its stages, event sequence, and rejection reasons. A finished model response alone says little about business completion. In Fig. 34.5, the control plane manages configuration, permissions, and rollback decisions. The execution plane maintains task state and invokes tools.
 
 ![The control plane governs configuration, identity and access, and release checks. The execution plane saves checkpoints and events for recovery, preserves cancellation across restarts, and rechecks authority at commit. It records the result and reconciles pending work.](../../images/ch34/fig-34-05-platform-control-en.svg)
 
@@ -281,7 +285,7 @@ A single-machine checkpoint records completed computation. With a durable queue 
 
 ### 34.5.1 Observations on ordinary tasks
 
-Experiment `Exp-34-01` initializes a temporary database per project, runs 60 ordinary tasks, and then runs the fault cases separately. It records each decision, ticket count, event count, and elapsed time. The database is removed afterward and the JSON report remains.
+Experiment `Exp-34-01` initializes a temporary database per project, runs 60 ordinary tasks, and then runs the fault cases separately. It records each decision, ticket count, event count, and elapsed time. The database is removed afterward and the JSON report remains. Table 34.2 compares correct decisions, tickets created, and events recorded across the projects.
 
 <a id="tab-34-2"></a>
 
@@ -303,6 +307,8 @@ In the archived run, each project executes its 60 tasks sequentially on its own 
 The script converts each duration to milliseconds and rounds it to three decimal places before sorting. For 60 observations it takes the 57th as P95. The archived values are 1.420, 2.406, and 1.692 ms respectively. The recorded `latency_ms` values in each project's `rows` allow the calculation to be reproduced. A single sequential run per project on one machine shows the order of magnitude of local execution times. A capacity comparison should follow [Chapter 27](../part7/ch27_benchmarking_capacity.md), recording cold and warm starts separately and adding concurrency, slow tools, and repeated runs.
 
 ### 34.5.2 Fault-test assertions
+
+Missing evidence calls for rejection before a write. Duplicate delivery calls for checking that only one effect persists. Table 34.3 lists the assertions for each fault.
 
 <a id="tab-34-3"></a>
 

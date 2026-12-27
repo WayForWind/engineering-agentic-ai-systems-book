@@ -70,6 +70,8 @@ examples/
     └── regression_probe.py        # Controlled defect comparison
 ```
 
+Both entry points use the same business logic. Fig. 36.1 shows where the extended implementation adds a persistent task board and separate worker processes.
+
 ![Module dependencies and independent tests for the shared reference implementation](../../images/ch36/fig-36-01-module-dependencies.svg)
 
 <a id="fig-36-1"></a>
@@ -151,7 +153,7 @@ Use this mapping in review. If a guarantee has no responsible component, determi
 
 The basic core has no third-party runtime dependencies. The declaration and lock document Python compatibility and the place for future dependency changes. The declaration allows Python 3.11 through 3.14, while this run manifest requires 3.12. The local self-check used CPython 3.12.14. Record the actual patch version when testing.
 
-The writing plan's `environment.lock` corresponds here to `pyproject.toml` plus `uv.lock`, and `run_manifest.yaml` corresponds to the TOML manifest. The repository uses uv and Python 3.12 includes `tomllib`. If the team adopts YAML, convert at the entry point and retain the same constraints and tests.
+The reference implementation declares environment and dependency constraints in `pyproject.toml` and locks the resolved dependencies in `uv.lock`. Python 3.12 provides `tomllib` to read `run_manifest.toml`. Table 36.1 distinguishes conditions specified before execution from facts recorded during a run.
 
 <a id="tab-36-1"></a>
 
@@ -189,6 +191,8 @@ approval_expires_at_ms = 4000
 ```
 
 The parser checks types and ordering. Start precedes grant expiry, which is no later than the task deadline. Interpret every value in the controlled clock domain. A Unix interpretation of 4000 milliseconds would mark the grant expired, and comparing a relative duration to wall time is also invalid. Define monotonic time, absolute deadlines, and restart conversions before testing a live runtime.
+
+A reviewer first identifies the inputs used and then checks the effects of the run. Fig. 36.2 links the first question to the asset inventory and the second to the execution records.
 
 ![Version lineage for code, configuration, data, and results](../../images/ch36/fig-36-02-version-lineage.svg)
 
@@ -250,7 +254,7 @@ Get the source at the chosen release commit and check the inventory. `git archiv
 
 Use a fresh output directory to avoid prior databases and caches. Record the actual interpreter and distinguish same-machine from cross-machine evidence in the environment matrix.
 
-Install uv and Python 3.12. Obtaining the interpreter or root project test dependencies may require network access. The run itself uses only local fixtures and the standard library, with no model or external ticket-service requests. In a restricted environment, prepare a trusted interpreter and cache and record their provenance.
+Install uv and Python 3.12. Obtaining the interpreter or root project test dependencies may require network access. The run itself uses only local fixtures and the standard library, with no model or external ticket-service requests. In a restricted environment, prepare a trusted interpreter and cache and record their provenance. Table 36.2 records environment setup and verification of business outcomes separately so that discrepancies can be traced.
 
 <a id="tab-36-2"></a>
 
@@ -340,7 +344,7 @@ Source changes affect ordering and failure handling. Configuration changes affec
 
 Changing the supervisor approval threshold from 300 to 200 sends the baseline amount of 250 down another branch. Revise the expectations or the example task deliberately and add threshold tests. Copying a run into `expected.json` alone obscures whether the rule changed or the result is wrong.
 
-Figure colors and manuscript wording generally lie outside the runtime inventory. Publish exactly which assets are covered. Matching the listed content leaves manuscript, formal team data, and deployment configuration outside this local lock.
+Figure colors and manuscript wording generally lie outside the runtime inventory. Publish exactly which assets are covered. Matching the listed content leaves manuscript, formal team data, and deployment configuration outside this local lock. Fig. 36.3 shows how to trace a discrepancy to its source and when the baseline may be updated.
 
 ![Review process for configuration overrides and baseline changes](../../images/ch36/fig-36-03-configuration-review-en.svg)
 
