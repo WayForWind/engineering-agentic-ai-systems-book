@@ -27,6 +27,24 @@ python -m pytest examples/ch37/tests
 
 Use a fresh output directory for the Chapter 36 command. The three Chapter 34 variants each produce 20 tickets. The action pipeline checks 18 scenarios. The runtime tests inspect persisted effects separately from the agent's report. Use a working copy for experiments that write to their own results directory. Remote model requests are optional, may incur charges and cannot guarantee the same responses as the archived runs.
 
+## Comparing a run with the archived evidence · 核对归档结果
+
+Start with the same inputs and evaluation rule. Use a new output path for each run. The commands below use local data and do not call a model service. The three programs use different output options.
+
+```sh
+python examples/ch13/run_experiment.py --output outputs/check-13/report.json
+python examples/ch31/run_experiment.py --out outputs/check-31
+python examples/ch32/domain_demo.py --output outputs/check-32
+```
+
+| Chapter | What to compare | What the result establishes |
+| --- | --- | --- |
+| 13 | [Read-only snapshots](ch13/mock_snapshots.json) and [verdicts](ch13/acceptance_report.json) for `Ch13-017` and `Ch13-020` | The second read changes the observation time in one case and the action binding in the other. Neither recheck writes to the ticket. |
+| 31 | [Acceptance rules](ch31/patch_acceptance.md), [patch records](ch31/results/worklog.jsonl), and [run manifest](ch31/results/run_manifest.json) | Of 32 patch candidates, 22 pass the visible cases, 12 also pass regression checks, and 10 are eligible for human review. The final review decision is unmeasured. |
+| 32 | [Domain cards](ch32/domain_scenario_cards.md) and [recorded outputs](ch32/results/raw_outputs.jsonl) | For `HEALTH-03` the constrained path withholds the answer and records both `population_mismatch` and `expired`. The two conditions are independent. |
+
+复现时先核对输入版本和判定规则，再比较逐条结果。第13章的复查只读取证，第31章通过自动检查的候选仍需人工决定是否接受，第32章的合成场景只能检验预设路由。时间戳、机器信息和耗时可以不同。某些辅助脚本会更新自身目录中的文件，运行前请另用工作副本保留原始记录。
+
 ## Other resources by chapter
 
 | Chapters | Resources |

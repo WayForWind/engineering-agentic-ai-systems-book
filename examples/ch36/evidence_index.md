@@ -11,4 +11,4 @@
 | E21-01 | 两环境有版本/时效保护及闭环对照 | `environment_study.py`；外部状态与动作前置快照评分 | `reports/study_20261120/ch21/` |
 | ED-01 | 四阶段配置生命周期与有限tenant检查 | `deployment_study.py`、profiles；独立业务快照 | `reports/study_20261120/deploy/` |
 
-源码均在 `src/book_reference/`，输入在 `fixtures/study/`。模式只有一份 `message_schema.json`，资产身份由 `asset_inventory.json` 核对，根报告给清单摘要。作者同机运行和新目录复现不能代替非作者独立运行；F审阅和公共消费者确认仍待完成。
+源码均在 `src/book_reference/`，输入在 `fixtures/study/`。模式只有一份 `message_schema.json`，资产身份由 `asset_inventory.json` 核对，根报告给清单摘要。同一台机器上更换目录可以检查路径依赖。确认第三方能够独立复现，还需要其他运行者的环境、命令与结果记录。

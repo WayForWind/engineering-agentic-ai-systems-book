@@ -5,7 +5,7 @@ This is an isolated **ch10-proposal-v0** deterministic teaching example, under t
 From the repository root, with Python 3.11+ and PyYAML installed:
 
 ```powershell
-python examples/ch10/run_experiment.py --out examples/ch10/results
+python examples/ch10/run_experiment.py --out outputs/check-10
 python -m pytest tests/ch10 -q
 ```
 
@@ -13,7 +13,7 @@ The committed `task_chains.jsonl` contains 10 original 11-node chains. Three goa
 
 Main strategies: `fixed`, `global` (all unfinished nodes), `local` (conservative unfinished descendant closure). All three retain side-effect protection. In a pure chain the latter two scopes coincide. A separate branching behavior test demonstrates preservation of unrelated future nodes; no performance benefit is inferred from that test.
 
-Outputs: `runs.jsonl` (40 rows: 30 main, 10 negative control), `traces.jsonl`, `summary.json`, `plan_revision_log.jsonl`, `Tab-10-02.tsv`, `environment.json`. The dedicated root `plan_revision_log.jsonl` is updated only for the default results directory. For a repeat run use a private `--out` path and compare deterministic outputs; wall_seconds is intentionally not deterministic. Existing input is read, not silently regenerated.
+Outputs under `outputs/check-10/`: `runs.jsonl` (40 rows: 30 main, 10 negative control), `traces.jsonl`, `summary.json`, `plan_revision_log.jsonl`, `Tab-10-02.tsv`, `environment.json`. The dedicated root `plan_revision_log.jsonl` is updated only for the default results directory. For a repeat run use a private `--out` path and compare deterministic outputs; wall_seconds is intentionally not deterministic. Existing input is read, not silently regenerated.
 
 Budget: 40 synthetic ticks; actions and checkpoints cost 1 each; planning costs one per replacement node. Max installed revisions 3, no-progress limit 3. The simulator reads `checkpoint_policy.yaml`. Tick values are not milliseconds, tokens or money. Safety stop/escalation is not business completion. A mock verifier reads world outcomes separately from planner completion flags; it is not independent human review.
 
@@ -22,6 +22,8 @@ Deterministic reference results: fixed 0/10 business completions; global/local e
 Limitations: single thread, memory-only side-effect ledger, no crash recovery, permission provider or remote reconciliation. Unknown outcome is an injected signal that immediately escalates; no remote write was sent.
 
 ## Case-10-05: branched revision
+
+Run the optional script below in a working copy. It writes its reports to `branch_results/` in this chapter directory.
 
 ```powershell
 python examples/ch10/branch_revision.py

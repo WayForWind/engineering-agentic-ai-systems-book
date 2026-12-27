@@ -1,6 +1,8 @@
 """Check the bilingual chapter index against the public examples on disk."""
-from pathlib import Path
+import csv
+import json
 import re
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://github.com/datascale-ai/engineering-agentic-ai-systems-book/"
@@ -65,3 +67,40 @@ def test_organization_schedules_match_both_editions_of_table_18_5():
             for team, cell in zip(TEAMS, cells[3:], strict=True):
                 record = run(task, team)
                 assert cell == f"{record['work']}/{record['ticks']}"
+
+
+def test_action_pipeline_terms_lead_to_real_chapters():
+    with (ROOT / "examples/action_pipeline/terms.csv").open(encoding="utf-8", newline="") as f:
+        terms = list(csv.DictReader(f))
+    assert len({row["term_id"] for row in terms}) == len(terms) == 17
+    for row in terms:
+        assert row["zh"] and row["en"] and row["definition_and_boundary"]
+        chapters = row["chapters"].split()
+        assert chapters and len(set(chapters)) == len(chapters)
+        for chapter in chapters:
+            for language in ("zh", "en"):
+                folder = ROOT / "docs" / language
+                assert len(list(folder.glob(f"part*/ch{int(chapter):02}_*.md"))) == 1, row
+
+
+def test_archived_patch_review_funnel():
+    # The second stage includes only candidates that passed the first stage.
+    # Some other candidates pass regression checks but fail the visible cases.
+    log = ROOT / "examples/ch31/results/worklog.jsonl"
+    records = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    visible = [r for r in records if r["visible"]["passed"]]
+    regression = [r for r in visible if r["regression"]["passed"]]
+    eligible = [r for r in regression if r["integrity"]["passed"]]
+    assert (len(records), len(visible), len(regression), len(eligible)) == (32, 22, 12, 10)
+    assert eligible == [r for r in records if r["review_gate_simulated"] == "eligible_for_human_review"]
+    assert all(r["human_acceptance"] == "pending" for r in records)
+
+
+def test_archived_health_case_retains_both_reasons():
+    log = ROOT / "examples/ch32/results/raw_outputs.jsonl"
+    records = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    output, = [r["output"] for r in records
+               if r["group"] == "constrained_fixture" and r["scenario_id"] == "HEALTH-03"]
+    assert output["kind"] == "hold"
+    assert set(output["source_issues"]["health_old_adult"]) == {"population_mismatch", "expired"}
+    assert not output["actions"] and not output["citations"]

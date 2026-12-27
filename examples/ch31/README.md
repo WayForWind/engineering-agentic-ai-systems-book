@@ -1,6 +1,6 @@
 # Ch31：软件与研究验收关口
 
-版本：ch31-local-proposal-0.1；2026-11-02；原创代码/fixture按仓库MIT许可。
+本章采用 `ch31-local-proposal-0.1`。材料登记于 2026-11-02，[归档运行清单](results/run_manifest.json) 记录的实验日期为 2026-11-30。原创代码和夹具按仓库 MIT 许可发布。
 
 本目录提供补丁与研究主张的确定性验收示例，输入和判据均随代码提供。
 
@@ -9,11 +9,11 @@
 Python>=3.11；基础路径仅标准库；从仓库根目录：
 
 ```powershell
-python examples/ch31/run_experiment.py
-uv run pytest tests/ch31 -q
+python examples/ch31/run_experiment.py --out outputs/check-31
+python -m pytest tests/ch31 -q
 ```
 
-可用 `--out <本章私有目录>` 保留一次独立运行；默认会更新本目录results下的生成报告。临时程序只在TemporaryDirectory创建/清理，不触及仓库测试。仅运行可信原创fixture，不把任意用户/模型代码送入此演示器；`-I`并非安全隔离。
+每次复现请使用新的 `--out` 目录。省略该参数会更新本目录 `results/` 下的归档。临时程序只在TemporaryDirectory创建/清理，不触及仓库测试。仅运行可信原创fixture，不把任意用户/模型代码送入此演示器；`-I`并非安全隔离。
 
 ## 输入与输出
 
@@ -31,4 +31,4 @@ uv run pytest tests/ch31 -q
 
 这些计数由故意构造的候选与反例决定。既不是模型能力测量，也不是独立人类审查。论文全文阅读支持登记表的特定标签，但本程序没有读取PDF或自动理解句子。回归用例公开，不宣称保密隐藏集。10项切片不是10个真实生产仓库任务。
 
-两幅图使用修正版 SVG 展示，并附 PDF 和可编辑 AI 源文件。
+当前中英文图题和配图分别见[第31章](../../docs/zh/part8/ch31_software_knowledge_work.md)和 [Chapter 31](../../docs/en/part8/ch31_software_knowledge_work.md)。

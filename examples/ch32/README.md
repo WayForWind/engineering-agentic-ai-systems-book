@@ -2,12 +2,11 @@
 
 本目录提供独立的领域约束实验，全部输入与来源注册表均为原创合成夹具。没有模型调用、真实敏感数据、诊疗、交易或外部发布。它不是通用模型与领域模型的能力对比。
 
-从仓库根目录运行（复用仓库Python/uv环境，不改共享依赖或锁文件）：
+在已安装测试依赖的环境中从仓库根目录执行。请用新的输出目录保存结果。
 
 ```bash
-uv run python examples/ch32/domain_demo.py --output examples/ch32/results
-uv run python -c "from pathlib import Path; Path('examples/ch32/.cache').mkdir(parents=True, exist_ok=True)"
-uv run pytest tests/ch32 -o cache_dir=examples/ch32/.cache/pytest --basetemp=examples/ch32/.cache/pytest_tmp
+python examples/ch32/domain_demo.py --output outputs/check-32
+python -m pytest tests/ch32
 ```
 
 `domain_scenario_cards.md`含15张完整卡，`domain_review_register.md`含领域专家与接口未决项；`results/`保存输入、暂定标签、来源夹具、30输出、汇总、环境及代码SHA。运行输出确定；环境文件时间不同是预期现象。代码及原创合成输入沿用仓库MIT许可。

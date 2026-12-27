@@ -1,13 +1,13 @@
-# Ch11：工具发现与调用入口（proposal）
+# 第11章 工具发现与调用
 
-这是隔离教学实现，不是全书已冻结接口。无模型、网络、凭证或真实业务副作用。输入为原创12工具和27条任务；含恶意描述、同名工具及停用工具，仅用于故障验证。
+本章使用局部工具注册表和调用协议。无模型、网络、凭证或真实业务副作用。输入为原创12工具和27条任务；含恶意描述、同名工具及停用工具，仅用于故障验证。
 
-从仓库根目录执行：
+下列脚本会更新本章 `results/`。如需保留原始归档，请在独立工作副本中从仓库根目录执行。
 
 ```powershell
 uv run --extra test python examples/ch11/run_eval.py
 uv run --extra test python examples/ch11/run_walkthrough.py
-uv run pytest tests/ch11 -o cache_dir=examples/ch11/.pytest_cache
+uv run --extra test pytest tests/ch11
 ```
 
 `build_fixtures.py` 可重新生成原创输入，评估不会改写输入。`tool_registry.yaml` 是12张完整卡，`tool_selection_eval.jsonl` 为12路由+15故障。`gateway.py` 实现本地注册、唯一解析、目录/工具版本、受限schema、可信Context授权、显式处理器与输出校验。`mcp_adapter.py` 是固定2025-06-18内存JSON-RPC形状适配，无传输/OAuth/SDK合规声明。

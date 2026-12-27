@@ -18,7 +18,7 @@ Run from the repository root with the test dependencies installed. Choose fresh 
 
 这是 Ch36/37 共用的教学基线。原 `run.py` 的 PRJ-1 展示提案、政策检查、批准范围、写入和验收；PRJ-2 增加研究证据核验事件；PRJ-3 在服务提交后结束客户端子进程，再用另一个子进程恢复。这三个切片共用 `src/book_reference/`，不代表完成 Ch34 的全部综合项目。
 
-2026-11-20 新增 `run_study.py`：持久队列与独立进程的完整本地 PRJ-2 最小路径、Ch19—21 对照实验、附录 D 的配置生命周期演练。代码继续复用原 Engine/工具服务。详见 [PRJ-2 手册](project2_README.md)、[实验说明](STUDIES.md) 和 [实际报告](experiment_report.md)。真实模型、分布式并发及生产发布仍是扩展边界。
+2026-11-20 新增 `run_study.py`：持久队列与独立进程的完整本地 PRJ-2 最小路径、Ch19—21 对照实验、附录 D 的配置生命周期演练。代码继续复用原 Engine/工具服务。按[证据索引](evidence_index.md)定位各项输出，另见 [PRJ-2 手册](project2_README.md)、[实验说明](STUDIES.md)和[实际报告](experiment_report.md)。真实模型、分布式并发及生产发布仍是扩展边界。
 
 ## 从仓库根目录运行
 
@@ -41,8 +41,8 @@ uv run --project examples/ch36 --python 3.12 --locked python examples/ch36/run.p
 
 ## 资产与结果
 
-- `run_manifest.toml`：白名单配置；Python 原生 `tomllib` 读取。它承担任务书 `run_manifest.yaml` 的职责，避免为基础路径增加 YAML 依赖。
-- `pyproject.toml` + `uv.lock`：环境声明和解析结果，承担 `environment.lock` 的职责。
+- [运行清单](run_manifest.toml)列出允许的配置项。程序用 Python 标准库 `tomllib` 解析 TOML。
+- [项目声明](pyproject.toml)与[依赖锁](uv.lock)分别记录允许的环境和依赖解析结果。
 - `asset_inventory.json`：`.gitattributes`、`run.py`、项目声明、锁、清单、`src/**/*.py` 和全部 fixtures 的逐字节 SHA-256。默认运行只核验，不更新。此目录固定 LF 行尾，避免 Git 在不同平台换行转换后造成摘要漂移。
 - `fixtures/`：原创政策、固定任务、固定模型响应、提示接口说明、人工预期和数据卡。提示文本被记录但固定替身不会执行它。
 - `resolved_manifest.json`：本次解析后的清单、资产摘要、项目、Python/SQLite/平台信息。源码摘要覆盖尚未提交的新增资产，Git HEAD 仅供定位。
@@ -63,6 +63,6 @@ uv run --project examples/ch36 --python 3.12 python examples/ch36/run.py seal --
 
 审批 `Approval` 是受信测试驱动构造的内存 grant，非真实身份认证。服务按可信调用者给出的 tenant 和 operation ID 去重，同键异载荷拒绝；同键旧结果允许在原 grant 过期后回查，不产生新作用。生产服务仍须单独认证每次请求并检查查询权限。
 
-`ReplyGate` 只在当前实例内检查任务修订、assignment epoch 与重复消息，不是分布式持久收件箱。原 `run.py` 的 PRJ-2 是顺序角色职责切片；新入口的持久队列由 `coordination.py` 单独实现，仍无真实模型间通信。取消阻止后续新动作，不能撤销已提交工单。完成会话的再次读取返回缓存结果，不证明外部对象永远未变。连接超时保留 pending，后续查询与预算决定下一步；未确认时不声称成功。
+`ReplyGate` 只在当前实例内检查任务修订、assignment epoch 与重复消息，不是分布式持久收件箱。`run.py` 中的 PRJ-2 顺序执行多个角色的职责。`run_study.py` 使用的持久队列由 `coordination.py` 单独实现，仍无真实模型间通信。取消阻止后续新动作，不能撤销已提交工单。完成会话的再次读取返回缓存结果，不证明外部对象永远未变。连接超时保留 pending，后续查询与预算决定下一步；未确认时不声称成功。
 
 工程测试见 `../ch37/README.md`，逐项复现检查见 `reproducibility_checklist.md`。

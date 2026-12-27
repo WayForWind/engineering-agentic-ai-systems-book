@@ -1,35 +1,29 @@
-# 附录 G 最小教学复现
+# Appendix G · Local fault cases / 附录 G 故障复现
 
-故障分类版本为 `appendix-g-proposal-0.1`。原创夹具和代码沿用仓库 MIT 许可。所有输入均为合成数据，运行使用固定候选和本地工具。
+[Appendix G in English](../../docs/en/appendix_g_failures.md) · [中文附录 G](../../docs/zh/appendix_g_failures.md)
 
-在仓库根目录、已有依赖环境中运行：
+The driver checks 24 synthetic fault cases using local fixtures. Run it from the repository root in an environment with Python 3.12 and the test dependencies installed. Choose a fresh directory for each run. The tests do not call a remote model or require access to an external service.
 
 ```sh
-uv run --python 3.12 --frozen --extra test python -B examples/appendix_g/reproduce.py --output output/appendix-g
-uv run --python 3.12 --frozen --extra test pytest tests/appendix_g
+python -B examples/appendix_g/reproduce.py --output outputs/check-g
+python -B -m pytest tests/appendix_g
 ```
 
-驱动器对每条输出 before/after、checks、business_outcome。`24/24` 只指本组确定性断言，不是任务恢复率、模型能力或生产可靠性。原始 `inputs.json`、`cases.jsonl`、`fault_register.jsonl`、`summary.json`、`upstream_readonly_check.json` 在指定输出目录；所有数据库与本地检查点在其独立 run-* 子目录。每次创建新 run-*，不会重用之前实验库；固定 JSON 是该目录最近一次运行入口，请对需要保存的轮次使用不同 --output。
+## Interpreting the output · 如何读取结果
 
-引用七章现有 proposal 模块，使用唯一模块名和临时别名隔离旧导入，不复制公共模式。不写七章目录、公共配置/锁文件。Ch12 边界驱动在独立子进程输出本项目录。模型输出使用预编写数据；取消/代际、快照哈希、日志白名单为本附录新增最小函数。引用资料只读复用本地合法全文，没有新下载。
+| Artifact | Evidence |
+| --- | --- |
+| `summary.json` | Counts of local assertions. A passing case may require an escalation or an unresolved outcome. |
+| `cases.jsonl` | State before and after the injected fault, checks, and the business outcome |
+| `fault_register.jsonl` | Links between a case, its inputs, the executed code, and current evidence |
+| `required_inputs.json` | Content hashes of the files needed to reproduce the cases |
+| `optional_provenance.json` | Availability of historical material, recorded separately from the current run |
+| `upstream_readonly_check.json` | Inputs that changed, if any, during the run |
 
-故障分类源在 `catalog.py`。`AG-M01—04` 模型输出、`AG-P01—07` 计划工具、`AG-S01—04` 状态知识、`AG-R01—05` 运行时交互、`AG-G01—04` 安全治理；标题/症状/证据/诊断/修复/验收/自动恢复/人工升级/局限完整登记。`fault_register.jsonl` 给对应上游文件、case ID、源码/输入/日志 SHA-256、版本与许可。
+[故障分类](catalog.py)按模型输出、计划与工具、状态与知识、运行时交互、安全与治理五类组织。判读时应逐条查看控制断言和业务结果。即使 24 项断言都满足，其中仍可能有需要人工接管的任务。
 
-## 源码包复现与可选溯源（2026-11-16修复）
+[运行程序](reproduce.py)的 `REQUIRED_INPUTS` 列出必需的代码和合成输入。缺少必需文件会导致执行失败。历史报告仅提供溯源线索，缺失时标记为 `not_packaged`。即使报告存在且内容摘要匹配，也只能说明文件字节一致。重建当前结果时仍须核对本次输入、状态变化和验收记录。
 
-运行器版本为 `appendix-g-runtime-0.2-20261116`，故障分类版本继续为 `appendix-g-proposal-0.1`。运行依赖为 Python 3.11+、PyYAML，以及七章公开代码/合成输入；精确的18个必需文件在 `reproduce.py::REQUIRED_INPUTS`，每次运行输出 `required_inputs.json` 记录实际字节SHA。缺少任何必需输入仍会明确失败，24条故障及断言不会被跳过。
-
-`editorial/author-c/ChNN` 下的作者报告、Ch12私有历史结果，以及 `examples` 中以往生成的 results/acceptance_report 都是**可选历史溯源**，不是运行输入。源码包无需上传这些材料。缺失项逐条写入 `optional_provenance.json` 和相应故障的 `evidence_files`，标记 `status=not_packaged`、`required=false`、`sha256=null`、`verification=not_verified`。实际存在的可选材料只标为 `content_hashed` 和 `bytes_only_not_semantic_validation`；算出哈希不代表历史实验已经重新验证或他人已接受。
-
-本轮实际执行的输入、cases、SQL库、检查点及Ch12边界驱动新输出仍为必需证据，哈希失败会报错。`--output` 可以位于源码目录外；例如Linux的pytest临时目录，不要求位于仓库ROOT下。可用已装好依赖的解释器直接运行，无需同步共享虚拟环境：
-
-```text
-python -B examples/appendix_g/reproduce.py --output /path/to/isolated/output
-python -B -m pytest tests/appendix_g -o cache_dir=/path/to/isolated/cache --basetemp=/path/to/isolated/test-temp
-```
-
-新增 `tests/appendix_g/test_clean_source_bundle.py` 在仅含公开源码/输入、不含editorial、private_materials或既有生成结果的复制包中实际运行24类驱动和原29项行为测试；另验证必需输入缺失必须失败、破坏授权故障会保留23/24而返回失败，以及可选溯源不能因文件存在被称作已验证。复制包与日志都位于pytest指定的独立临时目录。
+[独立目录测试](../../tests/appendix_g/test_clean_source_bundle.py)从公开输入重建结果，并验证缺少必需文件、断言不成立和历史报告缺失这三种情况。`--output` 也可以指向仓库外的空目录。
 
 恢复语义：unknown 保留不确定；停止或升级不是任务成功；补偿完成不等于原工单完成；本地操作 committed 不等于工单 submitted。R01 的 SQLite 行是 open，与另行引用的 Ch13-011 草稿案例不同。R03 不撤销 effect_exists；R04 只演示文件损坏及恢复检查，不声称实际杀进程。S04 的损坏分支保持未决，配对副本是对照，不自动清理重复工单。
-
-源码包测试在临时目录复现 24 个确定性案例。实际模型、真实网络、人工接管及生产恢复属于独立验收范围。
