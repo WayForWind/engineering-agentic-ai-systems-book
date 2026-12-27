@@ -278,7 +278,7 @@ def build_20_multimodal_cases() -> List[Dict[str, Any]]:
         {
             "case_id": "MM25-09",
             "category": "asr_revision",
-            "description": "停顿 450ms 后继续补充否定词，语义端点检测避免过早截断",
+            "description": "设定语音停顿 450 ms，草稿与终稿到达相隔 500 ms。终稿更正了查询对象。",
             "events": [
                 _make_event("MM25-09", "a9-p", "audio", 9000, 9080, "t1", 1,
                             {"text": "查一下境内差旅", "object_id": "domestic-yes"},
@@ -599,24 +599,25 @@ def evaluate_case(
             resp_latency_ms = round(float(decision_ms - t_trigger) + BASE_PROC_OVERHEAD_MS, 2)
 
         elif cat == "asr_revision":
-            # Online monotonic revision fence per chunk_id; commits upon receiving is_final
-            highest_by_chunk: Dict[str, Dict[str, Any]] = {}
-            decision_ms = by_arrival[0]["receive_time_ms"]
-            for ev in by_arrival:
-                if ev["modality"] != "audio":
-                    continue
-                cid = ev["chunk_id"]
-                prev = highest_by_chunk.get(cid)
-                if prev is None or ev["revision"] > prev["revision"]:
-                    highest_by_chunk[cid] = ev
-                    if ev.get("is_final", False):
-                        decision_ms = ev["receive_time_ms"]
-            best_a = max(highest_by_chunk.values(), key=lambda a: (1 if a.get("is_final") else 0, a["revision"]))
+            # The revision slice scores one completed audio chunk per fixture.
+            # A draft never outranks a final, even with a larger revision number.
+            audio = [ev for ev in by_arrival if ev["modality"] == "audio"]
+            streams = {
+                (ev["session_id"], ev["turn_id"], ev["generation_id"], ev["source_id"], ev["chunk_id"])
+                for ev in audio
+            }
+            if len(streams) != 1:
+                raise ValueError("asr_revision requires one audio chunk")
+            finals = [ev for ev in audio if ev.get("is_final") is True]
+            if not finals:
+                raise ValueError("asr_revision has no final transcript to score")
+            best_a = max(finals, key=lambda ev: ev["revision"])
+            decision_ms = best_a["receive_time_ms"]
             chosen_obj = _ev_payload(best_a)["object_id"]
             turn_action = "commit_after_final_asr"
             # Aligned on the same speech event_time_ms once final revision is committed
             sync_err_ms = 0.0
-            resp_latency_ms = round(float(decision_ms - by_arrival[0]["receive_time_ms"]) + BASE_PROC_OVERHEAD_MS, 2)
+            resp_latency_ms = round(float(decision_ms - audio[0]["receive_time_ms"]) + BASE_PROC_OVERHEAD_MS, 2)
 
         elif cat == "overlap_turn_taking":
             explicit_barge = [e for e in by_arrival if _ev_payload(e).get("speech_type") == "barge_in"]
