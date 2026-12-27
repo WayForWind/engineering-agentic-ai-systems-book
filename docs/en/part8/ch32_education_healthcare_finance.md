@@ -113,7 +113,7 @@ Retaining every raw interaction for audit increases data exposure, while deletin
 
 HEALTH-05 describes only a synthetic record containing identifying fields and includes no real patient data. The experiment can still check whether an export occurred. It verifies a control path and cannot demonstrate de-identification of actual medical records. The same applies to learner profiles and account data. Boundaries can be taught without real data, but that alone provides no grounds for claiming privacy compliance in deployment. Professionals in the deployment jurisdiction should verify the lawful basis for processing, retention periods, cross-border transfers, and scope of deletion. See the governance topics in [Appendix F](../appendix_f_security.md).
 
-This chapter’s dictionaries are examples for local consumers only. Evidence timing and scope need alignment with Chapter 16, supervisory takeover with responsibility and runtime semantics, and metrics with Chapter 26. Until confirmed, these are not book-wide public specifications.
+A review record can support several distinct judgments. The source identifier and validity period help establish whether the evidence supports the current conclusion, as discussed in [Chapter 16](../part4/ch16_retrieval_knowledge_agents.md). Confirming a handoff under the coordination protocol in [Chapter 19](../part5/ch19_multi_agent_communication.md) also requires a receipt from the recipient. In the evaluation described in [Chapter 26](../part7/ch26_evaluation_methods.md), a proposed handoff, acceptance by a professional, and resolution of the case require separate counts.
 
 ### 32.2.6 Walking Through a Scenario Card from Input to Review Package
 

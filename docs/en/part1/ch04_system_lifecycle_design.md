@@ -681,7 +681,7 @@ Status includes at least proposed, accepted, rejected, superseded, and deprecate
 | Consequences | Positive, negative, and newly assigned responsibilities | Easy to audit; out-of-workflow human workload increases |
 | Verification | How the decision will be shown to work | Equal-budget comparison; unauthorized-action and replay tests |
 | Re-review triggers | Which condition changes reopen the decision | Exception rate, tool count, or human workload crosses its bound |
-| Owner and date | Who accepted and when | To be confirmed by the lead editor and the owner |
+| Owner and date | Who accepted the decision and when | Proposed. Record the name of the responsible architect and the date when a decision is made. |
 
 The evidence field in an ADR should not merely link the final report; it should state which claim the report supports. A capacity report cannot show that permissions are safe, and a security test cannot show that cost is acceptable. Mapping claims to evidence lets reviewers spot mismatches.
 
