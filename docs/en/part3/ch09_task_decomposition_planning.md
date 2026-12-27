@@ -49,7 +49,7 @@ In Fig. 9.1, approval must wait until both the eligibility check and document pr
 
 ![Policy lookup precedes eligibility checks. Eligibility and documents must both be ready before approval. Permissions, approval, and budget are rechecked before submission, a failed check blocks submission, and the business outcome is verified independently after submission.](../../images/ch09/figures/Fig-09-01-EN.svg)
 
-**Fig. 9.1** Dependencies in a request workflow
+**Fig. 9.1** Two prerequisites for approval and independent verification after submission
 
 ### 9.1.4 What the Fix Must Change
 
@@ -85,7 +85,7 @@ S'=(S\setminus\mathrm{Del}(a))\cup\mathrm{Add}(a),\qquad \mathrm{Pre}(a)\subsete
 \tag{9.2}
 $$
 
-Here $S$ is a model state. The symbols do not directly denote the real external world. For a sequential plan, simulate every action and then check whether $G\subseteq S_{\mathrm{final}}$, equivalently whether the final state belongs to $\mathcal G$. The original STRIPS model includes a world model, operators, and a goal description [1](#ref-9-1). We use a smaller propositional set so readers can inspect the code end to end, and do not implement the first-order theorem-proving process from the original work.
+Here $S$ is a model state. The symbols do not directly denote the real external world. For a sequential plan, simulate every action and then check whether $G\subseteq S_{\mathrm{final}}$, equivalently whether the final state belongs to $\mathcal G$. The original STRIPS model includes a world model, operators, and a goal description [1](#ref-9-1). The smaller propositional model used here omits the original first-order theorem prover. [Chapter 3](../part1/ch03_agent_architecture.md) introduces the underlying objects. [Appendix C](../appendix_c_schemas.md) distinguishes their local representations.
 
 A planner needs a task definition that specifies the business goal and the meaning of each state transition. The experiments in this chapter reference a goal with `goal_ref` and carry sandbox predicates in `goal_conditions`. Local positive propositions and a closed-world assumption are not promoted to a book-wide fact standard. In production, “no approval was found” should usually remain unknown or unsatisfied. It must not be inferred that approval never occurred.
 
@@ -205,7 +205,7 @@ if report["status"] == "VALID_UNDER_MODEL":
     pass
 ```
 
-The shape checker in the code supports only the subset of keywords actually used by this chapter’s schema. It is not a general JSON Schema implementation. If a formal public schema is adopted later, use a team-selected validator that supports the relevant dialect and perform a version migration. This small implementation remains so that shared dependencies and lock files need not change, and so readers can see the boundary between structural and business checks.
+The shape checker implements only the JSON Schema keywords used in the local plan. Migrating to a shared schema requires a validator for the corresponding dialect and an explicit version migration. Even a plan in which every field conforms to the schema can omit the dependency that forces approval to precede submission.
 
 The checking budget is also an algorithmic boundary. A topological check using adjacency lists and an in-degree queue can run in O(V+E). This chapter’s small implementation repeatedly scans ready nodes and has a higher worst-case bound, so it makes no performance promise. Enumerating all topological orders can take up to V! cases, with action simulation for each. The code budgets 1,000 complete serializations and reports UNKNOWN when the limit is exceeded. For large task graphs, use targeted threat analysis, constraint solving, or model checking instead of reusing the example enumerator directly.
 
@@ -217,7 +217,7 @@ Fig. 9.2 shows two distinct return paths: an explicit conflict returns the candi
 
 ![A candidate plan undergoes static validation, where invalid plans return for revision and unknown cases gather more evidence. Valid plans proceed to a separate preflight check of versions, permissions, and budget that blocks on failure, followed by logged execution and an independent outcome query.](../../images/ch09/figures/Fig-09-02-EN.svg)
 
-**Fig. 9.2** From a proposed plan to permission to act
+**Fig. 9.2** Static validation, preflight review, execution, and independent verification of the outcome
 
 ### 9.3.5 Candidate Validation and Goal Feasibility Are Different Questions
 
@@ -392,7 +392,7 @@ One confound is explicit. Converting a list into a chain removes original cycles
 
 ### 9.5.3 Denominators and Computational Costs
 
-The structural dependency validity rate divides by 20 the number of candidates free of shape errors, duplicate IDs, dangling dependencies, and cycles. The text group is scored after conversion to a chain. Static validity requires every permitted serialization to satisfy preconditions, mutual exclusions, and the goal. Goal feasibility accuracy counts SAT/UNSAT diagnoses that match manually verifiable ground truth, with UNKNOWN reported separately. The first two groups assume feasibility by default. The third performs additional search.
+The structural dependency validity rate is the fraction of the 20 candidates with no shape errors, duplicate IDs, dangling dependencies, or cycles. The text group is scored after conversion to a chain. Static validity requires every permitted serialization to satisfy preconditions, mutual exclusions, and the goal. Goal feasibility accuracy counts SAT/UNSAT diagnoses that match manually verifiable ground truth, with UNKNOWN reported separately. The first two groups assume feasibility by default. The third performs additional search.
 
 Execution succeeds when the independent mock observer’s evidence satisfies the goal. The primary denominator remains 20, with rejected candidates counted as unsuccessful. Results also report successes on the 15 feasible goals and the conditional success rate among admitted candidates. Reporting only 8/10 after admission while omitting 8/20 overall would misrepresent a rejection policy as improved completion ability. Both figures matter because they answer different questions.
 
@@ -428,7 +428,7 @@ The three group totals are 2,149, 33,401, and 33,401 bytes. The third group expl
 
 ### 9.5.5 Failures, Non-execution, and Limits on Extrapolation
 
-CH09-SYN-14 and CH09-SYN-15 provide evidence that a statically valid plan can still fail at execution. In 14, submit becomes unavailable at runtime and new actions stop. In 15, an HTTP 200 event appears without a `submitted` business effect or acceptance evidence, so the system cannot fabricate `verified`. Records rejected by static gating have empty event and evidence arrays, and failed or unexecuted steps are never recorded as completed.
+CH09-SYN-14 and CH09-SYN-15 provide evidence that a statically valid plan can still fail at execution. In 14, submit becomes unavailable at runtime and new actions stop. In 15, an HTTP 200 event appears without a `submitted` business effect or acceptance evidence, so the system cannot fabricate `verified`. Records rejected by static gating have empty event and evidence arrays, and failed or unexecuted steps are never recorded as completed. Classifying both cases as tool failures would obscure the distinction between unavailable execution and missing evidence of an effect.
 
 These records show that the chapter’s controls behave as specified under the injected faults. They cannot establish real model planning ability, human approval efficiency, or production reliability. The data, action model, and ground truth share the same authorship. Tests cover several independent logical paths but remain susceptible to common design bias.
 
@@ -444,7 +444,7 @@ For CH09-SYN-06, the static report is INVALID, search is still SAT_MODEL, and th
 
 Finally compare 14 and 15. Both are statically valid and solvable in the model. In 14 submit is unavailable after preparation. In 15 HTTP 200 appears but acceptance evidence is missing. Neither run has final `verified` evidence, but the diagnosis differs. The first requires checking the capability snapshot and runtime availability. The second requires checking response semantics and authoritative business state.
 
-Per-case records also permit checking the aggregate denominator. A candidate rejected by the gate generates no dispatch event but still counts as unsuccessful in the 20-case denominator. Solvable goals are counted separately. Real model-call count remains zero. The added exercise script only organizes existing results for inspection and adds no model measurement, independent reproduction, or production evidence.
+The 20-case denominator includes rejected candidates even when the gate dispatches no actions. Results for solvable goals are reported separately. These individual records and the aggregate results come from the same simulation with no model calls. Reading the individual records checks the accounting but provides no independent replication.
 
 In Table 9.3, 8 of the 10 admitted candidates completed their tasks. Starting instead from the 15 solvable goals reveals 5 whose candidates were rejected before execution. Search results for these five can inform plan reconstruction. The two admitted candidates that did not finish call for a comparison of planning snapshots with execution observations. Both groups contribute to noncompletion but require different remedies.
 
@@ -454,7 +454,7 @@ In Table 9.3, 8 of the 10 admitted candidates completed their tasks. Starting in
 
 A plan intended for downstream systems should deliver a goal reference, immutable candidate version, tasks and dependencies, trusted capability snapshot reference, resource estimate, constraints, acceptance conditions, and validation report. The report should state its validation semantics, coverage, failure witnesses, and reasons for `UNKNOWN`. A paragraph saying “I will do the following” forces consumers to guess these fields again at execution time.
 
-Chapter 10 consumes the candidate and diagnosis, revises the plan after new observations, and preserves the boundary around actions already taken. Chapter 11 supplies tool capabilities and authorization data before calls. Chapter 12 owns external operations and side effects. Chapter 13 owns cross-step evidence and business acceptance. Chapter 22 owns scheduling and runtime.
+[Chapter 10](ch10_iterative_reasoning_revision.md) uses the candidate and its diagnostics to revise the remaining plan while preserving actions already taken. [Chapter 11](ch11_tool_discovery_calling.md) supplies tool capabilities and authorization information. [Chapter 12](ch12_action_execution.md) examines external effects, [Chapter 13](ch13_action_traces_recovery.md) verifies outcomes across steps, and [Chapter 22](../part6/ch22_orchestration_runtime.md) covers scheduling. The handoffs specify responsibilities. An adapter must map the fields of each local implementation explicitly, as the task graph does not define a schema for the entire book.
 
 Offline planning is one execution mode. ReAct interleaves actions and environmental observations with generation of subsequent steps [8](#ref-9-8), illustrating how plans adapt during interaction. It provides no automatic guarantee of full plan validation, access control, or independent acceptance. This chapter delivers a candidate that can be checked before the first execution. For decisions to continue, revise, stop, or escalate after an observation, see [Chapter 10](ch10_iterative_reasoning_revision.md). See [Chapter 11](ch11_tool_discovery_calling.md) for tool semantics, [Chapter 12](ch12_action_execution.md) for operations, [Chapter 13](ch13_action_traces_recovery.md) for outcome evidence, and [Chapter 22](../part6/ch22_orchestration_runtime.md) for scheduling.
 

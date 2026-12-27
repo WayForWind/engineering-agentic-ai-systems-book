@@ -39,7 +39,7 @@ In a simulated policy review, a user asks the assistant to create a ticket await
 
 The initial assumption is that a timeout means the server did not complete the operation. The client log records only the send time and timeout event, so it cannot support that assumption. The server business table shows that the first ticket was already committed. What was lost was the post-commit response. The second call used a new business-request identity, so the server had no reason to treat it as a duplicate. The fix must change both execution semantics and evidence. Keep an idempotency key for the original business intent, query the result with that key, and record the timeout as an uncertain observation instead of an immediate business failure. This is a typical problem addressed by idempotent APIs [1](#ref-12-1), [2](#ref-12-2).
 
-Fig. 12.1 separates the moment the server commits the transaction from the moment the client receives a response; after the response is lost in step 4, steps 5–7 can still query by the original key.
+Fig. 12.1 distinguishes a server commit from delivery of the response. When the response is lost in step 4, the client can still look up the operation by its original key in steps 5–7.
 
 <a id="fig-12-1"></a>
 
@@ -109,7 +109,7 @@ If untrusted code must run, the execution boundary also needs operating-system o
 
 ### 12.2.4 Register Side Effects Before Defining Retry Policies
 
-Before configuring “retry three times” for a tool, complete the side-effect register. State the business effect, idempotency scope, source of readback state, errors that clearly did not commit, errors whose result is unknown, compensation, and the owner of a failed compensation. If the register lacks a trusted status-query path and an explicit redelivery contract, the executor has no basis for wrapping write failures in a generic retry loop. The accompanying `side_effect_register.md` supplies completed examples for the local ticket, simulated ledger, export file, and fixed program. Later recovery material can connect to these entries by their evidence.
+Before configuring “retry three times” for a tool, complete the side-effect register. State the business effect, idempotency scope, source of readback state, errors that clearly did not commit, errors whose result is unknown, compensation, and the owner of a failed compensation. If the register lacks a trusted status-query path and an explicit redelivery contract, the executor has no basis for wrapping write failures in a generic retry loop. The local ticket, simulated ledger, export file, and fixed program illustrate how the choice of recovery procedure depends on the effect and the evidence available.
 
 ### 12.2.5 Describe an Action Boundary with an Effects Checklist
 
@@ -365,7 +365,7 @@ Time limits also have different scopes. The user task deadline, authorization ex
 
 ### 12.4.7 Define Compensation Success in Business Terms
 
-A successful compensation response does not necessarily show that the business state has recovered. For the quota mock, acceptance requires the original reservation to reach `released` with zero occupancy. If compensation was only accepted by a queue, state verification must still wait. Likewise, adding a “cancelled” note to a ticket may not change its current state. Compensation acceptance must read the affected business object, rather than relying on a function name or log wording.
+A successful compensation response does not necessarily show that the business state has recovered. For the quota mock, acceptance requires the original reservation to reach `released` with zero occupancy. If compensation was only accepted by a queue, state verification must still wait. Likewise, adding a “canceled” note to a ticket may not change its current state. Compensation acceptance must read the affected business object, rather than relying on a function name or log wording.
 
 Multistep compensation may have dependencies. If T2 consumed T1’s reservation, releasing T1 before checking T2 could invalidate a completed step’s precondition. Identify these dependencies before choosing an order when outcomes are unknown. Saga permits compensation to interleave with other transactions. The original paper offers no guarantee that other observers cannot see intermediate states [6](#ref-12-6). Designers therefore need to examine what other operations saw during recovery as well as whether the final total returned to its original value.
 
@@ -391,7 +391,7 @@ A record that allows work to resume should carry as little sensitive data as pos
 
 ### 12.5.1 Inputs, Groups, and Observation Method
 
-The first experiment compares the blind-retry baseline group with the idempotency-plus-query group. The 5 original local tasks each represent one business intent to register a single draft ticket with status `open`. This experiment checks ticket counts and write state; whether approval has been granted must be read separately from the approval record. Each group receives 7 deliveries, including one duplicate each for two tasks. The task IDs run from `Ch12-local-001` through `005`. Do not pool them directly with other chapters’ task sets to compute a success rate.
+The first experiment compares the blind-retry baseline group with the idempotency-plus-query group. Each of the five local tasks represents one business intent to create a single ticket with status `open`. This experiment checks ticket counts and write state; whether approval has been granted must be read separately from the approval record. Each group receives 7 deliveries, including one duplicate each for two tasks. The task IDs run from `Ch12-local-001` through `005`. Do not pool them directly with other chapters’ task sets to compute a success rate.
 
 Both groups use the same `TicketStore` implementation and fault script, with separate fresh databases. The blind-retry baseline group deliberately sends no idempotency key and performs no state query, continuing after the specified transport error. The idempotency-plus-query group carries the original key and queries state first after an uncertain timeout. The comparison is between two execution strategies, not separate estimates of the causal contribution of the key and the query. Separating those contributions would require an additional idempotency-only group and a separately documented design.
 
@@ -466,7 +466,7 @@ Table 12.4 summarizes the six boundary inputs, their observed outcomes, and the 
 |B12-01 Query recovery|1 ticket, 2 queries|`unknown` can become `committed` within budget|Probability of real network recovery|
 |B12-02 New intent with identical arguments|2 tickets, 2 key records|Identical arguments do not establish identical intent|Reliable deduplication by arbitrary text similarity|
 |B12-03 Misleading stale read|2 service receipts, 1 ticket|Server deduplication under the same key limits some consequences|Stale queries are authoritative evidence|
-|B12-04 Lost key record|2 tickets, 1 new key record|The guarantee depends on retaining identity history|The example implements safe TTL cleanup|
+|B12-04 Lost key record|2 tickets, 1 new key record|The guarantee depends on retaining identity history|Safe removal of expired key records|
 |B12-05 Mismatched restored records|1 ticket in the intact copy, 2 in the mismatched copy|Recovery must check the link between business records and keys|Production disaster recovery has passed acceptance|
 |B12-06 Budget reset across deliveries|12 attempts across 4 calls|A per-call budget cannot represent the task total|A durable global budget is implemented|
 

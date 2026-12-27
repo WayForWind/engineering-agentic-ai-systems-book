@@ -73,7 +73,7 @@ Inner Monologue distinguishes success detection, continuous scene descriptions, 
 
 Evidence also has scope. Yesterday’s inventory check at warehouse A cannot automatically justify switching to warehouse B today. Approval to buy 10 devices under an old goal may not authorize 20 under a new one. A payment record, however, still establishes that payment occurred. When goals change, reassess which current conditions each item of evidence supports instead of discarding everything. This distinction lets local revision preserve completed work.
 
-### 10.2.3 Waiting, Long Operations, and Stalls
+### 10.2.3 Waiting, Long Operations, and Stagnation
 
 Long intervals without a newly completed node need not indicate a lack of progress. Legitimate approval may take hours, and an import may increase the completion count only when batches commit. Use business-relevant signals such as verified document counts, acknowledged chunks, approval stages, or a reliable service progress cursor. Generated tokens and additional log lines alone say little.
 
@@ -284,7 +284,7 @@ LLM+P translates natural language problems into the Planning Domain Definition L
 
 Installing a version at runtime requires an additional condition omitted here. The checkpoint’s version must still be current, since another executor may have advanced the state. Production integration requires an expected-version comparison, atomic checkpoints, and dispatch fencing as specified by the runtime contract in Chapter 23. Validation followed by assignment in a single-threaded in-memory example provides no atomic commit guarantee under concurrency.
 
-## 10.4 Stalls, Drift, and Recovery
+## 10.4 Stagnation, Drift, and Recovery
 
 ### 10.4.1 Classifying Failures Before Selecting a Recovery Action
 
@@ -320,7 +320,7 @@ The repair retains ticket registration, binds the unexecuted suffix to the subst
 
 If no substitute meets the original constraints, return infeasibility or escalate. Silently relaxing acceptance requirements to keep execution moving would assume that a change of environment also changed the user’s goal and authorization.
 
-### 10.4.5 Terminating Stalls and Escalating to a Human
+### 10.4.5 Responding to Stagnation and Escalating to a Human
 
 Task 09 uses a service that never progresses. Five steps consume 10 ticks. The change check sets the no-progress counter to 1. Two failed actions with follow-up checks raise it to 2 and 3. At tick 15 the system enters `STOP_NO_PROGRESS` with 25 ticks left, avoiding further idle work or installation of an identical plan. The independent no-progress limit can stop execution before the budget runs out.
 
@@ -442,13 +442,13 @@ Table 10.3 summarizes the core terms used in this chapter and distinguishes plan
 
 **Table 10.3** Terms used in plan revision
 
-| Concept | English term | Usage and distinctions |
+| Decision or property | Term | Usage and distinctions |
 |---|---|---|
 | Decision point | checkpoint | Reconciles goal, plan, observations, execution facts, and budget. Persistence is a separate capability |
 | Evidence of advancement | progress evidence | Observations supporting business progress. A growing log alone is insufficient |
 | Evidence of completion | completion evidence | Supports the current acceptance predicate independently of model self-assessment |
 | External dependency | waiting | A bounded wait for a specified object and source, without indefinite polling |
-| Lack of advancement | no progress | Consecutive checks yield no fresh, verified business progress |
+| Lack of advancement | stagnation | Consecutive checks yield no fresh, verified business progress |
 | Subgraph revision | local revision | Preserves history and unrelated future structure while modifying affected unexecuted work |
 | Replanning all remaining work | global replanning | Rebuilds every unfinished part from current facts while protecting history |
 | Continuity across revisions | plan stability | Extent to which structure or actions survive revision. It proves no execution safety guarantee |

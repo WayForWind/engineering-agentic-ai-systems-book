@@ -22,11 +22,11 @@ A revision can discard a step that has yet to start. Once the system has dispatc
 
 | Stage | Basis for the decision | Result | Response to failure |
 | --- | --- | --- | --- |
-| Planning (Chapter 9) | Goal, constraints, available capabilities and state snapshot | Versioned task graph, static checks and acceptance criteria | Distinguish an invalid candidate from infeasibility under the model or insufficient information |
-| Revision (Chapter 10) | Current plan, observations, execution history and remaining budget | Revised plan, affected steps and reason for stopping | Preserve effects already observed and investigate unresolved writes |
-| Tool selection (Chapter 11) | Tool identity, catalog and schema versions, arguments and caller identity | An admissible call or a recorded rejection | Locate the failed check before changing tools or trying again |
-| Execution (Chapter 12) | Validated request, current authority, intended effect, idempotency key and budget | Operation status, reconciliation, compensation or human intervention records | Query the original operation after a timeout |
-| Verification (Chapter 13) | Acceptance criteria, events and independent observations | Pass, fail or uncertain, with grounds for recovery | Retain uncertainty where evidence is missing and verify again after recovery |
+| Planning (Chapter 9) | Goal, constraints, trusted capabilities, state snapshot, dependencies, and budget | Versioned task graph, static validation report, and acceptance criteria | Distinguish an invalid candidate from infeasibility under the model or insufficient information |
+| Revision (Chapter 10) | The current plan, recorded effects, new observations, and remaining budget | A new plan version, affected steps, preserved history, and the reason for stopping | Preserve prior effects and verify unresolved writes before scheduling further action |
+| Tool selection (Chapter 11) | Tool identity, catalog and schema versions, arguments, and trusted authorization context | An admissible call or a rejection recorded before execution | Identify the failed check. Do not switch tools or replay the request blindly. |
+| Execution (Chapter 12) | Validated request, current authority, intended effect, idempotency key, and call budget | Operation status and records of reconciliation, compensation, or human intervention | After a timeout, query the original operation. An unknown result must not be treated as evidence that the write never committed. |
+| Verification (Chapter 13) | Acceptance criteria, recorded actions, state changes, and independent observations | An acceptance verdict of pass, fail, or unknown, with grounds for recovery | Retain an unknown verdict when evidence is missing. Obtain fresh evidence after recovery. |
 
 An in-memory ledger supports checks within one run. [Chapter 23](../part6/ch23_sessions_events_state.md) examines the events needed to recover that history across processes.
 
@@ -47,7 +47,9 @@ A catalog states what permissions a tool requires. The executor checks what the 
 
 ## Comparing experiments
 
-Chapter 9 measures candidate validity and Chapter 11 measures selection accuracy over different populations. Chapter 12 counts duplicate effects and Chapter 13 assesses the goal. A correct refusal can protect a resource while leaving the task unfinished. Report calls, computation, elapsed time, tokens and monetary cost separately. [Chapter 34](../part8/ch34_capstone_reference_architectures.md) compares complete designs. [Part IX](../part9/index.md) covers implementation and testing.
+Chapter 9 measures the validity of candidate plans. Chapter 11 measures how often a tool is selected correctly for a task. Chapter 12 counts duplicate effects, and Chapter 13 assesses whether the evidence establishes the goal. Combining these observations into a single success rate would conceal differences in what each stage measures. For instance, a correct refusal can protect a resource while leaving the task unfinished. Report calls, computation, elapsed time, tokens, and monetary cost separately.
+
+[Chapter 34](../part8/ch34_capstone_reference_architectures.md) compares complete designs. [Part IX](../part9/index.md) covers implementation and testing.
 
 ## Four observations for one task
 
