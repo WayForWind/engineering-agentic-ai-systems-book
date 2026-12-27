@@ -79,7 +79,7 @@ The original policy dataset is `original-policies-0.1`, with a reference date of
 
 ### 34.1.6 Interpreting the evidence
 
-The chapter combines results from runnable code, constructed tasks and faults, and designs for production extensions. The deterministic reference path tests interfaces and the conditions under which side effects can occur. Model planning and production readiness require different evidence.
+The chapter combines results from runnable code, constructed tasks and faults, and designs for production extensions. The deterministic reference path tests interfaces and the conditions under which side effects can occur. It does not measure a language model's planning ability or establish that the implementation is ready for production.
 
 All three architectures face the same question. If approval is revoked after a candidate decision is formed, which component can stop a write that has yet to occur? Role separation changes how evidence moves. Checkpoints extend the lifetime of a candidate. The final write still depends on the conditions in force at submission.
 
@@ -95,7 +95,7 @@ A single agent centralizes control. Retrieval, state, and tools can remain indep
 
 Request `T01-1` selects travel lodging, asks for 499 yuan, comes from department B, and has approval. The current policy passage, `P01@2#1`, sets a 500-yuan limit for departments A and B and provides no authority to pay directly. The request must retain the amount, approval, and category. A message such as “Please take care of this” leaves those fields unresolved.
 
-The same category includes `T01-0`, which lacks approval, and `T01-2`, which requests 501 yuan. Both are held. The system can explain why while preserving the requested amount and the original approval state.
+The same category includes `T01-0`, which lacks approval, and `T01-2`, which requests 501 yuan. Both are held. The system may explain the decision, but it must not reduce the amount automatically to 500 yuan or treat the user's wish to proceed as approval.
 
 ### 34.2.3 Plan, evidence, and business tools
 
@@ -103,7 +103,7 @@ The reference plan has four conditional steps. Retrieve the applicable policy, v
 
 `research()` filters by tenant, department, and date, then retrieves the current standard policy for the form category. It returns the quotation and limit. `verify()` checks the task, generation, release, evidence category, permissions, and quotation against the source before producing `create` or `hold`. A model's assertion of compliance must pass the same checks.
 
-The business tools are `query_ticket(task_id)` and the submission path for `create_ticket`. The first looks up a prior result. The second checks cancellation and version inside a transaction and uses a unique task key to write the ticket. Retrieval is a separate, read-only evidence interface. On the write path in Fig. 34.3, the executor looks for an existing ticket before attempting to create one.
+The business interface offers `query_ticket(task_id)` and a `create_ticket` operation implemented by `commit()`. The first looks up a prior result. The second checks cancellation and version inside a transaction and uses a unique task key to write the ticket. Retrieval is a separate, read-only evidence interface. On the write path in Fig. 34.3, the executor checks for an existing ticket and rejects a conflicting payload. The unique key lets the database ignore a duplicate insert for the same decision.
 
 ![The agent reads the current policy and verifies the request. Missing conditions lead to a hold. An eligible request triggers a ticket lookup and, if no ticket exists, creation with a check at commit.](../../images/ch34/fig-34-03-single-agent-chain-en.svg)
 
@@ -117,7 +117,7 @@ A retry of the same task can return its existing result. A second request with t
 
 The reference implementation canonicalizes and stores the task payload. Reopening the same ID compares the payloads. The ticket table uses `task_id` as its primary key, and the ticket and completion event are written in the same transaction. SQLite groups these local writes into a single commit or rollback [1](#ref-34-1).
 
-A remote tool may have a transaction boundary separate from local state. Use an idempotency key, result lookup, and compensation where the service supports them. After an HTTP timeout, look up the business result before deciding whether to retry. A service without idempotency support requires explicit handling of duplicate risk and a route for human resolution.
+Local transaction guarantees do not extend automatically to a remote tool. Use an idempotency key, result lookup, and compensation where the service supports them. After an HTTP timeout, look up the business result before deciding whether to retry. A service without idempotency support requires explicit handling of duplicate risk and a route for human resolution.
 
 ### 34.2.5 Creation, holds, and repeated requests
 
@@ -165,7 +165,7 @@ A message can include natural-language explanation alongside machine-checked con
 
 In the handoff shown in Fig. 34.4, the researcher cites the current accessible policy and has no approval or creation authority. The verifier checks the input and evidence without modifying the policy. The executor uses decisions that passed verification. The controller owns the total budget, stopping, and human handoff, so a failure does not circulate indefinitely between roles.
 
-The reference path allows at most three candidate steps in a fixed topology and does not delegate recursively. A broader implementation decrements a shared budget at each handoff and uses the acknowledgment, lease, and reassignment protocol in Chapter 19.
+The reference path allows at most three candidate steps in a fixed topology and does not delegate recursively. Giving each role a large independent allowance cannot enforce a limit on the whole task. An asynchronous extension should debit a shared budget at each handoff and use the acknowledgment, lease, and reassignment protocol in Chapter 19.
 
 ![The controller assigns a task with a generation and budget. The researcher sends the verifier an evidence card and message envelope. The verifier sends its decision and release conditions to the executor. The executor rejects stale work before submission and returns the committed result and acceptance event to the controller.](../../images/ch34/fig-34-04-role-handoff-en.svg)
 
@@ -177,7 +177,7 @@ The reference path allows at most three candidate steps in a fixed topology and 
 
 When a researcher disappears before submission, the task still has no ticket. The controller can retry or reassign it. If a side effect may already exist, look up its result first. An output that arrives after reassignment carries the old generation and is rejected before it can replace the current decision.
 
-The local `worker_lost` case raises an exception before submission and retries using a new project instance on the same database. It tests recovery without a duplicate ticket. Network partitions, actual leases, and more complex scheduling can extend the same fault assertions.
+The local `worker_lost` case raises an exception before submission. A new project instance in the same process opens the original database, gathers evidence again, and retries. The test checks for a single ticket after the retry. It does not simulate network partitions, actual leases, or complex scheduling.
 
 ### 34.3.5 Handoff costs and fair comparison
 
@@ -197,7 +197,7 @@ Keep each role's inputs, outputs, rejection reasons, and budget changes. These r
 
 Asynchronous execution adds task claiming, acknowledgment, leases, and reassignment. Messages can be delivered more than once or out of order. The receiver matches task and generation before applying an action and uses a business idempotency key at submission. Structured control messages carry the fields that natural-language discussion cannot establish.
 
-The controller enforces the shared budget, and delegated work inherits its remaining scope and allowance. The controller handles a worker loss by retrying, reassigning, or handing off to a person. The queue transports messages. Accountability for the task remains with the controller.
+The controller enforces the shared budget, and delegated work inherits its remaining scope and allowance. A local failure must not let a role create an unbounded number of subtasks. The controller handles a worker loss by retrying, reassigning, or handing off to a person. The queue transports messages. Accountability for the task remains with the controller.
 
 Start from the local sequential reference and hold the role logic fixed while introducing faults in asynchronous communication. After testing the protocol, introduce different models or specialist knowledge to assess quality. Changing communication and reasoning together complicates failure attribution.
 
@@ -219,25 +219,25 @@ Recovery after a fault, prevention of a post-cancellation submission, and tracea
 
 ### 34.4.2 Durable sessions and bound versions
 
-At task start the platform stores the payload, stage, generation, cancellation flag, and release version. A session can contain several tasks, and business task identity persists across client connections. Closing the page leaves an approved task's fate to the cancellation protocol.
+At task start the platform stores the payload, stage, generation, cancellation flag, and release version. A session can contain several tasks, and business task identity persists across client connections. Closing a page must not silently discard an approved task. An explicit cancellation protocol determines whether the task stops.
 
 The local database stores `tasks`, `tickets`, and ordered `events`. The `stage` distinguishes ready, researched, completed, and canceled states. Cancellation increments the generation. The release version controls whether a recovery process can continue. Recovery across releases requires checking compatibility or returning to a known version.
 
 ### 34.4.3 Checkpoints and recovery
 
-After research, the system verifies the candidate and persists a `researched` checkpoint, recording a `checkpoint` event. A restarted process reads the candidate from the database and checks the current conditions again before submission.
+After gathering evidence, the system verifies the candidate, saves it in the task record at stage `researched`, and appends a `checkpoint` event. The `restart` case creates a new instance in the same process. It reloads the candidate from the database and revalidates it before submission. This tests resumption from durable state without simulating a process crash or power loss.
 
-The checkpoint stores a candidate that can be resumed. The ticket and `completed` event record the final outcome at commit. On recovery, a completed task can return its result, a checkpoint can resume, and a canceled task stops.
+A checkpoint establishes only that a candidate was saved. The commit transaction sets the stage to `completed` and appends an `accepted` event on first completion. A `create` decision writes a ticket in that transaction. A `hold` decision also completes the task but creates no ticket. Recovery returns a completed result, resumes verification from a checkpoint, or stops for a canceled task.
 
-SQLite supplies the local transaction boundary. If a production action occurs remotely, the recovery process looks up the result using its idempotency key. A distributed queue may redeliver a message, so the executor still deduplicates using a business key.
+SQLite supplies the local transaction boundary. If a production action occurs remotely, the recovery process looks up the result using its idempotency key. A distributed queue may redeliver a message. The executor must deduplicate by business key and cannot rely on an assumption of exactly-once delivery.
 
 ### 34.4.4 Event streams and user interruption
 
-The streaming interface emits `evidence_ready` and then `completed`. The first announces evidence availability. A user can still cancel before the second event and before the write.
+In a new, uninterrupted run, the stream emits `evidence_ready` and then `completed`. The first signals that evidence is available and does not guarantee that a write has completed. The second reports task completion. The decision tells the caller whether a ticket was created. A commit may already have taken effect before the notification arrives.
 
-After an interruption at that point, the server persists cancellation, increments the generation, and rejects submissions from the older generation. Stopping rendering or closing the generator alone can leave the business task active. Chapters 24 and 23 explain flow control, interruption, and session events.
+Closing the generator at `evidence_ready` stops that iteration. It does not cancel the business task. The checkpoint persists, and reopening the stream can still lead to a commit. If an explicit cancellation wins the race, the server persists the cancellation flag and increments the generation, so a subsequent submission from the old generation fails. Chapter 23 covers sessions and durable events. Chapter 24 covers backpressure, flow control, and user interruption.
 
-For a cancellation after evidence is ready and before submission, the observed sequence should be the evidence event followed by rejection, with no ticket. Cancellation after submission leaves the completed side effect in place and calls for compensation or human resolution. The local experiment fixes the cancellation point between evidence and submission so the observed order is clear.
+The fault script fixes cancellation after evidence gathering and before submission. In the `stream_cancel` trace, a `cancelled` event at the next generation follows `checkpoint`. The original candidate is rejected with `late_generation`, and the ticket count is zero. If the commit finishes first, cancellation cannot erase an existing ticket. Withdrawal requires compensation or human intervention.
 
 ### 34.4.5 Authorization, evaluation, and observability
 
@@ -261,7 +261,7 @@ A release package should bind the prompt, tool schema, knowledge snapshot, encod
 
 ### 34.4.7 Recovery, replay, and side effects
 
-Replaying events reconstructs state or displays history. Retrying a task identifies completed stages, checks existing business results, and resumes unfinished work. If a subscriber creates tickets directly from prior events, it can repeat side effects on reconnect.
+An event replay reconstructs state or displays history. It must not execute earlier tool actions again. Retrying a task identifies completed stages, checks existing business results, and resumes unfinished work. If a subscriber creates tickets directly from prior events, it can repeat side effects on reconnect.
 
 Event sequence numbers let a client resume reading after the last seen event. Task generations identify whether a candidate is still valid. A larger sequence number belonging to another task cannot make this task's stale candidate current.
 
@@ -273,7 +273,7 @@ If cancellation acquires the transaction first and increments the generation, th
 
 The local test fixes the cancellation point at evidence readiness, so a variable sleep does not determine the order. Production concurrency tests can use a barrier or durable event to verify both orders. An acknowledgment of cancellation alone does not establish that no write followed.
 
-The user interface can distinguish a task stopped before a write from one completed and awaiting withdrawal. Their business states determine which result to show. Use the supported compensation operation when available and route the remaining cases to a person.
+The user interface can distinguish a task stopped before a write from one completed and awaiting withdrawal. The distinction must come from business state. An animation in the client alone cannot establish the outcome. Use the supported compensation operation when available and route the remaining cases to a person.
 
 ### 34.4.9 Common faults and runtime boundaries
 
@@ -319,19 +319,19 @@ Missing evidence calls for rejection before a write. Duplicate delivery calls fo
 | Missing evidence | No submission | Zero tickets and a clear rejection reason | Chapter 16 |
 | Duplicate call | At most one ticket | One ticket and one completion event | Chapters 12–14 |
 | Worker loss | Retry can complete | One ticket after a new instance recovers | Chapters 19 and 28 |
-| Service restart | Resume from checkpoint | Reload the candidate and revalidate before submitting | Chapters 22–23 |
-| Ordinary or streaming cancellation | No subsequent action | Zero tickets and rejection of the old generation | Chapter 24 |
+| New instance on the same database | Resume from checkpoint | Reload the candidate and revalidate before submitting | Chapters 22–23 |
+| Ordinary or streaming cancellation | Cancellation before commit blocks the write | Zero tickets and rejection of the old generation | Chapter 24 |
 | Late output | Current state stays authoritative | Submission from the old generation fails | Chapters 14 and 19 |
 | Wrong release | Zero tickets | The incompatible release is rejected | Chapter 30 |
 | Release rollback | One ticket | Completion after returning to the original release | Chapters 30 and 39 |
 
-Each project checks nine cases, counting ordinary and streaming cancellation separately. All 27 checks met the expected ticket count, which is the script's acceptance criterion. Zero tickets after a cancellation could also mean that retrieval failed earlier. To establish that cancellation took effect, locate it in the events and confirm why the old generation was rejected. Some faults exercise the shared kernel through three entry points, so these repetitions check consistency of those paths.
+Each project checks nine cases, counting ordinary and streaming cancellation separately. All 27 checks met the expected ticket count, which is the script's acceptance criterion. Zero tickets after a cancellation could also mean that retrieval failed earlier. To establish that cancellation took effect, locate it in the events and confirm why the old generation was rejected. The projects share a kernel. In particular, the script runs `restart` and `stream_cancel` through the same streaming path under all three project labels. These repetitions do not constitute external validation of three independent implementations.
 
-A separate concurrency test makes eight submissions compete for the same task. It asserts that one ticket and one completion event result. The test reads business outcomes directly. A live remote endpoint requires a separate test of its idempotency behavior.
+A separate concurrency test makes eight submissions compete for the same task. It asserts that one ticket and one `accepted` event result. The test reads business outcomes directly. A live remote endpoint requires a separate test of its idempotency behavior.
 
 ### 34.5.3 Comparing projects at a common budget
 
-A study of whether multiple roles improve complex tasks should compare them with a single-controller baseline under the same model, tools, and total budget. A study of reliable platform recovery should fix the proposer and measure fault outcomes and state invariants. Open-task quality and deterministic correctness answer different questions from recovery and general reliability.
+A study of whether multiple roles improve complex tasks should compare them with a single-controller baseline under the same model, tools, and total budget. A study of reliable platform recovery should fix the proposer and measure fault outcomes and state invariants. Quality on open-ended tasks cannot substitute for evidence of recovery. Perfect decisions under deterministic rules cannot establish general agent reliability.
 
 The minimal path uses a fixed candidate-step budget without search or sampling variation. An extended report should add tokens, tool calls, retries, human time, cold and warm starts, and tail latency. Chapter 33's review and maintenance cost model connects those comparisons to adoption decisions.
 
@@ -343,7 +343,7 @@ To isolate checkpoint effects, a further comparison could vary checkpoint policy
 
 All three architectures create 20 tickets in Table 34.2. Across 60 requests, PRJ-1, PRJ-2, and PRJ-3 record means of two, four, and three events per request. PRJ-2's two role handoffs let an auditor distinguish transmission of evidence from authority to execute. PRJ-3 records an intermediate state that can be recovered. Event counts depend on logging granularity and provide no direct ranking of architectural complexity or model cost.
 
-When one department processes requests under a stable policy and one service can verify evidence and commit, PRJ-1 has a shorter transaction boundary. An independent verifier lets the organization trace who supplied evidence and who authorized action. It also introduces handoff timeouts and evidence expiry. Separation can reduce shared errors when the verifier has an independent source or effective veto power. Three roles relying on the same wrong policy can still reach the wrong decision with a complete handoff record.
+When one department processes requests under a stable policy and one service can verify evidence and commit, PRJ-1 has a shorter transaction boundary. An independent verifier lets the organization trace who supplied evidence and who authorized action. It also introduces handoff timeouts and evidence expiry. Separation of duties can reduce shared errors only when the verifier has an independent source or effective veto power. Three roles relying on the same wrong policy can still reach the wrong decision with a complete handoff record.
 
 When a dispute concerns who supplied evidence and who could veto action, PRJ-2’s handoffs provide direct evidence. When the question is what remained outstanding at interruption, PRJ-3’s checkpoints matter. Combining both requirements makes each handoff part of recoverable state, including the outstanding owner, revision relied upon and confirmed actions. Reassigning roles from scratch can dispatch a completed write again.
 
@@ -358,4 +358,4 @@ In this chapter's restart scenario no ticket has been submitted. The independent
 <a id="fn:sqlite"></a>
 <a id="ref-34-1"></a>
 
-[1] SQLite (n.d.) *Transaction*. [Official documentation](https://www.sqlite.org/lang_transaction.html). Accessed 9 November 2026. This chapter uses local transactions and unique keys for the guarantees described within one database.
+[1] SQLite (n.d.) *Transaction*. [Official documentation](https://www.sqlite.org/lang_transaction.html). Accessed 9 November 2026. Local transactions and unique keys provide guarantees within one database. They do not guarantee atomic commits across remote services.

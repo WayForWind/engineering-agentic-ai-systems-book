@@ -257,7 +257,7 @@ class Project:
             )
 
     def stream(self, task):
-        """Pull event stream: closing/cancelling before next() prevents commit."""
+        """Closing stops this iterator. Only explicit cancellation persists a stop."""
         self.open(task)
         tid = task["task_id"]
         state = self.get(tid)

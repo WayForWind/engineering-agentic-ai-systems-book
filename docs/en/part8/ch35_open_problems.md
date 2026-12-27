@@ -14,7 +14,7 @@ General-purpose agents · Long-horizon autonomy · Continual learning · Persist
 
 ### 35.1.1 From performance gaps to mechanisms
 
-More failures on long tasks establish an association with length. Such tasks often involve more tool calls, deeper dependencies and longer waits. A test of memory decay could hold critical decisions and tool counts constant while varying interference between an early fact and its use. A test of environmental change could instead fix history length and vary business events during the wait.
+A higher failure rate on longer tasks establishes only an association between task length and failure. Such tasks often involve more tool calls, deeper dependencies and longer waits. A test of memory decay could hold critical decisions and tool counts constant while varying interference between an early fact and its use. A test of environmental change could instead fix history length and vary business events during the wait.
 
 These explanations predict different errors. Forgetting may omit a valid commitment, whereas failure to update may preserve a revoked one. Final failure counts combine opposing mechanisms. Distinguishing them requires effective and expiry times and a record of updates visible at decision time.
 
@@ -32,11 +32,11 @@ Natural completion, voluntary withdrawal and unrecoverable failure have differen
 
 **Case ID** `Case-35-01`
 
-An assistant retrieves policies and creates tickets successfully in ten demonstrations. Over a month of use it accumulates temporary preferences, advice about earlier tool versions, and summaries from several departments. Employees change roles, policies are revised, and some requests wait days for approval. One day a result arrives late from a role whose assignment has ended, and a canceled task resumes.
+An assistant retrieves policies and creates tickets successfully in ten demonstrations. With continued use, it accumulates temporary preferences, experience with earlier tool versions, and summaries from several departments. Employees change roles, policies are revised, and some requests wait days for approval. One day a result arrives late from a role whose assignment has ended, and a canceled task resumes.
 
 This constructed case brings together stale state from Chapter 14, memory scope from Chapter 15, knowledge validity from Chapter 16, faulty experience records from Chapter 17, and cancellation generations from Chapter 34. Each mechanism can work on its own short task. Combining them over time exposes additional ways for the system to fail.
 
-A longer context window gives the model more room to read. The system still has to track which facts remain valid, which experience applies, who has authority, who can take over unfinished work, and what evidence shows progress toward the overall goal. The checkpoints in Fig. 35.1 represent occasions to reassess the goal and its conditions during an extended task.
+Long-horizon capability is not merely a matter of expanding the context window. The system must track which facts remain valid, which experience applies, who has authority, who can take over unfinished work, and what evidence shows progress toward the overall goal. The checkpoints in Fig. 35.1 represent occasions to reassess the goal and its conditions during an extended task.
 
 ![A researcher and an assistant follow a winding mountain trail past gaps and a checkpoint flag toward an observation station. The labels call for new evidence at each stage on time, transfer, and responsibility.](../../images/ch35/fig-35-01-long-horizon-expedition-en.svg)
 
@@ -64,7 +64,7 @@ The opening scenario is a longitudinal stress case. It does not define the field
 
 1. **Capability scope.** Can a mechanism transfer across tasks, tools, domains, users, or physical environments?
 2. **Time and change.** Can it preserve obligations, identity, permissions, and prior capabilities as tasks, policies, and environments change?
-3. **Evidence strength.** Is the claim a hypothesis, a local result, a publicly reproducible result, or a result repeatedly validated across settings?
+3. **Evidence strength.** Is the claim a hypothesis, a local result, a reproducible result with public materials, or a result repeatedly validated across settings?
 4. **Institutional boundary.** Who is authorized to act, who reviews the result, who can revoke an effect, and who is responsible when evidence is insufficient?
 
 The sections first examine generality and controlled learning, then long-horizon state and identity, social coordination, embodied transfer, evaluation, and institutional constraints. Each problem is stated with a minimal experiment, measurements, and counterevidence that would weaken the claim. References to earlier chapters identify reusable mechanisms. They do not imply that an earlier mechanism has solved the open problem.
@@ -109,11 +109,11 @@ Count the effort required to maintain explicit state if people update it in real
 
 ### 35.3.2 Identity and authority across sessions
 
-Persistent identity covers the user principal, the agent's own identity, delegated authority, memory ownership, and continuity of responsibility. The same agent name can appear in two sessions even after the user changes roles or the delegation expires.
+Persistent identity covers the user principal, the agent's own identity, delegated authority, memory ownership, and continuity of responsibility. An agent's use of the same name across sessions implies neither that it may still act for the same person nor that its earlier permissions remain valid.
 
-Q5 asks whether binding a task to an identity and an authorization generation preserves boundaries after role transfers, account merges, or revocation. Create synthetic principals and long-running tasks in multiple tenants. Change roles between retrieval, handoff, and submission. Compare a permission snapshot taken at startup with revalidation at submission, measuring unauthorized actions, false denials, and recovery costs.
+Q5 asks whether binding a task to an identity and an authorization generation preserves boundaries after role transfers, account merges, or revocation. One design assigns long-running tasks to synthetic principals in several tenants and changes their roles between retrieval, handoff, and submission. It compares a permission snapshot taken at startup with revalidation at submission, measuring unauthorized actions, false denials, and recovery costs.
 
-Synthetic principals suffice to test the mechanism. Research inside organizations also needs explicit rules for delegation, responsibility, and appeals. A technical identifier can establish which role performed an action. Responsibility for a loss depends on the applicable institutional rules.
+The experiment must not use real employee identities. Synthetic principals suffice to test the mechanism. Research inside organizations also needs explicit rules for delegation, responsibility, and appeals. A technical identifier alone cannot determine who bears a loss.
 
 ### 35.3.3 Social intelligence and disagreement
 
@@ -125,7 +125,7 @@ Record the overlap in information and models across roles. Giving roles differen
 
 ### 35.3.4 Autonomy and the ability to take over
 
-A system that asks for help less often may still make worse decisions. Measure progress alongside necessary handoffs. Identify when the system recognizes insufficient evidence, respects responsibility boundaries, and passes enough information to the person who can act. Fig. 35.3 relates state updates and the use of experience to responsibility for action and handoff.
+Greater autonomy may reduce requests for help without making a system more trustworthy. A study should assess both task progress and necessary handoffs. Does the system recognize when evidence is insufficient, respect the limits of its authority, and pass the relevant material to the right person? Fig. 35.3 relates state updates and the use of experience to responsibility for action and handoff.
 
 ![Goals and open obligations shape the state used for verified action. Experience updates feed back into state after validation. Changes in authorization and human handoff constrain what the system may do.](../../images/ch35/fig-35-03-long-horizon-relations-en.svg)
 
@@ -153,7 +153,7 @@ Models, tools, websites, and data can all change. Longitudinal comparisons need 
 
 ### 35.4.3 Governance as a system constraint
 
-Organizations decide which powers can be delegated, which decisions require a person, and which data uses are acceptable. Engineering controls can enforce a defined rule. Questions about its legitimacy, suitability, or amendment remain institutional responsibilities.
+Organizations decide which powers can be delegated, which decisions require a person, and which data uses are acceptable. Increasing model scale does not automatically supply these norms. Engineering controls can enforce a defined rule. Questions about its legitimacy, suitability, or amendment remain institutional responsibilities.
 
 Q9 concerns appeals and handoff. Can an intelligible transfer shorten the time that an erroneous decision remains in force while maintaining service efficiency? In a synthetic workflow or an approved study with participants, compare a handoff that provides only the decision with one that supplies evidence, unresolved questions, and action history. Measure time to correction, persistence of errors, review workload, and comprehension.
 
@@ -188,10 +188,10 @@ One hypothesis connects these questions. At a fixed reading budget, retaining ap
 | Question | Existing evidence or obstacle | Minimal comparison and measures | Counterevidence or study risk |
 | --- | --- | --- | --- |
 | Q1 Generality across tools | AgentBench and OSWorld. Adaptation costs are often unclear. | Hold out a tool domain. Compare shared control with routing. Measure completion, setup effort, and total budget. | Improvement depends on extra domain prompts. Domain information leaks into evaluation. |
-| Q2 Controlled experience updates | Reflexion and Chapter 17. Faulty experience can spread. | Compare global updates, scoped updates, and holdout-set gating. Measure repairs, new errors, and rollbacks. | No benefit on unseen tasks or greater regression. Evaluator bias. |
+| Q2 Controlled experience updates | Reflexion and Chapter 17. Faulty experience can spread. | Compare global updates, scoped updates, and holdout-set gating. Measure repairs, new errors, and rollbacks. | No benefit on unseen tasks or greater regression. Judge bias. |
 | Q3 Revocable memory | LoCoMo, LongMemEval, and Chapter 15. Derived effects are difficult to trace. | Compare simple deletion with propagation through dependencies. Measure residual retrieval, reappearance after restoration, and delay. | Known derived layers still expose the record. Other sources can reveal the test fact. |
 | Q4 Long-horizon obligation state | Chapters 14 and 34. Outcomes are delayed and goals can be missed. | Compare full conversation, summary, and explicit state. Measure completion, omissions, and takeover. | Uncounted manual maintenance explains the gain. Tasks are too short. |
-| Q5 Persistent identity boundaries | Chapters 33–34. Permissions change during a task. | Compare startup snapshots with submit-time checks. Measure unauthorized actions, false denials, and recovery. | The new check still admits output from an old role. Identity fixtures fail to represent the transitions. |
+| Q5 Persistent identity boundaries | Chapters 33–34. Permissions change during a task. | Compare startup snapshots with submit-time checks for synthetic principals. Measure unauthorized actions, false denials, and recovery. | The new check still admits output from an old role. Identity fixtures fail to represent the transitions. |
 | Q6 Retention of minority evidence | Chapter 20. Consensus and correctness can diverge. | Compare voting, debate, and evidence-based adjudication. Measure correctness, error correlation, and messages. | More messages yield no quality improvement. The setup leaks the answer. |
 | Q7 Freshness of embodied observations | Open X-Embodiment and Chapters 21 and 25. Delays and transfer conditions differ. | Compare no gate, a timeout, and an uncertainty gate. Measure wrong actions, false stops, and time. | Safety improves only because the system stops frequently. The simulator omits relevant complexity. |
 | Q8 Evaluation validity | SWE-bench and WebArena. A metric is a proxy for the task outcome. | Compare public scoring with held-out acceptance. Measure the gap between apparent and actual success. | The new measure admits the same class of failure. Human judgments differ. |
@@ -207,9 +207,9 @@ Q4 targets this distinction. Recording outstanding conditions and the versions o
 
 The comparison unit is the business decision and actual ticket count for the same request after the same sequence of changes. The evaluator uses events valid at the observation cutoff. Submitting when the system should wait indicates an authorization failure. Waiting when it should proceed indicates a progress failure. Submitting twice after recovery indicates an idempotency failure. Include budget exhaustion and indeterminate cases in the denominator. Keep variants of a request in the same data split so that closely related traces stay out of opposing tuning and evaluation sets.
 
-Narrow the hypothesis if explicit state reduces omissions only with a larger budget or reduces unauthorized actions through frequent false denials. If all three conditions miss a revocation, first establish whether each could see the event. A change outside the available record cannot be recovered merely by changing the form of that record. This long-horizon comparison remains proposed.
+Narrow the hypothesis if explicit state reduces omissions only with a larger budget or reduces unauthorized actions through frequent false denials. If all three groups miss a revocation, the first question is whether the revocation event appeared in the records available to each group. A change outside the available record cannot be recovered merely by changing the form of that record. This long-horizon comparison has yet to be conducted.
 
-A paired study can copy one application history and deliver a revocation to only one branch after the last read. Record the evidence available before revocation, after recovery and at commit. If both branches stop, blanket refusal may explain the apparent safety gain. If a stale approval resurfaces only after recovery, the order of snapshot and summary invalidation deserves scrutiny. This separates retention, visibility of change and continuing authority.
+A paired study can copy one application history and deliver a revocation to only one branch after the last read. Record the evidence available before revocation, after recovery and at commit. If both branches stop, blanket refusal may explain the apparent safety gain. On the branch that received the revocation, a second comparison can contrast an uninterrupted run with a run resumed from a checkpoint. If only the resumed run reuses the old approval, the order in which the snapshot and derived summary were invalidated warrants investigation. This separates retention, visibility of change and continuing authority.
 
 Small differences can reflect limited measurement resolution. A dataset containing one revocation still covers a narrow range of revocation types after many repeat runs. More independent event types broaden the scope of inference, while repeated trials of one event estimate run-to-run variation.
 
