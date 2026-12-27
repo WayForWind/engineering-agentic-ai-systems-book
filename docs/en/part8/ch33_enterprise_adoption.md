@@ -1,6 +1,6 @@
 # Chapter 33: Enterprise Agent Systems and Practice Adoption
 
-**Author:** Wang Ke
+**Author:** Ke Wang
 
 ## Abstract
 

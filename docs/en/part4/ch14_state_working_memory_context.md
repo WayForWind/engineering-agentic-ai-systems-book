@@ -1,6 +1,6 @@
 # Chapter 14: Agent State, Working Memory, and Context Management
 
-**Author:** Wang Ke
+**Author:** Ke Wang
 
 ## Abstract
 

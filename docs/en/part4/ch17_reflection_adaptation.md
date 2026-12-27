@@ -1,6 +1,6 @@
 # Chapter 17: Reflection, Self-Correction, and Continuous Adaptation
 
-**Author:** Wang Ke
+**Author:** Ke Wang
 
 ## Abstract
 

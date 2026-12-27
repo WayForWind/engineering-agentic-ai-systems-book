@@ -1,6 +1,6 @@
 # Chapter 15: Long-Term Memory and Personalization
 
-**Author:** Wang Ke
+**Author:** Ke Wang
 
 ## Abstract
 

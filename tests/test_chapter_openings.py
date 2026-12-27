@@ -34,3 +34,26 @@ def test_bilingual_chapter_openings():
             assert not re.search(r"[,;、（）]|[.。]$", line), path
             counts.append(len(items))
         assert counts[0] == counts[1], chapter
+
+
+def test_existing_bylines_follow_the_bilingual_author_list():
+    """Compare existing credits only. The roster lives in the manuscript."""
+    zh = (DOCS / "zh/publication_metadata.md").read_text(encoding="utf-8")
+    en = (DOCS / "en/publication_metadata.md").read_text(encoding="utf-8")
+    credits = re.search(r"^\*\*作者\*\*\s+([^。\n]+)", zh, re.M)[1]
+    authors = [re.fullmatch(r"([^（]+)（([^）]+)）", item).groups() for item in credits.split("、")]
+    names_zh, names_en = zip(*authors)
+    assert len(set(authors)) == len(authors)
+    assert list(names_en) == en.split("**Authors**\n\n")[1].splitlines()[0].split(", ")
+    for language, expected in (("zh", names_zh), ("en", names_en)):
+        page = (DOCS / language / "authors.md").read_text(encoding="utf-8")
+        assert re.findall(r"^\*\*([^*\n]+)\*\*$", page, re.M) == list(expected)
+
+    for path in (DOCS / "zh").glob("part*/ch*.md"):
+        other = DOCS / "en" / path.parent.name / path.name
+        zh_head = path.read_text(encoding="utf-8").partition("## 摘要")[0]
+        en_head = other.read_text(encoding="utf-8").partition("## Abstract")[0]
+        zh_authors = re.findall(r"^\*\*作者：(.+?)\*\*$", zh_head, re.M)
+        en_authors = re.findall(r"^\*\*Author:\*\* (.+)$", en_head, re.M)
+        assert len(zh_authors) == len(en_authors), path
+        assert all(pair in authors for pair in zip(zh_authors, en_authors)), path

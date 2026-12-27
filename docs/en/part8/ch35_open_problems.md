@@ -1,6 +1,6 @@
 # Chapter 35: Open Problems and Future Directions
 
-**Author:** Wang Ke
+**Author:** Ke Wang
 
 ## Abstract
 

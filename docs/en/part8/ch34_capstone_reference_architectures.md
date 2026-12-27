@@ -1,6 +1,6 @@
 # Chapter 34: Capstone Projects and Reference Architectures
 
-**Author:** Wang Ke
+**Author:** Ke Wang
 
 ## Abstract
 

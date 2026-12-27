@@ -1,6 +1,6 @@
 # Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
 
-**Author:** Wang Ke
+**Author:** Ke Wang
 
 ## Abstract
 
