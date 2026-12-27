@@ -128,7 +128,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | --- | --- |
 | [Table 8.1](part2/ch08_foundation_model_reasoning.md#tab-8-1) | Budgets and verification methods by solution strategy |
 | [Fig. 8.1](part2/ch08_foundation_model_reasoning.md#fig-8-1) | Where verification occurs in four solution strategies |
-| [Table 8.2](part2/ch08_foundation_model_reasoning.md#tab-8-2) | API results for three strategies |
+| [Table 8.2](part2/ch08_foundation_model_reasoning.md#tab-8-2) | Three model strategies and a local enumeration baseline for four-person assignments |
 | [Fig. 8.2](part2/ch08_foundation_model_reasoning.md#fig-8-2) | How reasoning evidence enters the audit record |
 
 ## [Chapter 9: Task Decomposition and Planning](part3/ch09_task_decomposition_planning.md)

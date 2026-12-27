@@ -114,7 +114,9 @@ The order of eligibility checks may change the explanation but must not change t
 
 Budget reservations must cover concurrent tasks. Suppose a tenant has 10 units left and two tasks each claim 7. Without reservations, both might start and commit 14 units. The scheduler must reserve budget atomically, then settle actual usage and release the remainder. If cancellation leaves usage unknown, keep the unsettled amount reserved until provider usage is confirmed. This is unrelated to model quality but determines whether the cost limit can be met.
 
-Allocate time similarly. With five seconds remaining, reserve one second for S, half a second for verification, up to three seconds for L, and half a second to save the result. The longest path uses all five seconds; any initial queue delay makes full escalation impossible. The router can call L directly, try S with permission to stop, or switch to asynchronous processing. The response must state the service commitment. Treating estimates as guarantees undermines runtime budgeting.
+The same request has 5 seconds left. Suppose the upper bounds for S, its verification, L, a second verification, and storage are 1, 0.5, 3, 0.5, and 0.5 seconds. Even without queuing or retries, full escalation requires a reservation of 5.5 seconds. It exceeds both the 5-second deadline and the 6-unit cost budget. Calling L directly, verifying, and saving the result takes at most 4 seconds and costs 5.5 units. This leaves 1 second for queuing and other overhead.
+
+One way to retain escalation is to use an L endpoint with a 2.5-second upper bound and raise the cost budget to 7 units. The full path then fills the 5 seconds exactly, with no room for queuing. A deadline commitment requires enforceable bounds that cover all the work. Shortening a timeout alone limits how long the caller waits without guaranteeing a usable result.
 
 Input conversion also needs a compatibility check. Only L can process the image task. Text supplied to S is not automatically equivalent to the original image. If the application has a validated OCR tool, it can first produce text with coordinates and confidence scores, then route a restricted text-judgment task. But if table layout, diagram relationships, or blurred numbers are lost, the conversion may not meet the original objective. Log the converter version and information lost; the task contract determines whether the converted input is acceptable.
 
@@ -206,7 +208,7 @@ Both time and call budgets constrain the process. If only 200 ms remain before c
 
 ### 7.4.1 Quality Thresholds and Cascade Costs
 
-Suppose S costs 1 unit, verification 0.5, L 5, and a second verification after escalation another 0.5. At escalation rate q, expected call cost per task is 1.5 + 5.5q. Calling L directly and verifying costs 5.5. Considering call costs alone, the cascade is cheaper when q < 4/5.5, or about 72.7%.
+Suppose S costs 1 unit, L costs 5, and each verification costs 0.5, with no retries. A fraction $1-q$ of tasks finish after S at a cost of 1.5. The remaining fraction $q$ also use L and a second verification, for a total of 7. The expected cost per task is $1.5(1-q)+7q=1.5+5.5q$. Calling L directly and verifying costs 5.5. The cascade is cheaper only when $q<4/5.5$, a break-even escalation rate of about 72.7%.
 
 This threshold ignores differences in task success. At a 25% escalation rate, the cascade costs 2.875 per task. If its final success rate is 80%, cost per successful task is about 3.59. If L directly succeeds on 98% of tasks, its cost per success is about 5.61. Both success rates are hypothetical; cost savings and compliance with quality requirements must be assessed separately.
 
@@ -224,7 +226,7 @@ As the cost of an error rises, the difference in expected cost between the paths
 
 Error probability depends on the task mix. Estimates for simple tickets cannot be applied directly to financial reviews, and development-set estimates may understate changes after launch. Report the source of each estimate, the tasks it covers, and the request types without evidence. Keep unsupported slices unknown instead of filling them with a global average.
 
-The expected-cost formula 1.5 + 5.5q averages two paths: a fraction 1 − q ends after S at a cost of 1.5, while a fraction q takes the full escalation path at a cost of 7. At q = 0.25, the weighted average is 2.875. This assumes fixed charges on each path; add rate-limited attempts, repeated retrieval, and human review separately when they occur.
+The break-even rate above assumes fixed charges on each path. If harder tasks trigger more retries or retrievals, adding the same average retry charge to both paths hides that difference. Additional costs should be estimated within each path and weighted by the frequency of that path.
 
 Task mix also affects escalation. Suppose 80% of tasks are easy, and 5% of those are escalated after a false rejection. Of the 20% that are difficult, 90% are identified and escalated. Then q = 0.8 × 0.05 + 0.2 × 0.9 = 0.22. The 2% of all tasks that are difficult but go undetected may be delivered incorrectly. A lower q may mean S is more accurate or that the verifier lets more errors through. Read the cost curve alongside incorrect deliveries.
 
@@ -236,7 +238,7 @@ Conditional probabilities give the residual error rate of a cascade. Let e be S�
 
 Using illustrative values e = 0.2, a = 0.1, and b = 0.1 gives q = 0.18 + 0.08 = 0.26, with 0.02 of all tasks delivered incorrectly without escalation. If S costs 1, verification 0.5, L 5, and a second verification 0.5, expected cost is 1.5 + 5.5 × 0.26 = 2.93. This low-cost configuration still directly delivers errors on 2% of tasks, before accounting for L’s possible errors. A requirement below 1% error rules it out before comparing costs.
 
-The break-even condition is explicit. Calling L and verifying costs 5.5. The cascade is cheaper when 1.5 + 5.5q < 5.5, or q < 4/5.5, about 72.7%. If most tasks escalate, calling S first costs more. Recalculate for paths that include retries and retrieval. The formula explains which task mixes may favor a cascade; the runtime ledger shows whether current requests still fit that range.
+An escalation rate below the earlier threshold implies a cost advantage under the stated prices. A path on which the verifier misses too many errors remains ineligible for deployment even at a low escalation rate.
 
 Fixed costs also matter for small services. Learning-based routing requires data collection, label maintenance, and threshold reevaluation; verifiers also require operational resources. For a service processing only a few dozen high-impact tasks each month, call-cost savings may not cover maintenance. List call and engineering costs separately so teams can choose a simpler direct path. Reevaluate cascades as task volume grows rather than adding complexity solely to reduce per-call cost.
 
@@ -308,17 +310,19 @@ If the user agrees to asynchronous processing, establish a new deadline and deli
 
 The experiment ran 60 synthetic tasks under each of three strategies, for 180 local runs. Thirty tasks met the contract; the other 30 should stop because of schema incompatibility, region restrictions, or expired deadlines. The program is configured so S handles simple text but fails on difficult text, while L handles all eligible tasks. Accordingly, Table 7.4 measures business success over the 30 eligible tasks and correct handling over all 60.
 
-The program injects rate limiting on the first call every seven tasks and permits a limited retry. Each attempt is recorded: S costs 1 unit, L costs 5, verification costs 0.5; simulated durations are 80, 220, and 20 ms, respectively.
+Tasks are indexed from zero in input order. When `i % 7 == 0`, the first attempt at each invocation stage is rate limited and one retry is permitted. R15 has index 14, so escalation triggers a rate limit at both S and L. Each S or L attempt costs 1 or 5 units and takes 80 or 220 virtual ms, respectively. An explicit verification costs 0.5 units and takes 20 virtual ms.
 
 <a id="tab-7-4"></a>
 
 **Table 7.4** CPU simulation results for three routing strategies
 
-| Strategy | Eligible tasks completed successfully | Correct outcomes including stops | Total simulated cost | Cost per successful business task | Simulated P95 latency |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Fixed L | 30/30 | 60/60 | 175 | 5.83 | 440 virtual ms |
-| Static contract routing | 20/30 | 50/60 | 83 | 4.15 | 440 virtual ms |
-| Escalation after verification | 30/30 | 60/60 | 158 | 5.27 | 460 virtual ms |
+| Strategy | Check used | Eligible successes | Correct outcomes including stops | Simulated cost | Cost per success | Virtual P95 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Fixed L | Endpoint verdict | 30/30 | 60/60 | 175 | 5.83 | 440 ms |
+| Static contract routing | Endpoint verdict | 20/30 | 50/60 | 83 | 4.15 | 440 ms |
+| Escalation after verification | 40 explicit checks | 30/30 | 60/60 | 158 | 5.27 | 460 ms |
+
+P95 uses all 30 eligible tasks for each strategy, including the 10 failures under static routing. Sorting total virtual durations by task, the nearest-rank method takes observation $\lceil 0.95\times30\rceil=29$ in ascending order. The 30 tasks stopped before invocation are excluded.
 
 Static routing cost the least but failed on 10 difficult text tasks. Escalation after verification sent those tasks to L, completed all eligible tasks, and cost 17 units less than fixed L. Both fixed L and escalation also correctly stopped the 30 tasks that failed contract checks; report those stops separately as correct control decisions.
 
@@ -340,7 +344,7 @@ Escalation after verification recorded 23 attempts on S, 23 on L, and 40 verific
 
 Compared with fixed L, escalation saved 37 units in model calls and added 20 units in verification, for a net saving of 17. Static routing cost 83 but completed 10 fewer tasks. If every eligible task must succeed, only fixed L and escalation qualify for cost comparison. Apply the quality threshold before comparing the cost and latency points in Figure 7.2.
 
-The two strategies use different verification assumptions. The simulation judges fixed L by the endpoint response, while escalation explicitly charges for verification. The earlier 5.5-unit direct-L example includes a separate verification. Check the configuration’s verification count before comparing ledger entries; two paths both called “direct L” may have different costs.
+The 175 units for fixed L in Table 7.4 exclude separate verification. Reusing the ledger and adding one explicit check to each of the 30 successful returns, with verdicts unchanged, gives $175+30\times0.5=190$ units for direct L. Each eligible task gains 20 virtual ms, shifting P95 from 440 to 460 ms. Under matched verification charges, escalation saves 32 units at the same P95. This calculation reuses recorded calls and does not represent a fourth simulation run.
 
 R15 illustrates a high-cost tail path. Its first S call was rate-limited and retried, costing 2 units total. Initial verification added 0.5 and detected a difficult-text failure. L was also rate-limited once, so its two attempts cost 10 units. Final verification added 0.5. Total cost was 13 units; simulated elapsed time was 80 + 80 + 20 + 220 + 220 + 20 = 640 ms. This exceeds the group P95 of 460 ms, as expected: a percentile allows a small number of slower tasks.
 
