@@ -443,7 +443,7 @@ Mutually exclusive branches let the schema rule out meaningless combinations ear
 
 `{"status":"needs_confirmation","missing":["approval_id"]}` matches the second branch. If `status` is changed to `ready`, the object lacks both the account and approval ID, so the first branch fails; the second branch’s constant also no longer matches. Adding `can_execute=true` is rejected as an additional property. All these errors can be caught before accessing an external account.
 
-`{"status":"ready","account_id":"A-1173","approval_id":"APR-9"}` can pass structural validation. The next layer checks the authenticated principal, account ownership, and the scope of APR-9. If it belongs to user A while the current principal is B, return `ownership_mismatch`. The structural layer narrows the candidate set; the business layer checks relationships between objects. Each layer has its own recovery path.
+The candidate `{"status":"ready","account_id":"A-1173","approval_id":"APR-9"}` satisfies the schema. Business validation then checks the authenticated principal, ownership of the account, and the scope of APR-9. If user A owns account A-1173 and the authenticated user is B, the result is `ownership_mismatch`. Structural validation narrows the set of candidates. Business validation checks relationships among objects. Each type of failure calls for a different response.
 
 The branch schema and semantic validation of the freeze request serve different purposes: the schema constrains object structure, while semantic validation checks that the object matches this request. When connecting to a model service, the adapter first checks which schema keywords the endpoint supports. The application still validates responses against the full schema. This uses server-side constraints for generation while allowing providers to share one internal object format [3](#ref-6-3).
 
@@ -503,7 +503,7 @@ Version 2 uses `approval_state` to record the user's expressed intent. A value o
 
 Passing the schema check establishes the structure of a pending candidate. Once a trusted approval is available, the controller constructs a new `ready` candidate, checks ownership, approval scope, and validity, and rechecks the version at commit.
 
-A change can be breaking even when the field type stays the same. In v2, `confirmed` means the user expressed intent; in v3, it means the approval service verified the request. Both are strings, so a basic schema comparison misses the semantic change. The migration record must state the field’s business definition, trusted source, and consumers.
+Suppose a service kept `approval_state: confirmed` but redefined it to mean that the approval service had granted permission. A schema comparison would miss the change from user intent to formal approval because the field name, type, and allowed values would all be identical. The v3 schema in this example excludes `approval_state` from both branches and requires a verifiable `approval_id` for a ready candidate. The migration record documents the source, meaning, and consumers of the old field.
 
 At rollout, accept both registered versions, migrate them to one internal object, and run the same business validation. Reject unknown versions. Do not invent approval information for old objects; preserve a pending-confirmation state when evidence is missing. After the dual-version window, monitor for old-client traffic before deciding when to retire support.
 

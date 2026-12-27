@@ -252,7 +252,7 @@ Parallel calls can reduce the time until the first candidate arrives but consume
 
 Do not add endpoint P95 values to claim task P95; percentiles depend on correlation. An illustrative analysis can sum the observed duration of one task or state a worst-case bound. Real tail latency requires task-level records. Adding published provider figures can produce a number with no statistical basis.
 
-Suppose a task calls S for 1 unit and verification costs 0.5. Retrieval finds conflicting evidence, so a fresh query costs 0.2. A second S call costs 1, but still fails the requirements; calling L and verifying adds 5.5. The total is 8.2, more than the 5.5 for calling L and verifying directly. This stipulated path illustrates how a cascade can cost more; it makes no claim about actual model performance.
+At the same illustrative prices, the first call to S costs 1 unit and verification costs 0.5. A fresh retrieval costing 0.2 resolves a conflict in the evidence. A second call to S costs 1, but the candidate fails verification. Escalating to L and verifying its answer brings the total to 1 + 0.5 + 0.2 + 1 + 0.5 + 5 + 0.5 = 8.7 units. The path costs 8.2 only if a local check rejects the second S candidate without a separate verification charge. Calling L directly and verifying its answer costs 5.5. These figures illustrate billing assumptions. Model performance requires separate measurement.
 
 Listing why each call occurred can reveal that the controller mistook conflicting evidence for inadequate model quality. If evidence still conflicts after retrieval, the right path may be clarification rather than another model. A stronger model cannot determine which of two conflicting facts is true without better evidence.
 

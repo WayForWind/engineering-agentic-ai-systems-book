@@ -50,7 +50,14 @@ def test_actual_manuscript_branch_schema():
         assert not validator.is_valid(dict(pending, status='ready'))
         ready = {'status': 'ready', 'account_id': review['account_id']}
         assert not validator.is_valid(ready)
-        assert validator.is_valid(dict(ready, approval_id='APR-9'))
+        valid_ready = dict(ready, approval_id='APR-9')
+        assert validator.is_valid(valid_ready)
+        legacy = next(x for x in objects if x.get('$id', '').endswith('freeze-request-v2.json'))
+        old_request = dict(action='freeze_account', account_id=review['account_id'],
+                           approval_state='confirmed')
+        assert Draft202012Validator(legacy).is_valid(old_request)
+        for candidate in (pending, ready, valid_ready):
+            assert not validator.is_valid(dict(candidate, approval_state='confirmed'))
 
 
 def test_assembly_lengths_and_scores_are_on_different_scales():
