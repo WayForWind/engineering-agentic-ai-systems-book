@@ -386,23 +386,14 @@ Table 10.2 reports task completion, duplicate side effects, and budget consumpti
 
 **Table 10.2** Task completion and budget consumption by strategy (time in simulated ticks)
 
-<style>
-@media screen {
-  .ch10-recovery-table table:not(.highlight) { font-size: .68rem; }
-  .ch10-recovery-table th, .ch10-recovery-table td { min-width: 0 !important; padding: .6em .7em !important; }
-}
-</style>
-
-<div class="ch10-recovery-table" markdown="1">
-
-| Strategy | Completed / all tasks | Completed / designated recoverable tasks | Total duplicate effects | Total revisions installed | Mean ticks from injection to termination | Mean ticks remaining |
+| Strategy | Completed (all) | Completed (recoverable) | Duplicate effects | Plan changes | Mean ticks to stop | Mean ticks left |
 |---|---:|---:|---:|---:|---:|---:|
-| Fixed plan (fixed) | 0/10 | 0/8 | 0 | 0 | 4.6 | 25.4 |
-| History-preserving global replanning (global) | 8/10 | 8/8 | 0 | 8 | 15.8 | 14.2 |
-| Conservative local revision (local) | 8/10 | 8/8 | 0 | 8 | 15.8 | 14.2 |
-| History-loss counterexample (unsafe_full) | 0/10 | 0/8 | 8 | 8 | 24.6 | 5.4 |
+| Fixed plan (`fixed`) | 0/10 | 0/8 | 0 | 0 | 4.6 | 25.4 |
+| Global replanning (`global`) | 8/10 | 8/8 | 0 | 8 | 15.8 | 14.2 |
+| Local revision (`local`) | 8/10 | 8/8 | 0 | 8 | 15.8 | 14.2 |
+| Unsafe restart (`unsafe_full`) | 0/10 | 0/8 | 8 | 8 | 24.6 | 5.4 |
 
-</div>
+A plan change increments the `revisions` counter. The global and local strategies each installed eight revisions through the revision procedure. The eight changes in `unsafe_full` were restarts that discarded the completion ledger. The revision log therefore contains 16 entries, while the traces record eight additional `unsafe_restart` events. Both time averages use all ten runs. The first measures the interval from fault injection to termination, and the second measures the budget left at termination.
 
 Safe global and local revision each yield 8 completions, 1 stall termination, and 1 escalation for an unknown outcome. The fixed group has 9 stall terminations and 1 escalation. The unsafe counterexample has 8 budget terminations, 1 stall termination, and 1 escalation. All failures remain in the denominator of ten.
 
@@ -414,7 +405,7 @@ In eight unsafe runs the registration took effect one extra time before restarti
 
 ### 10.5.4 Comparison Criteria and Failure Diagnosis
 
-The 40 records comprise 30 main runs and 10 unsafe counterexamples. The revision log records 16 installations by the two regular revision strategies. Unsafe restarts appear only in the trace as `unsafe_restart` and never masquerade as safe revisions. Tests cover closure and dependency recomputation, rejection without partial state changes, budget and count limits, bounded waiting, evidence freshness, and environmental acceptance.
+The 40 records comprise 30 main runs and 10 unsafe counterexamples. Tests cover closure and dependency recomputation, rejection without partial state changes, budget and count limits, bounded waiting, evidence freshness, and environmental acceptance.
 
 If results change, verify input and source hashes first, then check the strategy, injection point, synthetic costs, and versions. When inputs or rules change, report the two runs separately and explain any resulting differences in the reported numbers. If the expected stall termination is absent, check whether each checkpoint incorrectly counts the same message as progress. For duplicated effects, inspect the business key, completion history, and executor protections before rerunning the task.
 
