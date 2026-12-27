@@ -12,7 +12,7 @@
   <text x="380.0" y="119.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Collect evidence.</text>
   <rect x="521" y="62" width="230" height="76" rx="6" fill="#E5F4F0" stroke="#006455" stroke-width="1.6"/>
   <text x="636.0" y="94.5" font-size="19" font-weight="700" fill="#006455" text-anchor="middle">Verify claims</text>
-  <text x="636.0" y="119.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Answer or abstain.</text>
+  <text x="636.0" y="119.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Answer or refuse.</text>
   <polyline points="239,100 265,100" stroke="#123654" stroke-width="2.4" fill="none"/>
   <polygon points="265,100 254,95 254,105" fill="#123654"/>
   <polyline points="495,100 521,100" stroke="#123654" stroke-width="2.4" fill="none"/>
@@ -48,7 +48,7 @@
   <polygon points="239,412 250,417 250,407" fill="#963317"/>
   <rect x="9" y="375" width="230" height="76" rx="6" fill="#FCEFE8" stroke="#963317" stroke-width="1.6"/>
   <text x="124.0" y="407.5" font-size="19" font-weight="700" fill="#963317" text-anchor="middle">No remaining path</text>
-  <text x="124.0" y="432.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Abstain or hand off.</text>
+  <text x="124.0" y="432.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Refuse or hand off.</text>
   <polyline points="380,451 380,490" stroke="#006455" stroke-width="2.4" fill="none"/>
   <polygon points="380,490 385,479 375,479" fill="#006455"/>
   <text x="395" y="477" font-size="17" font-weight="700" fill="#006455" text-anchor="start">Yes</text>

@@ -161,7 +161,7 @@ A message can include natural-language explanation alongside machine-checked con
 
 The researcher cites the current accessible policy and has no approval or creation authority. The verifier checks the input and evidence without modifying the policy. The executor uses decisions that passed verification. The controller owns the total budget, stopping, and human handoff, so a failure does not circulate indefinitely between roles.
 
-The reference path allows at most three candidate steps in a fixed topology and does not delegate recursively. A broader implementation decrements a shared budget at each handoff and uses the acknowledgement, lease, and reassignment protocol in Chapter 19.
+The reference path allows at most three candidate steps in a fixed topology and does not delegate recursively. A broader implementation decrements a shared budget at each handoff and uses the acknowledgment, lease, and reassignment protocol in Chapter 19.
 
 ![The controller assigns a task with a generation and budget. The researcher sends the verifier an evidence card and message envelope. The verifier sends its decision and release conditions to the executor. The executor rejects stale work before submission and returns the committed result and acceptance event to the controller.](../../images/ch34/fig-34-04-role-handoff-en.svg)
 
@@ -191,7 +191,7 @@ Keep each role's inputs, outputs, rejection reasons, and budget changes. These r
 
 ### 34.3.7 Moving to an asynchronous team
 
-Asynchronous execution adds task claiming, acknowledgement, leases, and reassignment. Messages can be delivered more than once or out of order. The receiver matches task and generation before applying an action and uses a business idempotency key at submission. Structured control messages carry the fields that natural-language discussion cannot establish.
+Asynchronous execution adds task claiming, acknowledgment, leases, and reassignment. Messages can be delivered more than once or out of order. The receiver matches task and generation before applying an action and uses a business idempotency key at submission. Structured control messages carry the fields that natural-language discussion cannot establish.
 
 The controller enforces the shared budget, and delegated work inherits its remaining scope and allowance. The controller handles a worker loss by retrying, reassigning, or handing off to a person. The queue transports messages. Accountability for the task remains with the controller.
 
@@ -267,7 +267,7 @@ Checkpoint compatibility involves both fields and their semantics. Adding an opt
 
 If cancellation acquires the transaction first and increments the generation, the earlier candidate's submission fails. If submission commits first, the ticket remains after cancellation. Both orders can satisfy the defined linearization semantics. The report should record the order that occurred and the resulting business action.
 
-The local test fixes the cancellation point at evidence readiness, so a variable sleep does not determine the order. Production concurrency tests can use a barrier or durable event to verify both orders. An acknowledgement of cancellation alone does not establish that no write followed.
+The local test fixes the cancellation point at evidence readiness, so a variable sleep does not determine the order. Production concurrency tests can use a barrier or durable event to verify both orders. An acknowledgment of cancellation alone does not establish that no write followed.
 
 The user interface can distinguish a task stopped before a write from one completed and awaiting withdrawal. Their business states determine which result to show. Use the supported compensation operation when available and route the remaining cases to a person.
 
