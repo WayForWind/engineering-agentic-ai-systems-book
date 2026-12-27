@@ -217,10 +217,12 @@ def initial_state(session_id: str) -> dict:
 
 归约只推进连续的合法转换。若重放本身调用建单服务，每恢复一次就可能多创建一张工单。
 
+事件身份由生产者和事件编号共同确定。两个字段都可以包含冒号，因而 `["service:a", "7"]` 和 `["service", "a:7"]` 必须保留为两个不同的键。用数组保存这一对值，快照经过 JSON 写入和读回后仍能区分它们。清单只展示归约所需的字段。参考实现还会在加载快照时检查键的结构。若旧快照只保留了拼接后的字符串，应从原事件日志重建状态。
+
 ```python
 def apply_event(state: dict, raw_event: dict) -> dict:
     ev = upcast_event(raw_event)
-    dedup_key = f"{ev.get('producer', 'session-authority')}:{ev['event_id']}"
+    dedup_key = [ev["producer"], ev["event_id"]]
     if dedup_key in state["seen_event_ids"] or ev["sequence"] <= state["last_sequence"]:
         return state
     if ev["sequence"] != state["last_sequence"] + 1:
@@ -276,11 +278,11 @@ def check_command(
 def demonstrate() -> None:
     sid = "S23-demo"
     events = [
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e1", "sequence": 1, "event_type": "session_created", "payload": {}},
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e2", "sequence": 2, "event_type": "turn_started", "payload": {}},
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e3", "sequence": 3, "event_type": "tool_intent_recorded", "payload": {"operation_id": "op-1", "tool": "create_ticket"}},
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e4", "sequence": 4, "event_type": "tool_effect_committed", "payload": {"operation_id": "op-1", "ticket_ref": "TK-1001"}},
-        {"schema_version": "event-v2", "session_id": sid, "event_id": "e5", "sequence": 5, "event_type": "session_completed", "payload": {"verified": True}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e1", "sequence": 1, "event_type": "session_created", "payload": {}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e2", "sequence": 2, "event_type": "turn_started", "payload": {}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e3", "sequence": 3, "event_type": "tool_intent_recorded", "payload": {"operation_id": "op-1", "tool": "create_ticket"}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e4", "sequence": 4, "event_type": "tool_effect_committed", "payload": {"operation_id": "op-1", "ticket_ref": "TK-1001"}},
+        {"schema_version": "event-v2", "session_id": sid, "producer": "session-authority", "event_id": "e5", "sequence": 5, "event_type": "session_completed", "payload": {"verified": True}},
     ]
     snap3 = replay_from_snapshot(sid, events[:3])
     full_state, tail_state = replay_from_snapshot(sid, events), replay_from_snapshot(sid, events, snap3)
@@ -293,7 +295,7 @@ def demonstrate() -> None:
     assert check_command(receipts, "completed", "cmd-late", {"op": "op-2"})["reason"] == "terminal_session"
     for call, exc in (
         (lambda: check_command(receipts, "running", "cmd-3", {"op": "op-1", "amount": 480}), IdempotencyConflictError),
-        (lambda: apply_event(full_state, {"schema_version": "event-v2", "session_id": sid, "event_id": "e6", "sequence": 6, "event_type": "turn_started", "payload": {}}), StateTransitionError),
+        (lambda: apply_event(full_state, {"schema_version": "event-v2", "session_id": sid, "producer": "session-authority", "event_id": "e6", "sequence": 6, "event_type": "turn_started", "payload": {}}), StateTransitionError),
     ):
         try:
             call()

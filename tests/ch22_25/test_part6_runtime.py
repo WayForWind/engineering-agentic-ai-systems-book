@@ -5,6 +5,8 @@ import asyncio
 import json
 from pathlib import Path
 import sys
+
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -237,6 +239,37 @@ def test_ch23_producer_scoped_event_dedup():
     # Re-delivering producer-A's ev-1 IS deduplicated as a no-op
     st_dup = ch23.apply_event(st, ev1)
     assert st_dup == st
+
+
+def test_ch23_event_identity_survives_json_and_producer_delimiters():
+    sid = "S23-key"
+    first = dict(schema_version="event-v2", session_id=sid, turn_id="T1", sequence=1,
+                 occurred_at_ms=10, producer="service:a", event_id="7",
+                 event_type="session_created", payload={})
+    second = dict(first, producer="service", event_id="a:7", event_type="turn_started",
+                  occurred_at_ms=20, sequence=2)
+    snapshot = json.loads(json.dumps(ch23.replay_from_snapshot(sid, [first])))
+    expected = ch23.replay_from_snapshot(sid, [first, second])
+    assert expected["last_sequence"] == 2
+    assert expected["seen_event_ids"] == [["service:a", "7"], ["service", "a:7"]]
+    assert ch23.replay_from_snapshot(sid, [second], snapshot) == expected
+
+    server = ch23.AuthoritativeSessionServer(sid)
+    server.event_log = [first, second]
+    client = ch23.ClientReconciler(sid)
+    client.load_snapshot(snapshot, server)
+    assert client.state == expected
+    client.receive_event(second, server)
+    assert client.state == expected and client.duplicates_ignored == 1
+
+    # A joined identifier cannot tell us which component contained the colon.
+    legacy = dict(snapshot, seen_event_ids=["service:a:7"])
+    with pytest.raises(ch23.ReconciliationError, match="unsupported_snapshot_keys"):
+        ch23.replay_from_snapshot(sid, [second], legacy)
+    with pytest.raises(ch23.ReconciliationError, match="unsupported_snapshot_keys"):
+        ch23.ClientReconciler(sid).load_snapshot(legacy, server)
+    with pytest.raises(ch23.ReconciliationError, match="session_id_mismatch"):
+        ch23.replay_from_snapshot("other", [], snapshot)
 
 
 def test_ch24_duplicate_cancel_generation_fence():

@@ -217,10 +217,12 @@ def initial_state(session_id: str) -> dict:
 
 Reduction advances only through legal contiguous transitions. Calling the ticket service from replay could create a ticket on every recovery.
 
+The producer and event ID jointly identify an event. Both fields may contain colons, so `["service:a", "7"]` and `["service", "a:7"]` must remain distinct. An array preserves that distinction when a snapshot is written to JSON and read back. The listing shows only the fields needed for reduction. The reference implementation also checks the key structure when loading snapshots. A legacy snapshot containing only concatenated strings requires reconstruction from the original event log.
+
 ```python
 def apply_event(state: dict, raw_event: dict) -> dict:
     ev = upcast_event(raw_event)
-    dedup_key = f"{ev.get('producer', 'session-authority')}:{ev['event_id']}"
+    dedup_key = [ev["producer"], ev["event_id"]]
     if dedup_key in state["seen_event_ids"] or ev["sequence"] <= state["last_sequence"]:
         return state
     if ev["sequence"] != state["last_sequence"] + 1:
@@ -276,11 +278,11 @@ The demonstration replays one history from an empty state and from the snapshot 
 def demonstrate() -> None:
     sid = "S23-demo"
     events = [
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e1", "sequence": 1, "event_type": "session_created", "payload": {}},
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e2", "sequence": 2, "event_type": "turn_started", "payload": {}},
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e3", "sequence": 3, "event_type": "tool_intent_recorded", "payload": {"operation_id": "op-1", "tool": "create_ticket"}},
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e4", "sequence": 4, "event_type": "tool_effect_committed", "payload": {"operation_id": "op-1", "ticket_ref": "TK-1001"}},
-        {"schema_version": "event-v2", "session_id": sid, "event_id": "e5", "sequence": 5, "event_type": "session_completed", "payload": {"verified": True}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e1", "sequence": 1, "event_type": "session_created", "payload": {}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e2", "sequence": 2, "event_type": "turn_started", "payload": {}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e3", "sequence": 3, "event_type": "tool_intent_recorded", "payload": {"operation_id": "op-1", "tool": "create_ticket"}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e4", "sequence": 4, "event_type": "tool_effect_committed", "payload": {"operation_id": "op-1", "ticket_ref": "TK-1001"}},
+        {"schema_version": "event-v2", "session_id": sid, "producer": "session-authority", "event_id": "e5", "sequence": 5, "event_type": "session_completed", "payload": {"verified": True}},
     ]
     snap3 = replay_from_snapshot(sid, events[:3])
     full_state, tail_state = replay_from_snapshot(sid, events), replay_from_snapshot(sid, events, snap3)
@@ -293,7 +295,7 @@ def demonstrate() -> None:
     assert check_command(receipts, "completed", "cmd-late", {"op": "op-2"})["reason"] == "terminal_session"
     for call, exc in (
         (lambda: check_command(receipts, "running", "cmd-3", {"op": "op-1", "amount": 480}), IdempotencyConflictError),
-        (lambda: apply_event(full_state, {"schema_version": "event-v2", "session_id": sid, "event_id": "e6", "sequence": 6, "event_type": "turn_started", "payload": {}}), StateTransitionError),
+        (lambda: apply_event(full_state, {"schema_version": "event-v2", "session_id": sid, "producer": "session-authority", "event_id": "e6", "sequence": 6, "event_type": "turn_started", "payload": {}}), StateTransitionError),
     ):
         try:
             call()
