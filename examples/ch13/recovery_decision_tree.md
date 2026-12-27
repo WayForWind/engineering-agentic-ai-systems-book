@@ -1,6 +1,6 @@
 # Ch13 恢复决策树
 
-ID：Fig-13-02 / Exp-13-01。状态：teaching proposal / NOT FROZEN。
+[图13.2](../../docs/zh/part3/ch13_action_traces_recovery.md#fig-13-2) 与 [Fig. 13.2](../../docs/en/part3/ch13_action_traces_recovery.md#fig-13-2) 给出同一决策路径。实验 `Exp-13-01` 实现其中的只读复查。
 
 输入：验收结论、失败类型、结果确定性、剩余查询/写入/时间预算、风险；补充前提为幂等是否得到确认、补偿是否单独授权。
 
@@ -8,7 +8,7 @@ ID：Fig-13-02 / Exp-13-01。状态：teaching proposal / NOT FROZEN。
 2. 明确授权违规直接升级，不因低风险标签转为普通修订；高风险、未知风险、无剩余时间或输入无法解释也升级，不扩大权限。
 3. unknown/结果不确定：查询预算允许时只读重查；否则升级。仍未知则预算耗尽后升级，保留unknown。
 4. 已知fail：瞬态故障且幂等确认、授权有效、写预算允许时提出retry；计划/条件路径不完整时提出revise；已知部分副作用且补偿授权、预算允许时提出compensate；其他升级。
-5. 真正执行任何恢复动作后，取得新证据并重新验收。补偿成功和原目标完成分别记录。公共责任转移/取消/租约消费F/E定义，本章不冻结。
+5. 真正执行任何恢复动作后，取得新证据并重新验收。补偿成功和原目标完成分别记录。任务接管须隔离旧执行者。租约与代次见[第19章](../../docs/zh/part5/ch19_multi_agent_communication.md)，暂停和取消见[第22章](../../docs/zh/part6/ch22_orchestration_runtime.md)。
 
 代码select_recovery只选择建议，不执行写入；retry/compensate参数中的确认只由可信调用方提供，不能从模型自述推定。真实接入仍需Ch12执行边界重验授权、版本、幂等窗口和预算。
 

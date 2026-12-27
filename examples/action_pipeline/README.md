@@ -2,6 +2,10 @@
 
 This integration example connects the planner, revision checkpoint, gateway, action executor and independent outcome check. It uses local SQLite and synthetic inputs. A ticket records a request for review. It does not grant approval. Historical data identifiers retain the prefix `prj1`. The [Chapter 34 comparison](../ch34/) and [Chapter 36 reference runtime](../ch36/) use separate implementations.
 
+The [terminology map](terms.csv) pairs 17 Chinese and English terms with the chapters that use them. The `C-` identifiers are local to this example. See [Appendix A](../../docs/en/appendix_a_terms.md) for the book-wide glossary.
+
+[术语对照表](terms.csv)沿用本例的 `C-` 编号，末列按章号列出相关讨论。全书术语见[附录 A](../../docs/zh/appendix_a_terms.md)。
+
 Install the test dependencies from the repository root, then run:
 
 ```sh
