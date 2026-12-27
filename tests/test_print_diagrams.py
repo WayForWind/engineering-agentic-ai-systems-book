@@ -93,7 +93,7 @@ def test_trace_fields_match_assertion_contract():
 
 
 def test_localized_figures_use_the_same_geometry():
-    for chapter, index in [(19, 1), (21, 2), (36, 1), (36, 2)]:
+    for chapter, index in [(19, 1), (21, 2), (28, 2), (30, 2), (36, 1), (36, 2)]:
         en = figure(chapter, index)
         zh = figure(chapter, index, "zh")
         assert re.search(r"[一-鿿]", zh.findtext("{*}title"))
@@ -113,6 +113,8 @@ def test_recovery_figures_match_chapter_results():
     assert f"Up to 3 × 3 × 3 = {attempts[0]} downstream attempts" in labels
     assert f"{attempts[1]} attempts" in labels
     assert f"{attempts[2]} attempt" in labels
+    assert "One attempt with isolation" in labels
+    assert "circuit breaker" not in figure(28, 2).findtext("{*}desc").lower()
 
     labels = [n.text for n in figure(30, 2).findall(".//{*}text")]
     for name, heading in [

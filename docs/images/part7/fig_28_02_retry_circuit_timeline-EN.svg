@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="511" viewBox="0 0 760 511" xml:space="preserve" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
   <title id="title">Retry amplification and controlled recovery</title>
-  <desc id="desc">Three independent layers can multiply attempts to 27. In the controlled example, a single retry owner bounds them at three. Isolation and the circuit breaker reduce them to one.</desc>
+  <desc id="desc">Three independent layers can multiply attempts to 27. In the controlled example, a single retry owner bounds them at three. A one-attempt budget limits the third configuration. Separate pools admit a healthy request.</desc>
   <rect x="0" y="0" width="760" height="511" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6"/>
   <rect x="8" y="7" width="744" height="38" rx="0" fill="#123654" stroke="none" stroke-width="1.6"/>
   <text x="22" y="33" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="start">Independent retries for one slow dependency</text>
@@ -25,15 +25,15 @@
   <rect x="8" y="275" width="744" height="38" rx="0" fill="#006455" stroke="none" stroke-width="1.6"/>
   <text x="22" y="301" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="start">Controlled experiment    /    One timeout or slow tool</text>
   <rect x="9" y="330" width="360" height="39" rx="0" fill="#123654" stroke="none" stroke-width="1.6"/>
-  <text x="189.0" y="356" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">Single retry owner</text>
+  <text x="189.0" y="356" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">Shared retry budget</text>
   <rect x="391" y="330" width="360" height="39" rx="0" fill="#123654" stroke="none" stroke-width="1.6"/>
-  <text x="571.0" y="356" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">Isolation and circuit breaker</text>
+  <text x="571.0" y="356" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">One attempt with isolation</text>
   <rect x="9" y="386" width="360" height="112" rx="6" fill="#E5F4F0" stroke="#006455" stroke-width="1.6"/>
   <text x="189.0" y="425.0" font-size="19" font-weight="700" fill="#006455" text-anchor="middle">3 attempts</text>
-  <text x="189.0" y="450.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Apply a shared deadline and</text>
-  <text x="189.0" y="473.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">bounded backoff with jitter.</text>
+  <text x="189.0" y="450.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">The slow call holds the only slot.</text>
+  <text x="189.0" y="473.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">The healthy request gets no slot.</text>
   <rect x="391" y="386" width="360" height="112" rx="6" fill="#E5F4F0" stroke="#006455" stroke-width="1.6"/>
   <text x="571.0" y="425.0" font-size="19" font-weight="700" fill="#006455" text-anchor="middle">1 attempt</text>
-  <text x="571.0" y="450.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Limit calls to the slow dependency.</text>
-  <text x="571.0" y="473.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Keep a healthy pool available.</text>
+  <text x="571.0" y="450.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Each pool has its own slot.</text>
+  <text x="571.0" y="473.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">The healthy request is admitted.</text>
 </svg>

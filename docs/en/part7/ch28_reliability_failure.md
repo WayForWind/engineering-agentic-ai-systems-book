@@ -111,13 +111,13 @@ Consider delayed event delivery. A consumer may receive a completion event follo
 
 A user cancels before payment submission. The interface reports cancellation complete, but the backend continues payment. Diagnose where cancellation was requested, how it propagated, which execution steps ran, and whether execution failed. A mismatch between interface status and external action indicates a workflow failure.
 
-Before high-impact submission, read the latest cancellation and authorization state. For actions already submitted, use a query or compensation path; do not mark them as if they never happened. The product must explain whether cancellation takes effect immediately and which actions still need verification.
+A final read still leaves a race. A cancellation may arrive after a worker reads a valid approval but before it writes. Where cancellation and the write share a transaction boundary, the committer can check the cancellation flag, authorization version, and task generation in the same transaction and condition the write on a match. If cancellation or revocation takes effect at that boundary first, the stale request must fail. If the write commits first, later cancellation cannot erase the result.
 
 Two instances use the same release ID, but one has an old tool catalog and the other a new one. Retries routed to different instances produce inconsistent results. Although the release IDs match, configuration hashes differ. Startup checks and runtime snapshots should record resolved dependencies, not only the expected configuration.
 
 Provider aliases, environment variables, remote prompts, and knowledge indexes can all create hidden dependencies. Review each for version pinning, traceability, and rollback support. If a dependency cannot be pinned, record its resolved value and lookup time and include drift in the risk assessment.
 
-Cancellation has two stages: request and execution. When the user clicks cancel, the service records a cancellation version that the worker reads at its next checkpoint. Before submission, recheck that version and confirm the action is still authorized. If the external operation already completed, record that fact and any follow-up action. The interface distinguishes cancellation requested, processing stopped, and submitted operation awaiting verification; it must not promise an outcome that conflicts with external state.
+When an external service commits independently, the local gateway can guarantee only that it will issue no new operation after cancellation takes effect. A request already handed off may still be in transit. Blocking it at the remote commit point requires enforcement there. The interface first reports a cancellation request as pending. If the original operation was sent without a reliable receipt, its outcome remains unconfirmed pending a lookup by operation ID. The interface can report that work stopped only after establishing that no effect occurred and no further submission is possible. A confirmed effect requires a recorded outcome and, where appropriate, withdrawal, compensation, or human review.
 
 Recheck state after long-running stages. Model generation may take seconds, during which approval can expire. Queueing may take minutes, allowing the user to withdraw before execution. An entry-point check alone misses these changes. Before a new external action, the controller rechecks deadlines, cancellation, and object versions. These checks are usually cheaper than rerunning the model.
 
@@ -225,9 +225,9 @@ The circuit breaker temporarily rejects new requests when errors or slow calls e
 
 Tell users explicitly when the service has degraded. “A local draft has been generated” must never be presented as “the order has been submitted.” After recovery, do not automatically execute all queued side effects. Each task must still be valid and pass authorization again.
 
-Fig. 28.2 traces two responses to the same slow tool. Retries at several layers amplify demand along one path. A circuit breaker interrupts that process along the other.
+Fig. 28.2 compares downstream attempts under layered retries, a single retry budget, and a one-attempt budget with resource isolation. To establish that an open circuit blocks new calls, a test must observe requests arriving after the circuit opens.
 
-![An unprotected slow tool triggers retries at multiple layers and queue growth. Bounded retries and a circuit breaker isolate the tool and allow degraded service.](../../images/part7/fig_28_02_retry_circuit_timeline-EN.svg)
+![Three layers of retries allow up to 27 downstream attempts. A shared budget limits calls to three. With one attempt and separate pools, the healthy request still obtains a slot.](../../images/part7/fig_28_02_retry_circuit_timeline-EN.svg)
 
 <a id="fig-28-2"></a>
 
@@ -257,7 +257,7 @@ Assuming there are 10 concurrent slots downstream, each call takes a stable 8 se
 
 Separating the acceptance queue from the regular execution queue helps with recovery. Orders with unknown results need to have their status checked, and orders that have not yet started need to be submitted. If both queues share the same automatic retry path, they may be written back before the acceptance process is completed. It’s important to record whether each task is unsubmitted, submitted for acceptance, clearly failed, or has an unknown result. Then, you can decide whether to query, redo, compensate, or handle it manually.
 
-The same task inventory guides business recovery checks. In the CPU experiment, a false success from a tool became an unknown outcome, assigning responsibility for verification. A queue disconnection left the task recoverable because its acceptance record survived. Both cases still require further work to produce a business result. Inspect the assertions for each of the eight fault classes to see these transitions. The aggregate score of 8/8 alone does not show the recovery paths.
+A recovery inventory separates actions awaiting verification from tasks awaiting redelivery. The local experiment in Section 28.4 records a false success as an unknown outcome and marks a disconnected task for recovery when its in-memory acceptance flag is set. These markers identify the need for a lookup or redelivery. Neither establishes that subsequent processing succeeded.
 
 Keep high-risk writes out of initial half-open probes. A read-only health check can verify connectivity and basic availability, but not that payment submission works. Restrict write probes to a sandbox or approved reversible actions. Specify the probe scope for each API in the runbook, then check connectivity, protocol behavior, and essential business conditions in stages. Restore only the capabilities each successful probe verifies.
 
@@ -273,7 +273,7 @@ Continue monitoring under load for a full observation window after the breaker m
 
 Chaos engineering involves conducting fault experiments under the assumption of a measurable steady state state [1](#ref-28-1). The assumptions in this chapter can be stated as follows: “95% of synthetic queries must be completed within 3 seconds, and no duplicate writes should occur.” Experiments are only conducted on sandboxes and synthetic data. Resources, queues, duration, and the maximum number of requests are all limited in advance. Stopping conditions include error rates, resource peaks, data inconsistencies, and failed monitoring metrics.
 
-During fault injection, the business assertion tests the system’s response. The stop condition determines whether the experiment itself may continue (Table 28.2).
+Table 28.2 sets out an injection design for an operational system. Business assertions test the behavior of the system, and stopping conditions determine whether the experiment may continue. The local simulation below covers a subset of these conditions.
 
 <a id="tab-28-2"></a>
 
@@ -289,7 +289,7 @@ During fault injection, the business assertion tests the system’s response. Th
 
 Chaotic experiments cannot claim to identify the root cause after modifying multiple factors at once. It is better to first test the protection using a single failure, and then conduct controlled combinations of experiments to study the cascading effects. Keep the configuration, random seeds, injection times, and recovery evidence intact during each experiment.
 
-The controlled experiment covered eight fault classes: model timeout, format drift, a plan missing approval, a state version conflict, false success from a tool, a slow tool, a disconnected queue, and a schema mismatch. The frozen CPU study ran each fault under three configurations, yielding 24 records. The configurations used no protection, bounded retries, and isolation with circuit breaking, respectively. The file `fault_injection_matrix.json` describes the test matrix. The study summary and individual event files retain execution records. All configurations used the same assertions for attempt counts, write outcomes, and task states.
+The local CPU study covers model timeout, format drift, a plan missing approval, state version conflict, false success from a tool, a slow tool, queue disconnection, and schema mismatch. Each fault runs under three configurations, giving 24 records. The configurations use no protection, bounded retries, and a single-attempt budget with resource isolation. Each records attempts, writes, and task state under the same rules.
 
 The program runs nested retry loops, parses malformed JSON, performs version-conditional writes, tracks queue acceptance, independently verifies commits, and controls admission with semaphores. Dependency delays use virtual time. The measurements cover attempt counts, write events, and task state.
 
@@ -299,20 +299,20 @@ A script can force both the first and second calls to time out. The second failu
 
 **Table 28.3** Control assertions for eight fault classes
 
-| Assertion | No protection | Bounded retries | Isolation and circuit breaker budget |
+| Assertion | No protection | Bounded retries | Single-attempt budget with resource isolation |
 | --- | --- | --- | --- |
 | Downstream attempts for one timeout or slow tool | 27 | 3 | 1 |
 | Commit despite missing approval or a stale write | Yes | No | No |
 | False success response treated as completion | Yes | No, outcome unknown | No, outcome unknown |
-| Task recoverable after disconnection | No | Yes | Yes |
-| Independent healthy pool admits requests while the slow tool occupies slots | No | No | Yes |
+| Marked for recovery after disconnection | No | Yes | Yes |
+| Healthy request admitted while the slow tool holds a slot | No | No | Yes |
 | Cases reaching a controlled state | 0/8 | 8/8 | 8/8 |
 
-The "controlled state" includes recovery, explicit stop, waiting for verification, and recoverable reception. Both protection configurations allow the eight items to enter these states. The slow tool experiment uses two local semaphores to represent independent resource pools, to check whether health checks can obtain slots.
+In Table 28.3, degradation, format repair, a safe stop, an unknown outcome, and a pending recovery all count as controlled states. Both protected configurations reached such states in all eight cases. For disconnection the script merely sets `queued` in memory and records `recoverable`. It does not recover a task after a process restart. Testing the queue assertion in Table 28.2 would require interrupting the process after durable acceptance and checking redelivery and the final result by task ID after restart.
 
-The number of retries for timeout tasks has been reduced from 27 to 3 or 1. When the tool returns a successful result, both protection mechanisms are activated to ensure that the task is verified properly. Any attempts to write data during state conflicts or when approval processes are incomplete will be rejected. These events correspond to different retry mechanisms: retry budget management, submission verification, and condition checks.
+For both timeout and slow-tool cases the three configurations made 27, 3, and 1 downstream attempts, counting the initial call. The third configuration, recorded as `isolated_circuit`, permits one attempt by construction. The script emits `circuit_open` only after the loop ends and sends no subsequent request. This supplies no evidence of rejection by an open circuit. The semaphore probe separately shows that a healthy request can acquire a slot in another pool while the slow tool holds its slot.
 
-It's better to directly check the state changes during the recovery process. For examples where format drift occurs, it's important to see whether the parser rejects incorrect objects, rather than just determining whether the final string indicates a "failure". For writes from older versions, it's crucial to ensure that the storage remains consistent with the new version. In cases of false successes, it's necessary to observe the status of independent queries and tasks that are unknown. In cases of queue disconnection, it's important to see whether the received intentions can still be recovered. Only by focusing on the actual program objects being executed can we detect errors caused by controllers using vague explanations to cover up incorrect writes.
+Other faults call for distinct evidence. Format drift requires a parse error followed by inspection of the repaired object. Stale writes and plans missing approval should leave the write count at zero. If a tool reports success but the commit flag is false, the outcome remains unknown pending an independent check.
 
 In addition to negative examples, a healthy control is also required. After the protection configuration is applied, legitimate objects should be able to be parsed, versions should be matched and submitted, and independent resource pools should be able to handle normal requests. If all submissions are rejected, eight types of failures may seem under control, but services will not be provided. Existing experiments have tested the entry of healthy pools, and further testing shows that corresponding allowed paths can be added item by item, maintaining the same state and business assertions. Acceptance also includes retaining both protection triggers and normal completion processes.
 
@@ -399,11 +399,11 @@ The cascading failure mechanism helps explain the retries at multiple layers and
 
 Assuming the team believes that the prompt update caused the timeout, the review should look for evidence to refute this claim: whether tasks that did not use the new prompt also slowed down, whether external tool delays preceded the increase after the release, and whether the number of requests remained abnormal after the rollback. After clarifying the evidence supporting the claim, it is necessary to distinguish between triggering factors and amplifying factors.
 
-Action items should correspond to effective controls. If the root cause is tool performance degradation, fixing the tool and establishing capacity alerts are direct actions; unifying retry responsibilities, extending the duration, and increasing the number of idempotent state queries limit subsequent impacts. Simply stating "enhancing monitoring and raising awareness" without specifying acceptance criteria is insufficient. Each action should have designated responsible persons, deadlines, and executable assertions. For example, the number of attempts at the end should not exceed the budget, and canceled tasks should no longer cause side effects.
+Corrective actions should address the control that failed. Repairing a slow tool, assigning retry responsibility, and propagating deadlines require distinct acceptance criteria. Each owner records a due date and a check, such as attempts within budget, no new submissions from the gateway after cancellation takes effect, or reconciliation of every previously dispatched request.
 
 Replaying the process allows for the use of counterfactual checks to magnify the impact of certain factors. If the tool remains slow, but we only keep one attempt at the operation, will the number of downstream calls continue to increase? If the retry configuration remains unchanged, but expired tasks are removed, will the queue still exceed its capacity? These questions can be analyzed using both frozen timelines and simulators. The fact that a certain fix reduces losses does not mean it explains the initial trigger; the slowdown in the tool and the amplification effect of retries can be attributed to different factors.
 
-After adding a cancellation check, inject a cancellation before submission and verify that no subsequent side effect occurs.
+A cancellation fix warrants two checks with controlled event order. In the first, revocation takes effect before the conditional write and the old request must be rejected. In the second, the remote commit precedes a lost acknowledgment and a cancellation request. Recovery must find the original outcome without submitting again or incorrectly reporting that the operation never took effect.
 
 Communication should also use the same list of businesses. When customer service informs users of the order results, the backend should have corresponding information for unknown objects and query plans. After the duty officer confirms that the task has been completed, the user's status should be updated accordingly. Different channels interpret incidents based on model summaries, which can lead to situations where one side claims an order has been canceled, while continuing to deliver goods. The recovery event becomes a unified source of facts. Text descriptions are tailored to the audience, without making any assumptions about business outcomes.
 
