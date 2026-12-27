@@ -262,7 +262,7 @@
 | [Table 19.3](part5/ch19_multi_agent_communication.md#tab-19-3) | Twenty-task fault comparison design. Each row describes criteria to observe. |
 | [Table 19.4](part5/ch19_multi_agent_communication.md#tab-19-4) | Takeover and late submission, event by event. The root revision stays fixed and the coordinator remains accountable. |
 | [Table 19.5](part5/ch19_multi_agent_communication.md#tab-19-5) | Reporting metrics for comparing protocols. Use actual observations when running the implementation. |
-| [Table 19.6](part5/ch19_multi_agent_communication.md#tab-19-6) | Actual local results for twenty tasks. The denominator is 20. Cancellations and escalations are outside business completions. |
+| [Table 19.6](part5/ch19_multi_agent_communication.md#tab-19-6) | Local results for 20 tasks. Business completion rates use all 20 tasks as the denominator and exclude cancellations and escalations from the numerator. The RPC budget counts requests that reach the authority. |
 
 ## [Chapter 20: Collective Reasoning, Debate, and Negotiation](part5/ch20_collective_reasoning.md)
 

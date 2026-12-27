@@ -264,7 +264,7 @@
 | [表19.3](part5/ch19_multi_agent_communication.md#tab-19-3) | 二十任务的故障对照设计。各行给出需要观察的条件，不是已运行结果。 |
 | [表19.4](part5/ch19_multi_agent_communication.md#tab-19-4) | 接管与迟到提交的逐事件推演。根任务修订不变，最终负责角色始终为协调者。 |
 | [表19.5](part5/ch19_multi_agent_communication.md#tab-19-5) | 协议对照的报告口径。工程实施时填入实际记录，本章不预填性能值。 |
-| [表19.6](part5/ch19_multi_agent_communication.md#tab-19-6) | 二十任务的本地实际结果。分母始终为20，取消与升级不计业务完成。 |
+| [表19.6](part5/ch19_multi_agent_communication.md#tab-19-6) | 20 项任务的本地运行结果。业务完成率以全部任务为分母，取消和升级均不计入完成数。RPC 预算按权威服务收到的请求计量。 |
 
 ## 第20章 集体推理、辩论与协商
 

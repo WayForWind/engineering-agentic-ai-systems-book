@@ -392,7 +392,7 @@ T20 assumes the accountable role can still update the authority and record escal
 
 ### 19.5.3 Timeline for rejection of a stale result
 
-In T08, W1 holds epoch seven and misses delivery while paused or delayed in sending. After expiry, W2 acquires epoch eight and completes the task. W1's result arrives afterward. Table 19.4 walks through the expected transitions in virtual ticks.
+Table 19.4 illustrates the late arrival in T08 with a hypothetical handoff. Suppose W1 holds epoch 7 and misses delivery while paused or delayed in sending. After the lease expires, W2 acquires epoch 8 and completes the task. W1’s result arrives later. The workers, epochs, and virtual ticks illustrate the transition rules. Section 19.5.6 gives the trace from the local run.
 
 <a id="tab-19-4"></a>
 
@@ -456,18 +456,20 @@ The local comparison replays fixed T01–T20 events against an actual SQLite aut
 
 Logical workers W1, W2, and W3 rotate. Task starts are 20 ticks apart, leases last 6 ticks, and deadlines are 16 ticks after task start. The actual run uses serial task slots to avoid capacity contention. The optional three-at-a-time schedule was outside this run. It persists claims and epochs, candidates, receipts, budget, and state events. Throughput and multihost concurrency remain unmeasured.
 
+In the recorded run of T08, W2 acquired epoch 1 at tick 140, and W3 took over with epoch 2 at tick 147. The board closed the task at tick 150 and rejected W2’s late message at tick 152. As in Table 19.4, the decisive facts are the order of the grants and the restriction on writes after closure. The board’s `closed` state corresponds to `completed` after successful verification in the protocol. Both `cancelled` and `escalated` are terminal states, but neither counts as business completion.
+
 Both groups share inputs and intended faults. Each uses its own acknowledgment and retransmission rules. They create no external tickets and use the same expected drafts and independent checks. The simpler configuration performs no undefined queries. The comparison changes leases, receipts, and epochs together.
 
 <a id="tab-19-6"></a>
 
-**Table 19.6** Actual local results for twenty tasks. The denominator is 20. Cancellations and escalations are outside business completions.
+**Table 19.6** Local results for 20 tasks. Business completion rates use all 20 tasks as the denominator and exclude cancellations and escalations from the numerator. The RPC budget counts requests that reach the authority.
 
 | Item | Persistent coordination protocol | Simplified application |
 | --- | ---: | ---: |
 | Qualified completions | 18/20 | 8/20 |
-| Cancellation / partition escalation | 1/1, both with clear terminal states and owners | Late result can take effect after cancellation. Partitioned task stays unresolved |
+| Cancellation and escalation under partition | One cancellation and one escalation, each with a terminal state and an accountable owner | A late result can take effect after cancellation. The partitioned task remains unresolved. |
 | Unresolved tasks | 0 | 4 |
-| Budget | Authoritative RPC requests 83/240 | Per-task sends are reported separately from the protocol budget |
+| Budget | 83 RPC requests reached the authority against a budget of 240 | Send attempts are reported separately for each task. |
 
 Table 19.6 admits two readings. Along the timeline, an obsolete generation cannot renew a lease or overwrite a result after takeover, and an old verification cannot close a new candidate. These safeguards protect exclusive authority. A coordinator that never dispatches work also avoids conflict. Progress requires a second reading, tracing each task to its owner and state at the deadline.
 

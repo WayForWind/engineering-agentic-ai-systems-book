@@ -24,6 +24,8 @@ A digest helps detect changes in content. It neither authenticates the source no
 
 The following record uses the current reference materials from Chapter 36. It describes a **deterministic local run with no remote model calls**. It provides no evidence of production readiness and makes no claim of success based on previous reports. Supply the run ID, commit hash, and output digest after each execution. Leave the pass status unset until the run has taken place.
 
+The [data card](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/examples/ch36/fixtures/data_card.md) defines the `demo-1` amount as a dimensionless integer. Record the policy version with `amount=250` so both thresholds can be checked on the same scale. No conversion to yuan or fen is defined.
+
 | Entry | Known configuration value | Source or interpretation |
 | --- | --- | --- |
 | Configuration record ID | `CFG-REF-DEMO-01` | Identifies this example only. An actual execution receives its own run ID. |

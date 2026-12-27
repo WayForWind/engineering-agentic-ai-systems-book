@@ -29,7 +29,7 @@
 
 ## C.2 局部模式与版本边界
 
-| 参考实现 | 当前可定位的模式/版本 | 关键字段 | 不应直接推定的兼容性 |
+| 参考实现 | 模式或版本标识 | 关键字段 | 兼容性限制 |
 | --- | --- | --- | --- |
 | 第9章计划 | `ch09-proposal-0.1` | `plan_id`、`version`、`previous_version`、`snapshot_id`、`tasks` | 仍为教学局部提案，不能当成全书唯一Plan协议 |
 | 第14章任务状态 | `agent-state-draft-0.1` | `task_id`、`tenant_id`、`owner_id`、`state_version`、`task_revision`、`facts_revision` | 不能无损替代第36章简化任务夹具 |
@@ -40,7 +40,7 @@
 | 第19章本地协调消息 | `coordination-local-1` | `revision`、`epoch`、`lease_until`、`candidate_id` | 由 `Board.envelope` 生成，`Board.submit` 接收；模式在 `examples/ch36/fixtures/study/message_schema.json`，不接收第19章概念JSON的字段拼写 |
 | 第36章任务夹具 | `demo-1` | `task_id`、`tenant`、`revision`、`assignment_epoch`、`amount`、`policy_version` | 受信本地输入，不提供真实身份、租约服务或开放工具协议 |
 
-表中前六项章节 JSON 模式文件及其声明字段集中登记在仓库的[接口来源记录](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/manuscript_metadata/interfaces.json)，而第19章本地协调消息模式 `coordination-local-1` 位于 `examples/ch36/fixtures/study/message_schema.json`（第36章 `demo-1` 则为本地任务夹具约定，不单独登记在接口来源记录中）。阅读网页链接时注意主分支会更新；重复实验须绑定具体提交。模式检查只能验证声明范围内的结构，身份、权限、时效和业务目标仍需执行逻辑与独立观察。
+[接口来源记录](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/manuscript_metadata/interfaces.json)登记了表中前六项的 JSON 模式文件及声明字段。后两项由本地实现定义。第19章使用 `examples/ch36/fixtures/study/message_schema.json` 中的 `coordination-local-1`，第36章使用本地输入契约校验 `demo-1`。复现实验时，应将文件固定到所用的提交版本。模式校验只覆盖声明的结构，身份、权限、时效和业务目标仍需通过执行逻辑与独立观察核实。
 
 ## C.3 字段映射与禁止合并的身份
 
@@ -55,9 +55,11 @@
 | 租约 | `lease_id`、局部 `lease_until` | 前者标识租约，后者是权威时钟下的期限；第36章基础夹具只有代次检查 |
 | 用户交互与输出 | `session_id`、`turn_id`、`generation_id` | 会话、轮次、某轮输出代次分层关联，不能用一个整数替代 |
 | 命令与外部作用 | `command_id`、`operation_id`、幂等键、尝试ID | 命令重发、同一业务作用和单次传输尝试分别登记；映射必须保留重复识别和同键异载荷检查 |
-| 事件身份与顺序 | `event_id`、`sequence`、因果引用 | 事件唯一性与日志全序是两项约束；不能用墙钟时间推定跨日志的总顺序 |
+| 事件身份与顺序 | `producer`、`event_id`、`sequence`、因果引用 | 第23章按 `(producer, event_id)` 去重，按会话内的 `sequence` 排序。墙钟时间不能确立跨日志的全序 |
 | 项目消息代次 | 第34章 `generation` | 在该项目的任务世代中解释，不直接转换为第24章的媒体输出代次 |
-| 金额与币种单位 | 第14章 `budget_minor`；第34章 `amount_yuan`、`limit_yuan`；第36章 `amount` | 第14章使用整数最小货币单位（分）；第34章显式标明人民币元；第36章 `demo-1` 的整数 `amount`（以及附录F F.3样例金额）仅在单币种教学夹具内按元解释、未内置币种字段。跨章或生产接入必须显式携带 `currency` 与单位换算因子，严禁将最小货币单位与元直接互传 |
+| 金额与单位 | 第14章 `budget_minor`、第34章 `amount_yuan` 和 `limit_yuan`、第36章 `amount` | 第14章使用整数最小货币单位（人民币为分），第34章使用人民币元。第36章 `demo-1` 和附录 E、F 中同一任务的金额为无量纲整数 |
+
+只有已知币种和计量单位，才能判断两个金额是否可比。例如，人民币 250 分可换算成 2.50 元。第36章的 `amount=250` 只能与夹具中使用相同尺度的政策门槛比较，无法换算成元或分。接入真实业务前，接口契约应明确币种、单位和精度，缺少这些信息时应拒绝换算。
 
 接入时先确定生产者和消费者需要保持的不变量，再决定哪些字段能转换、哪些信息必须补取。缺少租户来源、外部操作身份或版本语义时，应拒绝转换或缩小能力范围，而不是填入一个看似合理的默认值。
 
@@ -94,23 +96,26 @@
   "schema_version": "event-v2",
   "session_id": "S-C-01",
   "turn_id": "TURN-C-01",
-  "event_id": "EV-C-03",
-  "sequence": 3,
+  "event_id": "EV-C-04",
+  "sequence": 4,
   "event_type": "tool_effect_committed",
-  "occurred_at_ms": 300,
+  "occurred_at_ms": 400,
   "producer": "session-authority",
   "command_id": "CMD-C-01",
   "correlation_id": "S-C-01",
-  "causation_id": "EV-C-02",
+  "causation_id": "EV-C-03",
   "payload": {
     "operation_id": "OP-C-01",
     "tool": "create_ticket",
+    "payload_digest": "digest-C-01",
     "ticket_id": "TK-C-01"
   }
 }
 ```
 
-假定可信快照水位为2，已记录 CMD-C-01 发出的 OP-C-01，结果仍未知。应用序号3后将该操作标为已提交，关联 TK-C-01，水位进至3；再次收到完全相同的 EV-C-03 不产生第二次作用。若同一事件ID改为另一工单，应判定载荷冲突，不能更新现有映射。仅有这一条记录不能证明整个会话可回放；模式校验也不能证明 `TK-C-01` 真实存在。重放时将载荷归约进状态，不重新调用建单工具。若业务目标是“申请获批”，工单创建仍然不是最终验收证据。
+假定前三条事件依次创建会话、开始轮次、记录建单意图。序号为 3 的快照中，`OP-C-01` 的结果仍未知。归约第 4 条事件后，操作与工单 `TK-C-01` 建立关联，待处理意图被移除，水位推进到 4。重放只更新本地状态，不再次调用 `create_ticket`。即使建单记录有效，若业务目标是“申请获批”，仍须取得批准证据。
+
+第23章的本地归约器按 `(producer, event_id)` 去重。再次送达完全相同的事件不会改变状态。若同一生产者沿用 `EV-C-04` 却改写工单号，仅凭去重键无法发现冲突。事件接收端应在去重之前核对已存事件的完整内容或其摘要，隔离冲突记录。样例中的 `payload_digest` 是原工具请求的示意摘要，它本身无法证明返回的工单号未被改写，也无法证明该工单在外部系统中存在。
 
 同理，第24章的打断记录应同时保留收到请求、停止生产、取消传播、清理旧代次和用户可见停止的时间点；第25章则需要同时保留采集与接收时钟及校准依据。记录某个时间戳，并不表示所有设备已经共享同一时钟。
 

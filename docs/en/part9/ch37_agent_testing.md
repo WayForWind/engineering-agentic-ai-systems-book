@@ -360,7 +360,7 @@ The automation must check the expected codes 1 and 0 and the structured outputs.
 
 Fixed cases demonstrate particular inputs. Property checks verify constraints over sequences. Enumerate three-step combinations of `run`, `recover`, and `cancel`, for 27 sequences. At each step, check at most one ticket, fields and approval match, and canceled state cannot become completed. Isolate each sequence in its own directory.
 
-The fixed cases include interruptions before sending a request and after a commit. The three-step sequences check combinations of `run`, `recover`, and `cancel`. This enumeration excludes longer sequences and concurrent interleavings at commit. The 30 fixed cases and the 27 sequences exercise the same state logic in different ways. Counting them as 57 independent business tasks would overstate the evidence.
+The fixed cases include interruptions before sending a request and after a commit. The three-step sequences combine execution (`run`), reopening persistent state (`recover`), and cancellation (`cancel`). This enumeration excludes longer sequences and concurrent interleavings at commit. The 30 fixed cases and the 27 sequences exercise the same state logic in different ways. Counting them as 57 independent business tasks would overstate the evidence.
 
 Hypothesis state-machine tests generate operations by rules and check invariants at each step. [8](#ref-37-8) A future extension could generate longer sequences, shrink failing traces, and add minimal counterexamples to fixed fixtures. The recorded run uses only the 27 enumerated sequences.
 

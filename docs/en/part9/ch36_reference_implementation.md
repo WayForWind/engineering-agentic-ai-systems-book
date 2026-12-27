@@ -200,7 +200,9 @@ SLSA describes provenance as verifiable information about where, when, and how a
 
 ### 36.3.3 Making input limitations visible in a data card
 
-`fixtures/` contains original policies, one basic task, a fixed proposal, prompt interface notes, manual expectations, and a data card. The amount is an integer in CNY. Tickets are local SQLite rows without real users or accounts, and no payment system is connected. The card states version, license, generation method, intended use, and scope.
+The `fixtures/` directory contains the policy, base task, fixed proposal, prompt interface notes, manually specified expectations, and a data card. The card documents the version, license, construction method, and scope of the inputs. In task `T-DEMO-01`, `amount=250` uses the same dimensionless integer scale as the two thresholds in policy `P20-A@2.0`. The `demo-1` fixture specifies no currency or monetary unit from which to infer a real amount. Tickets are local SQLite records with no live user accounts or payment connections.
+
+Holding the policy version fixed, consider a domestic request with a valid receipt. An amount of 300 still qualifies for the baseline path. Amounts from 301 through 500 require additional approval from a supervisor, whereas 501 exceeds the policy limit. Additional authorization could allow a request in the middle range to proceed. The minimal implementation handles only requests that require no such approval.
 
 A manually written expected outcome specifies final state, ticket count, `created` event count, and target fields. Revise expectations and add boundary fixtures after reviewing a policy change. Copying current engine outputs into the answer key would allow an implementation error to define correctness. Verify that the approval digest covers the intended payload as well.
 
