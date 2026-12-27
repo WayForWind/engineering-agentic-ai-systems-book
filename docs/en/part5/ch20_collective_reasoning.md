@@ -6,7 +6,7 @@ Collective decisions can pool dispersed information or amplify a shared error. T
 
 ## Keywords
 
-Collective reasoning · Debate · Negotiation · Evidence-based adjudication · Disagreement · Error correlation · Abstention · Decision aggregation
+Collective reasoning · Debate · Negotiation · Evidence-based adjudication · Error correlation · Decision aggregation
 
 ## 20.1 Evidence and aggregation in collective decisions
 

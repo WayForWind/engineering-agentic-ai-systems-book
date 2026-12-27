@@ -6,7 +6,7 @@ Multimodal coordination asks whether observations from different sources describ
 
 ## Keywords
 
-Multimodal interaction · Real-time coordination · Dual-clock alignment · Jitter buffer · Version fencing · Semantic endpoint detection · Adaptive interruption · Coreference resolution · Graceful degradation
+Multimodal interaction · Dual-clock alignment · Jitter buffer · Semantic endpoint detection · Coreference resolution · Graceful degradation
 
 [Perception and environment interaction in Chapter 21](../part5/ch21_perception_environment.md), [session state and event logs in Chapter 23](ch23_sessions_events_state.md), and [streaming buffers and out-of-band cancellation in Chapter 24](ch24_streaming_interrupts.md) jointly determine when multimodal evidence can inform a decision.
 

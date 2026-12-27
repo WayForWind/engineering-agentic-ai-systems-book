@@ -6,7 +6,7 @@ Agent evaluation requires a target property, observable evidence and a populatio
 
 ## Keywords
 
-Agent evaluation · Task success · Behavioral constraint · Trajectory evaluation · Risk slice · Judge calibration · Reproducibility · Regression gate
+Agent evaluation · Task success · Trajectory evaluation · Risk slice · Judge calibration · Regression gate
 
 ## 26.1 Evaluation targets, validity and populations
 

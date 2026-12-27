@@ -6,7 +6,7 @@ Prompts supply a model with tasks, constraints and examples. A system must also 
 
 ## Keywords
 
-Prompt engineering · Instruction hierarchy · Trust boundaries · Few-shot examples · Prompt versioning · Behavioral regression · Indirect prompt injection
+Prompt engineering · Instruction hierarchy · Trust boundaries · Prompt versioning · Behavioral regression · Indirect prompt injection
 
 ## 5.1 Sources, Instruction Hierarchies, and Authorization to Act
 

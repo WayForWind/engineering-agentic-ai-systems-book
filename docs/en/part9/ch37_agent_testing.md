@@ -6,7 +6,7 @@ Agent testing maps business requirements to independently observable states and 
 
 ## Keywords
 
-Unit testing · Integration testing · End-to-end testing · Test fixture · Test double · Business assertion · Idempotency · Regression testing
+Unit testing · Integration testing · End-to-end testing · Test fixture · Business assertion · Regression testing
 
 Tests and fixed fixtures are in `examples/ch37/` and the shared implementation under test is in `examples/ch36/`. Original code, fixtures, and figures use the repository's MIT license.
 

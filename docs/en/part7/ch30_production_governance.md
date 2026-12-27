@@ -6,7 +6,7 @@ Production governance connects service objectives, active versions and accountab
 
 ## Keywords
 
-Production deployment · Release manifests · Observability · Service level objectives · Canary rollouts · Rollback · Auditing · Governance
+Production deployment · Observability · Service level objectives · Canary rollouts · Rollback · Governance
 
 ## 30.1 Production governance and change control
 

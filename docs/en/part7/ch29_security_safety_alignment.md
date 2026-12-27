@@ -6,7 +6,7 @@ An assurance argument for an agent must address intent, authority and consequenc
 
 ## Keywords
 
-Prompt injection · Data exfiltration · Unauthorized actions · Least privilege · Sandboxing · Red teaming · Incident response · Alignment
+Prompt injection · Data exfiltration · Least privilege · Sandboxing · Red teaming · Alignment
 
 ## 29.1 Security, safety and alignment
 

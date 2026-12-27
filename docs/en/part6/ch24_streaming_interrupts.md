@@ -6,7 +6,7 @@ Streaming allows users to receive part of a response while generation continues.
 
 ## Keywords
 
-Streaming pipelines · Backpressure · High/low buffer watermarks · User interrupts · Out-of-band cancellation propagation · Generation fencing · Visible stop latency · Stale-output cleanup
+Streaming pipelines · Backpressure · User interrupts · Out-of-band cancellation propagation · Generation fencing · Visible stop latency
 
 ## 24.1 Streaming computation and incremental interaction
 

@@ -6,7 +6,7 @@ Capacity is the sustained load a service can handle for a given task mix, arriva
 
 ## Keywords
 
-Benchmarking · End-to-end task latency · Throughput · Concurrency · Queueing · Load testing · Profiling · Capacity planning · Cost per successful task
+Benchmarking · End-to-end task latency · Throughput · Load testing · Profiling · Capacity planning
 
 ## 27.1 Workload models and capacity limits
 

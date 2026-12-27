@@ -1,6 +1,6 @@
 # Chapter 34: Capstone Projects and Reference Architectures
 
-**Author:** Wang Ke
+**Author:** Ke Wang
 
 ## Abstract
 
@@ -8,7 +8,7 @@ Reference architectures translate business requirements into testable component 
 
 ## Keywords
 
-Reference architecture · End-to-end acceptance · Role handoff · Durable checkpoint · Cancellation generation · Idempotency · Release rollback
+Reference architecture · End-to-end acceptance · Role handoff · Durable checkpoint · Idempotency · Release rollback
 
 ## 34.1 Deriving reference architectures from quality attributes
 

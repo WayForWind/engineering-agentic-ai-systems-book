@@ -6,7 +6,7 @@ Multi-agent organizations allocate work, decision rights and responsibility for 
 
 ## Keywords
 
-Role · Organizational structure · Delegation · Accountable role · Role contract · Task allocation · Coordination cost
+Organizational structure · Delegation · Accountable role · Role contract · Task allocation · Coordination cost
 
 ## 18.1 Organization and the returns to collaboration
 

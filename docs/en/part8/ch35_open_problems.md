@@ -1,6 +1,6 @@
 # Chapter 35: Open Problems and Future Directions
 
-**Author:** Wang Ke
+**Author:** Ke Wang
 
 ## Abstract
 
@@ -8,7 +8,7 @@ Agent research asks how capabilities persist across changes in tasks, time, orga
 
 ## Keywords
 
-General-purpose agents · Long-horizon autonomy · Continual learning · Persistent identity · Social intelligence · Embodied transfer · Evaluation validity · Institutional governance
+General-purpose agents · Long-horizon autonomy · Continual learning · Persistent identity · Embodied transfer · Evaluation validity
 
 ## 35.1 Open problems and testable research claims
 
