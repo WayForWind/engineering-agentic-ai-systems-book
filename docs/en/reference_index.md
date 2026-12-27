@@ -1,6 +1,8 @@
 # Reference Index
 
-Numbers follow each chapter’s bibliography. Select a number to return to the entry.
+This index preserves the numbering, editions, and access dates of the bibliographies in all 39 chapters. A work may appear in several chapters or in more than one edition. Each number links to the relevant chapter entry. For a guide by topic, see [Appendix H](appendix_h_reading.md).
+
+An entry records the source cited. It does not establish independent replication of a result. Access and verification dates refer to the original checks.
 
 ## [Chapter 1: Introduction to Agentic AI](part1/ch01_agentic_ai_overview.md)
 
@@ -212,6 +214,8 @@ Numbers follow each chapter’s bibliography. Select a number to return to the e
 
 ## [Chapter 11: Tool Discovery, Selection, and Calling](part3/ch11_tool_discovery_calling.md)
 
+Online documentation was accessed on 2 November 2026. Section and page numbers refer to the cited editions.
+
 [[1](part3/ch11_tool_discovery_calling.md#ref-11-1)] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. <https://doi.org/10.48550/arXiv.2302.04761>
 
 [[2](part3/ch11_tool_discovery_calling.md#ref-11-2)] Yao, S., Zhao, J., Yu, D., et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: *International Conference on Learning Representations (ICLR 2023)* (camera-ready; arXiv:2210.03629v3, first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>
@@ -346,6 +350,8 @@ Numbers follow each chapter’s bibliography. Select a number to return to the e
 
 ## [Chapter 18: Multi-Agent Roles and Organizational Structures](part5/ch18_multi_agent_roles.md)
 
+The sources below support the concepts, organizational mechanisms, and implementations discussed in the chapter. The worked data come from an internal simulation of original tasks. Online sources were verified on 2026-11-04.
+
 [[1](part5/ch18_multi_agent_roles.md#ref-18-1)] Shoham, Y. & Leyton-Brown, K. *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*. Cambridge University Press (2009). The authors' page links to an authorized electronic edition. [Book site](https://www.masfoundations.org/)
 
 [[2](part5/ch18_multi_agent_roles.md#ref-18-2)] Horling, B. & Lesser, V. A survey of multi-agent organizational paradigms. *The Knowledge Engineering Review* **19**(4), 281–316 (2004 issue, published online in 2005). [doi:10.1017/S0269888905000317](https://doi.org/10.1017/S0269888905000317)
@@ -365,6 +371,8 @@ Numbers follow each chapter’s bibliography. Select a number to return to the e
 [[9](part5/ch18_multi_agent_roles.md#ref-18-9)] Microsoft. Application Stack. *AutoGen Core* development documentation. Accessed on 2026-11-04. This development page may change. The example does not need an AutoGen installation. [Official documentation](https://microsoft.github.io/autogen/dev/user-guide/core-user-guide/core-concepts/application-stack.html)
 
 ## [Chapter 19: Multi-Agent Communication and Coordination](part5/ch19_multi_agent_communication.md)
+
+These sources document communication, authorization, and consistency mechanisms and their limits. The protocol, task schedule, and timelines were developed for this chapter. Online sources were verified on 2026-11-06.
 
 [[1](part5/ch19_multi_agent_communication.md#ref-19-1)] Lamport, L. Time, clocks, and the ordering of events in a distributed system. *Communications of the ACM* **21**(7), 558–565 (1978). [doi:10.1145/359545.359563](https://doi.org/10.1145/359545.359563) · [Author's copy](https://lamport.azurewebsites.net/pubs/time-clocks.pdf)
 
@@ -388,6 +396,8 @@ Numbers follow each chapter’s bibliography. Select a number to return to the e
 
 ## [Chapter 20: Collective Reasoning, Debate, and Negotiation](part5/ch20_collective_reasoning.md)
 
+The sources below describe existing mechanisms and their limits. The chapter's fictional policies, questions, workflow, and budget traces are original. Online sources were verified on 2026-11-10. Preprints are cited by the versions read.
+
 [[1](part5/ch20_collective_reasoning.md#ref-20-1)] Lorenz, J., Rauhut, H., Schweitzer, F. & Helbing, D. How social influence can undermine the wisdom of crowd effect. *Proceedings of the National Academy of Sciences* **108**(22), 9020–9025 (2011). The citation and abstract indexed by Crossref were checked. The human experiment supplies no effect-size estimate for language models. [doi:10.1073/pnas.1008636108](https://doi.org/10.1073/pnas.1008636108)
 
 [[2](part5/ch20_collective_reasoning.md#ref-20-2)] Du, Y., Li, S., Torralba, A., Tenenbaum, J. B. & Mordatch, I. Improving Factuality and Reasoning in Language Models through Multiagent Debate. *Proceedings of the 41st International Conference on Machine Learning*, PMLR **235**, 11733–11763 (2024). [Proceedings](https://proceedings.mlr.press/v235/du24e.html)
@@ -405,6 +415,8 @@ Numbers follow each chapter’s bibliography. Select a number to return to the e
 [[8](part5/ch20_collective_reasoning.md#ref-20-8)] Sharma, M. et al. Towards Understanding Sycophancy in Language Models. arXiv:2310.13548v4 (2025-05-10). [Versioned preprint](https://arxiv.org/abs/2310.13548v4)
 
 ## [Chapter 21: Agent Perception and Environment Interaction](part5/ch21_perception_environment.md)
+
+Online material was verified on 2026-11-10. The simulation environments, timelines, and parameters are original. The cited experiments support concepts within their own conditions. Pin actual dependency versions when implementing against changing API documentation.
 
 [[1](part5/ch21_perception_environment.md#ref-21-1)] Kaelbling, L. P., Littman, M. L. & Cassandra, A. R. Planning and acting in partially observable stochastic domains. *Artificial Intelligence* **101**(1–2), 99–134 (1998). [doi:10.1016/S0004-3702(98)00023-X](https://doi.org/10.1016/S0004-3702(98)00023-X) · [Author's copy](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf)
 
@@ -609,6 +621,8 @@ Numbers follow each chapter’s bibliography. Select a number to return to the e
 [[10](part7/ch30_production_governance.md#ref-30-10)] Mitchell M, Wu S, Zaldivar A, et al. (2019). [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993). Proceedings of FAT* 2019, 220–229. DOI:10.1145/3287560.3287596.
 
 ## [Chapter 31: Agentic AI for Software Engineering and Knowledge Work](part8/ch31_software_knowledge_work.md)
+
+The following entries identify original papers or official documentation. Online materials were accessed on 2026-11-02.
 
 [[1](part8/ch31_software_knowledge_work.md#ref-31-1)] Jimenez CE, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can language models resolve real-world GitHub issues? In: *Proceedings of the International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.06770. Original conference version, §2.2 and §7.
 

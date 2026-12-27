@@ -2,6 +2,8 @@
 
 [Fig. FM-1](preface.md#fig-fm-1) The nine parts of the handbook and the agent execution cycle
 
+The entries follow the nine parts of the book. Each number links to the figure or table in context, including its sources and conditions of use. Page numbers depend on final typesetting. Permissions must be checked for each asset separately from the code license.
+
 ## [Chapter 1: Introduction to Agentic AI](part1/ch01_agentic_ai_overview.md)
 
 | Item | Caption |

@@ -20,7 +20,7 @@ Run the structured memory selection example before reading evaluations of open c
 
 | Reading ID | Source | Question or use | Chapter bibliographies |
 | --- | --- | --- | --- |
-| H-K01 | Robertson and Zaragoza (2009), [BM25 and Beyond](https://doi.org/10.1561/1500000019) | What do term-frequency saturation and length normalization do? How do choices about Chinese terms affect matching? | [Chapter 16](part4/ch16_retrieval_knowledge_agents.md#ref-16-9) |
+| H-K01 | Robertson and Zaragoza (2009), [BM25 and Beyond](https://doi.org/10.1561/1500000019) | What do term-frequency saturation and length normalization do? How do Chinese tokenization choices affect matching? | [Chapter 16](part4/ch16_retrieval_knowledge_agents.md#ref-16-9) |
 | H-K02 | Karpukhin et al. (2020), [DPR](https://arxiv.org/abs/2004.04906) | How is a dual encoder trained and used for retrieval? How is it evaluated? | [Chapter 16](part4/ch16_retrieval_knowledge_agents.md#ref-16-5) |
 | H-K03 | Lewis et al. (2020), [RAG](https://arxiv.org/abs/2005.11401) | How are retrieval and generation combined? How do answer correctness and evidence support differ as measures? | [Chapter 6](part2/ch06_context_structured_outputs.md#ref-6-9), [Chapter 16](part4/ch16_retrieval_knowledge_agents.md#ref-16-7) |
 | H-K04 | Khattab and Zaharia (2020), [ColBERT](https://arxiv.org/abs/2004.12832) | How does late interaction balance representation capacity and retrieval cost? | [Chapter 16](part4/ch16_retrieval_knowledge_agents.md#ref-16-6) |
@@ -41,7 +41,7 @@ Read candidate recall, ranking, final generation, and computation cost separatel
 | H-L04 | Kirkpatrick et al. (2017 PNAS article, 2016 preprint), [EWC](https://doi.org/10.1073/pnas.1611835114) | How does continual parameter learning preserve earlier tasks? How does it differ from application memory? | [Chapter 17](part4/ch17_reflection_adaptation.md#ref-17-4), [Chapter 35](part8/ch35_open_problems.md#ref-35-5) |
 | H-L05 | Wang et al. (2023), [Voyager](https://arxiv.org/abs/2305.16291) | How do curricula, skill libraries, and feedback work together? How does the Minecraft setting constrain transfer claims? | [Chapter 35](part8/ch35_open_problems.md#ref-35-4) |
 
-Read successful studies alongside studies reporting failures. Check feedback sources, candidate selection, and budgets before comparing results. Experience can improve future behavior while model parameters remain fixed.
+Studies that report gains and those that report failures can be compared only in light of their feedback sources, candidate selection procedures, and budgets. Stored experience can change how a system behaves while the model parameters remain fixed. Such changes do not imply that the model is trained on every interaction.
 
 ## H.4 Interactive environments, evaluation, and transfer
 
@@ -73,7 +73,7 @@ Papers, leaderboards, and model capabilities can change. The handbook cites the 
 | H-G12 | European Union (2024), [Artificial Intelligence Act](https://eur-lex.europa.eu/eli/reg/2024/1689) | Which obligations depend on whether an organization is a provider or deployer, on intended use, and on risk classification? | [Chapter 30](part7/ch30_production_governance.md#ref-30-6) |
 | H-G13 | SLSA, [Provenance Specification v1.2](https://slsa.dev/spec/v1.2/provenance) | How can teams associate an artifact with its build record and verify that relationship in a release exercise? | [Chapter 36](part9/ch36_reference_implementation.md#ref-36-3), [Chapter 39](part9/ch39_deployment_continuous_delivery.md#ref-39-6) |
 
-Standards specify interfaces and mechanisms. Organizations still need to define approval, responsibility, data use, and appeals. Record the configuration and test evidence when a system implements a standard.
+Standards specify interfaces and mechanisms. Organizations still need to define who approves an action, who is accountable, how data may be used, and how decisions can be appealed. Naming a standard in an architecture diagram does not demonstrate integration. The relevant evidence comes from the deployed configuration and the tests performed on it.
 
 ## H.6 Foundations of architecture, reasoning, tools, and runtime
 
@@ -92,9 +92,9 @@ The [Reference Index](reference_index.md) lists the bibliographies by chapter. S
 
 ## H.7 Example record and indexes
 
-Entry `H-L02` records *Reflexion: Language Agents with Verbal Reinforcement Learning*, Shinn et al., 2023, arXiv:2303.11366, checked on 9 November 2026. Chapter 17 uses it to discuss verbal feedback and experience. The book's repair rates come from its own experiment. The record separates bibliographic identity, support for a claim, and local results.
+Entry `H-L02` records *Reflexion: Language Agents with Verbal Reinforcement Learning*, Shinn et al., 2023, arXiv:2303.11366, checked on November 9, 2026. Chapter 17 uses it to discuss verbal feedback and experience. The repair rates reported in Chapter 17 come from the book’s local experiment, independently of the paper. The record separates bibliographic identity, support for a claim, and local results.
 
-For other routes through the book, see the [Subject Index](topic_index.md), [Name and Organization Index](name_index.md), and [Afterword and Version Notes](afterword.md). The [Reference Index](reference_index.md) provides chapter-by-chapter access to the English bibliographies currently available.
+The [Reference Index](reference_index.md) brings together the bibliographies of all 39 chapters. Generating the index from the manuscript does not establish that every external link has been revisited or that every source has been checked against the claim it supports. For other routes through the book, see the [Subject Index](topic_index.md), [Name and Organization Index](name_index.md), and [Afterword and Version Notes](afterword.md).
 
 ## H.8 Reading map for the nine parts
 
@@ -103,7 +103,7 @@ Start with a part overview for the relationships among chapters. The [Reference 
 | Part overview | What to examine |
 | --- | --- |
 | [I. Agentic AI Systems Foundations](part1/index.md) | Distinguish model output, action execution, and business acceptance before assigning autonomy and human responsibility. |
-| [II. Model Interaction and Reasoning Foundations](part2/index.md) | Check instruction sources, structural validation, and capability contracts. Verify action authorization at execution. |
+| [II. Model Interaction and Reasoning Foundations](part2/index.md) | Check instruction sources, structural validation, and capability contracts. Prompt constraints cannot substitute for authorization at execution time. |
 | [III. Core Agent Capabilities](part3/index.md) | Follow task decomposition, tool selection, external effects, and recovery. Distinguish a proposed action from an action already executed. |
 | [IV. Memory, Knowledge, and Agent Learning](part4/index.md) | Examine state correctness, the validity of durable records, and evidence support individually. See H.1–H.3. |
 | [V. Multi-Agent and Environment Interaction Systems](part5/index.md) | Establish role and message boundaries before investigating failed coordination, delayed observations, and confirmation of external facts. |
