@@ -79,7 +79,7 @@ Figure 20.1 marks the first exchange of initial judgments. Sharing earlier would
 
 <a id="fig-20-1"></a>
 
-**Figure 20.1** From independent generation to evidence adjudication. Save the initial candidates before sharing. Resolve material challenges or retain them in a disagreement report. More discussion requires additional evidence, budget, and time. Verify the content separately from granting permission to act. Original illustration.
+**Fig. 20.1** From independent generation to evidence adjudication. Save the initial candidates before sharing. Resolve material challenges or retain them in a disagreement report. More discussion requires additional evidence, budget, and time. Verify the content separately from granting permission to act. Original illustration
 
 ### 20.2.2 Voting and self-consistency
 
@@ -123,7 +123,7 @@ Table 20.1 compares the evidence and compute requirements of the mechanisms.
 
 <a id="tab-20-1"></a>
 
-**Table 20.1** Evidence requirements, costs, and limitations of aggregation strategies. Actual performance requires measurement.
+**Table 20.1** Evidence requirements, costs, and limitations of aggregation strategies. Actual performance requires measurement
 
 | Strategy | Inputs and outputs | Main cost | Applicable conditions and limitations |
 | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ Table 20.2 treats the maximum amount and the approval threshold as separate clai
 
 <a id="tab-20-2"></a>
 
-**Table 20.2** Claim-evidence matrix for an application of 350 units. The date is 2026-08-10, the application is domestic, the receipt is valid, and supervisor approval is explicitly absent. The policies are fictional.
+**Table 20.2** Claim-evidence matrix for an application of 350 units. The date is 2026-08-10, the application is domestic, the receipt is valid, and supervisor approval is explicitly absent. The policies are fictional
 
 | Claim ID | Proposition to check | Source or conditions | Evidence and decision |
 | --- | --- | --- | --- |
@@ -281,7 +281,7 @@ Figure 20.2 follows a minority view through adjudication and any outstanding che
 
 <a id="fig-20-2"></a>
 
-**Figure 20.2** How aggregation preserves minority evidence. Valid counterevidence can prompt revision. Inapplicable evidence receives an explanation. Decisive gaps enter the disagreement report. All paths retain source and responsibility and stop within budget. Original illustration.
+**Fig. 20.2** How aggregation preserves minority evidence. Valid counterevidence can prompt revision. Inapplicable evidence receives an explanation. Decisive gaps enter the disagreement report. All paths retain source and responsibility and stop within budget. Original illustration
 
 Limit repeatedly raising the same claim with the same evidence. Reopen review when there are new facts, sources, or conditions. Apply resource limits to the procedure and retain material counterevidence regardless of who raised it.
 
@@ -333,7 +333,7 @@ Table 20.3 fixes the facts and answer labels, including boundaries at the versio
 
 <a id="tab-20-3"></a>
 
-**Table 20.3** Twenty conflict questions and independent expected answers. Defaults are 2026-08-10, domestic, a valid receipt, and explicit approval. Unknown status differs from an explicit “no.” The evidence package includes both policy versions and their effective periods.
+**Table 20.3** Twenty conflict questions and independent expected answers. Defaults are 2026-08-10, domestic, a valid receipt, and explicit approval. Unknown status differs from an explicit “no.” The evidence package includes both policy versions and their effective periods
 
 | ID | Changed fact or conflicting evidence | Expected answer | Required check |
 | --- | --- | --- | --- |
@@ -406,7 +406,7 @@ Table 20.4 records the assigned budget costs of each stage.
 
 <a id="tab-20-4"></a>
 
-**Table 20.4** Evidence-based correction for Q01. The simulated token costs illustrate accounting and reservation.
+**Table 20.4** Evidence-based correction for Q01. The simulated token costs illustrate accounting and reservation
 
 | Stage | Added record and handling | Current judgment | Assigned spend / cumulative spend |
 | --- | --- | --- | --- |
@@ -431,7 +431,7 @@ Table 20.5 reports initial agreement and final correctness separately.
 
 <a id="tab-20-5"></a>
 
-**Table 20.5** Observed scripted results. Each arm comprises 20 questions × 5 fixed seeds, for 100 runs.
+**Table 20.5** Observed scripted results. Each arm comprises 20 questions × 5 fixed seeds, for 100 runs
 
 | Metric | Single agent | Three-candidate vote | Three candidates plus rule review |
 | --- | ---: | ---: | ---: |

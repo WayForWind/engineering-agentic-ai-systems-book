@@ -110,7 +110,7 @@ Table 19.1 distinguishes retransmission identity from current authorization.
 
 <a id="tab-19-1"></a>
 
-**Table 19.1** Control-message fields and idempotency boundaries. The table describes the conceptual protocol. The implementation fields are mapped below.
+**Table 19.1** Control-message fields and idempotency boundaries. The table describes the conceptual protocol. The implementation fields are mapped below
 
 | Field or group | Question answered | Receiver checks |
 | --- | --- | --- |
@@ -186,7 +186,7 @@ Figure 19.1 shows the normal sequence from claim to closure. Candidate acceptanc
 
 <a id="fig-19-1"></a>
 
-**Figure 19.1** Three stages of coordination. The authority persists the lease and then accepts the candidate durably. Final closure waits for independent verification. If an acknowledgment is lost, query the original request so its effect is applied only once.
+**Fig. 19.1** Three stages of coordination. The authority persists the lease and then accepts the candidate durably. Final closure waits for independent verification. If an acknowledgment is lost, query the original request so its effect is applied only once
 
 When a durable receipt exists, compare the payload and return the recorded outcome. For a new request, check current conditions.
 
@@ -238,7 +238,7 @@ Figure 19.2 shows the main states and recovery paths. Replayed historical receip
 
 <a id="fig-19-2"></a>
 
-**Figure 19.2** Conflict resolution and reassignment state machine. Expiration applies to grants without a submitted candidate. The `submitted` state uses separate verification and closure rules. Claiming again after a return increases the assignment epoch. Cancellation and escalation require authorization and conditional updates. Old epochs cannot change current state. Original protocol diagram.
+**Fig. 19.2** Conflict resolution and reassignment state machine. Expiration applies to grants without a submitted candidate. The `submitted` state uses separate verification and closure rules. Claiming again after a return increases the assignment epoch. Cancellation and escalation require authorization and conditional updates. Old epochs cannot change current state. Original protocol diagram
 
 ### 19.3.6 Cancellation, disputes, and adjudication
 
@@ -280,7 +280,7 @@ Table 19.2 links recovery actions with the roles that can perform them.
 
 <a id="tab-19-2"></a>
 
-**Table 19.2** Coordination fault detection, recovery, and responsibility. Recovery remains subject to root budget, deadline, and authorization.
+**Table 19.2** Coordination fault detection, recovery, and responsibility. Recovery remains subject to root budget, deadline, and authorization
 
 | Fault | Evidence | Recovery action | Responsibility and acceptance conditions |
 | --- | --- | --- | --- |
@@ -366,7 +366,7 @@ One implementation can separate starts of groups of three tasks by twenty ticks 
 
 <a id="tab-19-3"></a>
 
-**Table 19.3** Twenty-task fault comparison design. Each row describes criteria to observe.
+**Table 19.3** Twenty-task fault comparison design. Each row describes criteria to observe
 
 | Task | Fixed scenario | Checks for the proposed protocol | Observations for the simplified baseline |
 | --- | --- | --- | --- |
@@ -392,11 +392,11 @@ T20 assumes the accountable role can still update the authority and record escal
 
 ### 19.5.3 Timeline for rejection of a stale result
 
-In T08, W1 holds epoch seven and misses delivery while paused or delayed in sending. After expiry, W2 acquires epoch eight and completes the task. W1's result arrives afterward. Table 19.4 walks through the expected transitions in virtual ticks.
+Table 19.4 illustrates the late arrival in T08 with a hypothetical handoff. Suppose W1 holds epoch 7 and misses delivery while paused or delayed in sending. After the lease expires, W2 acquires epoch 8 and completes the task. W1’s result arrives later. The workers, epochs, and virtual ticks illustrate the transition rules. Section 19.5.6 gives the trace from the local run.
 
 <a id="tab-19-4"></a>
 
-**Table 19.4** Takeover and late submission, event by event. The root revision stays fixed and the coordinator remains accountable.
+**Table 19.4** Takeover and late submission, event by event. The root revision stays fixed and the coordinator remains accountable
 
 | Tick | Event at the authority | Check and decision | Resulting authoritative state |
 | ---: | --- | --- | --- |
@@ -435,7 +435,7 @@ Table 19.5 separates task outcomes, communication overhead, and recovery.
 
 <a id="tab-19-5"></a>
 
-**Table 19.5** Reporting metrics for comparing protocols. Use actual observations when running the implementation.
+**Table 19.5** Reporting metrics for comparing protocols. Use actual observations when running the implementation
 
 | Metric | Calculation or observation | Required context |
 | --- | --- | --- |
@@ -456,18 +456,20 @@ The local comparison replays fixed T01–T20 events against an actual SQLite aut
 
 Logical workers W1, W2, and W3 rotate. Task starts are 20 ticks apart, leases last 6 ticks, and deadlines are 16 ticks after task start. The actual run uses serial task slots to avoid capacity contention. The optional three-at-a-time schedule was outside this run. It persists claims and epochs, candidates, receipts, budget, and state events. Throughput and multihost concurrency remain unmeasured.
 
+In the recorded run of T08, W2 acquired epoch 1 at tick 140, and W3 took over with epoch 2 at tick 147. The board closed the task at tick 150 and rejected W2’s late message at tick 152. As in Table 19.4, the decisive facts are the order of the grants and the restriction on writes after closure. The board’s `closed` state corresponds to `completed` after successful verification in the protocol. Both `cancelled` and `escalated` are terminal states, but neither counts as business completion.
+
 Both groups share inputs and intended faults. Each uses its own acknowledgment and retransmission rules. They create no external tickets and use the same expected drafts and independent checks. The simpler configuration performs no undefined queries. The comparison changes leases, receipts, and epochs together.
 
 <a id="tab-19-6"></a>
 
-**Table 19.6** Actual local results for twenty tasks. The denominator is 20. Cancellations and escalations are outside business completions.
+**Table 19.6** Local results for 20 tasks. Business completion rates use all 20 tasks as the denominator and exclude cancellations and escalations from the numerator. The RPC budget counts requests that reach the authority
 
 | Item | Persistent coordination protocol | Simplified application |
 | --- | ---: | ---: |
 | Qualified completions | 18/20 | 8/20 |
-| Cancellation / partition escalation | 1/1, both with clear terminal states and owners | Late result can take effect after cancellation. Partitioned task stays unresolved |
+| Cancellation and escalation under partition | One cancellation and one escalation, each with a terminal state and an accountable owner | A late result can take effect after cancellation. The partitioned task remains unresolved. |
 | Unresolved tasks | 0 | 4 |
-| Budget | Authoritative RPC requests 83/240 | Per-task sends are reported separately from the protocol budget |
+| Budget | 83 RPC requests reached the authority against a budget of 240 | Send attempts are reported separately for each task. |
 
 Table 19.6 admits two readings. Along the timeline, an obsolete generation cannot renew a lease or overwrite a result after takeover, and an old verification cannot close a new candidate. These safeguards protect exclusive authority. A coordinator that never dispatches work also avoids conflict. Progress requires a second reading, tracing each task to its owner and state at the deadline.
 

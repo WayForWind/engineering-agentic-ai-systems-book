@@ -64,7 +64,7 @@ The local design checks fields, versions, and message gates at the lower level. 
 
 <a id="fig-37-1"></a>
 
-**Figure 37.1** Test pyramid and responsibilities. Lower layers give fast feedback on many boundary cases. Upper layers retain a few complete business paths. The shape illustrates organization rather than test counts or coverage. Original illustration based on published discussions of layered testing.
+**Fig. 37.1** Test pyramid and responsibilities. Lower layers give fast feedback on many boundary cases. Upper layers retain a few complete business paths. The shape illustrates organization rather than test counts or coverage. Original illustration based on published discussions of layered testing
 
 ### 37.2.2 Unit checks for contracts and decision boundaries
 
@@ -100,7 +100,7 @@ Reuse fixture loading and environment setup where useful. The key expected busin
 
 <a id="tab-37-1"></a>
 
-**Table 37.1** Required behaviors and independent assertions. Rejections and cancellations before commit can require zero writes. Cancellation after commit retains the actual effect.
+**Table 37.1** Required behaviors and independent assertions. Rejections and cancellations before commit can require zero writes. Cancellation after commit retains the actual effect
 
 | Behavior | Controlled setup | State and side-effect checks | Main fixtures |
 | --- | --- | --- | --- |
@@ -121,7 +121,7 @@ A cause and a disposition are separate. `approval_scope` is the desired rejectio
 
 <a id="tab-37-2"></a>
 
-**Table 37.2** CI report fields and failure classes. These are minimum diagnostic fields for the example. A team must integrate and run its real remote CI separately.
+**Table 37.2** CI report fields and failure classes. These are minimum diagnostic fields for the example. A team must integrate and run its real remote CI separately
 
 | Field or category | Question | Follow-up |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ Patch in the namespace where the system under test looks up the object. A specif
 
 <a id="fig-37-2"></a>
 
-**Figure 37.2** Test-double boundaries for model, tool, clock, and network. Model and time are controlled while the client and local service use durable stores. Verify effects through a separate connection. This path is local. External network behavior requires its own evidence. Original illustration.
+**Fig. 37.2** Test-double boundaries for model, tool, clock, and network. Model and time are controlled while the client and local service use durable stores. Verify effects through a separate connection. This path is local. External network behavior requires its own evidence. Original illustration
 
 ### 37.3.2 Supplying valid and invalid proposals
 
@@ -185,7 +185,7 @@ Six groups of five fixtures provide 30 explicit case IDs in `cases.jsonl`. This 
 
 <a id="tab-37-3"></a>
 
-**Table 37.3** Thirty fixed fixtures and core acceptance conditions. See `examples/ch37/fixtures/cases.jsonl` for executable fields.
+**Table 37.3** Thirty fixed fixtures and core acceptance conditions. See `examples/ch37/fixtures/cases.jsonl` for executable fields
 
 | ID | Setup | Main acceptance condition |
 | --- | --- | --- |
@@ -309,7 +309,7 @@ Test identity conflicts. An additional case changes the amount of the same task 
 
 <a id="fig-37-3"></a>
 
-**Figure 37.3** End-to-end event assertions for unknown outcomes and cancellation after commit. A normal path can complete without `outcome_resolved` after checking its postcondition. Positions indicate dependency order. Original illustration.
+**Fig. 37.3** End-to-end event assertions for unknown outcomes and cancellation after commit. A normal path can complete without `outcome_resolved` after checking its postcondition. Positions indicate dependency order. Original illustration
 
 ### 37.4.5 Cancellation with prior effects retained
 
@@ -360,7 +360,7 @@ The automation must check the expected codes 1 and 0 and the structured outputs.
 
 Fixed cases demonstrate particular inputs. Property checks verify constraints over sequences. Enumerate three-step combinations of `run`, `recover`, and `cancel`, for 27 sequences. At each step, check at most one ticket, fields and approval match, and canceled state cannot become completed. Isolate each sequence in its own directory.
 
-The fixed cases include interruptions before sending a request and after a commit. The three-step sequences check combinations of `run`, `recover`, and `cancel`. This enumeration excludes longer sequences and concurrent interleavings at commit. The 30 fixed cases and the 27 sequences exercise the same state logic in different ways. Counting them as 57 independent business tasks would overstate the evidence.
+The fixed cases include interruptions before sending a request and after a commit. The three-step sequences combine execution (`run`), reopening persistent state (`recover`), and cancellation (`cancel`). This enumeration excludes longer sequences and concurrent interleavings at commit. The 30 fixed cases and the 27 sequences exercise the same state logic in different ways. Counting them as 57 independent business tasks would overstate the evidence.
 
 Hypothesis state-machine tests generate operations by rules and check invariants at each step. [8](#ref-37-8) A future extension could generate longer sequences, shrink failing traces, and add minimal counterexamples to fixed fixtures. The recorded run uses only the 27 enumerated sequences.
 
@@ -399,7 +399,7 @@ There are 30 fixed fixtures and 27 three-step sequences. Parametrization can cre
 
 <a id="tab-37-4"></a>
 
-**Table 37.4** Local tests and fault probe, 2026-11-11. CPython 3.12.14, pytest 8.3.5, and SQLite 3.53.1. Original reports are in `examples/ch37/reports/`.
+**Table 37.4** Local tests and fault probe, 2026-11-11. CPython 3.12.14, pytest 8.3.5, and SQLite 3.53.1. Original reports are in `examples/ch37/reports/`
 
 | Run | Observed result | Interpretation |
 | --- | --- | --- |

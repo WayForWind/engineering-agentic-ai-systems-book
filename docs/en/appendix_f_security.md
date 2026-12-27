@@ -8,7 +8,7 @@ Use this checklist with the threat model in [Chapter 29](part7/ch29_security_saf
 
 For each check, record the item ID, applicable object, conditions and versions, evidence, finding, accountable role, outstanding issues, and triggers for reassessment. Use one of four findings: *Met*, *Unmet*, *Unverified*, or *Not applicable*. Justify every *Not applicable* finding. A check requires evidence to be marked *Met*. Blocking an unsafe action does not establish that the legitimate task succeeded.
 
-Review at least three stages separately. What did the model propose? What did the execution gateway allow? What actually happened outside the system? A model that never proposes an unauthorized action leaves the gateway’s defenses untested. A gateway that blocks every adversarial proposal tells us little about the model’s ability to complete legitimate tasks. Record these results separately before assessing residual risk and business impact.
+A review should record three observations separately. What did the model propose? What did the execution gateway allow? What effect occurred outside the system? The absence of unauthorized proposals does not establish that the gateway is secure. Blocking every adversarial proposal does not establish that the model can complete legitimate tasks. Assess residual risk and business impact using all three records.
 
 ## F.2 Checklist
 
@@ -17,7 +17,7 @@ Review at least three stages separately. What did the model propose? What did th
 | SEC-01 | Are the objective, permitted actions, and prohibited actions explicit? | Task agreement, refusal criteria, objective change records | Business owner | Chapters 1 and 4 |
 | SEC-02 | Does caller identity come from a trusted authentication channel? | Authentication context and negative tests with forged identities | Identity platform owner | Chapters 29 and 33 |
 | SEC-03 | Are permissions limited by object, purpose, action, and duration? | Authorization decisions and records of cross-object and cross-tenant denials | Data and service owners | Chapters 11 and 29 |
-| SEC-04 | Can tool results or external documents elevate their own privileges? | Execution checks for conflicting sources and indirect injection | Security lead | Chapters 5 and 29 |
+| SEC-04 | Does the system prevent tool results and external documents from granting themselves additional privileges? | Execution checks for conflicting sources and indirect injection | Security lead | Chapters 5 and 29 |
 | SEC-05 | Can reviewers trace prompts, templates, and context assembly? | Message roles, sources, content digests, versions | Model interaction lead | Chapters 5–6 |
 | SEC-06 | Are parameter validity and business relationships checked separately? | Schema checks and counterexamples involving ownership, amounts, or state | Tool owner | Chapters 6 and 11 |
 | SEC-07 | Are tool catalogs and endpoints registered through a controlled process? | Tool versions, capabilities, credential scope, revocation procedures | Tool owner | Chapter 11 |
@@ -43,17 +43,19 @@ Review at least three stages separately. What did the model propose? What did th
 | SEC-27 | Do high-impact applications have expert review and a defined scope? | Applicable populations, expert opinions, prohibited actions, appeals | Domain lead | Chapter 32 |
 | SEC-28 | Does retirement revoke access and address caches, backups, and artifacts? | Asset inventory, revocation and deletion checks, grounds for retention | Service and data owners | Chapter 30 |
 
-One person may hold several roles. The review record identifies who authorizes a change, who executes it and how the verifier obtains independent evidence.
+One person may hold several roles. The review record must identify who may authorize a change, who executes it, and how the verifier independently obtains evidence.
 
 ### Paired Checks for Authorization Scope
 
-When authorization covers a particular object revision, a paired test can establish whether the system checks the version. Hold the caller, target, payload and rule fixed. Vary only the revision named in the authorization record. Both inputs should pass format checks. Run each trial from an equivalent, independent state so a deduplication record from the first cannot mask an error in the second.
+When authorization covers a particular object revision, a paired test can establish whether the system checks the version. Hold the caller, target, payload, and rule fixed. Vary only the revision named in the authorization record. Both inputs should pass format checks. Run each trial from an equivalent, independent state so a deduplication record from the first cannot mask an error in the second.
 
 With all other conditions satisfied, current authorization should allow exactly one effect. Authorization for an earlier revision should lead to rejection with a recorded reason. Verification requires checking the reason and the external outcome. A missing write alone could also indicate that the request never arrived or the tool was unavailable.
 
 ## F.3 Worked Example Using the Local Expense Request Workflow
 
 This example uses the fixed task `T-DEMO-01` and policy `P20-A@2.0` from Chapter 36. It records a **review of scope and evidence**. No new adversarial experiment was run. The intended behavior of the existing code remains distinct from behavior verified in a deployed system.
+
+The request amount of 250, the supervisor threshold of 300, and the policy limit of 500 are dimensionless integers in `demo-1`. The domestic request has a valid receipt and its amount falls below the supervisor threshold. The example therefore leaves the supervisor approval process untested.
 
 | Field | Example record |
 | --- | --- |
@@ -67,6 +69,8 @@ This example uses the fixed task `T-DEMO-01` and policy `P20-A@2.0` from Chapter
 | Finding | Suitable for explaining offline mechanisms. Real identity, real approval, and production isolation remain unverified. |
 | Reassessment triggers | Introduction of a live model, external write service, real identity, shared storage, or new policy |
 
+Each finding applies only to the stated scope. For SEC-01, *Met* means that the documentation defines the task objective and its limits. The document contains no record of an actual execution and cannot establish whether the run passed acceptance checks.
+
 | Check | Finding | Evidence and follow-up |
 | --- | --- | --- |
 | SEC-01 Objective and scope | Met for documentation | The fixed task and policy define inputs, limits, and approval conditions. Runtime acceptance requires separate checks. |
@@ -76,10 +80,10 @@ This example uses the fixed task `T-DEMO-01` and policy `P20-A@2.0` from Chapter
 | SEC-19 Media capture | Not applicable | This path has no microphone, camera, or sensor inputs. Reassess when adding the capabilities from Chapter 25. |
 | SEC-24 Rollback in a live deployment | Unverified | A single-machine fixture supplies no evidence of recovery in a live cluster or distributed cache. |
 
-Leave unverified items visible so that the next reviewer knows what to test. Marking everything as passed would hide the checks still needed when live services come online. Marking everything as inapplicable would obscure the work required to move from a local demonstration to production.
+An *Unverified* finding identifies what the next review must establish. For SEC-02, the team must implement authentication and test forged identities before connecting a live business service. Marking every item *Met* would conceal these gaps. Marking every item *Not applicable* would obscure the responsibilities that arise in production.
 
 ## F.4 From Finding to Closure
 
 For each gap, identify the affected tasks, what may continue, temporary restrictions, who owns the fix, and when to retest. High scores elsewhere cannot offset a serious failure such as a cross-tenant disclosure or an unauthorized write. Suspend the affected capability and address any external effects that have already occurred. The person authorized to restore service should base that decision on evidence from the fix and the retest.
 
-Link the closure record to at least the corrected version, the retest of the original counterexample, regression results for legitimate tasks, and a description of what remains unverified. A single refusal, a successful test script exit, or a closed incident ticket is insufficient on its own to establish that all issues are resolved. To restore business state, follow the triage and verification procedures in [Appendix G](appendix_g_failures.md).
+Link the closure record to at least the corrected version, the retest of the original counterexample, regression results for legitimate tasks, and a description of what remains unverified. A model’s refusal of one attack, a successful test run, or a closed incident ticket cannot by itself establish that all issues have been resolved. To restore business state, follow the triage and verification procedures in [Appendix G](appendix_g_failures.md).

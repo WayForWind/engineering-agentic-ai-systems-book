@@ -74,7 +74,7 @@ examples/
 
 <a id="fig-36-1"></a>
 
-**Figure 36.1** The baseline entry point and engineering extension share a business core. The baseline demonstrates sequential work and process recovery. The engineering extension adds a persistent task board and independent role processes.
+**Fig. 36.1** The baseline entry point and engineering extension share a business core. The baseline demonstrates sequential work and process recovery. The engineering extension adds a persistent task board and independent role processes
 
 Direct dependencies toward stable contracts. The engine needs the proposal, prior operation state, and verification result. An adapter translates external responses into the contract and preserves rejection, timeout, and unknown outcomes. This concentrates the checks for a replacement model or tool at one boundary.
 
@@ -155,7 +155,7 @@ The writing plan's `environment.lock` corresponds here to `pyproject.toml` plus 
 
 <a id="tab-36-1"></a>
 
-**Table 36.1** Responsibilities of run manifest fields and result records. Example values come from the local baseline. The runtime records digests and the actual environment.
+**Table 36.1** Responsibilities of run manifest fields and result records. Example values come from the local baseline. The runtime records digests and the actual environment
 
 | Object or field | Local form and meaning | Handling absence or change |
 | --- | --- | --- |
@@ -194,13 +194,15 @@ The parser checks types and ordering. Start precedes grant expiry, which is no l
 
 <a id="fig-36-2"></a>
 
-**Figure 36.2** Locate inputs through the release commit and inventory, then check business facts against persistent state, events, and summary. Content digests detect drift.
+**Fig. 36.2** Locate inputs through the release commit and inventory, then check business facts against persistent state, events, and summary. Content digests detect drift
 
 SLSA describes provenance as verifiable information about where, when, and how a software artifact was produced. [3](#ref-36-3) The local JSON reports help trace artifacts and the processes that produced them. They do not establish compliance with any SLSA level. Git commits, digests, timestamps, and review serve different purposes. Trusted distribution also needs signatures and verification provided by the release process.
 
 ### 36.3.3 Making input limitations visible in a data card
 
-`fixtures/` contains original policies, one basic task, a fixed proposal, prompt interface notes, manual expectations, and a data card. The amount is an integer in CNY. Tickets are local SQLite rows without real users or accounts, and no payment system is connected. The card states version, license, generation method, intended use, and scope.
+The `fixtures/` directory contains the policy, base task, fixed proposal, prompt interface notes, manually specified expectations, and a data card. The card documents the version, license, construction method, and scope of the inputs. In task `T-DEMO-01`, `amount=250` uses the same dimensionless integer scale as the two thresholds in policy `P20-A@2.0`. The `demo-1` fixture specifies no currency or monetary unit from which to infer a real amount. Tickets are local SQLite records with no live user accounts or payment connections.
+
+Holding the policy version fixed, consider a domestic request with a valid receipt. An amount of 300 still qualifies for the baseline path. Amounts from 301 through 500 require additional approval from a supervisor, whereas 501 exceeds the policy limit. Additional authorization could allow a request in the middle range to proceed. The minimal implementation handles only requests that require no such approval.
 
 A manually written expected outcome specifies final state, ticket count, `created` event count, and target fields. Revise expectations and add boundary fixtures after reviewing a policy change. Copying current engine outputs into the answer key would allow an implementation error to define correctness. Verify that the approval digest covers the intended payload as well.
 
@@ -252,7 +254,7 @@ Install uv and Python 3.12. Obtaining the interpreter or root project test depen
 
 <a id="tab-36-2"></a>
 
-**Table 36.2** Checklist for reproduction in a clean environment. Record actual evidence and identify the operator on each run.
+**Table 36.2** Checklist for reproduction in a clean environment. Record actual evidence and identify the operator on each run
 
 | Checkpoint | Acceptance condition | Evidence to retain |
 | --- | --- | --- |
@@ -344,7 +346,7 @@ Figure colors and manuscript wording generally lie outside the runtime inventory
 
 <a id="fig-36-3"></a>
 
-**Figure 36.3** Configuration and change review. The local entry point uses no implicit environment overrides. It saves effective identity after verifying configuration and content. After locating and testing a change, a maintainer explicitly updates the inventory. The dashed path returns to reproduction with the new baseline. Original illustration.
+**Fig. 36.3** Configuration and change review. The local entry point uses no implicit environment overrides. It saves effective identity after verifying configuration and content. After locating and testing a change, a maintainer explicitly updates the inventory. The dashed path returns to reproduction with the new baseline. Original illustration
 
 ### 36.5.2 Version numbers as compatibility information
 

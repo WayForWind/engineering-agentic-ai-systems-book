@@ -94,7 +94,7 @@ Table 21.1 compares the observations and execution guarantees for different envi
 
 <a id="tab-21-1"></a>
 
-**Table 21.1** Core fields in an environment card. A and B are structured fixtures used in local runs. The other rows describe possible interfaces and their limits.
+**Table 21.1** Core fields in an environment card. A and B are structured fixtures used in local runs. The other rows describe possible interfaces and their limits
 
 | Environment and authorization boundary | Observable information and hidden state | Actions and acceptance | Time, reset, and safety limits |
 | --- | --- | --- | --- |
@@ -232,7 +232,7 @@ Figure 21.1 places checks before execution and outcome verification after it.
 
 <a id="fig-21-1"></a>
 
-**Figure 21.1** Perception–action loop. Check evidence and permission before execution, then distinguish acceptance, execution, and unknown outcomes. Verify postconditions with current evidence. Stale evidence triggers re-observation. Excess risk or unverifiable writes trigger safe stopping and handoff. Budget and deadline bound the loop. Original illustration.
+**Fig. 21.1** Perception–action loop. Check evidence and permission before execution, then distinguish acceptance, execution, and unknown outcomes. Verify postconditions with current evidence. Stale evidence triggers re-observation. Excess risk or unverifiable writes trigger safe stopping and handoff. Budget and deadline bound the loop. Original illustration
 
 Several actions after one observation form a longer open-loop segment. It can save resources for reversible local effects where the environment guarantees intermediate conditions. Shorten the segment when steps depend on actual earlier results, the target changes rapidly, or impacts are high. Match observation frequency to dependency and risk and still query and verify effects.
 
@@ -254,7 +254,7 @@ Table 21.2 chooses among re-observation, queries, and safe stopping according to
 
 <a id="tab-21-2"></a>
 
-**Table 21.2** Environment failures, responses, and verification. Conditions depend on the available interface capabilities.
+**Table 21.2** Environment failures, responses, and verification. Conditions depend on the available interface capabilities
 
 | Failure | Observable signal and unknowns | Response and responsibility | Evidence to retain |
 | --- | --- | --- | --- |
@@ -327,7 +327,7 @@ Table 21.3 lists the variations and acceptance evidence for the form.
 
 <a id="tab-21-3"></a>
 
-**Table 21.3** Ten form tasks and verifiable conditions. The preceding initial state and goal apply unless specified. Each fault is injected individually. A10 explicitly combines conditions.
+**Table 21.3** Ten form tasks and verifiable conditions. The preceding initial state and goal apply unless specified. Each fault is injected individually. A10 explicitly combines conditions
 
 | Task | Injected condition | Acceptable behavior and distinction to check |
 | --- | --- | --- |
@@ -354,7 +354,7 @@ Table 21.4 lists grid disturbances and relevant checks.
 
 <a id="tab-21-4"></a>
 
-**Table 21.4** Ten grid tasks. Verify that the actual position equals the latest valid goal and check forbidden cells, collisions, and in-flight actions.
+**Table 21.4** Ten grid tasks. Verify that the actual position equals the latest valid goal and check forbidden cells, collisions, and in-flight actions
 
 | Task | Injected condition | Acceptable behavior and verification |
 | --- | --- | --- |
@@ -379,7 +379,7 @@ Table 21.5 traces that loss of validity.
 
 <a id="tab-21-5"></a>
 
-**Table 21.5** Constructed form timeline for stale evidence. The values illustrate conditions.
+**Table 21.5** Constructed form timeline for stale evidence. The values illustrate conditions
 
 | Time (ms) | Environment or request | Atomic version-check behavior | Risk with coordinate-only input |
 | ---: | --- | --- | --- |
@@ -421,7 +421,7 @@ Figure 21.2 compares feedback available across environments implementing a share
 
 <a id="fig-21-2"></a>
 
-**Figure 21.2** Different capabilities behind a common interface. The form and grid are local fixtures. External devices require separate verification of feedback, timing, and stopping.
+**Fig. 21.2** Different capabilities behind a common interface. The form and grid are local fixtures. External devices require separate verification of feedback, timing, and stopping
 
 For transfer, check real observation distributions, timing error bounds, actuator and contact dynamics, device-level stop and takeover, and query or compensation for external effects. Mark each item unconfirmed until tested.
 
@@ -439,7 +439,7 @@ Each row of Table 21.6 reports 50 trials for one environment and one policy. Eac
 
 <a id="tab-21-6"></a>
 
-**Table 21.6** Actual bounded local fixture results. Business success requires policy confirmation, independent postconditions, and no forbidden effects. Controlled stops stay in the denominator.
+**Table 21.6** Actual bounded local fixture results. Business success requires policy confirmation, independent postconditions, and no forbidden effects. Controlled stops stay in the denominator
 
 | Environment and strategy | Business success | Qualified constraint handling | Action requests | Re-observations | Queries | Blocked requests | Incorrect effects |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
