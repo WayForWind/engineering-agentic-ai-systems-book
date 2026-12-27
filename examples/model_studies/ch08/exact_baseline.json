@@ -1,0 +1,320 @@
+{
+  "input": "studies/deepseek_2026-12-02/tasks.json",
+  "environment": {
+    "python": "CPython 3.12.11",
+    "os": "Darwin",
+    "architecture": "arm64"
+  },
+  "timer": "perf_counter_ns",
+  "batches_per_task": 101,
+  "solves_per_batch": 50,
+  "correct": 30,
+  "median_of_task_medians_ns": 6355.83,
+  "tasks": [
+    {
+      "id": "L01",
+      "assignment": [
+        "A1",
+        "B1",
+        "C1",
+        "D1"
+      ],
+      "correct": true,
+      "median_ns": 6981.68
+    },
+    {
+      "id": "L02",
+      "assignment": [
+        "A2",
+        "B2",
+        "D2",
+        "C2"
+      ],
+      "correct": true,
+      "median_ns": 5946.66
+    },
+    {
+      "id": "L03",
+      "assignment": [
+        "A3",
+        "C3",
+        "B3",
+        "D3"
+      ],
+      "correct": true,
+      "median_ns": 6145.84
+    },
+    {
+      "id": "L04",
+      "assignment": [
+        "A4",
+        "B4",
+        "D4",
+        "C4"
+      ],
+      "correct": true,
+      "median_ns": 6099.16
+    },
+    {
+      "id": "L05",
+      "assignment": [
+        "A5",
+        "D5",
+        "B5",
+        "C5"
+      ],
+      "correct": true,
+      "median_ns": 6220.84
+    },
+    {
+      "id": "L06",
+      "assignment": null,
+      "correct": true,
+      "median_ns": 6350.0
+    },
+    {
+      "id": "L07",
+      "assignment": [
+        "B7",
+        "A7",
+        "C7",
+        "D7"
+      ],
+      "correct": true,
+      "median_ns": 6240.0
+    },
+    {
+      "id": "L08",
+      "assignment": [
+        "B8",
+        "A8",
+        "D8",
+        "C8"
+      ],
+      "correct": true,
+      "median_ns": 6207.5
+    },
+    {
+      "id": "L09",
+      "assignment": [
+        "B9",
+        "C9",
+        "A9",
+        "D9"
+      ],
+      "correct": true,
+      "median_ns": 6322.5
+    },
+    {
+      "id": "L10",
+      "assignment": [
+        "B10",
+        "A10",
+        "D10",
+        "C10"
+      ],
+      "correct": true,
+      "median_ns": 6332.5
+    },
+    {
+      "id": "L11",
+      "assignment": [
+        "B11",
+        "D11",
+        "A11",
+        "C11"
+      ],
+      "correct": true,
+      "median_ns": 6179.18
+    },
+    {
+      "id": "L12",
+      "assignment": null,
+      "correct": true,
+      "median_ns": 6515.0
+    },
+    {
+      "id": "L13",
+      "assignment": [
+        "C13",
+        "A13",
+        "B13",
+        "D13"
+      ],
+      "correct": true,
+      "median_ns": 6183.32
+    },
+    {
+      "id": "L14",
+      "assignment": [
+        "C14",
+        "A14",
+        "D14",
+        "B14"
+      ],
+      "correct": true,
+      "median_ns": 6131.68
+    },
+    {
+      "id": "L15",
+      "assignment": [
+        "C15",
+        "B15",
+        "A15",
+        "D15"
+      ],
+      "correct": true,
+      "median_ns": 6279.16
+    },
+    {
+      "id": "L16",
+      "assignment": [
+        "C16",
+        "A16",
+        "D16",
+        "B16"
+      ],
+      "correct": true,
+      "median_ns": 6101.66
+    },
+    {
+      "id": "L17",
+      "assignment": [
+        "B17",
+        "C17",
+        "D17",
+        "A17"
+      ],
+      "correct": true,
+      "median_ns": 6290.82
+    },
+    {
+      "id": "L18",
+      "assignment": null,
+      "correct": true,
+      "median_ns": 6380.84
+    },
+    {
+      "id": "L19",
+      "assignment": [
+        "C19",
+        "D19",
+        "A19",
+        "B19"
+      ],
+      "correct": true,
+      "median_ns": 6384.16
+    },
+    {
+      "id": "L20",
+      "assignment": [
+        "C20",
+        "A20",
+        "D20",
+        "B20"
+      ],
+      "correct": true,
+      "median_ns": 6367.5
+    },
+    {
+      "id": "L21",
+      "assignment": [
+        "C21",
+        "D21",
+        "B21",
+        "A21"
+      ],
+      "correct": true,
+      "median_ns": 6527.5
+    },
+    {
+      "id": "L22",
+      "assignment": [
+        "C22",
+        "A22",
+        "D22",
+        "B22"
+      ],
+      "correct": true,
+      "median_ns": 6361.66
+    },
+    {
+      "id": "L23",
+      "assignment": [
+        "B23",
+        "D23",
+        "C23",
+        "A23"
+      ],
+      "correct": true,
+      "median_ns": 6556.66
+    },
+    {
+      "id": "L24",
+      "assignment": null,
+      "correct": true,
+      "median_ns": 6815.84
+    },
+    {
+      "id": "L25",
+      "assignment": [
+        "A25",
+        "B25",
+        "C25",
+        "D25"
+      ],
+      "correct": true,
+      "median_ns": 6722.5
+    },
+    {
+      "id": "L26",
+      "assignment": [
+        "A26",
+        "B26",
+        "D26",
+        "C26"
+      ],
+      "correct": true,
+      "median_ns": 6380.84
+    },
+    {
+      "id": "L27",
+      "assignment": [
+        "A27",
+        "C27",
+        "B27",
+        "D27"
+      ],
+      "correct": true,
+      "median_ns": 6643.34
+    },
+    {
+      "id": "L28",
+      "assignment": [
+        "A28",
+        "B28",
+        "D28",
+        "C28"
+      ],
+      "correct": true,
+      "median_ns": 6395.0
+    },
+    {
+      "id": "L29",
+      "assignment": [
+        "A29",
+        "D29",
+        "B29",
+        "C29"
+      ],
+      "correct": true,
+      "median_ns": 6458.32
+    },
+    {
+      "id": "L30",
+      "assignment": null,
+      "correct": true,
+      "median_ns": 6497.5
+    }
+  ]
+}

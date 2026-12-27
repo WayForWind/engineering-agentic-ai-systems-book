@@ -12,6 +12,12 @@ The chapter folders contain synthetic inputs, schemas and worked examples. The [
 | [29](ch29/) | Policy enforcement and normal task completion | 160 simulated runs |
 | [30](ch30/) | Monitoring and rollback | 4 simulated runs |
 
+## Chapter 8 exact baseline
+
+Run `python examples/model_studies/ch08/exact_baseline.py` to solve the 30 archived four-person assignments without a model. The solver sees only people and allowed positions. It checks all 24 permutations per problem. The [separate timing report](ch08/exact_baseline.json) records the supplemental Apple M4 run, including all returned assignments. The original API responses and scores remain unchanged.
+
+After one warm-up per problem, the timer covers 101 batches of 50 solves each. The reported value is the median across the 30 per-problem medians of batch duration divided by 50. Timing depends on the machine. No API transit time, file access, or scoring is included. Use the [per-task scores](studies/deepseek_2026-12-02/evaluated_tasks.json) to compare the two model strategies that each solved 26 tasks.
+
 ## Offline checks
 
 Run from the repository root. These checks use the saved results without contacting a model provider.

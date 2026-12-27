@@ -41,7 +41,9 @@ def test_routing_plot_matches_table_7_4():
     markers = {g.attrib["data-policy"]: g[0] for g in points.findall(".//{*}g[@data-policy]")}
     assert len(markers) == 3
     for row in table.splitlines()[2:]:
-        policy, eligible, _, total, displayed_cost, _ = map(str.strip, row.strip("|").split("|"))
+        policy, checks, eligible, _, total, displayed_cost, _ = map(str.strip, row.strip("|").split("|"))
+        expected = "40 explicit checks" if policy == "Escalation after verification" else "Endpoint verdict"
+        assert checks == expected
         successes, tasks = map(int, eligible.split("/"))
         cost = int(total) / successes
         assert displayed_cost == f"{cost:.2f}"

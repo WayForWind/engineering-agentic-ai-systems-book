@@ -129,7 +129,7 @@
 | [图8.1](part2/ch08_foundation_model_reasoning.md#fig-8-1) | 四类求解结构与候选验证位置 |
 | [图8.2](part2/ch08_foundation_model_reasoning.md#fig-8-2) | 推理证据汇入审计记录 |
 | [表8.1](part2/ch08_foundation_model_reasoning.md#tab-8-1) | 求解方法的预算与验证 |
-| [表8.2](part2/ch08_foundation_model_reasoning.md#tab-8-2) | 三种策略的 API 实测结果 |
+| [表8.2](part2/ch08_foundation_model_reasoning.md#tab-8-2) | 四人分配问题的三种模型策略与本地穷举基线 |
 
 ## 第9章 任务分解与规划
 

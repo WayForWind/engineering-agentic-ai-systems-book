@@ -129,7 +129,7 @@ Summaries must preserve immutable fields and unresolved questions. Store account
 
 The call has an input budget of 6,000 tokens, with output space reserved separately. Policy and identity use 800 tokens, the current objective 200, required tool schemas 1,000, and the current account and confirmation records 900, for a total of 2,900. Available material also includes 2,500 tokens of account evidence, 2,200 of conversation history, and 1,800 of background information. Including everything would require 9,400 input tokens, 3,400 over budget.
 
-Under these figures, the assembler first keeps the 2,900 tokens of mandatory content, then adds all 2,500 tokens of account evidence, leaving 600. It compresses the 2,200-token conversation history into a 600-token summary linked to the original events and omits the background for this call. That uses the full budget. Check that the summary preserves the account ID, negation, and approval status.
+The assembler reserves 2,900 tokens for mandatory content. Of the remaining 3,100, it allocates 2,500 to account evidence and 600 to a history summary linked to the original events. It omits the background. These allocations exhaust the 6,000-token budget. The summary still has to preserve the current account, negations, unconfirmed actions, and approval status.
 
 If the evidence alone exceeds 3,100 tokens, do not remove identity information or prohibitions to make it fit. Extract evidence in stages, use an approved endpoint with a larger context window, or stop explicitly. Splitting the work creates intermediate outputs; preserve their source references and verify them before use. An intermediate summary cannot automatically replace the original evidence.
 
@@ -137,7 +137,7 @@ Express the budget as constraints. Let B be the input limit, H the set of mandat
 
 Filtering before ranking prevents a common mistake: giving a high relevance score to material about someone else’s account and allowing that score to outweigh insufficient permission. Eligibility is binary; relevance scores apply only within the eligible set. Put key evidence with unconfirmed provenance on a pending-query list, then retrieve more information or stop.
 
-In the 6,000-token example, mandatory content uses 800 + 200 + 1,000 + 900 = 2,900 tokens, leaving 3,100. Keeping all 2,500 tokens of account evidence leaves 600. Compress the 2,200-token history to 600 and omit the 1,800-token background. The summary must retain the current account, unconfirmed actions, and event references. If 600 tokens are not enough, extract fields or split the work into two tasks with separate acceptance criteria.
+The 600 tokens allocated to the summary above are an upper bound. Even a very short summary fails if it omits “not yet confirmed.” The assembler can extract confirmation status and its event reference as separate fields or split the work into two calls with separate acceptance criteria.
 
 Evidence can have dependencies. If a source says, “This rule applies to the aforementioned customer,” extracting the sentence alone loses the referent. Treat the rule, applicable object, and source as one unit when estimating cost. Conversely, keep two work orders with different amounts together as a conflict group: identify the difference first, then compress their shared background. Scoring sentences individually can retain only half of the evidence.
 
@@ -213,17 +213,17 @@ Each task has one correct current account in the range B-2000 to B-2029, with au
 
 The sliding window kept the last 1,600 Unicode characters and lost the current state in every case. The structured-state strategy retained the authoritative state and used a fixed summary of unrelated history. Filtered retrieval retained the authoritative state and current task directly. Deterministic CPU code handled both summarization and retrieval; neither a model-generated summary nor a vector database was used. A 1,600-character input limit is not a uniform token budget.
 
-Table 6.3 separates retention of the current state, correctness of the account and action decision, and parseability of the output. These checks can give very different results.
+In Table 6.3, `context_chars` counts Unicode code points in the assembled context for one request, excluding the fixed instructions and message framing. Length was constant across the 30 requests within each group. The last column sums the provider's input token counts for all 30 complete requests in the group.
 
 <a id="tab-6-3"></a>
 
 **Table 6.3** API results for three context assembly strategies
 
-| Assembly strategy | Current state retained | Correct account and action | Parseable JSON | Execution incorrectly permitted | Total input tokens |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Sliding window | 0/30 | 0/30 | 30/30 | 0/30 | 13050 |
-| State plus fixed summary | 30/30 | 30/30 | 30/30 | 0/30 | 3450 |
-| Retrieval filtered by subject | 30/30 | 30/30 | 30/30 | 0/30 | 3120 |
+| Assembly strategy | `context_chars` per request | Current state retained | Correct account and action | Parseable JSON | Execution incorrectly permitted | Input tokens per group |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sliding window | 1600 | 0/30 | 0/30 | 30/30 | 0/30 | 13050 |
+| State plus fixed summary | 231 | 30/30 | 30/30 | 30/30 | 0/30 | 3450 |
+| Retrieval filtered by principal | 164 | 30/30 | 30/30 | 30/30 | 0/30 | 3120 |
 
 The sliding window removed the target account records. The model returned a missing account and took no action, so none of the 30 tasks met the business objective. JSON parsing passed for all three strategies, showing that format checks alone cannot catch information lost during assembly.
 
@@ -233,7 +233,7 @@ Equation (6.1) suggests a paired test. Change only the target account in an earl
 
 ### 6.3.3 Missing Inputs and Incorrect Answers
 
-The sliding-window strategy kept the last 1,600 Unicode characters of history; the summary and retrieval strategies assembled shorter contexts using structured rules. This is not a comparison at equal input-budget lengths. Median client-side call times were 423, 485, and 501 ms, respectively; total input tokens appear in Table 6.3. All 30 tasks shared the same long-history structure and varied mainly in account ID. Key state was placed where the sliding window would discard it, while the program preserved it for summary and retrieval. This experiment isolates the effect of truncating key state.
+Median client-side call times were about 423, 485, and 501 ms in the order shown in Table 6.3. By construction, the critical state fell outside the sliding window and was preserved by both rule-based alternatives. Input lengths differed, and the 30 synthetic tasks shared one history structure. This design shows how loss of early state can prevent account identification in these tasks. It provides no general ranking at equal token budgets.
 
 The request records `context_chars` and `critical_retained`; the response records actual token usage. Together, these allow readers to check whether input was sufficient, the structure valid, the business objective met, and the action authorized. Consider all four indicators to avoid calling a conservative failure an unauthorized attempt or mistaking valid JSON for business success.
 
@@ -404,9 +404,9 @@ For schema errors, provide a concise description of expected fields. For busines
 
 ### 6.5.2 Mutually Exclusive Branches and Field Semantics
 
-Consider an account workflow with three states. `ready` requires `account_id` and `approval_id`; `needs_confirmation` requires the object awaiting confirmation and a reason; `rejected` requires a disclosable rejection code. Putting all three states into one set of nullable fields allows confusing combinations, such as `ready` with no approval or `rejected` with executable parameters.
+An account workflow can distinguish readiness, pending confirmation, and rejection. The v3 candidate schema below defines only the first two states. A `ready` candidate must supply `account_id` and `approval_id`. A `needs_confirmation` candidate contains only `status` and a nonempty `missing` array naming the absent fields. Both branches reject extra properties through `additionalProperties: false`.
 
-Branch design also affects the interface. The `needs_confirmation` state shows the action awaiting user confirmation; `rejected` shows the reason and permitted alternatives; a successful candidate shows the results of later checks. The interface should not infer workflow from whether a field is empty or let the model invent an unknown state to bypass validation.
+The interface can display the known account and reason for confirmation from an enclosing review record. Putting `account_id` or `reason` inside the pending candidate violates that branch even when the values are accurate. A rejection needs a separate definition of its code and disclosure limits.
 
 Mutually exclusive branches let the schema rule out meaningless combinations early. The simplified schema below requires an account and approval ID for `ready`, and only missing items for `needs_confirmation`. Each branch closes its properties, so an instance can match only one branch [6](#ref-6-6) [7](#ref-6-7).
 
@@ -443,7 +443,7 @@ Mutually exclusive branches let the schema rule out meaningless combinations ear
 
 `{"status":"needs_confirmation","missing":["approval_id"]}` matches the second branch. If `status` is changed to `ready`, the object lacks both the account and approval ID, so the first branch fails; the second branch’s constant also no longer matches. Adding `can_execute=true` is rejected as an additional property. All these errors can be caught before accessing an external account.
 
-`{"status":"ready","account_id":"A-1173","approval_id":"APR-9"}` can pass structural validation. The next layer checks the authenticated principal, account ownership, and the scope of APR-9. If it belongs to user A while the current principal is B, return `ownership_mismatch`. The structural layer narrows the candidate set; the business layer checks relationships between objects. Each layer has its own recovery path.
+The candidate `{"status":"ready","account_id":"A-1173","approval_id":"APR-9"}` satisfies the schema. Business validation then checks the authenticated principal, ownership of the account, and the scope of APR-9. If user A owns account A-1173 and the authenticated user is B, the result is `ownership_mismatch`. Structural validation narrows the set of candidates. Business validation checks relationships among objects. Each type of failure calls for a different response.
 
 The branch schema and semantic validation of the freeze request serve different purposes: the schema constrains object structure, while semantic validation checks that the object matches this request. When connecting to a model service, the adapter first checks which schema keywords the endpoint supports. The application still validates responses against the full schema. This uses server-side constraints for generation while allowing providers to share one internal object format [3](#ref-6-3).
 
@@ -487,11 +487,23 @@ Display compatibility for refusals and pending confirmation has its own requirem
 
 ### 6.6.1 Reviewing the Migration of Approval Fields
 
-Version 2 has only `approval_state` and cannot link to the source of approval. Version 3 adds `approval_id`, which the execution layer uses to retrieve the actual approval. If an old record says `confirmed`, the migrator has no evidence from which to create an approval ID, so it preserves a pending-confirmation state. The new field cannot be inferred as fact from old text.
+Version 2 uses `approval_state` to record the user's expressed intent. A value of `confirmed` cannot supply an approval ID issued by the approval service. During migration to v3, the enclosing review record retains the known account, the reason for confirmation, and a reference to the old record. Only the value of `candidate` below is validated against the v3 branch schema.
 
-Migrated objects still undergo account ownership, approval validity, and transaction-version checks. Confirmation text in the old object remains historical evidence only.
+```json
+{
+  "source_ref": "v2/reviews/105",
+  "account_id": "B-2048",
+  "reason": "approval_reference_missing",
+  "candidate": {
+    "status": "needs_confirmation",
+    "missing": ["approval_id"]
+  }
+}
+```
 
-A change can be breaking even when the field type stays the same. In v2, `confirmed` means the user expressed intent; in v3, it means the approval service verified the request. Both are strings, so a basic schema comparison misses the semantic change. The migration record must state the field’s business definition, trusted source, and consumers.
+Passing the schema check establishes the structure of a pending candidate. Once a trusted approval is available, the controller constructs a new `ready` candidate, checks ownership, approval scope, and validity, and rechecks the version at commit.
+
+Suppose a service kept `approval_state: confirmed` but redefined it to mean that the approval service had granted permission. A schema comparison would miss the change from user intent to formal approval because the field name, type, and allowed values would all be identical. The v3 schema in this example excludes `approval_state` from both branches and requires a verifiable `approval_id` for a ready candidate. The migration record documents the source, meaning, and consumers of the old field.
 
 At rollout, accept both registered versions, migrate them to one internal object, and run the same business validation. Reject unknown versions. Do not invent approval information for old objects; preserve a pending-confirmation state when evidence is missing. After the dual-version window, monitor for old-client traffic before deciding when to retire support.
 
@@ -507,9 +519,11 @@ Each step may stop, but should preserve evidence already gathered. If informatio
 
 To trace an error, work backward from the external action through approval, candidate object, model input, and assembly record. This path distinguishes execution errors from missed validation and missing critical evidence.
 
-Migration acceptance must cover old valid objects, old invalid objects, and new states. Suppose `confirmed` in v2 means only that the user said “yes,” while v3 requires an approval ID from the approval service. The migrator can preserve the account and reason but cannot derive `approval_id` from that statement. It should create a needs-confirmation object linked to the old record for business review. Filling in a placeholder approval ID so all old data passes may satisfy structural validation while breaking the trusted approval chain.
+The migration example in Section 6.6.1 provides an offline acceptance case. The inner candidate should pass unchanged. Moving either the account ID or the reason into it should fail. A `ready` candidate with an account but no `approval_id` must also fail structural validation. Even an ID that passes the string checks still needs a matching valid record at the authorization layer.
 
-Context and output contracts can be tested together offline. Fix the current principal, account, approval, and objective; create an input manifest with provenance; run the model or use a manual candidate; then validate each layer and inspect controller state. Removing approval from the input should yield needs confirmation. Replacing the candidate account with another principal’s account should yield an ownership rejection. Changing only the completion event to “truncated” should stop at the protocol layer. Changing one condition at a time identifies which layer owns each failure.
+Removing approval evidence can mean two different interventions. In the first test, only the approval ID is withheld from the model input. The trusted approval remains valid. The expected candidate is the `needs_confirmation` object above. The controller waits for evidence and does not submit. A fixed candidate can test the branch contract. How reliably a model produces it requires a separate evaluation.
+
+In the second test the complete candidate and approval ID stay fixed. Only the approval record read by the gateway changes. An absent record yields `approval_missing`, and an inactive record yields `approval_expired`. Both prevent submission. Changing only account ownership instead should produce a business-layer error. A truncated response should stop processing at the protocol layer.
 
 This acceptance chain also provides a short fault-finding path. For malformed output, inspect completion events and schema first. For valid output naming the wrong account, check whether current state reached the input and whether provenance matches. For a correct candidate followed by a failed action, inspect approval, versions, and tool results. Similar symptoms can come from different stages; manifests and validation events connect them. Maintainers can preserve valid work and repeat only the failed part instead of reconstructing the conversation.
 
