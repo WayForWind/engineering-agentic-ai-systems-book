@@ -135,9 +135,9 @@ The entries follow the nine parts of the book. Each number links to the figure o
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 9.1](part3/ch09_task_decomposition_planning.md#fig-9-1) | Dependencies in a request workflow |
+| [Fig. 9.1](part3/ch09_task_decomposition_planning.md#fig-9-1) | Two prerequisites for approval and independent verification after submission |
 | [Table 9.1](part3/ch09_task_decomposition_planning.md#tab-9-1) | Example subtask schema |
-| [Fig. 9.2](part3/ch09_task_decomposition_planning.md#fig-9-2) | From a proposed plan to permission to act |
+| [Fig. 9.2](part3/ch09_task_decomposition_planning.md#fig-9-2) | Static validation, preflight review, execution, and independent verification of the outcome |
 | [Table 9.2](part3/ch09_task_decomposition_planning.md#tab-9-2) | Plan defect matrix |
 | [Table 9.3](part3/ch09_task_decomposition_planning.md#tab-9-3) | Deterministic experiment results for three plan-processing configurations |
 | [Table 9.4](part3/ch09_task_decomposition_planning.md#tab-9-4) | Key terms and common confusions |
@@ -181,7 +181,7 @@ The entries follow the nine parts of the book. Each number links to the figure o
 | --- | --- |
 | [Fig. 13.1](part3/ch13_action_traces_recovery.md#fig-13-1) | From the user’s goal to independent verification |
 | [Table 13.1](part3/ch13_action_traces_recovery.md#tab-13-1) | Example action trace fields |
-| [Table 13.2](part3/ch13_action_traces_recovery.md#tab-13-2) | Acceptance Rules |
+| [Table 13.2](part3/ch13_action_traces_recovery.md#tab-13-2) | Acceptance rules |
 | [Fig. 13.2](part3/ch13_action_traces_recovery.md#fig-13-2) | Recovery decisions after verification |
 | [Table 13.3](part3/ch13_action_traces_recovery.md#tab-13-3) | Initial judgments and query costs by verification method |
 

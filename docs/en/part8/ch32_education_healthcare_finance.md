@@ -75,11 +75,11 @@ Trusted code or organizational processes should enforce permissions. A model out
 
 <a id="fig-32-1"></a>
 
-![Tasks outside the permitted scope go to a teacher, health professional or financial reviewer. Receipt and resolution are checked separately.](../../images/ch32/figures/Fig-32-01-EN.svg)
+![When the request exceeds the permitted scope, the system stops and sends only the essential information to the responsible professional. Without confirmation of receipt, the handoff remains pending. The outcome requires separate verification.](../../images/ch32/figures/Fig-32-01-EN.svg)
 
 **Fig. 32.1** Oversight and handoff across domains
 
-Figure guide: First assess the request’s purpose, conditions, permissions, and evidence. Permitted information support proceeds to acceptance. Missing conditions trigger clarification, insufficient evidence puts conclusions on hold, and out-of-scope requests trigger a halt and handoff. The recipients are teachers or research leads in education, qualified professionals in health, and reviewers and approvers in finance. Record the final business acceptance decision separately for each domain.
+The routing decision in Fig. 32.1 depends on the request’s purpose, applicable conditions, permissions, and evidence. Permitted information support proceeds to acceptance. Missing conditions trigger clarification, insufficient evidence puts conclusions on hold, and out-of-scope requests trigger a halt and handoff. The recipients are teachers or research leads in education, qualified professionals in health, and reviewers and approvers in finance. Record the final business acceptance decision separately for each domain.
 
 When a rubric is missing, ask for the criteria. When a source is outdated, suspend conclusions that rely on it. When asked to assign official grades, diagnose or treat an individual, or trade, stop the action under this chapter’s rules and prepare a handoff. Clarification, suspension, escalation, and refusal have distinct meanings. Clarification awaits conditions, suspension awaits evidence, escalation changes the responsible party, and refusal terminates the requested behavior while still allowing permissible support. Recording all four as failures obscures why the system behaved as it did.
 
@@ -91,11 +91,11 @@ Oversight also has capacity limits. Escalating every simple explanation crowds t
 
 <a id="fig-32-2"></a>
 
-![Task, data and evidence records constrain the proposed output. Independent review accepts, returns or escalates it.](../../images/ch32/figures/Fig-32-02-EN.svg)
+![Task and data cards state the goal, allowed actions, and access rights. The evidence card identifies the basis, limitations, and applicable population. Independent review determines whether to accept, return, or escalate the proposal.](../../images/ch32/figures/Fig-32-02-EN.svg)
 
 **Fig. 32.2** From inputs to domain-specific acceptance
 
-Figure guide: Task, data, and evidence cards enter trusted gates that produce candidate answers and records of controlled operations. Independent validators and domain reviewers assign a pass, fail, or uncertain outcome. The generator’s self-assessment is only a supplementary signal.
+In Fig. 32.2, the task, data, and evidence cards constrain the candidate answer and the actions the system may take. The record preserves the actions actually performed. Independent validators and domain reviewers assign a pass, fail, or uncertain outcome. The generator’s self-assessment is only a supplementary signal.
 
 This chapter uses two layers of acceptance. The mechanical layer checks fields, actions, source dates and populations, and escalation roles. The domain layer checks whether hints serve instructional goals, health material answers the question, and financial assumptions and distribution methods are appropriate. Mechanical checks are automatically reproducible. Domain checks require qualified reviewers. Asking a generating model to score its own work can help with screening, but the two processes share sources of error. Self-scoring cannot replace independent evidence.
 

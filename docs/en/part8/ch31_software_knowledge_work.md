@@ -131,7 +131,7 @@ Finally, check whether the materials explain the result in another environment. 
 
 <a id="fig-31-1"></a>
 
-![A reproducible failure leads to a scoped patch, regression checks and review of the exact revision, followed by verification on the target branch.](../../images/ch31/figures/Fig-31-01-EN.svg)
+![After reproducing a failure, the team limits the patch to approved files and runs targeted tests, regression tests, and integrity checks. A reviewer approves a specific revision. The team then verifies the target branch after merging.](../../images/ch31/figures/Fig-31-01-EN.svg)
 
 **Fig. 31.1** From defect reproduction to post-merge checks
 
@@ -159,7 +159,7 @@ A successful merge HTTP response does not prove that the target branch has the e
 
 <a id="fig-31-2"></a>
 
-![Each claim links to a versioned source. Gaps send the writer back to retrieval before synthesis and human review.](../../images/ch31/figures/Fig-31-02-EN.svg)
+![Each claim links to a versioned source. Gaps send the writer back to retrieval. The report remains a draft until a person verifies it. A self-check cannot replace human review.](../../images/ch31/figures/Fig-31-02-EN.svg)
 
 **Fig. 31.2** From a research question to a substantiated report
 
