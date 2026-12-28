@@ -6,6 +6,8 @@
 
 **作者**　於俊（Jun Yu）、陈长汶（Changwen Chen）、余烨（Ye Yu）、于璠（Fan Yu）、王聪（Cong Wang）、骆阳（Yang Luo）、张然（Ran Zhang）、杜文卓（Wenzhuo Du）、徐鑫（Xin Xu）、王柯（Ke Wang）、汪志立（Zhili Wang）、刘中一（Zhongyi Liu）、曹旭宏（Xuhong Cao）、穆冠霖（Guanlin Mu）、刘冠钧（Guanjun Liu）、邹越峰（Yuefeng Zou）、徐麟（Lin Xu）、陈新宇（Xinyu Chen）、陈凤欣（Fengxin Chen）、李轩（Xuan Li）、赵功鹏（Gongpeng Zhao）、王灿（Can Wang）、赵凤（Feng Zhao）、梁家恩（Jiaen Liang）、黄伟（Wei Huang）、刘升平（Shengping Liu）、刘青松（Qingsong Liu）、孙见青（Jianqing Sun）。简介与公开联系方式见[作者信息](authors.md)。
 
+**通讯作者**　於俊（Jun Yu）
+
 **书稿范围**　九篇 39 章及附录 A–H。中文稿处于交叉检视与修订阶段，以仓库提交号标识可引用版本。章节与卷前卷末材料的入口见[全书导览](index.md)。
 
 **开源配套材料**　仓库软件及已有明确授权的原创配套材料按[仓库许可](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/LICENSE) 和各文件声明使用。引用第三方材料时保留其各自权利声明。具体版本与勘误入口见[版本说明](afterword.md)。

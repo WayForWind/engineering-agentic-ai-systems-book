@@ -161,3 +161,32 @@ def test_chapter_anchors_and_section_numbers_match_across_languages():
             assert re.findall(pattern, zh.read_text(encoding="utf-8"), re.M) == re.findall(
                 pattern, en.read_text(encoding="utf-8"), re.M
             ), zh
+
+
+def test_bilingual_reader_resources_follow_the_same_paths():
+    """Keep both reading guides on the same chapters and companion resources."""
+    targets = []
+    for locale, heading in (("en", "About This Book and Online Resources"), ("zh", "本书导读与在线资源")):
+        text = (DOCS / locale / "preface.md").read_text(encoding="utf-8")
+        _, guide = text.split(f"\n## {heading}\n")
+        links = re.findall(r"\]\(([^)]+)\)", guide)
+        assert "asset_contract.md" in links and "afterword.md" in links
+        assert any(link.endswith("/tree/main/examples") for link in links)
+        assert any(link.endswith("/issues") for link in links)
+        assert {"https://datascale-ai.github.io/engineering-agentic-ai-systems-book/" + suffix
+                for suffix in ("", "en/")} <= set(links)
+        targets.append(links)
+    assert targets[0] == targets[1]
+
+
+def test_corresponding_author_and_published_contact_set_agree():
+    contacts = []
+    for locale, role, name in (("en", "Corresponding author", "Jun Yu"), ("zh", "通讯作者", "於俊")):
+        root = DOCS / locale
+        metadata = (root / "publication_metadata.md").read_text(encoding="utf-8")
+        assert re.search(rf"^\*\*{role}\*\*\s+{name}", metadata, re.M)
+        authors = (root / "authors.md").read_text(encoding="utf-8")
+        assert role.lower() in authors.lower()
+        contacts.append(re.findall(r"\]\(mailto:([^)]+)\)", authors))
+    assert len(set(contacts[0])) == 3
+    assert contacts[0] == contacts[1]
