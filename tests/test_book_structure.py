@@ -166,16 +166,23 @@ def test_chapter_anchors_and_section_numbers_match_across_languages():
 def test_bilingual_reader_resources_follow_the_same_paths():
     """Keep both reading guides on the same chapters and companion resources."""
     targets = []
+    site = "https://datascale-ai.github.io/engineering-agentic-ai-systems-book/"
+    org = "https://github.com/datascale-ai"
+    repo = org + "/engineering-agentic-ai-systems-book"
     for locale, heading in (("en", "About This Book and Online Resources"), ("zh", "本书导读与在线资源")):
         text = (DOCS / locale / "preface.md").read_text(encoding="utf-8")
         _, guide = text.split(f"\n## {heading}\n")
+        reading, resources = guide.rsplit("\n### ", 1)
+        current, alternate = (site + "en/", site) if locale == "en" else (site, site + "en/")
+        entries = re.findall(r"^#### .+\n\n<(https://[^>]+)>\n\n[^\n]+$", resources, re.M)
+        assert entries == [current, repo, org, repo + "/issues"]
         links = re.findall(r"\]\(([^)]+)\)", guide)
+        assert alternate in links
         assert "asset_contract.md" in links and "afterword.md" in links
-        assert any(link.endswith("/tree/main/examples") for link in links)
-        assert any(link.endswith("/issues") for link in links)
-        assert {"https://datascale-ai.github.io/engineering-agentic-ai-systems-book/" + suffix
-                for suffix in ("", "en/")} <= set(links)
-        targets.append(links)
+        assert all(repo + "/tree/main/examples" + suffix in links
+                   for suffix in ("", "/action_pipeline", "/ch34", "/ch36"))
+        assert "](part" in reading
+        targets.append([link for link in links if link != alternate])
     assert targets[0] == targets[1]
 
 

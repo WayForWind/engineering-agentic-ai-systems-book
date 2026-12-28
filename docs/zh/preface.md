@@ -98,14 +98,30 @@
 
 ### 在线资源与交流
 
-**在线阅读。** [英文版](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/)和[中文版](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/)采用相同的章号。对照阅读时，可按章号和节号定位相应段落。
+中英文版采用相同的章号和节号。通过以下入口，读者可以查找各章的可运行示例、测试数据和勘误，也可以跟踪本书出版后配套软件的变化。
 
-**代码与实验。** [示例目录](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples)列出运行命令、输入和预期观察结果。第34章比较不同架构，第36章用另一套实现和任务集检验运行时行为，两组测量回答的是不同问题。
+#### 在线阅读与书籍材料
 
-- [行动流水线](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/action_pipeline)串联第9至第13章的规划器、工具网关和独立结果核验。
-- [架构对照](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch34)让第34章的三种设计处理同一组请求。
-- [参考运行时](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch36)复现第36章讨论的操作中断，也是第37章测试的基础。
+<https://datascale-ai.github.io/engineering-agentic-ai-systems-book/>
 
-**配套材料。** [配套资源说明](asset_contract.md)按章列出数据、配置和测试。[后记](afterword.md)说明如何记录版本。在线服务发生变化后，仍可利用存档响应重新判分。
+阅读中文版或[英文版](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/)，并按章查找[数据、配置和测试](asset_contract.md)。
 
-**勘误与讨论。** 通过[问题跟踪页](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/issues)提交勘误时，请注明章、节和版本。涉及实验结果时，请附上可公开分享的最小复现示例。
+#### 本书 GitHub 仓库
+
+<https://github.com/datascale-ai/engineering-agentic-ai-systems-book>
+
+运行[配套示例](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples)，跟踪[工具调用](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/action_pipeline)、[比较不同架构](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch34)，并检验[操作中断后的恢复过程](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch36)。
+
+#### DataScale GitHub 组织
+
+<https://github.com/datascale-ai>
+
+查阅数据工程和智能体人工智能系统领域的相关开源项目。
+
+#### 讨论与勘误入口
+
+<https://github.com/datascale-ai/engineering-agentic-ai-systems-book/issues>
+
+提交勘误或提出问题时，请注明所查阅的章、节和版本。
+
+引用在线材料时，请记录访问日期和[仓库版本](afterword.md)。复现实验时，请使用同一版本中的代码、配置文件和测试数据。

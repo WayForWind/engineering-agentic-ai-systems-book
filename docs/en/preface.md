@@ -98,14 +98,30 @@ Each chapter lists its references. [Appendix H](appendix_h_reading.md) organizes
 
 ### Online Resources and Community
 
-**Online edition.** The [English edition](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/) and [Chinese edition](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/) share chapter numbers. Use the chapter and section numbers to locate a passage across editions.
+The English and Chinese editions share chapter and section numbers. The links below connect the text to runnable examples, test data and corrections. Readers can also use them to follow changes to the software after publication.
 
-**Code and experiments.** The [example directory](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples) gives commands, inputs and expected observations. Chapter 34 compares architectures. Chapter 36 tests runtime behavior with a different implementation and task set. Their measurements answer different questions.
+#### Online Reading and Book Materials
 
-- [Action pipeline](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/action_pipeline) connects the planner, tool gateway and independent outcome checks in Chapters 9–13.
-- [Architecture comparison](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch34) runs the three designs in Chapter 34 on the same requests.
-- [Reference runtime](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch36) reproduces the interrupted operations in Chapter 36 and provides the basis for the tests in Chapter 37.
+<https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/>
 
-**Supporting materials.** The [companion resource index](asset_contract.md) links each chapter to its data, configurations and tests. The [version notes](afterword.md) explain how to record a revision. Archived responses allow rescoring when a live service has changed.
+Read the handbook in English or [Chinese](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/) and browse [data, configurations and tests by chapter](asset_contract.md).
 
-**Corrections and discussion.** To report an error in the [issue tracker](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/issues), identify the chapter, section and version. For an experimental result, include a minimal example that can be shared publicly.
+#### Book Repository
+
+<https://github.com/datascale-ai/engineering-agentic-ai-systems-book>
+
+Run the [examples](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples) to trace [tool calls](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/action_pipeline), [compare architectures](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch34) and test [recovery after an interruption](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch36).
+
+#### DataScale GitHub Organization
+
+<https://github.com/datascale-ai>
+
+Explore related open-source projects on data engineering and agentic AI systems.
+
+#### Discussion and Errata Entrance
+
+<https://github.com/datascale-ai/engineering-agentic-ai-systems-book/issues>
+
+Report an error or ask a question, identifying the chapter, section and version you consulted.
+
+When citing online material, record the access date and the [repository revision](afterword.md). To reproduce an experiment, use the code, configuration files and test data from the same revision.
