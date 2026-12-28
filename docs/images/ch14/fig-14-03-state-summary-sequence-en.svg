@@ -43,6 +43,6 @@
   <text x="473.5" y="506" font-size="17" font-weight="700" fill="#963317" text-anchor="middle">Stale basis. Reject and reread.</text>
   <rect x="8" y="535" width="744" height="66" rx="0" fill="#EDF4FA" stroke="none" stroke-width="1.6"/>
   <rect x="8" y="535" width="5" height="66" rx="0" fill="#205985" stroke="none" stroke-width="1.6"/>
-  <text x="26" y="562" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">v denotes the state version and r the fact revision. Generate the summary outside the</text>
-  <text x="26" y="585" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">transaction, then check the source revision again before publication.</text>
+  <text x="26" y="562" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">v is the state version and r the fact revision. Generate outside the transaction.</text>
+  <text x="26" y="585" font-size="17" font-weight="400" fill="#152D40" text-anchor="start">Before publishing, check both the expected state version and the fact revision.</text>
 </svg>

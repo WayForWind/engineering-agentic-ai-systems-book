@@ -282,11 +282,11 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 [[1](part4/ch14_state_working_memory_context.md#ref-14-1)] Baddeley A (1992) *Working Memory*. Science 255(5044):556–559. <https://doi.org/10.1126/science.1736359>.
 
-[[2](part4/ch14_state_working_memory_context.md#ref-14-2)] Sumers T R, Yao S, Narasimhan K, Griffiths T L (2023) *Cognitive Architectures for Language Agents*. arXiv:2309.02427. Version consulted: v3, 2024. [Paper](https://arxiv.org/abs/2309.02427).
+[[2](part4/ch14_state_working_memory_context.md#ref-14-2)] Sumers T R, Yao S, Narasimhan K, Griffiths T L (2023) *Cognitive Architectures for Language Agents*. arXiv:2309.02427. Version consulted: v3, 2024. [Paper](https://arxiv.org/abs/2309.02427v3).
 
-[[3](part4/ch14_state_working_memory_context.md#ref-14-3)] Packer C, Wooders S, Lin K, Fang V, Patil S G, Stoica I, Gonzalez J E (2023) *MemGPT: Towards LLMs as Operating Systems*. arXiv:2310.08560. Version consulted: v2, 2024. [Paper](https://arxiv.org/abs/2310.08560).
+[[3](part4/ch14_state_working_memory_context.md#ref-14-3)] Packer C, Wooders S, Lin K, Fang V, Patil S G, Stoica I, Gonzalez J E (2023) *MemGPT: Towards LLMs as Operating Systems*. arXiv:2310.08560. Version consulted: v2, 2024. [Paper](https://arxiv.org/abs/2310.08560v2).
 
-[[4](part4/ch14_state_working_memory_context.md#ref-14-4)] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2023) *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172. Version consulted: v2. [Paper](https://arxiv.org/abs/2307.03172).
+[[4](part4/ch14_state_working_memory_context.md#ref-14-4)] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2023) *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172. Version consulted: v2. [Paper](https://arxiv.org/abs/2307.03172v2).
 
 [[5](part4/ch14_state_working_memory_context.md#ref-14-5)] Fielding R T, Nottingham M, Reschke J (eds) (2022) *HTTP Semantics*. RFC 9110, Sections 8.8, 13.1.1, and 13.2. [RFC](https://www.rfc-editor.org/rfc/rfc9110.html).
 
@@ -298,7 +298,7 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 [[9](part4/ch14_state_working_memory_context.md#ref-14-9)] OWASP Gen AI Security Project (n.d.) *LLM01:2025 Prompt Injection*. Accessed 9 November 2026. [Official entry](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
 
-[[10](part4/ch14_state_working_memory_context.md#ref-14-10)] Park J S, O'Brien J C, Cai C J, Morris M R, Liang P, Bernstein M S (2023) *Generative Agents: Interactive Simulacra of Human Behavior*. arXiv:2304.03442. Version consulted: v2. [Paper](https://arxiv.org/abs/2304.03442).
+[[10](part4/ch14_state_working_memory_context.md#ref-14-10)] Park J S, O'Brien J C, Cai C J, Morris M R, Liang P, Bernstein M S (2023) *Generative Agents: Interactive Simulacra of Human Behavior*. arXiv:2304.03442. Version consulted: v2. [Paper](https://arxiv.org/abs/2304.03442v2).
 
 ## [Chapter 15: Long-Term Memory and Personalization](part4/ch15_long_term_memory.md)
 
