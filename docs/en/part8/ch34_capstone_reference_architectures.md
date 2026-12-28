@@ -320,7 +320,8 @@ Missing evidence calls for rejection before a write. Duplicate delivery calls fo
 | Duplicate call | At most one ticket | One ticket and one completion event | Chapters 12–14 |
 | Worker loss | Retry can complete | One ticket after a new instance recovers | Chapters 19 and 28 |
 | New instance on the same database | Resume from checkpoint | Reload the candidate and revalidate before submitting | Chapters 22–23 |
-| Ordinary or streaming cancellation | Cancellation before commit blocks the write | Zero tickets and rejection of the old generation | Chapter 24 |
+| Cancellation before commit (`cancel`) | Zero tickets | Verify that the cancelled task rejects the candidate before the write | Chapter 24 |
+| Cancellation after `evidence_ready` (`stream_cancel`) | Zero tickets | Resume the stream and verify that the stale candidate is rejected | Chapter 24 |
 | Late output | Current state stays authoritative | Submission from the old generation fails | Chapters 14 and 19 |
 | Wrong release | Zero tickets | The incompatible release is rejected | Chapter 30 |
 | Release rollback | One ticket | Completion after returning to the original release | Chapters 30 and 39 |
