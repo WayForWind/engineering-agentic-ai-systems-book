@@ -1,6 +1,6 @@
 # Acknowledgments
 
-Our first thanks go to the students and colleagues who read this book in draft, chapter by chapter. The better we know an argument, the harder it can be to see which step we have left out. Our earliest readers had a gift for pausing just where we had hurried on.
+We thank the students and colleagues who reviewed the draft manuscript chapter by chapter. Their comments helped us draw clearer distinctions between closely related concepts, provide stronger support for key claims and explain more precisely the conditions under which the experimental findings apply.
 
 Many students and collaborators checked our references, reviewed the figures and tables, tested the examples and worked through the English translation alongside the Chinese original. We are deeply grateful for the time and care they devoted to reading successive drafts of a manuscript of this length.
 
