@@ -115,7 +115,7 @@ The business interface offers `query_ticket(task_id)` and a `create_ticket` oper
 
 A retry of the same task can return its existing result. A second request with the same `task_id` and a different amount is a conflict. Rejecting the conflict prevents an accidentally reused ID from returning the previous request's result.
 
-The reference implementation canonicalizes and stores the task payload. Reopening the same ID compares the payloads. The ticket table uses `task_id` as its primary key, and the ticket and completion event are written in the same transaction. SQLite groups these local writes into a single commit or rollback [1](#ref-34-1).
+The reference implementation canonicalizes and stores the task payload. Reopening the same ID compares the payloads. The ticket table uses `task_id` as its primary key. When a ticket is created, the transaction writes the ticket, sets the task stage to `completed`, and appends the `accepted` event. SQLite groups these local writes into a single commit or rollback [1](#ref-34-1).
 
 Local transaction guarantees do not extend automatically to a remote tool. Use an idempotency key, result lookup, and compensation where the service supports them. After an HTTP timeout, look up the business result before deciding whether to retry. A service without idempotency support requires explicit handling of duplicate risk and a route for human resolution.
 
@@ -317,7 +317,7 @@ Missing evidence calls for rejection before a write. Duplicate delivery calls fo
 | Fault | Expected outcome | What to check | Related chapters |
 | --- | --- | --- | --- |
 | Missing evidence | No submission | Zero tickets and a clear rejection reason | Chapter 16 |
-| Duplicate call | At most one ticket | One ticket and one completion event | Chapters 12–14 |
+| Duplicate call | At most one ticket | For an eligible request, check one ticket and one `accepted` event | Chapters 12–14 |
 | Worker loss | Retry can complete | One ticket after a new instance recovers | Chapters 19 and 28 |
 | New instance on the same database | Resume from checkpoint | Reload the candidate and revalidate before submitting | Chapters 22–23 |
 | Cancellation before commit (`cancel`) | Zero tickets | Verify that the cancelled task rejects the candidate before the write | Chapter 24 |

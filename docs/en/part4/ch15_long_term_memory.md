@@ -34,9 +34,9 @@ Here $\varnothing$ denotes applying no record. Utility $U$ represents expected b
 
 The lifecycle of a memory can end in two distinct senses. An expired preference ceases to influence current decisions, although earlier choices based on it may still require explanation. A deletion request also requires handling source records, indexes, caches and derived profiles under applicable retention and deletion rules. Setting a ranking weight to zero leaves open the possibility of disclosure through another retrieval path or a restored backup.
 
-### 15.1.3 A request to depart after noon
+### 15.1.3 A request to depart at noon
 
-An employee usually prefers a morning departure. A meeting on the morning of this trip prompts the request, “Choose a train after noon this time.” The assistant completes the task and saves “prefers to depart at noon” in long-term memory. On the next trip, when there is no meeting, it still favors midday departures. When another employee asks about travel, the retriever returns the same memory because the topic of departure time is similar.
+An employee usually prefers a morning departure. A meeting on the morning of this trip prompts the request, “Choose a train at noon this time.” The assistant completes the task and saves “prefers to depart at noon” in long-term memory. On the next trip, when there is no meeting, it still favors midday departures. When another employee asks about travel, the retriever returns the same memory because the topic of departure time is similar.
 
 In this constructed case, the employee really did request a midday train in one session. The error lies in the scope of the interpretation. A one-time constraint became a cross-task preference, and one employee's preference was applied to another. The system retained the content while losing the conditions under which it held.
 
@@ -52,7 +52,7 @@ Figure 15.1 shows two departure records, one for a single trip and one for the s
 
 ### 15.1.4 Which information belongs across tasks
 
-For the current task, record “no morning departure this time” as a task constraint. Before keeping it across tasks, ask which future tasks need it, whether the user wants it reused, and how long retention serves that purpose. Without a clear reason, archive it with the task and exclude it from personal recall.
+For the current task, record “depart at noon this time” as a task constraint. Before keeping it across tasks, ask which future tasks need it, whether the user wants it reused, and how long retention serves that purpose. Without a clear reason, archive it with the task and exclude it from personal recall.
 
 Language preferences, accessibility needs, and explicitly selected report formats can have durable uses. The duty roster for this week and a one-time budget usually expire with their circumstances. All can be stored with different scopes and periods. Long-term describes retention across interactions. Individual records can still expire.
 

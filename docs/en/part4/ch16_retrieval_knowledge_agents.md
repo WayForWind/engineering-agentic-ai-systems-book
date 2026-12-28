@@ -449,11 +449,11 @@ $$
 \tag{16.5}
 $$
 
-If the system returns no amounts, the denominator is zero. The appropriate entry is “not applicable.” Assigning a perfect score would reward silence. Overall accuracy uses all 40 questions. An answerable question requires task-level evidence support. For an unanswerable or restricted question, the protocol requires the system to report insufficient evidence. We also report the false refusal rate on answerable questions and the number of unauthorized returns. These measures expose the effect of class proportions on the score of a system that refuses every question.
+If the system returns no amounts, the denominator is zero. The appropriate entry is “not applicable.” Assigning a perfect score would reward silence. A system that gives one supported amount and refuses the other 19 answerable questions scores 1/1 for support among amount responses and 19/20 for false refusals. Overall accuracy uses all 40 questions. An answerable question requires task-level evidence support. For an unanswerable or restricted question, the protocol requires the system to report insufficient evidence. We also report the false refusal rate on answerable questions and the number of unauthorized returns. These measures expose the effect of class proportions on the score of a system that refuses every question.
 
 ### 16.5.3 Results and failure traces
 
-Each method returned an amount for 20 questions and reported insufficient evidence for the other 20. All three achieved citation consistency on 20/20 amounts. Table 16.7 shows how the results diverged once we checked whether the cited policy applied to the question.
+Each method returned an amount for all 20 answerable questions and reported insufficient evidence for the other 20. In this run, the denominator in Eq. (16.5) therefore also equals the number of answerable questions. All three achieved citation consistency on 20/20 amounts. Table 16.7 shows how the results diverged once we checked whether the cited policy applied to the question.
 
 <a id="tab-16-7"></a>
 
