@@ -84,6 +84,10 @@ Several chapters revisit a task under different conditions. In software maintena
 
 The population behind a rate matters as much as its numerator. A retrieval experiment may include only queries with known relevant documents. A service evaluation may include every request, even when no answer is available. The difference between the two rates alone cannot establish how much accuracy was lost during generation. [Appendix B](appendix_b_metrics.md) describes the measurement conventions.
 
+An experiment can establish that a failure is possible without establishing how often it occurs. For example, a test can interrupt an operation immediately after a database commit and before the caller receives an acknowledgment. Inspecting the stored record then reveals what a retry would repeat. Estimating the frequency of that interruption requires observations from the service under a specified workload.
+
+A useful comparison therefore begins with the unit of observation. Two attempts may belong to a single task, and two records may describe a single effect. [Chapter 13](part3/ch13_action_traces_recovery.md) examines how to reconstruct such a history. [Chapter 26](part7/ch26_evaluation_methods.md) considers how the choice of unit affects the evaluation.
+
 ### Technical background and reference material
 
 The book assumes familiarity with programming, data structures, software interfaces and basic machine learning. Capacity analysis draws on probability and statistics. Coordination and recovery draw on concurrency, persistence and distributed systems. No particular agent framework is assumed.
@@ -92,11 +96,15 @@ The [list of abbreviations and symbols](abbreviations.md) and [Appendix A](appen
 
 Each chapter lists its references. [Appendix H](appendix_h_reading.md) organizes further reading by topic. The [subject index](topic_index.md) and the [index of names and institutions](name_index.md) offer additional routes through the book.
 
-### Online resources and community
+### Online Resources and Community
 
 **Online edition.** The [English edition](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/) and [Chinese edition](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/) share chapter numbers. Use the chapter and section numbers to locate a passage across editions.
 
 **Code and experiments.** The [example directory](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples) gives commands, inputs and expected observations. Chapter 34 compares architectures. Chapter 36 tests runtime behavior with a different implementation and task set. Their measurements answer different questions.
+
+- [Action pipeline](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/action_pipeline) connects the planner, tool gateway and independent outcome checks in Chapters 9–13.
+- [Architecture comparison](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch34) runs the three designs in Chapter 34 on the same requests.
+- [Reference runtime](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch36) reproduces the interrupted operations in Chapter 36 and provides the basis for the tests in Chapter 37.
 
 **Supporting materials.** The [companion resource index](asset_contract.md) links each chapter to its data, configurations and tests. The [version notes](afterword.md) explain how to record a revision. Archived responses allow rescoring when a live service has changed.
 

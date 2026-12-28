@@ -84,6 +84,10 @@
 
 比较两个比率时，分母所代表的对象和分子同样重要。检索实验可能只考察已知存在相关文档的查询，服务评估则可能包括所有请求，连缺乏作答依据的请求也计算在内。仅凭两个比率的差值，无法判断生成环节损失了多少准确性。[附录B](appendix_b_metrics.md)给出相关测量口径。
 
+实验能证明一种故障可能发生，却未必能说明它的发生频率。例如，可以让一次操作在数据库提交之后、调用方收到确认之前中断。查看已经保存的记录，便能判断重试可能重复哪一步。要估计这种中断的发生频率，还需要在明确的工作负载下观察实际服务。
+
+因此，比较结果之前要先弄清观察的单位。两次尝试可能属于同一项任务，两条记录也可能描述同一次操作产生的结果。[第13章](part3/ch13_action_traces_recovery.md)讨论如何还原这段执行历史，[第26章](part7/ch26_evaluation_methods.md)考察观察单位的选择怎样影响评估。
+
 ### 技术背景与查阅资料
 
 正文以程序设计、数据结构、软件接口和机器学习的基本知识为基础。容量分析涉及概率与统计，协调和恢复机制涉及并发、持久化与分布式系统。读者无需预先掌握某一种智能体开发框架。
@@ -97,6 +101,10 @@
 **在线阅读。** [英文版](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/)和[中文版](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/)采用相同的章号。对照阅读时，可按章号和节号定位相应段落。
 
 **代码与实验。** [示例目录](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples)列出运行命令、输入和预期观察结果。第34章比较不同架构，第36章用另一套实现和任务集检验运行时行为，两组测量回答的是不同问题。
+
+- [行动流水线](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/action_pipeline)串联第9至第13章的规划器、工具网关和独立结果核验。
+- [架构对照](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch34)让第34章的三种设计处理同一组请求。
+- [参考运行时](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch36)复现第36章讨论的操作中断，也是第37章测试的基础。
 
 **配套材料。** [配套资源说明](asset_contract.md)按章列出数据、配置和测试。[后记](afterword.md)说明如何记录版本。在线服务发生变化后，仍可利用存档响应重新判分。
 
