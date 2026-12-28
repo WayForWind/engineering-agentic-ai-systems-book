@@ -132,7 +132,7 @@ A procurement or cross-department expense task can wait days for supervisor sign
 
 Workflow automation often reduces handoffs and duplicate entry while complicating state, accountability, and exception handling. Centralizing service accounts inside an assistant leaves those workflow problems to be solved. Each cross-system action still needs authorization, idempotency, and a way to query its result.
 
-When an executor sends a ticket-creation request and hits a client timeout, the timeout does not prove that ticket creation failed. Retrying immediately without an idempotency key and server-side deduplication or result lookup produces duplicate requests. Workflow assistants therefore follow the write semantics established in Chapters 12 and 13, separating intent, submission, confirmation, and outcome unknown while providing a human reconciliation path for unresolved tasks.
+When an executor sends a ticket-creation request and hits a client timeout, the timeout does not prove that ticket creation failed. Retrying immediately without an idempotency key and server-side deduplication or result lookup can produce duplicate requests if the first attempt already committed. Workflow assistants therefore follow the write semantics established in Chapters 12 and 13, separating intent, submission, confirmation, and outcome unknown while providing a human reconciliation path for unresolved tasks.
 
 Select pilots with clear rules, queryable results, bounded actions, and a viable human handoff. A frequent process without an agreed definition of completion makes a poor first target. Table 33.1 links the permitted output of each use case to the person responsible for accepting it.
 
@@ -190,7 +190,7 @@ For every flow, record the source domain, purpose, recipients, and retention. Ap
 
 **Fig. 33.2** Enterprise integration of identity, knowledge, and business services
 
-Sustaining end-to-end data boundaries also requires encoding purpose constraints in infrastructure configuration. A shared cache keyed solely by a query-text hash allows Employee B submitting an identical query to hit a cached response built from Department A's exception clauses, and a semantic vector cache extends that exposure to similar phrasings. Including data domain, policy tags, and authorization generation in the cache key, and rechecking the active principal's authorization upon a cache hit, preserves latency benefits without breaking isolation. Raw troubleshooting contexts should be stored encrypted for minimal retention periods and accessed only through audited approval workflows.
+Sustaining end-to-end data boundaries also requires encoding purpose constraints in infrastructure configuration. A shared cache keyed solely by a query-text hash allows Employee B submitting an identical query to hit a cached response built from Department A's exception clauses, and a semantic vector cache extends that exposure to similar phrasings. Sharing a data domain, policy tag, and authorization generation alone does not guarantee identical object-level access control lists; caches should therefore partition by principal or equivalent permission set, or verify authorization against the specific source objects and purpose underlying a cached entry before returning a hit. Raw troubleshooting contexts should be stored encrypted for minimal retention periods and accessed only through audited approval workflows.
 
 ### 33.3.4 Bind approval to a specific request
 
