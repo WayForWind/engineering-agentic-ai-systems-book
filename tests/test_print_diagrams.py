@@ -41,7 +41,9 @@ def test_routing_plot_matches_table_7_4():
     markers = {g.attrib["data-policy"]: g[0] for g in points.findall(".//{*}g[@data-policy]")}
     assert len(markers) == 3
     for row in table.splitlines()[2:]:
-        policy, eligible, _, total, displayed_cost, _ = map(str.strip, row.strip("|").split("|"))
+        policy, checks, eligible, _, total, displayed_cost, _ = map(str.strip, row.strip("|").split("|"))
+        expected = "40 explicit checks" if policy == "Escalation after verification" else "Endpoint verdict"
+        assert checks == expected
         successes, tasks = map(int, eligible.split("/"))
         cost = int(total) / successes
         assert displayed_cost == f"{cost:.2f}"
@@ -93,7 +95,7 @@ def test_trace_fields_match_assertion_contract():
 
 
 def test_localized_figures_use_the_same_geometry():
-    for chapter, index in [(19, 1), (21, 2), (36, 1), (36, 2)]:
+    for chapter, index in [(19, 1), (21, 2), (28, 2), (30, 2), (36, 1), (36, 2)]:
         en = figure(chapter, index)
         zh = figure(chapter, index, "zh")
         assert re.search(r"[一-鿿]", zh.findtext("{*}title"))
@@ -113,6 +115,8 @@ def test_recovery_figures_match_chapter_results():
     assert f"Up to 3 × 3 × 3 = {attempts[0]} downstream attempts" in labels
     assert f"{attempts[1]} attempts" in labels
     assert f"{attempts[2]} attempt" in labels
+    assert "One attempt with isolation" in labels
+    assert "circuit breaker" not in figure(28, 2).findtext("{*}desc").lower()
 
     labels = [n.text for n in figure(30, 2).findall(".//{*}text")]
     for name, heading in [

@@ -6,7 +6,7 @@
 
 ## 关键词
 
-基准评测；端到端延迟；吞吐；并发；排队；负载测试；性能剖析；容量规划；每成功任务成本
+基准评测；端到端延迟；吞吐；负载测试；性能剖析；容量规划
 
 ## 27.1 负载模型与容量边界
 
@@ -74,7 +74,7 @@
 
 系统时间可以表示为各关键路径阶段服务时间与等待时间之和，再加传输和呈现开销。对于并行分支，取决定后续步骤开始的最长分支，而不是把所有分支简单相加。重试与回退会形成新的阶段，应按真实轨迹计入。
 
-人工审批时间属于业务周转时间。容量报告可以分别给出系统主动处理时间、系统排队时间和人工等待时间，使技术优化与流程优化各自有明确对象。
+人工审批时间属于业务周转时间。容量报告可以分别给出系统主动处理时间、系统排队时间和人工等待时间，使技术优化与流程优化各自有明确对象。图27.1中的并行调用说明，直接相加各组件的耗时会把重叠区间重复计算。
 
 ![智能体任务端到端调用瀑布图，展示调度等待、模型调用、检索、并行工具、验证、状态写入、传输和呈现，并区分服务时间与等待时间](../../images/part7/fig_27_01_end_to_end_waterfall-ZH.svg)
 
@@ -144,7 +144,7 @@
 
 每档先预热，再保持固定测量窗口，最后冷却或重置。窗口太短会被缓存、连接建立和随机波动支配；窗口太长则成本过高且环境漂移增大。协议记录每档持续时间、并发限制、到达率和样本数。
 
-负载升高时同时观察成功吞吐、P50、P95、P99、队列长度、等待时间、错误率和资源利用率。吞吐停止增长而延迟继续升高，通常表示系统已经越过有效容量。
+负载升高时同时观察成功吞吐、P50、P95、P99、队列长度、等待时间、错误率和资源利用率。吞吐停止增长而延迟继续升高，通常表示系统已经越过有效容量。表27.1按负载档位列出需要重点观察的信号。
 
 <a id="tab-27-1"></a>
 
@@ -242,7 +242,7 @@
 
 ### 27.4.6 联合曲线识别有效容量
 
-单看吞吐曲线容易误判。应将负载、成功吞吐、P95延迟、错误率和队列长度放在同一时间轴或同一负载横轴上。当到达率继续上升、成功吞吐趋平、P95和错误率明显上升时，系统接近或越过容量拐点。
+单看吞吐曲线容易误判。应将负载、成功吞吐、P95延迟、错误率和队列长度放在同一时间轴或同一负载横轴上。当到达率继续上升、成功吞吐趋平、P95和错误率明显上升时，系统接近或越过容量拐点。图27.2示意的是这些量的相对变化，具体阈值仍需在目标负载下测定。
 
 ![不同负载水平下的成功吞吐、P95延迟和错误率曲线，标出线性区、排队区、饱和点和保护区](../../images/part7/fig_27_02_load_capacity_curves-ZH.svg)
 
@@ -251,6 +251,8 @@
 **图27.2**　负载、成功吞吐、P95 完整任务延迟与错误率的关系示意。曲线展示定性趋势
 
 建议运行上限通常低于实验饱和点，以吸收流量波动、故障和外部服务抖动。余量大小由业务期限、扩容速度和风险决定，不能简单固定为某个百分比。
+
+即使队列同时增长，限制吞吐量的也可能是不同的资源。表27.2为各类瓶颈信号列出了可用来检验解释的实验。
 
 <a id="tab-27-2"></a>
 
@@ -282,7 +284,7 @@
 
 成本可拆为模型输入输出令牌、检索与工具调用、计算实例、存储与网络、第三方服务以及必要人工处理。固定成本在所选窗口内按一致规则分摊，报告同时给出可变成本，便于不同规模比较。
 
-质量、延迟和成本需要在同一任务集与预算上比较。一个低成本候选若成功率更低，可能具有更高的每成功任务成本；一个高质量候选若调用过多，也可能超出业务可接受范围。
+质量、延迟和成本需要在同一任务集与预算上比较。一个低成本候选若成功率更低，可能具有更高的每成功任务成本；一个高质量候选若调用过多，也可能超出业务可接受范围（见表27.3）。
 
 <a id="tab-27-3"></a>
 
@@ -335,7 +337,7 @@
 
 容量模型输入包括峰值到达率、任务比例、每类任务服务需求、质量目标、延迟目标、外部配额、增长预测和故障余量。输出包括实例数、worker、并发上限、队列上限、连接池、模型与工具配额、成本和扩容触发条件。
 
-模型先用低负载测量建立单任务资源需求，再用混合负载校正竞争效应。Gunther 将容量规划组织为持续评估与调整的过程[4](#ref-27-4)。在估计共享资源竞争时，可以参考 Menascé 等对软件竞争的建模方法[9](#ref-27-9)。本章用阶梯与突发实验检查估算偏差，再据此修正模型。
+模型先用低负载测量建立单任务资源需求，再用混合负载校正竞争效应。Gunther 将容量规划组织为持续评估与调整的过程[4](#ref-27-4)。在估计共享资源竞争时，可以参考 Menascé 等对软件竞争的建模方法[9](#ref-27-9)。本章用阶梯与突发实验检查估算偏差，再据此修正模型。表27.4列出容量估算需要哪些输入，以及实测后应重新核对哪些输出。
 
 <a id="tab-27-4"></a>
 
@@ -396,6 +398,8 @@
 
 ### 27.6.3 性能报告使用统一结构
 
+容量结论只有在任务组合、质量要求和运行环境明确时才可复核。表27.5将这些前提和时间分解、负载记录放在同一份报告中。
+
 <a id="tab-27-5"></a>
 
 **表27.5**　性能剖析报告的建议结构
@@ -431,11 +435,11 @@
 
 <a id="ref-27-1"></a>
 
-[1] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. https://doi.org/10.1007/978-3-031-01741-4.
+[1] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. <https://doi.org/10.1007/978-3-031-01741-4>.
 
 <a id="ref-27-2"></a>
 
-[2] Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. https://doi.org/10.1145/2408776.2408794.
+[2] Dean J, Barroso L A (2013) The Tail at Scale. Communications of the ACM 56(2):74–80. <https://doi.org/10.1145/2408776.2408794>.
 
 <a id="ref-27-3"></a>
 
@@ -443,7 +447,7 @@
 
 <a id="ref-27-4"></a>
 
-[4] Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. https://doi.org/10.1007/978-3-540-31010-5.
+[4] Gunther N J (2007) Guerrilla Capacity Planning: A Tactical Approach to Planning for Highly Scalable Applications and Services. Springer. <https://doi.org/10.1007/978-3-540-31010-5>.
 
 <a id="ref-27-5"></a>
 
@@ -459,20 +463,20 @@
 
 <a id="ref-27-8"></a>
 
-[8] Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. https://doi.org/10.1287/opre.9.3.383.
+[8] Little J D C (1961) A Proof for the Queuing Formula L = λW. Operations Research 9(3):383–387. <https://doi.org/10.1287/opre.9.3.383>.
 
 <a id="ref-27-9"></a>
 
-[9] Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall.
+[9] Menasce D A, Almeida V A F, Dowdy L W (2004) Performance by Design: Computer Capacity Planning by Example. Prentice Hall. [出版者目录](https://www.informit.com/store/performance-by-design-computer-capacity-planning-by-9780130906731)
 
 <a id="ref-27-10"></a>
 
-[10] NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. https://doi.org/10.6028/NIST.SP.800-145.
+[10] NIST (2011) The NIST Definition of Cloud Computing. Special Publication 800-145. <https://doi.org/10.6028/NIST.SP.800-145>.
 
 <a id="ref-27-11"></a>
 
-[11] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale.
+[11] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. <https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale>.
 
 <a id="ref-27-12"></a>
 
-[12] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley.
+[12] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley. [出版者目录](https://www.informit.com/store/performance-solutions-a-practical-guide-to-creating-9780201722291)

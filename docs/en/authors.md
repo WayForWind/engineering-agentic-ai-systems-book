@@ -14,7 +14,7 @@ He teaches undergraduate foundational courses including *Data Structures and Alg
 
 **Changwen Chen**
 
-Changwen Chen is Chair Professor of Visual Computing and Interim Dean of the Faculty of Computer and Mathematical Sciences at The Hong Kong Polytechnic University. He previously served as Dean of Science and Engineering at The Chinese University of Hong Kong, Shenzhen, and Deputy Director at Peng Cheng Laboratory. Professor Chen has held editorial leadership roles as Editor-in-Chief of IEEE Transactions on Multimedia and IEEE Transactions on Circuits and Systems for Video Technology. His distinguished career has been recognized with the Alexander von Humboldt Award, the SUNY Chancellor's Award for Excellence in Scholarship, and the UIUC ECE Distinguished Alumni Award. He is an IEEE Fellow, SPIE Fellow, and member of Academia Europaea. With decades of experience in visual computing and multimedia systems, Professor Chen brings authoritative insight into the data engineering challenges addressed in this book.
+Changwen Chen is Chair Professor of Visual Computing and Interim Dean of the Faculty of Computer and Mathematical Sciences at The Hong Kong Polytechnic University. He previously served as Dean of Science and Engineering at The Chinese University of Hong Kong, Shenzhen, and Deputy Director at Peng Cheng Laboratory. He has served as editor-in-chief of IEEE Transactions on Multimedia and IEEE Transactions on Circuits and Systems for Video Technology. He has received the Alexander von Humboldt Award, the SUNY Chancellor's Award for Excellence in Scholarship, and the UIUC ECE Distinguished Alumni Award. He is an IEEE Fellow, SPIE Fellow, and member of Academia Europaea. His research focuses on visual computing and multimedia systems.
 
 **Ye Yu**
 
@@ -128,4 +128,4 @@ Jianqing Sun, Unisound AI Technology Co., Ltd., China.
 | Changwen Chen | The Hong Kong Polytechnic University, Hong Kong, China | [changwen.chen@polyu.edu.hk](mailto:changwen.chen@polyu.edu.hk) | — |
 | Ye Yu | Hefei University of Technology, Hefei, China | [yuye@hfut.edu.cn](mailto:yuye@hfut.edu.cn) | [0000-0002-8646-8426](https://orcid.org/0000-0002-8646-8426) |
 
-[Jun Yu's homepage](https://faculty.ustc.edu.cn/yujun_AI/zh_CN/index.htm)
+Jun Yu is the corresponding author for this book. [Jun Yu's homepage](https://faculty.ustc.edu.cn/yujun_AI/zh_CN/index.htm)

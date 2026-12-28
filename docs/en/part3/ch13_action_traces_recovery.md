@@ -88,8 +88,6 @@ Table 13.1 summarizes the fields needed to correlate an action with its subseque
 | Time | `occurred_at`, `observed_at` | Separates occurrence from observation. Wall-clock time alone cannot establish causality |
 | Evidence | `evidence_ref`, public reason code | Locates controlled evidence without copying sensitive text into logs |
 
-The table expresses consumer requirements for the shared contract and defines no second shared schema.
-
 OpenTelemetry uses trace IDs, span IDs, parent-child relationships, and span links to correlate work within a distributed request [4](#ref-13-4). This helps identify which execution triggered a read. Ending an HTTP span need not end a multistep business goal. Span status cannot replace business acceptance. Systems can reuse telemetry correlation IDs while expressing longer-lived business relationships through goal and condition IDs. Across asynchronous queues or human approvals, causal links are preferable to assuming a permanently complete parent-child tree.
 
 Distinguish at least three events in state records. The executor issued an action, the server accepted the request, and the business object changed. Separate events capture success after timeout, late confirmation, and human changes. Include producer and version. An executor’s expectation that a ticket will become submitted cannot stand as an authoritative state change. Mock events here are illustrative projections. The runtime contract specifies which services may issue authoritative events and whether those events persist across restarts.
@@ -148,7 +146,7 @@ Table 13.2 decomposes the ticket-submission goal into separately verifiable cond
 
 <a id="tab-13-2"></a>
 
-**Table 13.2** Acceptance Rules
+**Table 13.2** Acceptance rules
 
 | Condition ID | Business condition | Verifier | Evidence location | Missing evidence and counterexamples |
 | --- | --- | --- | --- | --- |
@@ -255,7 +253,7 @@ Verifiers can contain errors. Running 20 fixtures and checking only that they re
 
 Transformations must remain interpretable. Changing submitted to draft while retaining a submitted event at the same version creates both a business counterexample and an evidence conflict. An unknown verdict is then reasonable and does not show that the verifier missed a draft. To isolate business-state failure, use an explicable new version and consistent snapshot. To test conflict handling, retain the same-version contradiction. Target one proof obligation per test where possible so earlier rejection cannot hide the intended rule.
 
-Authorization regression should cover verification through recovery. Asserting fail alone misses a recovery component that still suggests ordinary revision. Read the newly generated report, check that authorization maps to escalation, and verify that no write occurred. The added behavioral test checks this handoff. It establishes the local branch behavior without replacing real authorization services or independent review.
+An authorization regression test must cover the transition from verification to recovery. A verifier can return `fail` while the recovery component still recommends ordinary revision. The local test checks that the verification report leads to escalation and that no write occurs. It does not exercise a production authorization service or an independent review process.
 
 After rule upgrades, examine old passes that become unknown, failures that become passes, and whether goals or evidence justify each change. A higher acceptance rate alone cannot justify relaxing rules. Removing a mandatory condition may improve the numbers while losing the goal’s meaning. Record condition differences alongside affected traces for review.
 
@@ -293,7 +291,7 @@ For multistep effects, inventory completed steps, dependencies, and compensation
 
 An escalation package should support immediate handoff. Include the user goal and condition version, completed actions and those with side effects, known facts and unknowns, evidence references, used and remaining budgets, risks, and decisions requiring human judgment. “An error occurred. Please handle it” forces reinvestigation. Dumping sensitive content and hidden model reasoning into a ticket creates needless exposure. A public summary can simply state, “The same state version returned incompatible results, so automatic writes stopped.”
 
-Prevent a human and an automated executor from continuing simultaneously after handoff. Production runtimes need leases, pause controls, or ownership mechanisms that establish exclusive responsibility for continuing the task. Record human decision references, scope, validity period, and subsequent acceptance requirements. Permission to proceed cannot preapprove an outcome that has not occurred.
+Prevent a human and an automated executor from continuing simultaneously after handoff. The leases, pause controls, and ownership mechanisms discussed in [Chapter 19](../part5/ch19_multi_agent_communication.md) and [Chapter 22](../part6/ch22_orchestration_runtime.md) can give one party exclusive responsibility for continuing the task. Record human decision references, scope, validity period, and subsequent acceptance requirements. Permission to proceed cannot preapprove an outcome that has not occurred.
 
 An audit trace should explain both the chosen branch and the reason for stopping. Link failure type, certainty, budget, and risk to the selected action, public reason code, approval reference, and subsequent evidence. This supports distinguishing unmet conditions from missing evidence. Audit success means complete, traceable records even when tasks fail. Preserving definite failures and unknowns is essential for Chapter 26 analysis of false success and refusal to judge.
 
@@ -337,7 +335,7 @@ These paths establish completion, preserve uncertainty, or revise in response to
 
 The experiment uses 20 original fixed traces, five each for success, partial completion, false success, and uncertainty. These fixtures illustrate different evidence failures and were not sampled randomly from production. All goals require submitting a specified ticket set with correct ownership, materials, and authorization. Goals, actions, event projections and read-only business snapshots are stored separately from the reference labels. The verification function never reads labels. The experiment driver uses them only after prediction to compute metrics.
 
-Control A reads status codes alone. It maps 2xx to pass and all others to fail, with no unknown output or business reads. Control B makes one read-only mock query per trace, checks evidence prerequisites, and then checks business conditions. Both use identical goals and traces, observation time `2026-11-02T00:00:00Z`, and a 60-second validity window. No model, live tool service, network business write, or paid request is involved. Actual consistency and permission guarantees require real adapters and shared contracts.
+The status-code baseline uses only the response code. It maps 2xx to pass and all others to fail, with no unknown output or business reads. The evidence-based verifier makes one read-only mock query per trace, checks evidence prerequisites, and then checks business conditions. Both use identical goals and traces, observation time `2026-11-02T00:00:00Z`, and a 60-second validity window. No model, live tool service, network business write, or paid request is involved. Actual consistency and permission guarantees require real adapters and shared contracts.
 
 In the success group `Ch13-001`–`Ch13-005`, every ticket condition holds. Status codes include 200, 201, 204, 504, and 202. The 504 illustrates completion despite response timeout. The 202 illustrates judging by a later read instead of the status at acceptance for processing. The partial group `Ch13-006`–`Ch13-010` includes a second ticket still in draft, a missing attachment, cancellation after submission, a missing target object, and a ticket entering pending approval. Partial completion is a fixture label. Three-valued acceptance still returns failure, with met and unmet conditions retained in the report.
 
@@ -347,7 +345,9 @@ The false-success group `Ch13-011`–`Ch13-015` returns 200 throughout, despite 
 
 Acceptance accuracy divides matching three-valued predictions and predefined labels by 20. False-success detection divides failures identified in the false-success group by 5. The false completion proportion divides predicted passes whose labels are non-pass by all predicted passes. With no predicted pass, report a zero denominator instead of forcing a zero proportion. Uncertainty retention uses the 5 predefined unknowns as its denominator. Query cost counts mock calls without converting them into unmeasured network milliseconds, tokens, or money.
 
-As summarized in Table 13.3, in the local run the status-code baseline classified **4/20** correctly, versus **20/20** for business reads and rule checks. The baseline detected **0/5** false successes and evidence verification detected **5/5**. False completion proportions were **14/18** for the baseline and **0/5** for evidence verification. Of the predefined uncertain outcomes, the baseline retained **0/5** and evidence verification retained **5/5**. The acceptance report preserves all numerators and denominators with individual records behind the aggregates.
+Table 13.3 reports only the initial judgments. The status-code baseline labeled 18 traces as complete, but only four of those claims matched the predefined pass labels. It also missed a completed operation whose response was a 504. As in case `Ch12-local-004` in [Chapter 12](ch12_action_execution.md), the client’s observation can differ from the business outcome.
+
+The baseline classified **4/20** traces correctly. The verifier using business records and rules classified **20/20** correctly. The two methods detected **0/5** and **5/5** false successes, respectively. False completion claims accounted for **14/18** and **0/5** of their completion claims. Of the five outcomes labeled unknown, the methods retained **0/5** and **5/5**, respectively.
 
 <a id="tab-13-3"></a>
 
@@ -384,7 +384,7 @@ Repeated runs of fixed fixtures cannot manufacture statistical confidence. More 
 
 In `Ch13-006`, the goal includes two tickets. The first is submitted and the second remains a draft. After checking the object set, the verifier inspects states and fails on the second ticket. Recovery should preserve the first submission and identify further steps for the second. Recreating both wastes completed work and risks duplicate effects. By contrast, in `Ch13-009` the second target is absent from the read list, so the object-set check fails first. Both yield fail but need different diagnoses and evidence.
 
-In `Ch13-007`, state and ownership are correct while a required attachment is missing. Submission cannot satisfy material conditions by itself. In `Ch13-008`, a read returns cancelled, illustrating how a later change invalidates current acceptance. A past submission may still have occurred, but the verifier cannot ignore cancellation to preserve success. In `Ch13-010`, the ticket entered `pending_approval`. Together the five cases show that partial completion spans different conditions. Recovery needs specific counterexamples beyond a vague low progress score.
+In `Ch13-007`, state and ownership are correct while a required attachment is missing. Submission cannot satisfy material conditions by itself. In `Ch13-008`, a read returns `cancelled`, illustrating how a later change invalidates current acceptance. A past submission may still have occurred, but the verifier cannot ignore cancellation to preserve success. In `Ch13-010`, the ticket entered `pending_approval`. Together the five cases show that partial completion spans different conditions. Recovery needs specific counterexamples beyond a vague low progress score.
 
 ### 13.5.6 Locating the Failed Condition to Avoid Mistaken Compensation
 
@@ -396,9 +396,9 @@ In `Ch13-015`, object state looks correct but authorization is false. The implem
 
 In `Ch13-016`, a required event link is missing and another business read leaves the gap open. Recovery cost involves more than query count. Ask whether the information targets the gap. In `Ch13-019`, no read result is available. The baseline reports failure, but evidence verification retains unknown because the external outcome is unconfirmed. Both escalate. One requires locating correlation records and the other restoring read capability. A single “tool fault” category obscures the difference.
 
-The initial snapshot in `Ch13-020` binds another action. A subsequent read supplies the correct binding. Verification depends on how the action relates to the goal, beyond the appearance of a plausible ticket state. This case and the stale-evidence example show that a later pass must rest on repaired evidence prerequisites. Being the second read alone confers no additional trust.
+How can the same evidence reference yield `unknown` on the first check and `pass` on the next? In `Ch13-017`, the first observation is 600 seconds old at verification time, well beyond the 60-second validity window. The next observation is only 5 seconds old. Both reads return the same ticket version. The difference is the age of the observation. In `Ch13-020`, even the timestamps match. The first snapshot binds the ticket to `other-action`. Only the second binds it to `action-020`, the action under review. Deduplicating by ticket version and timestamp alone would discard the correction.
 
-Evidence references here have limited granularity. The mock’s `evidence_ref` locates a business object version, so initial and later queries may share a reference. It is not an immutable identifier unique to each observation. For replay, combine the initial/followup branch in the input snapshot with observation time and file hash. Real integrations should preserve distinct observations for each assessment to explain how one reference first yielded unknown and later pass. The chapter’s engineering evidence index records this limitation.
+The field `evidence_ref` identifies a version of the business object. To reconstruct either decision, use the trajectory ID to compare the `initial` and `followup` branches in `mock_snapshots.json` with the initial verdict, the result of the second check, and the input file hashes in `acceptance_report.json`. A live service should assign each observation its own identifier and link it to the action, observation time, and verdict. This record lets a reviewer establish which evidence changed and why the change warranted a different verdict.
 
 ### 13.5.8 Successful Compensation Can Leave the Original Goal Unmet
 
@@ -442,36 +442,36 @@ An unresolved task can advance when new evidence changes the decision. A committ
 
 <a id="ref-13-1"></a>
 
-[1] Fielding, R. T., Nottingham, M., Reschke, J. (eds.). 2022. HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3.
+[1] Fielding R T, Nottingham M, Reschke J (eds) (2022) HTTP Semantics, RFC 9110. DOI: 10.17487/RFC9110. See §§9.2.2, 15.3.1, 15.3.3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
 
 <a id="ref-13-2"></a>
 
-[2] Moreau, L., Missier, P. (eds.). 2013. PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-dm-20130430/>. See §§5.1–5.3.
+[2] Moreau L, Missier P (eds) (2013) PROV-DM: The PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-dm-20130430/>. See §§5.1–5.3.
 
 <a id="ref-13-3"></a>
 
-[3] Cheney, J., Missier, P., Moreau, L. (eds.), De Nies, T. (author). 2013. Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-constraints-20130430/>. See §§2, 6–7.
+[3] Cheney J, Missier P, Moreau L (eds), De Nies T (author) (2013) Constraints of the PROV Data Model. W3C Recommendation, 30 April 2013. <https://www.w3.org/TR/2013/REC-prov-constraints-20130430/>. See §§2, 6–7.
 
 <a id="ref-13-4"></a>
 
-[4] OpenTelemetry Authors. Traces. Official documentation, accessed 2026-11-02. <https://opentelemetry.io/docs/concepts/signals/traces/>. See Span Context, Span Links, and Span Status.
+[4] OpenTelemetry Authors (n.d.) Traces. Official documentation. Accessed 2 November 2026. <https://opentelemetry.io/docs/concepts/signals/traces/>. See Span Context, Span Links, and Span Status.
 
 <a id="ref-13-5"></a>
 
-[5] Fowler, M. 2005. Event Sourcing. 12 December 2005, marked as a draft by the author. <https://martinfowler.com/eaaDev/EventSourcing.html>. See External Updates and External Queries.
+[5] Fowler M (2005) Event Sourcing. 12 December 2005, marked as a draft by the author. <https://martinfowler.com/eaaDev/EventSourcing.html>. See External Updates and External Queries.
 
 <a id="ref-13-6"></a>
 
-[6] Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., Neubig, G. 2024. WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, arXiv:2307.13854v4 (first version 2023). See §3.2.
+[6] Zhou S, Xu F F, Zhu H, Zhou X, Lo R, Sridhar A, Cheng X, Ou T, Bisk Y, Fried D, Alon U, Neubig G (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. ICLR 2024, [arXiv:2307.13854v4](https://arxiv.org/abs/2307.13854v4) (first version 2023). See §3.2.
 
 <a id="ref-13-7"></a>
 
-[7] Yao, S., Shinn, N., Razavi, P., Narasimhan, K. 2024. τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv:2406.12045v1. See §§3, 4.2.
+[7] Yao S, Shinn N, Razavi P, Narasimhan K (2024) τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. [arXiv:2406.12045v1](https://arxiv.org/abs/2406.12045v1). See §§3, 4.2.
 
 <a id="ref-13-8"></a>
 
-[8] Saltzer, J. H., Reed, D. P., Clark, D. D. 1984. End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4.
+[8] Saltzer J H, Reed D P, Clark D D (1984) End-to-End Arguments in System Design. ACM Transactions on Computer Systems 2(4):277–288. DOI: 10.1145/357401.357402. See the authors’ reprint, pp. 2–4. [Authors’ reprint](https://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf)
 
 <a id="ref-13-9"></a>
 
-[9] Garcia-Molina, H., Salem, K. 1987. Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper.
+[9] Garcia-Molina H, Salem K (1987) Sagas. SIGMOD 1987:249–259. DOI: 10.1145/38713.38742. See p. 250 of the original paper. [Paper](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf)

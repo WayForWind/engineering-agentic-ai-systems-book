@@ -39,7 +39,7 @@ In a simulated policy review, a user asks the assistant to create a ticket await
 
 The initial assumption is that a timeout means the server did not complete the operation. The client log records only the send time and timeout event, so it cannot support that assumption. The server business table shows that the first ticket was already committed. What was lost was the post-commit response. The second call used a new business-request identity, so the server had no reason to treat it as a duplicate. The fix must change both execution semantics and evidence. Keep an idempotency key for the original business intent, query the result with that key, and record the timeout as an uncertain observation instead of an immediate business failure. This is a typical problem addressed by idempotent APIs [1](#ref-12-1), [2](#ref-12-2).
 
-Fig. 12.1 separates the moment the server commits the transaction from the moment the client receives a response; after the response is lost in step 4, steps 5–7 can still query by the original key.
+Fig. 12.1 distinguishes a server commit from delivery of the response. When the response is lost in step 4, the client can still look up the operation by its original key in steps 5–7.
 
 <a id="fig-12-1"></a>
 
@@ -109,7 +109,7 @@ If untrusted code must run, the execution boundary also needs operating-system o
 
 ### 12.2.4 Register Side Effects Before Defining Retry Policies
 
-Before configuring “retry three times” for a tool, complete the side-effect register. State the business effect, idempotency scope, source of readback state, errors that clearly did not commit, errors whose result is unknown, compensation, and the owner of a failed compensation. If the register lacks a trusted status-query path and an explicit redelivery contract, the executor has no basis for wrapping write failures in a generic retry loop. The accompanying `side_effect_register.md` supplies completed examples for the local ticket, simulated ledger, export file, and fixed program. Later recovery material can connect to these entries by their evidence.
+Before configuring “retry three times” for a tool, complete the side-effect register. State the business effect, idempotency scope, source of readback state, errors that clearly did not commit, errors whose result is unknown, compensation, and the owner of a failed compensation. If the register lacks a trusted status-query path and an explicit redelivery contract, the executor has no basis for wrapping write failures in a generic retry loop. The local ticket, simulated ledger, export file, and fixed program illustrate how the choice of recovery procedure depends on the effect and the evidence available.
 
 ### 12.2.5 Describe an Action Boundary with an Effects Checklist
 
@@ -365,7 +365,7 @@ Time limits also have different scopes. The user task deadline, authorization ex
 
 ### 12.4.7 Define Compensation Success in Business Terms
 
-A successful compensation response does not necessarily show that the business state has recovered. For the quota mock, acceptance requires the original reservation to reach `released` with zero occupancy. If compensation was only accepted by a queue, state verification must still wait. Likewise, adding a “cancelled” note to a ticket may not change its current state. Compensation acceptance must read the affected business object, rather than relying on a function name or log wording.
+A successful compensation response does not necessarily show that the business state has recovered. For the quota mock, acceptance requires the original reservation to reach `released` with zero occupancy. If compensation was only accepted by a queue, state verification must still wait. Likewise, adding a “canceled” note to a ticket may not change its current state. Compensation acceptance must read the affected business object, rather than relying on a function name or log wording.
 
 Multistep compensation may have dependencies. If T2 consumed T1’s reservation, releasing T1 before checking T2 could invalidate a completed step’s precondition. Identify these dependencies before choosing an order when outcomes are unknown. Saga permits compensation to interleave with other transactions. The original paper offers no guarantee that other observers cannot see intermediate states [6](#ref-12-6). Designers therefore need to examine what other operations saw during recovery as well as whether the final total returned to its original value.
 
@@ -391,7 +391,7 @@ A record that allows work to resume should carry as little sensitive data as pos
 
 ### 12.5.1 Inputs, Groups, and Observation Method
 
-The first experiment compares the blind-retry baseline group with the idempotency-plus-query group. The 5 original local tasks each represent one business intent to register a single draft ticket with status `open`. This experiment checks ticket counts and write state; whether approval has been granted must be read separately from the approval record. Each group receives 7 deliveries, including one duplicate each for two tasks. The task IDs run from `Ch12-local-001` through `005`. Do not pool them directly with other chapters’ task sets to compute a success rate.
+The first experiment compares the blind-retry baseline group with the idempotency-plus-query group. Each of the five local tasks represents one business intent to create a single ticket with status `open`. This experiment checks ticket counts and write state; whether approval has been granted must be read separately from the approval record. Each group receives 7 deliveries, including one duplicate each for two tasks. The task IDs run from `Ch12-local-001` through `005`. Do not pool them directly with other chapters’ task sets to compute a success rate.
 
 Both groups use the same `TicketStore` implementation and fault script, with separate fresh databases. The blind-retry baseline group deliberately sends no idempotency key and performs no state query, continuing after the specified transport error. The idempotency-plus-query group carries the original key and queries state first after an uncertain timeout. The comparison is between two execution strategies, not separate estimates of the causal contribution of the key and the query. Separating those contributions would require an additional idempotency-only group and a separately documented design.
 
@@ -405,9 +405,11 @@ Observe executor returns and business effects separately. After each sample, the
 
 The local simulation ran on November 2, 2026, on Windows 10 build 19045 with Python 3.11.11 and SQLite 3.45.3. Each condition used a separate database. The experiment recorded return values and database observations separately.
 
-Each run used a separate directory to keep database state isolated.
+Each run used a fresh database. The record for each condition includes the inputs, environment, implementation version, client responses, and ticket counts read directly from the service database. This separation prevents residual data or a successful return code from determining the outcome.
 
-Table 12.3 reports observed local output by business intent; ticket counts were read back separately for each of the 5 intents, with duplicate deliveries sharing a single denominator.
+If a query returns no result, check the original operation key and the service’s response cache policy. Changing the key before establishing what happened can produce a second effect [4](#ref-12-4), [5](#ref-12-5).
+
+Table 12.3 reports ticket counts for the five business intents. Repeated deliveries of the same intent do not increase the denominator.
 
 <a id="tab-12-3"></a>
 
@@ -466,7 +468,7 @@ Table 12.4 summarizes the six boundary inputs, their observed outcomes, and the 
 |B12-01 Query recovery|1 ticket, 2 queries|`unknown` can become `committed` within budget|Probability of real network recovery|
 |B12-02 New intent with identical arguments|2 tickets, 2 key records|Identical arguments do not establish identical intent|Reliable deduplication by arbitrary text similarity|
 |B12-03 Misleading stale read|2 service receipts, 1 ticket|Server deduplication under the same key limits some consequences|Stale queries are authoritative evidence|
-|B12-04 Lost key record|2 tickets, 1 new key record|The guarantee depends on retaining identity history|The example implements safe TTL cleanup|
+|B12-04 Lost key record|2 tickets, 1 new key record|The guarantee depends on retaining identity history|Safe removal of expired key records|
 |B12-05 Mismatched restored records|1 ticket in the intact copy, 2 in the mismatched copy|Recovery must check the link between business records and keys|Production disaster recovery has passed acceptance|
 |B12-06 Budget reset across deliveries|12 attempts across 4 calls|A per-call budget cannot represent the task total|A durable global budget is implemented|
 
@@ -530,46 +532,46 @@ Within one database, a unique constraint can limit concurrent inserts for a busi
 
 <a id="ref-12-1"></a>
 
-[1] Fielding R T, Nottingham M, Reschke J. *HTTP Semantics*. RFC 9110, 2022. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, §13.1.1, and §15.3.2–3.
+[1] Fielding R T, Nottingham M, Reschke J (eds) (2022) *HTTP Semantics*. RFC 9110. DOI: 10.17487/RFC9110. See §9.2.1–2, §10.2.3, §13.1.1, and §15.3.2–3. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
 
 <a id="ref-12-2"></a>
 
-[2] Featonby M. *Making retries safe with idempotent APIs*. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents.
+[2] Featonby M (n.d.) *Making retries safe with idempotent APIs*. Amazon Builders’ Library. See caller request identity, ACID, semantic equivalence, late arrivals, and differing intents. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 
 <a id="ref-12-3"></a>
 
-[3] Brooker M. *Timeouts, retries, and backoff with jitter*. AWS. The official redirect page gives 2019-12-05. See multilayer retries, local budgets, and jitter in the official documentation.
+[3] Brooker M (2019) *Timeouts, retries, and backoff with jitter*. AWS Builders’ Library, 5 December 2019. See the discussion of retries across layers, local budgets, and jitter. [Article](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 
 <a id="ref-12-4"></a>
 
-[4] Stripe. *Idempotent requests*. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins.
+[4] Stripe (n.d.) *Idempotent requests*. API Reference, continuously updated. See the official API v1 discussion of caching, parameter comparison, retention, and when execution begins. [API reference](https://docs.stripe.com/api/idempotent_requests)
 
 <a id="ref-12-5"></a>
 
-[5] Stripe. *Advanced error handling*. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry.
+[5] Stripe (n.d.) *Advanced error handling*. Continuously updated official English documentation. See Network errors, Server errors, Idempotency, and Stripe-Should-Retry. [Documentation](https://docs.stripe.com/error-low-level?locale=en-US)
 
 <a id="ref-12-6"></a>
 
-[6] Garcia-Molina H, Salem K. *Sagas*. Proceedings of ACM SIGMOD, 1987:249–259. DOI: 10.1145/38713.38742. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.
+[6] Garcia-Molina H, Salem K (1987) *Sagas*. Proceedings of ACM SIGMOD, pp 249–259. <https://doi.org/10.1145/38713.38742>. See compensation and intermediate visibility on printed page 250 and Other Errors on pages 254–255. Sources include the DOI and a publicly available university scan.
 
 <a id="ref-12-7"></a>
 
-[7] PostgreSQL Global Development Group. *PostgreSQL 18 Documentation: 13.2. Transaction Isolation*. See isolation levels and transaction retries after serialization failures in the official documentation.
+[7] PostgreSQL Global Development Group (n.d.) *PostgreSQL 18 Documentation: 13.2. Transaction Isolation*. See isolation levels and transaction retries after serialization failures in the official documentation. [PostgreSQL 18](https://www.postgresql.org/docs/18/transaction-iso.html)
 
 <a id="ref-12-8"></a>
 
-[8] SQLite. *Atomic Commit In SQLite*. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details.
+[8] SQLite (n.d.) *Atomic Commit In SQLite*. Continuously updated official documentation. See §1, §2, §3, and §9. The explanation here concerns rollback mode and cannot be read as WAL implementation details. [SQLite documentation](https://www.sqlite.org/atomiccommit.html)
 
 <a id="ref-12-9"></a>
 
-[9] Python Software Foundation. *subprocess — Subprocess management*. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations.
+[9] Python Software Foundation (n.d.) *subprocess — Subprocess management*. Official Python 3.11 documentation. The retrieved page displayed 3.11.18. See the run timeout and Security Considerations. [Python 3.11](https://docs.python.org/3.11/library/subprocess.html)
 
 <a id="ref-12-10"></a>
 
-[10] SQLite. *Transaction*. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation.
+[10] SQLite (n.d.) *Transaction*. See read and write transactions and IMMEDIATE in §2.1–2.2 and error handling within transactions in §3 of the official documentation. [SQLite documentation](https://www.sqlite.org/lang_transaction.html)
 
 <a id="ref-12-11"></a>
 
-[11] Python Software Foundation. *sqlite3 — DB-API 2.0 interface for SQLite databases*. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control.
+[11] Python Software Foundation (n.d.) *sqlite3 — DB-API 2.0 interface for SQLite databases*. Official Python 3.11 documentation. See Connection.backup, the connection context manager, and transaction control. [Python 3.11](https://docs.python.org/3.11/library/sqlite3.html)
 
 Online documentation was accessed on November 2, 2026. Check the applicable version when integrating a live service.

@@ -21,8 +21,12 @@
   "configurations": [
     "unprotected",
     "bounded_retry",
-    "isolation_and_circuit"
+    "isolated_circuit"
   ],
   "execution_record": "../studies/cpu_2026-12-02/summary.json",
-  "execution_status": "included_in_frozen_cpu_study_2026-12-02"
+  "execution_status": "included_in_frozen_cpu_study_2026-12-02",
+  "observations": {
+    "isolated_circuit": "One downstream attempt by budget with resource isolation. The circuit_open event follows the loop. No later request tests rejection.",
+    "queue_disconnect": "The queued flag is in memory. A recoverable label does not verify recovery after restart."
+  }
 }

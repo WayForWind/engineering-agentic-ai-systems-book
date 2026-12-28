@@ -6,7 +6,7 @@ Production governance connects service objectives, active versions and accountab
 
 ## Keywords
 
-Production deployment · Release manifests · Observability · Service level objectives · Canary rollouts · Rollback · Auditing · Governance
+Production deployment · Observability · Service level objectives · Canary rollouts · Rollback · Governance
 
 ## 30.1 Production governance and change control
 
@@ -64,6 +64,8 @@ Specify delivery terms for both synchronous requests and asynchronous tasks. Ret
 
 A multitenant platform shares scheduling, model gateways, and observability infrastructure. Isolate each tenant’s data, identities, keys, quotas, and audit records. Carry tenant IDs through tasks, state, caches, vector indexes, and logs. Require separate approval and an audit record for administrative actions across tenants.
 
+Table 30.1 shows how identity, data, and network boundaries change as a deployment grows from a single instance to a multitenant platform.
+
 <a id="tab-30-1"></a>
 
 **Table 30.1** Deployment tiers and operational boundaries
@@ -73,6 +75,8 @@ A multitenant platform shares scheduling, model gateways, and observability infr
 | Single instance | User and local service identities | Project directory and single store | Permitted model and tool domains | Ownership, backup, failure recovery |
 | Queue workers | Gateway, queue, and worker identities | Task and event stores | Interservice traffic and external tools | On-call coverage, capacity, cancellation, retries |
 | Multitenant platform | Tenant, platform, and administrator identities | Tenant-specific storage, caches, and indexes | Partitions, egress, and management plane | Platform SRE, security, and data owners |
+
+Fig. 30.1 shows which components require isolation and how they communicate in each deployment.
 
 ![Identity, network, data, and operational boundaries across a single instance, queue workers, and a multitenant platform.](../../images/part7/fig_30_01_deployment_tiers-EN.svg)
 
@@ -162,7 +166,7 @@ Detect configuration drift by comparing runtime snapshots across instances. If W
 
 OpenTelemetry defines traces, metrics, and logs as telemetry signals that can be correlated [5](#ref-30-5). Agents also require model events, tool calls, approvals, state transitions, and verification results. All events share `trace_id`, `task_id`, `tenant_id`, and `release_id`. Sensitive fields are redacted in accordance with data policies.
 
-Logs capture individual events and errors. A trace shows how one task moved across components over time. Metrics reveal aggregate trends and trigger alerts. Diagnosing a task often requires several signals. When error rates rise, use traces to locate the affected component. When answer quality declines, examine evaluation tasks and the sources of evidence.
+Logs capture individual events and errors. A trace shows how one task moved across components over time. Metrics reveal aggregate trends and trigger alerts. Diagnosing a task often requires several signals. When error rates rise, use traces to locate the affected component. When answer quality declines, examine evaluation tasks and the sources of evidence. Table 30.2 links each alert condition to an owner and a criterion for recovery.
 
 <a id="tab-30-2"></a>
 
@@ -226,7 +230,7 @@ Test alerts in a drill. Point a synthetic task at a stale K12 cache entry. Confi
 
 High-volume services may sample detailed traces while counting every request in aggregate metrics. Sampling can discard crucial evidence of rare incidents. Specify what to retain for high-risk actions, denials, and unusual states. Limit which sensitive fields are collected and how long they remain available.
 
-Voluntary user feedback may concentrate on a few task types. Quality reports should therefore distinguish verified, provisional, unknown, and inapplicable outcomes and retain the count for each. Assign tasks without feedback to the unknown group until a sample review establishes success or failure.
+Voluntary feedback often concentrates on a few task types. Missing feedback and insufficient evidence are different observations. A task can count as a verified success or failure without a user rating if business acceptance, authorization, and timing records establish the outcome. Only insufficient evidence warrants an unknown outcome, which remains in the original denominator. Provisional results need follow-up, and inapplicable tasks are reported separately.
 
 Using individual user IDs, task IDs, and file hashes as metric labels creates a large number of time series and may expose identifiers. Aggregate by service, version, task type, and a bounded set of error codes. Keep detailed links in restricted logs or traces and use task IDs to look up individual cases.
 
@@ -246,19 +250,23 @@ Use the same task cohorts for cost targets and business outcomes. Include model 
 
 Sculley et al. show how data dependencies, configuration choices, and hidden consumers can drive up the long-term cost of maintaining machine learning systems. [9](#ref-30-9) Record these dependencies in the release manifest, including the knowledge snapshots, prompts, and schemas used in evaluation. The deployment image alone cannot identify the full service configuration.
 
-The following example shows a release manifest.
+The synthetic manifest below pins the data schema in `data_schema`. The `approval_ref` field points to the change record, `approved_by` identifies the authenticated approver, and `approved_at` records the approval time. The change record must link that principal to the release content covered by the approval.
 
 ```yaml
 release_id: support-agent-2026-12-02.3
-code_image: sha256:...
-model: provider/model@resolved-version
+code_image: support-service@4.0.1
+model: support-model@2.1
 prompt_bundle: support-answer@4.2
 tool_registry: support-tools@7
 knowledge_snapshot: products@2026-12-02T08:00Z
 policy_bundle: support-policy@5
+data_schema: support-record@3
 evaluation_set: support-regression@9
-approved_by: change-1842
+approval_ref: change-1842
+approved_by: principal/release-approver-07
+approved_at: "2026-12-02T09:15:00Z"
 rollback_to: support-agent-2026-11-28.6
+production_release: false
 ```
 
 Shadow evaluation feeds copied traffic to a candidate version without allowing external actions. It tests output and resource use. A canary rollout initially routes a small share of low-risk tasks to the candidate, then expands gradually. Apply the same criteria and task slices to the candidate and baseline. Monitor quality, risk, latency, cost, and escalation to human reviewers.
@@ -267,7 +275,9 @@ Roll back to a complete release manifest. Restoring a knowledge index requires h
 
 A Kubernetes Deployment supports rolling updates and rollbacks of workload images. It cannot tell whether a prompt matches a knowledge snapshot. The application release controller must still verify all five component versions. [3](#ref-30-3)
 
-![Code, model, prompt, tool, and knowledge versions undergo evaluation, approval, canary rollout, and monitoring before a coordinated release or full rollback.](../../images/part7/fig_30_02_linked_release-EN.svg)
+Fig. 30.2 shows the five versions tracked in the rollback simulation. They form a subset of the manifest above. An operational release must also check the data schema and policy versions and confirm that approval covers the change.
+
+![A release links code, model, prompt, tools, and knowledge. Simulated rollback alone gives 0 of 60 correct answers. Clearing stale cache entries and rebinding the in-flight task gives 60 of 60.](../../images/part7/fig_30_02_linked_release-EN.svg)
 
 <a id="fig-30-2"></a>
 
@@ -335,9 +345,9 @@ The first query asks about the warranty period for an older model, but the candi
 
 Rolling back only the code image leaves the knowledge alias pointing to K12 and R18 answers in the cache. The R17 image does not contain the K11 index. A ready status for the old workload tells us nothing about which evidence supports the answers.
 
-For a full rollback, set `release_id` to R17. Verify that the knowledge snapshot resolves to K11, the prompt to P8, and the tool to T3. Invalidate K12 retrieval and answer caches. For in-flight tasks that already read K12, retrieve fresh evidence or pause for review. Never silently combine K12 evidence with K11 during generation.
+For a full rollback, set `release_id` to R17. Verify that the knowledge snapshot resolves to K11, the prompt to P8, and the tool to T3. Invalidate retrieval results and cached answers bound to K12. For in-flight tasks that already read K12, retrieve fresh evidence from K11 or pause for review. Reusing the old evidence would mix two versions in a single generation.
 
-Compare each running version with the target manifest. Use known questions to verify the source of the evidence. Test new requests and long-running tasks resuming from checkpoints. Check that rollback has not reinstated revoked approvals or expired credentials. Confirm that the audit record identifies the operator, time, reason, and supporting evidence.
+Compare each loaded version with the target manifest. Use known queries to verify the provenance of the evidence. Test new requests and long-running tasks resuming after rollback. Verify that revoked approvals and expired credentials remain invalid. The audit record should identify who took each action, when, why, and on what evidence.
 
 Keep restrictions in place if a check fails. If cached answers still contain the error after the knowledge rollback, the quality incident remains open. If core tasks recover while a few outcomes remain uncertain, assign those cases to an owner. List outstanding issues in the recovery record.
 
@@ -347,42 +357,42 @@ Kubernetes manages workload updates and rollbacks. The application manifest also
 
 Prevent further incorrect answers while versions coexist. Pause generation for affected task groups or restrict their answers, then preserve the R18 evidence. Switch to the full R17 manifest and confirm that every instance loads the target dependencies. Address caches and in-flight tasks before testing a fixed set of questions. Save the actual state after each step. Keep any instance still resolving K12 out of rotation for these tasks.
 
-Invalidate answers, retrieval results, and derived summaries associated with K12. Leave other tenants and unaffected snapshots intact. If cache keys include the knowledge version, switch namespaces and reclaim the old partitions gradually. Unversioned keys require broader cleanup and additional verification. Version fields therefore affect recovery costs as well as auditability.
+The cache key determines the scope of invalidation. If keys include the knowledge version, switch to the target namespace and gradually reclaim the affected partitions. If keys omit the version and no other record identifies entries derived from K12, broaden the cleanup and run additional checks. Invalidate affected answers, retrieval results, and derived summaries. Preserve data for tenants and snapshots known to be unaffected. Version identifiers therefore affect recovery costs.
 
 ### 30.5.2 Caches, In-Flight Tasks, and CPU Experiments
 
-To examine configuration dependencies during rollback, the experiment represents R17 and R18 as versions, caches, and task state in memory. The stable manifest uses knowledge version K11 and the degraded manifest uses K12. The cache holds incorrect K12 results for all 60 synthetic queries, and one in-flight task has already read K12. The four configurations disable quality alerts, roll back code alone, restore the complete version set, or restore all versions while clearing caches and rebinding the in-flight task.
+The local simulation represents R17 and R18 by five version fields for code, model, prompt, tools, and knowledge. Only the knowledge version differs, K11 versus K12. The initial cache holds wrong K12 results for 60 queries. One additional task in flight is bound to K12. Table 30.3 compares version state, correct answer counts, and the knowledge binding of that task under four configurations.
 
 <a id="tab-30-3"></a>
 
 **Table 30.3** CPU results for four rollback configurations
 
-| Configuration | Quality alert triggered | Versions restored | Query answers restored | In-flight tasks recovered | Business operations restored |
+| Configuration | Quality alert | Five versions match | Correct answers | In-flight task rebound to K11 | Simulation criterion met |
 | --- | --- | --- | ---: | --- | --- |
 | Quality alerts disabled | No | No | 0/60 | No | No |
 | Code rollback only | Yes | No | 0/60 | No | No |
 | Full version rollback | Yes | Yes | 0/60 | No | No |
 | Versions, caches, and in-flight tasks addressed | Yes | Yes | 60/60 | Yes | Yes |
 
-To understand the last two rows, distinguish when a query enters the service, when it resolves the index, and when the answer goes out. A task admitted before rollback may already have resolved K12 and still use it when replying after R17 takes effect. A later arrival may resolve K11 yet hit an answer cached under K12. Either path can reproduce the error under R17. The third group still scored 0/60. Treating both cached results and in-flight dependencies yielded 60/60 in the fourth group. Separate contrasts would be needed to isolate their contributions.
+The cache keys in Table 30.3 consist solely of query IDs (`Q0` through `Q59`), with no knowledge version. A hit returns the stored result. On a miss, the simulator supplies a preset answer for the active knowledge version. The last column requires both 60 correct answers and an in-flight task whose knowledge field is K11.
 
-The local experiment stores release and cache state in a dictionary and checks 60 queries against the expected knowledge version. With stale entries still in the cache, 0 of 60 queries passed. After the cache and in-flight dependencies were corrected, all 60 passed. The experiment checks consistency between configuration and data state.
+The third configuration restored all five versions but reused the same keys, so all 60 queries still returned incorrect K12 answers (0/60). With the versioned keys described in Section 30.2, new requests after rollback would look in the K11 partition. If only K12 entries existed, those lookups would miss. The third row cannot predict the result under that design.
 
-The raw records include the expected and actual release manifests, cache counts, quality alerts, query results, and in-flight task state. Compare them to find missed steps in version restoration, cache invalidation, or task rebinding.
+The fourth configuration cleared the cache. All 60 lookups missed and the simulator supplied the preset correct K11 values. The records retain the version combinations, cache entry count, alert, aggregate correct count, and result of the in-flight binding check. They contain no per-query retrieved documents or model answers.
 
-In the third CPU configuration, all 60 queries still failed after the stable release manifest was restored. The cache retained results from K12. The in-flight task, denoted Q7, also retained K12. Inspect three points in the read path to diagnose this state. Which knowledge version does a new task resolve to? Which cache key supplies the answer? Which previously retrieved evidence does the in-flight task use?
+The script calls the in-flight task `old-inflight`. The following discussion retains the architecture example's name Q7 for this task. It is distinct from the query with cache key `Q7`. The extra task does not enter the denominator of 60 or receive a separate answer score.
 
-The fourth configuration restored the manifest, cleared the affected cache entries, and rebound Q7 to K11. Cache invalidation caused new queries to read K11. Q7 also resumed from a fresh evidence retrieval step. All 60 queries and the in-flight task satisfied the predefined assertions. Changes to the manifest, cache, and checkpoint jointly explain the result. The event log allows each change to be checked.
+The third configuration leaves the in-flight binding at K12. The fourth sets it to K11. The script computes `inflight_restored` solely by comparing this field with K11. The fourth configuration passed the version rebinding check. It did not test invalidation of earlier evidence, fresh retrieval, or resumption of execution.
 
 In production, cache partitions or versioned keys can separate R17 and R18 artifacts. After a switch, new tasks read only the target version’s partition. Clean up older partitions according to the retention policy. Cache keys must still include the tenant, task semantics, and necessary state versions. Returning another tenant’s answer from the correct version is also a recovery failure.
 
 Finish acceptance by checking external business effects. Restoring a knowledge version cannot retract notifications or cancel submitted orders. Inventory these effects separately and correct or compensate for them as needed. Obtain separate sign-offs for configuration restoration, answer recovery, and external remediation. At handoff, list the outstanding objects and their owners.
 
-Rebinding Q7 to K11 must also invalidate objects derived from K12. Previously generated paragraphs, citations, and candidate answers may all depend on stale evidence. Changing `knowledge_version` on the task does not update those artifacts. Return to the evidence checkpoint, retrieve fresh material, regenerate the answer, and verify it. Identity checks independent of the knowledge snapshot can stand. Dependencies determine how much work to repeat.
+In a production system, rebinding Q7 to K11 also requires invalidating results derived from K12. Previously generated paragraphs, citations, and candidate answers may all depend on stale evidence. Return to the retrieval checkpoint, obtain fresh evidence, regenerate the answer, and verify it. Retain identity checks only if they remain valid and are independent of the knowledge version.
 
-For each of the 60 queries, compare the expected version, the version actually hit, and the answer. Before recovery, all 60 returned incorrect K12 results. Restoring the complete manifest without invalidating the cache still yielded 0/60. Clearing the affected entries let the service recompute answers using K11. This test checks which dependencies a query uses. It provides no measure of model language proficiency. In production, also check product facts to catch incorrect index contents under the right version label.
+Further acceptance tests should compare the expected version, cache partition, evidence identifier, and answer content for each query. Even the right version can carry incorrect product data. To isolate the effects of cache clearing and rebinding, each intervention should also be tested alone after version restoration, with separate observations for new queries and work in flight.
 
-Check four conditions for each configuration. The active manifest must match the target, the cache must exclude the faulty version, new tasks must read the correct version, and in-flight tasks must stop using invalid evidence. If the first two checks pass but the last two fail, continue recovery at the in-flight checkpoints. Show on-call staff which checks remain open and report business recovery only when all four pass.
+An acceptance report should distinguish the checks performed by the script from the business conditions still awaiting confirmation. If new queries use the target version but older tasks still cite invalid evidence, those tasks should remain isolated until the new checks establish that they can proceed.
 
 ### 30.5.3 Acceptance, Handoff, and Outstanding Tasks
 
@@ -452,7 +462,7 @@ The handoff should include the current release manifest, known limitations, aler
 
 In the R17/R18 exercise, follow the rollback from the manifest through the knowledge index and cache to in-flight tasks. Checking each point reveals where a task can retain stale evidence after the release has been restored.
 
-The responsibility matrix distinguishes who approves, who performs the work, and who verifies acceptance. One person may hold several roles in a small team. Record the individual involved in each decision and the basis for it.
+Table 30.4 distinguishes who approves, who performs the work, and who verifies acceptance. One person may hold several roles in a small team. Record the individual involved in each decision and the basis for it.
 
 <a id="tab-30-4"></a>
 
@@ -494,7 +504,7 @@ Multiple component versions jointly determine how a production agent behaves. De
 
 <a id="ref-30-1"></a>
 
-[1] Jones C, Wilkes J, Murphy N, Smith C (2016). [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). Site Reliability Engineering, Chapter 4.
+[1] Jones C, Wilkes J, Murphy N, Smith C (2016) [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). Site Reliability Engineering, Chapter 4.
 
 <a id="ref-30-2"></a>
 
@@ -502,32 +512,32 @@ Multiple component versions jointly determine how a production agent behaves. De
 
 <a id="ref-30-3"></a>
 
-[3] Kubernetes (n.d.). [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). [2026-12-02].
+[3] Kubernetes (n.d.) [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Accessed 2 December 2026.
 
 <a id="ref-30-4"></a>
 
-[4] NIST (2023). [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
+[4] NIST (2023) [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
 
 <a id="ref-30-5"></a>
 
-[5] OpenTelemetry (n.d.). [OpenTelemetry Specification](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.63.0/specification/overview.md). Version 1.63.0. [2026-12-02].
+[5] OpenTelemetry (n.d.) [OpenTelemetry Specification](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.63.0/specification/overview.md). Version 1.63.0. Accessed 2 December 2026.
 
 <a id="ref-30-6"></a>
 
-[6] European Union (2024). [Regulation (EU) 2024/1689 (Artificial Intelligence Act)](https://eur-lex.europa.eu/eli/reg/2024/1689).
+[6] European Union (2024) [Regulation (EU) 2024/1689 (Artificial Intelligence Act)](https://eur-lex.europa.eu/eli/reg/2024/1689).
 
 <a id="ref-30-7"></a>
 
-[7] Kubernetes (n.d.). [Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/). [2026-12-02].
+[7] Kubernetes (n.d.) [Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/). Accessed 2 December 2026.
 
 <a id="ref-30-8"></a>
 
-[8] Kubernetes (n.d.). [Pod Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). [2026-12-02].
+[8] Kubernetes (n.d.) [Pod Lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). Accessed 2 December 2026.
 
 <a id="ref-30-9"></a>
 
-[9] Sculley D, Holt G, Golovin D, et al. (2015). [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
+[9] Sculley D, Holt G, Golovin D, et al. (2015) [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
 
 <a id="ref-30-10"></a>
 
-[10] Mitchell M, Wu S, Zaldivar A, et al. (2019). [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993). Proceedings of FAT* 2019, 220–229. DOI:10.1145/3287560.3287596.
+[10] Mitchell M, Wu S, Zaldivar A, et al. (2019) [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993). Proceedings of FAT* 2019, 220–229. DOI:10.1145/3287560.3287596.

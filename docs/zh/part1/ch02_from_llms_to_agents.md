@@ -58,7 +58,7 @@
 
 不确定性不只来自模型采样随机性，还来自输入歧义、证据不完整、工具状态变化、任务分布偏移、长上下文信息丢失和系统接口差异。一个确定性解码的模型也可能稳定地给出错误答案；一个模型置信度较高的输出也可能由于数据源过期而不适用于当前环境。
 
-设计系统时应明确各类不确定性由谁处理：
+同样是信息不足，用户意图不清需要提问，订单状态不明则需要查询。表2.1按不确定性的来源区分处理责任。
 
 <a id="tab-2-1"></a>
 
@@ -89,7 +89,7 @@ token 是模型处理文本时使用的离散单元，可能对应一个字、�
 
 任务状态则是系统对当前任务事实和控制进度的显式表示。它应具有字段定义、来源、写入者、版本和不变量，可以存放在数据库、事件流或状态机中，并在每轮调用时选择必要部分构造模型上下文。任务状态可以超过单次上下文窗口长期保存，也可以在模型切换后继续使用；模型上下文只是状态的一种临时视图。
 
-三者的关系可以概括为：状态保存系统认为需要持续维护的事实，提示构造器从状态和外部证据中选择当前步骤需要的信息，再将其编码为模型可处理的 token。模型生成的新 token 只有经过解析和校验，才可能触发状态更新。这个方向性能够防止模型输出未经检查地覆盖权威状态。事件轨迹和长期记忆不属于单次请求的上下文：前者记录状态如何变化，后者跨任务保存经过治理的信息；它们分别在 2.4.14 节和第15章展开。
+表2.2从信息的用途和保留时间区分这些概念。状态保存系统认为需要持续维护的事实，提示构造器从状态和外部证据中选择当前步骤需要的信息，再将其编码为模型可处理的 token。模型生成的新 token 只有经过解析和校验，才可能触发状态更新。这个方向性能够防止模型输出未经检查地覆盖权威状态。事件轨迹和长期记忆不属于单次请求的上下文：前者记录状态如何变化，后者跨任务保存经过治理的信息；它们分别在 2.4.14 节和第15章展开。
 
 <a id="tab-2-2"></a>
 
@@ -184,7 +184,7 @@ $$
 
 执行层返回：工具不存在，可用工具为 account_status、credential_reset_request。模型没有读取这条错误反馈，也没有重新检查允许的工具清单，而是再次输出 reset_password_now。第二次调用仍失败。若外围程序只做“模型输出—执行工具”的机械转发，没有最大调用次数、无效调用检测或人工升级，失败就会重复；若外围程序把错误文本直接拼进上下文，却没有明确要求模型修订并检查工具名，模型也可能原样重复。
 
-模型连续给出同一个失效接口名，表面上看是工具名称错误，实际暴露出三项相互关联的缺口：模型依据旧知识生成候选，执行反馈没有改变下一步决策，外围程序也没有设置重复检测和停止条件。要阻止局部错误演变为无休止的失败，系统需要同时管理候选、反馈和终止，而不能只在提示中追加一句“请使用正确工具”。
+模型连续给出同一个失效接口名，表面上看是工具名称错误，实际暴露出三项相互关联的缺口：模型依据旧知识生成候选，执行反馈没有改变下一步决策，外围程序也没有设置重复检测和停止条件。要阻止局部错误演变为无休止的失败，系统需要同时管理候选、反馈和终止，而不能只在提示中追加一句“请使用正确工具”。在表2.4的账户恢复过程中，模型提出了一个听来合理、却不在目录中的工具名。
 
 <a id="tab-2-4"></a>
 
@@ -216,7 +216,7 @@ $$
 
 工具返回错误，并不意味着系统已经获得了可用于决策的反馈。原始错误消息首先要被执行层捕获，然后被转换成稳定的错误类别，写入当前任务状态，并在下一次模型请求或控制器分支中发挥作用。如果错误只作为一段普通文本混入长对话，它可能被模型忽略、误解，甚至被后续内容覆盖；如果错误已经写入状态，但控制策略没有读取相应字段，它同样不会改变系统行为。
 
-有效反馈至少包含来源、对象、时间、结果类型和下一步约束。以“工具不存在”为例，来源应是工具注册表或执行器，对象是被请求的工具名称，结果类型是不可执行的契约错误，下一步约束可以是“不得原样重试，应重新读取当前工具集合”。缺少这些结构化语义时，控制器很难区分网络暂时不可用、参数缺失、权限不足和工具永久下线，而这几类错误对应的处理方式并不相同。
+有效反馈至少包含来源、对象、时间、结果类型和下一步约束（见表2.5）。以“工具不存在”为例，来源应是工具注册表或执行器，对象是被请求的工具名称，结果类型是不可执行的契约错误，下一步约束可以是“不得原样重试，应重新读取当前工具集合”。缺少这些结构化语义时，控制器很难区分网络暂时不可用、参数缺失、权限不足和工具永久下线，而这几类错误对应的处理方式并不相同。
 
 反馈还必须与目标相关。接口调用成功只说明某个技术动作完成，不一定说明用户目标取得进展；接口调用失败也不一定意味着任务必须结束，系统可能仍能选择其他已授权路径。控制器需要判断新事件是否改变了目标可达性、剩余行动集合、预算和风险，而不是把所有成功响应都视为完成，把所有错误响应都视为可重试。
 
@@ -271,7 +271,7 @@ $$
 
 状态字段还需要定义不变量。不变量是任务运行期间必须始终成立的条件，例如已消耗预算不得减少、审批状态只能由审批服务写入、终止后不得再次产生写操作、工具结果必须关联已经记录的调用。模型可能参与生成下一步候选，却不能取消这些条件；控制器应在每次状态转换前后检查不变量，并把违反情况记录为系统错误。
 
-状态更新最好与产生它的事件关联。系统不只保存“失败次数为 2”，还应能定位到哪两次调用、调用使用了什么参数、执行器返回什么错误以及控制器如何处理。最终快照便于快速读取，事件轨迹便于回放和审计，两者结合才能解释状态为何变成现在这样。
+状态更新最好与产生它的事件关联。系统不只保存“失败次数为 2”，还应能定位到哪两次调用、调用使用了什么参数、执行器返回什么错误以及控制器如何处理。最终快照便于快速读取，事件轨迹便于回放和审计，两者结合才能解释状态为何变成现在这样。以账户恢复为例，表2.6逐项标明哪些组件有权写入状态。
 
 <a id="tab-2-6"></a>
 
@@ -478,7 +478,7 @@ return terminate(state, "unknown")
 
 ### 2.5.1 失效映射的原则
 
-失效分类要能让团队回答四个问题：出了什么错、从哪里可以观察、谁或什么能够独立验证、阻止后果扩大的措施在哪里；仅仅给模型贴缺陷标签没有意义。一个信号只有在可采集、可定位且有负责人处理时，才有运行价值。模型生成的“我可能错了”不是独立信号；工具调用错误率、来源缺失率、模式校验失败、预算超限和验证失败则可被系统记录。
+失效分类要能让团队回答四个问题：出了什么错、从哪里可以观察、谁或什么能够独立验证、阻止后果扩大的措施在哪里；仅仅给模型贴缺陷标签没有意义。一个信号只有在可采集、可定位且有负责人处理时，才有运行价值。模型生成的“我可能错了”不是独立信号；工具调用错误率、来源缺失率、模式校验失败、预算超限和验证失败则可被系统记录（见表2.8）。
 
 <a id="tab-2-8"></a>
 
@@ -532,7 +532,7 @@ return terminate(state, "unknown")
 
 行动后防护用于验证结果、发现偏差和支持恢复。系统可以重新查询权威状态、比较预期与实际字段、检查不应发生的副作用、执行补偿动作或转交人工。行动后验证不能成为放松行动前控制的理由；对于不可逆动作，事后发现错误可能已经无法完整恢复。
 
-三类防护应围绕同一目标和事件标识关联起来。若执行前使用对象版本 17 检查权限，执行时却操作版本 19，事后又查询另一个对象，三层控制就没有形成一致证据链。设计评审要检查每项关键行动在前、中、后分别有哪些约束，以及某一层失效后由哪一层发现。
+三类防护应围绕同一目标和事件标识关联起来。若执行前使用对象版本 17 检查权限，执行时却操作版本 19，事后又查询另一个对象，三层控制就没有形成一致证据链。设计评审要检查每项关键行动在前、中、后分别有哪些约束，以及某一层失效后由哪一层发现（见表2.9）。
 
 <a id="tab-2-9"></a>
 
@@ -577,7 +577,7 @@ return terminate(state, "unknown")
 
 目录还应记录适用范围。一个用于英文客服任务的格式失败模式，未必覆盖多语言工具参数；一个只读检索任务的权限目录，不能直接用于写操作。新增工具或改变自主范围时，应重新检查失效目录是否包含新的副作用、错误语义和恢复路径。
 
-失效目录可以集中保存在一个独立文件中（例如 `model_failure_catalog.md`），至少包含五类核心失效和完整样例。独立复核者可以随机选择失效项，检查其能否由测试触发、是否能在轨迹中观察，以及相应控制能否按设计阻断或升级。这样，失效分类便从概念列表转化为可持续维护的测试资产。
+失效目录可以集中保存在一个独立文件中（例如 `model_failure_catalog.md`），至少包含五类核心失效和完整样例。独立复核者可以随机选择失效项，检查其能否由测试触发、是否能在轨迹中观察，以及相应控制能否按设计阻断或升级。这样，失效分类便从概念列表转化为可持续维护的测试资产。以 `MF-TOOL-01` 为例，表2.10展示了如何记录一次失效，使其能够在后续版本中重现。
 
 <a id="tab-2-10"></a>
 
@@ -625,7 +625,7 @@ return terminate(state, "unknown")
 
 ### 2.6.2 任务集与任务卡
 
-20 个合成 API 任务及本地回放入口见[配套资源](../asset_contract.md)。回放用于观察固定候选下的权限、故障与终止轨迹。模型对照需使用同一模型版本和冻结配置另行运行。任务卡至少标明目标、初始状态、允许工具、权限条件、预期成功状态、注入故障、可判定验收规则和案例难度。类别可以覆盖：
+20 个合成 API 任务及本地回放入口见[配套资源](../asset_contract.md)。回放用于观察固定候选下的权限、故障与终止轨迹。模型对照需使用同一模型版本和冻结配置另行运行。任务卡至少标明目标、初始状态、允许工具、权限条件、预期成功状态、注入故障、可判定验收规则和案例难度。表2.11按所需能力将这 20 项任务分为六类。
 
 <a id="tab-2-11"></a>
 
@@ -644,7 +644,7 @@ return terminate(state, "unknown")
 
 ### 2.6.3 同预算原则与资源账本
 
-公平比较需要同时限制模型调用、工具调用、输入/输出 token、墙钟时间和费用。不同方案的调用结构不同，因此应预先定义统一的上限，而不是只限制某一种资源。模型版本和推理设置应保持一致；如果底层模型服务无法保证完全确定，应进行多次重复并报告波动，不把单次结果当作稳定规律。
+公平比较需要同时限制模型调用、工具调用、输入/输出 token、墙钟时间和费用。不同方案的调用结构不同，因此应预先定义统一的上限，而不是只限制某一种资源。模型版本和推理设置应保持一致；如果底层模型服务无法保证完全确定，应进行多次重复并报告波动，不把单次结果当作稳定规律。表2.12区分了运行前固定的预算和运行中需要记录的消耗。
 
 <a id="tab-2-12"></a>
 
@@ -776,7 +776,7 @@ return terminate(state, "unknown")
 
 提示工程、上下文工程、ReAct、循环工程、运行时工程和生产治理分别处理不同层面的责任：提示影响模型如何理解任务；上下文决定模型能够看到什么证据和约束；ReAct 组织候选推理与观察交替；循环工程把状态、行动和终止写入控制流程；运行时工程处理并发、超时、取消、恢复和事件；生产治理连接权限、监控、变更、责任和持续评估。它们按照系统需要逐层组合，共同形成从模型输入到持续运营的工程体系。
 
-仍以账户恢复为例：用户请求恢复访问，系统需要确认账户、检查状态并在适当条件下发起申请。每增加一层，原有层仍然存在，同时新增验证和运作责任。
+仍以账户恢复为例：用户请求恢复访问，系统需要确认账户、检查状态并在适当条件下发起申请。每增加一层，原有层仍然存在，同时新增验证和运作责任（见表2.14）。
 
 <a id="tab-2-14"></a>
 
@@ -864,32 +864,32 @@ LLM 为智能体系统提供了处理开放语言和生成候选方案的能力�
 
 <a id="ref-2-1"></a>
 
-[1] Brown T B, Mann B, Ryder N, Subbiah M, Kaplan J, Dhariwal P, Neelakantan A, Shyam P, Sastry G, Askell A, Agarwal S, Herbert-Voss A, Krueger G, Henighan T, Child R, Ramesh A, Ziegler D M, Wu J, Winter C, Hesse C, Chen M, Sigler E, Litwin M, Gray S, Chess B, Clark J, Berner C, McCandlish S, Radford A, Sutskever I, Amodei D (2020) Language Models are Few-Shot Learners. Advances in Neural Information Processing Systems 33:1877–1901. https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html.
+[1] Brown T B, Mann B, Ryder N, Subbiah M, Kaplan J, Dhariwal P, Neelakantan A, Shyam P, Sastry G, Askell A, Agarwal S, Herbert-Voss A, Krueger G, Henighan T, Child R, Ramesh A, Ziegler D M, Wu J, Winter C, Hesse C, Chen M, Sigler E, Litwin M, Gray S, Chess B, Clark J, Berner C, McCandlish S, Radford A, Sutskever I, Amodei D (2020) Language Models are Few-Shot Learners. Advances in Neural Information Processing Systems 33:1877–1901. <https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html>.
 
 <a id="ref-2-2"></a>
 
-[2] Guo C, Pleiss G, Sun Y, Weinberger K Q (2017) On Calibration of Modern Neural Networks. Proceedings of the 34th International Conference on Machine Learning, PMLR 70:1321–1330. https://proceedings.mlr.press/v70/guo17a.html.
+[2] Guo C, Pleiss G, Sun Y, Weinberger K Q (2017) On Calibration of Modern Neural Networks. Proceedings of the 34th International Conference on Machine Learning, PMLR 70:1321–1330. <https://proceedings.mlr.press/v70/guo17a.html>.
 
 <a id="ref-2-3"></a>
 
-[3] Ji Z, Lee N, Frieske R, Yu T, Su D, Xu Y, Ishii E, Bang Y J, Madotto A, Fung P (2023) Survey of Hallucination in Natural Language Generation. ACM Computing Surveys 55(12), Article 248. https://doi.org/10.1145/3571730.
+[3] Ji Z, Lee N, Frieske R, Yu T, Su D, Xu Y, Ishii E, Bang Y J, Madotto A, Fung P (2023) Survey of Hallucination in Natural Language Generation. ACM Computing Surveys 55(12), Article 248. <https://doi.org/10.1145/3571730>.
 
 <a id="ref-2-4"></a>
 
-[4] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024) Lost in the Middle: How Language Models Use Long Contexts. Transactions of the Association for Computational Linguistics 12:157–173. https://doi.org/10.1162/tacl_a_00638.
+[4] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024) Lost in the Middle: How Language Models Use Long Contexts. Transactions of the Association for Computational Linguistics 12:157–173. <https://doi.org/10.1162/tacl_a_00638>.
 
 <a id="ref-2-5"></a>
 
-[5] Schick T, Dwivedi-Yu J, Dessì R, Raileanu R, Lomeli M, Hambro E, Zettlemoyer L, Cancedda N, Scialom T (2023) Toolformer: Language Models Can Teach Themselves to Use Tools. Advances in Neural Information Processing Systems 36:68539–68551. https://proceedings.neurips.cc/paper_files/paper/2023/hash/d842425e4bf79ba039352da0f658a906-Abstract-Conference.html.
+[5] Schick T, Dwivedi-Yu J, Dessì R, Raileanu R, Lomeli M, Hambro E, Zettlemoyer L, Cancedda N, Scialom T (2023) Toolformer: Language Models Can Teach Themselves to Use Tools. Advances in Neural Information Processing Systems 36:68539–68551. <https://proceedings.neurips.cc/paper_files/paper/2023/hash/d842425e4bf79ba039352da0f658a906-Abstract-Conference.html>.
 
 <a id="ref-2-6"></a>
 
-[6] Wei J, Wang X, Schuurmans D, Bosma M, Ichter B, Xia F, Chi E, Le Q V, Zhou D (2022) Chain-of-Thought Prompting Elicits Reasoning in Large Language Models. Advances in Neural Information Processing Systems 35:24824–24837. https://proceedings.neurips.cc/paper_files/paper/2022/hash/9d5609613524ecf4f15af0f7b31abca4-Abstract-Conference.html.
+[6] Wei J, Wang X, Schuurmans D, Bosma M, Ichter B, Xia F, Chi E, Le Q V, Zhou D (2022) Chain-of-Thought Prompting Elicits Reasoning in Large Language Models. Advances in Neural Information Processing Systems 35:24824–24837. <https://proceedings.neurips.cc/paper_files/paper/2022/hash/9d5609613524ecf4f15af0f7b31abca4-Abstract-Conference.html>.
 
 <a id="ref-2-7"></a>
 
-[7] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. https://openreview.net/forum?id=WE_vluYUL-X.
+[7] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. International Conference on Learning Representations. <https://openreview.net/forum?id=WE_vluYUL-X>.
 
 <a id="ref-2-8"></a>
 
-[8] Yao Y, Duan J, Xu K, Cai Y, Sun Z, Zhang Y (2024) A Survey on Large Language Model (LLM) Security and Privacy: The Good, the Bad, and the Ugly. High-Confidence Computing 4(2), Article 100211. https://doi.org/10.1016/j.hcc.2024.100211.
+[8] Yao Y, Duan J, Xu K, Cai Y, Sun Z, Zhang Y (2024) A Survey on Large Language Model (LLM) Security and Privacy: The Good, the Bad, and the Ugly. High-Confidence Computing 4(2), Article 100211. <https://doi.org/10.1016/j.hcc.2024.100211>.

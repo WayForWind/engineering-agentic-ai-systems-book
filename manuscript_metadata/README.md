@@ -13,9 +13,11 @@ Run these commands from the repository root:
 ```sh
 uv run --frozen --extra test python scripts/book_catalog.py --write
 uv run --frozen --extra test python scripts/book_catalog.py --check
-uv run --frozen --extra test python scripts/audit_chapter_references.py
+uv run --frozen --extra test python scripts/audit_chapter_references.py --check
 ```
 
-`--write` updates the public figure, reference and author indexes and produces a local `catalog.json`. That JSON is generated from the chapter sources, ignored by Git, and not required by `--check`, tests or the website build. The reference audit writes local reports under the ignored `editorial/chapter_references/` directory.
+`--write` updates the public figure, reference and author indexes and produces a local `catalog.json`. That JSON is generated from the chapter sources, ignored by Git, and not required by `--check`, tests or the website build. Run the reference audit without `--check` to write local reports under the ignored `editorial/chapter_references/` directory.
+
+The seven-chapter audit checks that each numbered entry in both languages maps to one registered source. A DOI and an author copy may point to the same record. The JSON report keeps the original Chinese fields and adds the English file, citation lines and entry. A missing independent access date stays null. The BibTeX file is a local aid for these seven chapters. Chapter bibliographies remain authoritative. This offline check cannot verify access to remote sites or the substance of a claim.
 
 Assignments, completion status and page budgets belong under the ignored `private_materials/` directory. Public checks must run without those private files.

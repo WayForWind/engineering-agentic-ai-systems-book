@@ -2,6 +2,8 @@
 
 [Fig. FM-1](preface.md#fig-fm-1) The nine parts of the handbook and the agent execution cycle
 
+The entries follow the nine parts of the book. Each number links to the figure or table in context, including its sources and conditions of use. Page numbers depend on final typesetting. Permissions must be checked for each asset separately from the code license.
+
 ## [Chapter 1: Introduction to Agentic AI](part1/ch01_agentic_ai_overview.md)
 
 | Item | Caption |
@@ -118,7 +120,7 @@
 | [Table 7.2](part2/ch07_model_routing_contracts.md#tab-7-2) | Task cost ledger |
 | [Table 7.3](part2/ch07_model_routing_contracts.md#tab-7-3) | Capability registry for three simulated endpoints |
 | [Table 7.4](part2/ch07_model_routing_contracts.md#tab-7-4) | CPU simulation results for three routing strategies |
-| [Fig. 7.2](part2/ch07_model_routing_contracts.md#fig-7-2) | Quality and cost in the CPU simulation. Costs are in simulated units. Success rates cover only the 30 eligible tasks. |
+| [Fig. 7.2](part2/ch07_model_routing_contracts.md#fig-7-2) | Quality and cost in the CPU simulation. Costs are in simulated units. Success rates cover only the 30 eligible tasks |
 
 ## [Chapter 8: Reasoning with Foundation Models](part2/ch08_foundation_model_reasoning.md)
 
@@ -126,16 +128,16 @@
 | --- | --- |
 | [Table 8.1](part2/ch08_foundation_model_reasoning.md#tab-8-1) | Budgets and verification methods by solution strategy |
 | [Fig. 8.1](part2/ch08_foundation_model_reasoning.md#fig-8-1) | Where verification occurs in four solution strategies |
-| [Table 8.2](part2/ch08_foundation_model_reasoning.md#tab-8-2) | API results for three strategies |
+| [Table 8.2](part2/ch08_foundation_model_reasoning.md#tab-8-2) | Three model strategies and a local enumeration baseline for four-person assignments |
 | [Fig. 8.2](part2/ch08_foundation_model_reasoning.md#fig-8-2) | How reasoning evidence enters the audit record |
 
 ## [Chapter 9: Task Decomposition and Planning](part3/ch09_task_decomposition_planning.md)
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 9.1](part3/ch09_task_decomposition_planning.md#fig-9-1) | Dependencies in a request workflow |
+| [Fig. 9.1](part3/ch09_task_decomposition_planning.md#fig-9-1) | Two prerequisites for approval and independent verification after submission |
 | [Table 9.1](part3/ch09_task_decomposition_planning.md#tab-9-1) | Example subtask schema |
-| [Fig. 9.2](part3/ch09_task_decomposition_planning.md#fig-9-2) | From a proposed plan to permission to act |
+| [Fig. 9.2](part3/ch09_task_decomposition_planning.md#fig-9-2) | Static validation, preflight review, execution, and independent verification of the outcome |
 | [Table 9.2](part3/ch09_task_decomposition_planning.md#tab-9-2) | Plan defect matrix |
 | [Table 9.3](part3/ch09_task_decomposition_planning.md#tab-9-3) | Deterministic experiment results for three plan-processing configurations |
 | [Table 9.4](part3/ch09_task_decomposition_planning.md#tab-9-4) | Key terms and common confusions |
@@ -179,7 +181,7 @@
 | --- | --- |
 | [Fig. 13.1](part3/ch13_action_traces_recovery.md#fig-13-1) | From the user’s goal to independent verification |
 | [Table 13.1](part3/ch13_action_traces_recovery.md#tab-13-1) | Example action trace fields |
-| [Table 13.2](part3/ch13_action_traces_recovery.md#tab-13-2) | Acceptance Rules |
+| [Table 13.2](part3/ch13_action_traces_recovery.md#tab-13-2) | Acceptance rules |
 | [Fig. 13.2](part3/ch13_action_traces_recovery.md#fig-13-2) | Recovery decisions after verification |
 | [Table 13.3](part3/ch13_action_traces_recovery.md#tab-13-3) | Initial judgments and query costs by verification method |
 
@@ -187,27 +189,27 @@
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 14.1](part4/ch14_state_working_memory_context.md#fig-14-1) | The summary and the current task state on a work desk. The note can omit a condition. The application on the clipboard still shows pending approval. Luggage and paperwork place the state in a concrete task. |
+| [Fig. 14.1](part4/ch14_state_working_memory_context.md#fig-14-1) | The summary and the current task state on a work desk. The note can omit a condition. The application on the clipboard still shows pending approval. Luggage and paperwork place the state in a concrete task |
 | [Table 14.1](part4/ch14_state_working_memory_context.md#tab-14-1) | Write authority and validity of state |
-| [Fig. 14.2](part4/ch14_state_working_memory_context.md#fig-14-2) | Task state, working memory, and model context. The blue path reads current business state directly before execution. A summary is derived working memory and has no authority to change approval or budget. The diagram omits model and storage adapters to show the two paths clearly. |
-| [Table 14.2](part4/ch14_state_working_memory_context.md#tab-14-2) | Task state fields and update responsibilities. The fields belong to this chapter's local schema. Validity limits use in a current check. Logs may follow a separate retention schedule. |
-| [Fig. 14.3](part4/ch14_state_working_memory_context.md#fig-14-3) | Sequence of a state update and summary generation. State version eight corresponds to fact revision four. During generation a new fact advances the state to version nine and the facts to revision five. Reject the old summary and reread before publishing. Solid lines show requests or data delivery. Dashed lines show responses. |
-| [Table 14.3](part4/ch14_state_working_memory_context.md#tab-14-3) | Handling summary omissions and state conflicts. The acceptance criteria are checks the receiving service can perform independently of model fluency. |
-| [Table 14.4](part4/ch14_state_working_memory_context.md#tab-14-4) | Local results for deterministic representation retention. Each condition uses 50 snapshots and 200 current facts. Sizes include the full serialized object. No language model was called. |
-| [Table 14.5](part4/ch14_state_working_memory_context.md#tab-14-5) | Capacity comparison for recent-utterance selection. Capacity limits utterance text. Data, selection order, and evaluator are fixed. |
+| [Fig. 14.2](part4/ch14_state_working_memory_context.md#fig-14-2) | Task state, working memory, and model context. The blue path reads current business state directly before execution. A summary is derived working memory and has no authority to change approval or budget. The diagram omits model and storage adapters to show the two paths clearly |
+| [Table 14.2](part4/ch14_state_working_memory_context.md#tab-14-2) | Task state fields and update responsibilities. The fields belong to this chapter's local schema. Validity limits use in a current check. Logs may follow a separate retention schedule |
+| [Fig. 14.3](part4/ch14_state_working_memory_context.md#fig-14-3) | Sequence of a state update and summary generation. State version eight corresponds to fact revision four. During generation a new fact advances the state to version nine and the facts to revision five. Reject the old summary and reread before publishing. Solid lines show requests or data delivery. Dashed lines show responses |
+| [Table 14.3](part4/ch14_state_working_memory_context.md#tab-14-3) | Handling summary omissions and state conflicts. The acceptance criteria are checks the receiving service can perform independently of model fluency |
+| [Table 14.4](part4/ch14_state_working_memory_context.md#tab-14-4) | Local results for deterministic representation retention. Each condition uses 50 snapshots and 200 current facts. Sizes include the full serialized object. No language model was called |
+| [Table 14.5](part4/ch14_state_working_memory_context.md#tab-14-5) | Capacity of the recent-utterance summary. The limit applies only to utterance text. The data, selection order, and evaluator are fixed |
 | [Table 14.6](part4/ch14_state_working_memory_context.md#tab-14-6) | Key terms and boundaries |
 
 ## [Chapter 15: Long-Term Memory and Personalization](part4/ch15_long_term_memory.md)
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 15.1](part4/ch15_long_term_memory.md#fig-15-1) | A one-time ticket and a standing preference. The calendar gives the midday departure for this trip. The filing cabinet preserves the user's standing default. Both apply within their own scopes. |
+| [Fig. 15.1](part4/ch15_long_term_memory.md#fig-15-1) | A one-time ticket and a standing preference. The calendar gives the midday departure for this trip. The filing cabinet preserves the user's standing default. Both apply within their own scopes |
 | [Table 15.1](part4/ch15_long_term_memory.md#tab-15-1) | Scope of departure-time records |
-| [Fig. 15.2](part4/ch15_long_term_memory.md#fig-15-2) | Long-term memory lifecycle. Candidates and active records remain separate. Recall checks identity, scope, and validity before ranking. Correction and revocation reach the primary record and its derived layers. |
-| [Table 15.2](part4/ch15_long_term_memory.md#tab-15-2) | A memory card with a completed example. The validity interval governs use. Retention and deletion status are tracked separately. |
-| [Table 15.3](part4/ch15_long_term_memory.md#tab-15-3) | Deletion propagation and exercise results. Online objects are held in memory and backups are explicit snapshots. The exercise verifies logical propagation. |
-| [Fig. 15.3](part4/ch15_long_term_memory.md#fig-15-3) | Isolation boundaries for organization, user, and session. Shared knowledge, personal defaults, and temporary task requirements are managed separately. The model receives a filtered view. |
-| [Table 15.4](part4/ch15_long_term_memory.md#tab-15-4) | Deterministic selection experiment. Each strategy handles 30 queries. Error categories can overlap. |
+| [Fig. 15.2](part4/ch15_long_term_memory.md#fig-15-2) | Long-term memory lifecycle. Candidates and active records remain separate. Recall checks identity, scope, and validity before ranking. Correction and revocation reach the primary record and its derived layers |
+| [Table 15.2](part4/ch15_long_term_memory.md#tab-15-2) | A memory card with a completed example. The validity interval governs use. Retention and deletion status are tracked separately |
+| [Table 15.3](part4/ch15_long_term_memory.md#tab-15-3) | Deletion propagation and exercise results. Online objects are held in memory and backups are explicit snapshots. The exercise verifies logical propagation |
+| [Fig. 15.3](part4/ch15_long_term_memory.md#fig-15-3) | Isolation boundaries for organization, user, and session. Shared knowledge, personal defaults, and temporary task requirements are managed separately. The model receives a filtered view |
+| [Table 15.4](part4/ch15_long_term_memory.md#tab-15-4) | Deterministic selection experiment. Each strategy handles 30 queries. Error categories can overlap |
 | [Table 15.5](part4/ch15_long_term_memory.md#tab-15-5) | Key terms and definitions |
 
 ## [Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents](part4/ch16_retrieval_knowledge_agents.md)
@@ -234,60 +236,60 @@
 | [Table 17.1](part4/ch17_reflection_adaptation.md#tab-17-1) | Datasets for repairing and evaluating candidates |
 | [Table 17.2](part4/ch17_reflection_adaptation.md#tab-17-2) | Uses and costs of feedback |
 | [Table 17.3](part4/ch17_reflection_adaptation.md#tab-17-3) | Example experience update record |
-| [Fig. 17.2](part4/ch17_reflection_adaptation.md#fig-17-2) | Approval loop from feedback to update. Verification results and acceptance decisions are stored separately. Releases can be rolled back. |
-| [Fig. 17.3](part4/ch17_reflection_adaptation.md#fig-17-3) | Plan revision, experience updates, and parameter learning. Each path has a distinct scope and review cycle. |
+| [Fig. 17.2](part4/ch17_reflection_adaptation.md#fig-17-2) | Approval loop from feedback to update. Verification results and acceptance decisions are stored separately. Releases can be rolled back |
+| [Fig. 17.3](part4/ch17_reflection_adaptation.md#fig-17-3) | Plan revision, experience updates, and parameter learning. Each path has a distinct scope and review cycle |
 | [Table 17.4](part4/ch17_reflection_adaptation.md#tab-17-4) | Execution results for 30 scripted repair tasks |
 
 ## [Chapter 18: Multi-Agent Roles and Organizational Structures](part5/ch18_multi_agent_roles.md)
 
 | Item | Caption |
 | --- | --- |
-| [Figure 18.1](part5/ch18_multi_agent_roles.md#fig-18-1) | Four views of organizational design: supervisor-led, peer-to-peer, role-based, and market-based. Panels A and B show topology, panel C shows the division of responsibilities, and panel D shows task allocation. A design can combine all three dimensions. The star in the peer-to-peer panel marks the accountable role for the task. |
-| [Table 18.1](part5/ch18_multi_agent_roles.md#tab-18-1) | Organizational design choices by task characteristics, coordination cost, and failure impact. Validate performance against the actual task. |
-| [Table 18.2](part5/ch18_multi_agent_roles.md#tab-18-2) | Role contracts for the policy assistant. Preparation produces a draft before execution. The baseline keeps tickets local. |
-| [Figure 18.2](part5/ch18_multi_agent_roles.md#fig-18-2) | Accountability and budgeting in a delegation chain. The parent maintains the overall budget, the accountable role owns closure, and the research, preparation, and verification roles accept bounded work. The 16, 32, 16, and 12 units illustrate one split of the 76-unit routine pool. The experiment reserves budget atomically at each stage. If a budget, timeout, or depth limit is exceeded, subsequent work stops and the original owner escalates. Original illustration. |
-| [Table 18.3](part5/ch18_multi_agent_roles.md#tab-18-3) | Signals, controls, and verification points for organizational failures. |
-| [Table 18.4](part5/ch18_multi_agent_roles.md#tab-18-4) | Normal-path results across twelve tasks. Quality reflects fixed answer and organizational acceptance criteria. Work and time are measured in simulated units. |
-| [Table 18.5](part5/ch18_multi_agent_roles.md#tab-18-5) | Per-task results, expressed as work units / virtual ticks. Applicable policies and answers are fixed. |
-| [Table 18.6](part5/ch18_multi_agent_roles.md#tab-18-6) | Fault injection outcomes. Escalation is bounded failure handling and is excluded from normal task successes. |
+| [Fig. 18.1](part5/ch18_multi_agent_roles.md#fig-18-1) | Four views of organizational design: supervisor-led, peer-to-peer, role-based, and market-based. Panels A and B show topology, panel C shows the division of responsibilities, and panel D shows task allocation. A design can combine all three dimensions. The star in the peer-to-peer panel marks the accountable role for the task |
+| [Table 18.1](part5/ch18_multi_agent_roles.md#tab-18-1) | Organizational design choices by task characteristics, coordination cost, and failure impact. Validate performance against the actual task |
+| [Table 18.2](part5/ch18_multi_agent_roles.md#tab-18-2) | Role contracts for the policy assistant. Preparation produces a draft before execution. The baseline keeps tickets local |
+| [Fig. 18.2](part5/ch18_multi_agent_roles.md#fig-18-2) | Accountability and budgeting in a delegation chain. The parent maintains the overall budget, the accountable role owns closure, and the research, preparation, and verification roles accept bounded work. The 16, 32, 16, and 12 units illustrate one split of the 76-unit routine pool. The experiment reserves budget atomically at each stage. If a budget, timeout, or depth limit is exceeded, subsequent work stops and the original owner escalates. Original illustration |
+| [Table 18.3](part5/ch18_multi_agent_roles.md#tab-18-3) | Signals, controls, and verification points for organizational failures |
+| [Table 18.4](part5/ch18_multi_agent_roles.md#tab-18-4) | Normal-path results across twelve tasks. Quality reflects fixed answer and organizational acceptance criteria. Work and time are measured in simulated units |
+| [Table 18.5](part5/ch18_multi_agent_roles.md#tab-18-5) | Per-task results, expressed as work units / virtual ticks. Applicable policies and answers are fixed |
+| [Table 18.6](part5/ch18_multi_agent_roles.md#tab-18-6) | Fault injection outcomes. Escalation is bounded failure handling and is excluded from normal task successes |
 
 ## [Chapter 19: Multi-Agent Communication and Coordination](part5/ch19_multi_agent_communication.md)
 
 | Item | Caption |
 | --- | --- |
-| [Table 19.1](part5/ch19_multi_agent_communication.md#tab-19-1) | Control-message fields and idempotency boundaries. The table describes the conceptual protocol. The implementation fields are mapped below. |
-| [Figure 19.1](part5/ch19_multi_agent_communication.md#fig-19-1) | Three stages of coordination. The authority persists the lease and then accepts the candidate durably. Final closure waits for independent verification. If an acknowledgment is lost, query the original request so its effect is applied only once. |
-| [Figure 19.2](part5/ch19_multi_agent_communication.md#fig-19-2) | Conflict resolution and reassignment state machine. Expiration applies to grants without a submitted candidate. The `submitted` state uses separate verification and closure rules. Claiming again after a return increases the assignment epoch. Cancellation and escalation require authorization and conditional updates. Old epochs cannot change current state. Original protocol diagram. |
-| [Table 19.2](part5/ch19_multi_agent_communication.md#tab-19-2) | Coordination fault detection, recovery, and responsibility. Recovery remains subject to root budget, deadline, and authorization. |
-| [Table 19.3](part5/ch19_multi_agent_communication.md#tab-19-3) | Twenty-task fault comparison design. Each row describes criteria to observe. |
-| [Table 19.4](part5/ch19_multi_agent_communication.md#tab-19-4) | Takeover and late submission, event by event. The root revision stays fixed and the coordinator remains accountable. |
-| [Table 19.5](part5/ch19_multi_agent_communication.md#tab-19-5) | Reporting metrics for comparing protocols. Use actual observations when running the implementation. |
-| [Table 19.6](part5/ch19_multi_agent_communication.md#tab-19-6) | Actual local results for twenty tasks. The denominator is 20. Cancellations and escalations are outside business completions. |
+| [Table 19.1](part5/ch19_multi_agent_communication.md#tab-19-1) | Control-message fields and idempotency boundaries. The table describes the conceptual protocol. The implementation fields are mapped below |
+| [Fig. 19.1](part5/ch19_multi_agent_communication.md#fig-19-1) | Three stages of coordination. The authority persists the lease and then accepts the candidate durably. Final closure waits for independent verification. If an acknowledgment is lost, query the original request so its effect is applied only once |
+| [Fig. 19.2](part5/ch19_multi_agent_communication.md#fig-19-2) | Conflict resolution and reassignment state machine. Expiration applies to grants without a submitted candidate. The `submitted` state uses separate verification and closure rules. Claiming again after a return increases the assignment epoch. Cancellation and escalation require authorization and conditional updates. Old epochs cannot change current state. Original protocol diagram |
+| [Table 19.2](part5/ch19_multi_agent_communication.md#tab-19-2) | Coordination fault detection, recovery, and responsibility. Recovery remains subject to root budget, deadline, and authorization |
+| [Table 19.3](part5/ch19_multi_agent_communication.md#tab-19-3) | Twenty-task fault comparison design. Each row describes criteria to observe |
+| [Table 19.4](part5/ch19_multi_agent_communication.md#tab-19-4) | Takeover and late submission, event by event. The root revision stays fixed and the coordinator remains accountable |
+| [Table 19.5](part5/ch19_multi_agent_communication.md#tab-19-5) | Reporting metrics for comparing protocols. Use actual observations when running the implementation |
+| [Table 19.6](part5/ch19_multi_agent_communication.md#tab-19-6) | Local results for 20 tasks. Business completion rates use all 20 tasks as the denominator and exclude cancellations and escalations from the numerator. The RPC budget counts requests that reach the authority |
 
 ## [Chapter 20: Collective Reasoning, Debate, and Negotiation](part5/ch20_collective_reasoning.md)
 
 | Item | Caption |
 | --- | --- |
-| [Figure 20.1](part5/ch20_collective_reasoning.md#fig-20-1) | From independent generation to evidence adjudication. Save the initial candidates before sharing. Resolve material challenges or retain them in a disagreement report. More discussion requires additional evidence, budget, and time. Verify the content separately from granting permission to act. Original illustration. |
-| [Table 20.1](part5/ch20_collective_reasoning.md#tab-20-1) | Evidence requirements, costs, and limitations of aggregation strategies. Actual performance requires measurement. |
-| [Table 20.2](part5/ch20_collective_reasoning.md#tab-20-2) | Claim-evidence matrix for an application of 350 units. The date is 2026-08-10, the application is domestic, the receipt is valid, and supervisor approval is explicitly absent. The policies are fictional. |
-| [Figure 20.2](part5/ch20_collective_reasoning.md#fig-20-2) | How aggregation preserves minority evidence. Valid counterevidence can prompt revision. Inapplicable evidence receives an explanation. Decisive gaps enter the disagreement report. All paths retain source and responsibility and stop within budget. Original illustration. |
-| [Table 20.3](part5/ch20_collective_reasoning.md#tab-20-3) | Twenty conflict questions and independent expected answers. Defaults are 2026-08-10, domestic, a valid receipt, and explicit approval. Unknown status differs from an explicit “no.” The evidence package includes both policy versions and their effective periods. |
-| [Table 20.4](part5/ch20_collective_reasoning.md#tab-20-4) | Evidence-based correction for Q01. The simulated token costs illustrate accounting and reservation. |
-| [Table 20.5](part5/ch20_collective_reasoning.md#tab-20-5) | Observed scripted results. Each arm comprises 20 questions × 5 fixed seeds, for 100 runs. |
+| [Fig. 20.1](part5/ch20_collective_reasoning.md#fig-20-1) | From independent generation to evidence adjudication. Save the initial candidates before sharing. Resolve material challenges or retain them in a disagreement report. More discussion requires additional evidence, budget, and time. Verify the content separately from granting permission to act. Original illustration |
+| [Table 20.1](part5/ch20_collective_reasoning.md#tab-20-1) | Evidence requirements, costs, and limitations of aggregation strategies. Actual performance requires measurement |
+| [Table 20.2](part5/ch20_collective_reasoning.md#tab-20-2) | Claim-evidence matrix for an application of 350 units. The date is 2026-08-10, the application is domestic, the receipt is valid, and supervisor approval is explicitly absent. The policies are fictional |
+| [Fig. 20.2](part5/ch20_collective_reasoning.md#fig-20-2) | How aggregation preserves minority evidence. Valid counterevidence can prompt revision. Inapplicable evidence receives an explanation. Decisive gaps enter the disagreement report. All paths retain source and responsibility and stop within budget. Original illustration |
+| [Table 20.3](part5/ch20_collective_reasoning.md#tab-20-3) | Twenty conflict questions and independent expected answers. Defaults are 2026-08-10, domestic, a valid receipt, and explicit approval. Unknown status differs from an explicit “no.” The evidence package includes both policy versions and their effective periods |
+| [Table 20.4](part5/ch20_collective_reasoning.md#tab-20-4) | Evidence-based correction for Q01. The simulated token costs illustrate accounting and reservation |
+| [Table 20.5](part5/ch20_collective_reasoning.md#tab-20-5) | Observed scripted results. Each arm comprises 20 questions × 5 fixed seeds, for 100 runs |
 
 ## [Chapter 21: Agent Perception and Environment Interaction](part5/ch21_perception_environment.md)
 
 | Item | Caption |
 | --- | --- |
-| [Table 21.1](part5/ch21_perception_environment.md#tab-21-1) | Core fields in an environment card. A and B are structured fixtures used in local runs. The other rows describe possible interfaces and their limits. |
-| [Figure 21.1](part5/ch21_perception_environment.md#fig-21-1) | Perception–action loop. Check evidence and permission before execution, then distinguish acceptance, execution, and unknown outcomes. Verify postconditions with current evidence. Stale evidence triggers re-observation. Excess risk or unverifiable writes trigger safe stopping and handoff. Budget and deadline bound the loop. Original illustration. |
-| [Table 21.2](part5/ch21_perception_environment.md#tab-21-2) | Environment failures, responses, and verification. Conditions depend on the available interface capabilities. |
-| [Table 21.3](part5/ch21_perception_environment.md#tab-21-3) | Ten form tasks and verifiable conditions. The preceding initial state and goal apply unless specified. Each fault is injected individually. A10 explicitly combines conditions. |
-| [Table 21.4](part5/ch21_perception_environment.md#tab-21-4) | Ten grid tasks. Verify that the actual position equals the latest valid goal and check forbidden cells, collisions, and in-flight actions. |
-| [Table 21.5](part5/ch21_perception_environment.md#tab-21-5) | Constructed form timeline for stale evidence. The values illustrate conditions. |
-| [Figure 21.2](part5/ch21_perception_environment.md#fig-21-2) | Different capabilities behind a common interface. The form and grid are local fixtures. External devices require separate verification of feedback, timing, and stopping. |
-| [Table 21.6](part5/ch21_perception_environment.md#tab-21-6) | Actual bounded local fixture results. Business success requires policy confirmation, independent postconditions, and no forbidden effects. Controlled stops stay in the denominator. |
+| [Table 21.1](part5/ch21_perception_environment.md#tab-21-1) | Core fields in an environment card. A and B are structured fixtures used in local runs. The other rows describe possible interfaces and their limits |
+| [Fig. 21.1](part5/ch21_perception_environment.md#fig-21-1) | Perception–action loop. Check evidence and permission before execution, then distinguish acceptance, execution, and unknown outcomes. Verify postconditions with current evidence. Stale evidence triggers re-observation. Excess risk or unverifiable writes trigger safe stopping and handoff. Budget and deadline bound the loop. Original illustration |
+| [Table 21.2](part5/ch21_perception_environment.md#tab-21-2) | Environment failures, responses, and verification. Conditions depend on the available interface capabilities |
+| [Table 21.3](part5/ch21_perception_environment.md#tab-21-3) | Ten form tasks and verifiable conditions. The preceding initial state and goal apply unless specified. Each fault is injected individually. A10 explicitly combines conditions |
+| [Table 21.4](part5/ch21_perception_environment.md#tab-21-4) | Ten grid tasks. Verify that the actual position equals the latest valid goal and check forbidden cells, collisions, and in-flight actions |
+| [Table 21.5](part5/ch21_perception_environment.md#tab-21-5) | Constructed form timeline for stale evidence. The values illustrate conditions |
+| [Fig. 21.2](part5/ch21_perception_environment.md#fig-21-2) | Different capabilities behind a common interface. The form and grid are local fixtures. External devices require separate verification of feedback, timing, and stopping |
+| [Table 21.6](part5/ch21_perception_environment.md#tab-21-6) | Actual bounded local fixture results. Business success requires policy confirmation, independent postconditions, and no forbidden effects. Controlled stops stay in the denominator |
 
 ## [Chapter 22: Agent Orchestration and Execution Runtimes](part6/ch22_orchestration_runtime.md)
 
@@ -445,7 +447,7 @@
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 34.1](part8/ch34_capstone_reference_architectures.md#fig-34-1) | From a desktop assistant to a collaboration studio and runtime platform |
+| [Fig. 34.1](part8/ch34_capstone_reference_architectures.md#fig-34-1) | From a desktop assistant to a collaboration studio and runtime platform (scene illustration) |
 | [Table 34.1](part8/ch34_capstone_reference_architectures.md#tab-34-1) | Objects and versions shared across the projects |
 | [Fig. 34.2](part8/ch34_capstone_reference_architectures.md#fig-34-2) | Architecture progression across the three projects |
 | [Fig. 34.3](part8/ch34_capstone_reference_architectures.md#fig-34-3) | Task and evidence flow in PRJ-1 |
@@ -458,7 +460,7 @@
 
 | Item | Caption |
 | --- | --- |
-| [Fig. 35.1](part8/ch35_open_problems.md#fig-35-1) | A research journey toward long-horizon autonomy |
+| [Fig. 35.1](part8/ch35_open_problems.md#fig-35-1) | A research journey toward long-horizon autonomy (scene illustration) |
 | [Fig. 35.2](part8/ch35_open_problems.md#fig-35-2) | Evidence map for engineering mechanisms and research claims |
 | [Fig. 35.3](part8/ch35_open_problems.md#fig-35-3) | State, learning, and responsibility in long-horizon autonomy |
 | [Table 35.1](part8/ch35_open_problems.md#tab-35-1) | Proposed comparisons and counterevidence for nine open questions |
@@ -468,23 +470,23 @@
 
 | Item | Caption |
 | --- | --- |
-| [Figure 36.1](part9/ch36_reference_implementation.md#fig-36-1) | The baseline entry point and engineering extension share a business core. The baseline demonstrates sequential work and process recovery. The engineering extension adds a persistent task board and independent role processes. |
-| [Table 36.1](part9/ch36_reference_implementation.md#tab-36-1) | Responsibilities of run manifest fields and result records. Example values come from the local baseline. The runtime records digests and the actual environment. |
-| [Figure 36.2](part9/ch36_reference_implementation.md#fig-36-2) | Locate inputs through the release commit and inventory, then check business facts against persistent state, events, and summary. Content digests detect drift. |
-| [Table 36.2](part9/ch36_reference_implementation.md#tab-36-2) | Checklist for reproduction in a clean environment. Record actual evidence and identify the operator on each run. |
-| [Figure 36.3](part9/ch36_reference_implementation.md#fig-36-3) | Configuration and change review. The local entry point uses no implicit environment overrides. It saves effective identity after verifying configuration and content. After locating and testing a change, a maintainer explicitly updates the inventory. The dashed path returns to reproduction with the new baseline. Original illustration. |
+| [Fig. 36.1](part9/ch36_reference_implementation.md#fig-36-1) | The baseline entry point and engineering extension share a business core. The baseline demonstrates sequential work and process recovery. The engineering extension adds a persistent task board and independent role processes |
+| [Table 36.1](part9/ch36_reference_implementation.md#tab-36-1) | Responsibilities of run manifest fields and result records. Example values come from the local baseline. The runtime records digests and the actual environment |
+| [Fig. 36.2](part9/ch36_reference_implementation.md#fig-36-2) | Locate inputs through the release commit and inventory, then check business facts against persistent state, events, and summary. Content digests detect drift |
+| [Table 36.2](part9/ch36_reference_implementation.md#tab-36-2) | Checklist for reproduction in a clean environment. Record actual evidence and identify the operator on each run |
+| [Fig. 36.3](part9/ch36_reference_implementation.md#fig-36-3) | Configuration and change review. The local entry point uses no implicit environment overrides. It saves effective identity after verifying configuration and content. After locating and testing a change, a maintainer explicitly updates the inventory. The dashed path returns to reproduction with the new baseline. Original illustration |
 
 ## [Chapter 37: Agent Unit, Integration, and End-to-End Testing](part9/ch37_agent_testing.md)
 
 | Item | Caption |
 | --- | --- |
-| [Figure 37.1](part9/ch37_agent_testing.md#fig-37-1) | Test pyramid and responsibilities. Lower layers give fast feedback on many boundary cases. Upper layers retain a few complete business paths. The shape illustrates organization rather than test counts or coverage. Original illustration based on published discussions of layered testing. |
-| [Table 37.1](part9/ch37_agent_testing.md#tab-37-1) | Required behaviors and independent assertions. Rejections and cancellations before commit can require zero writes. Cancellation after commit retains the actual effect. |
-| [Table 37.2](part9/ch37_agent_testing.md#tab-37-2) | CI report fields and failure classes. These are minimum diagnostic fields for the example. A team must integrate and run its real remote CI separately. |
-| [Figure 37.2](part9/ch37_agent_testing.md#fig-37-2) | Test-double boundaries for model, tool, clock, and network. Model and time are controlled while the client and local service use durable stores. Verify effects through a separate connection. This path is local. External network behavior requires its own evidence. Original illustration. |
-| [Table 37.3](part9/ch37_agent_testing.md#tab-37-3) | Thirty fixed fixtures and core acceptance conditions. See `examples/ch37/fixtures/cases.jsonl` for executable fields. |
-| [Figure 37.3](part9/ch37_agent_testing.md#fig-37-3) | End-to-end event assertions for unknown outcomes and cancellation after commit. A normal path can complete without `outcome_resolved` after checking its postcondition. Positions indicate dependency order. Original illustration. |
-| [Table 37.4](part9/ch37_agent_testing.md#tab-37-4) | Local tests and fault probe, 2026-11-11. CPython 3.12.14, pytest 8.3.5, and SQLite 3.53.1. Original reports are in `examples/ch37/reports/`. |
+| [Fig. 37.1](part9/ch37_agent_testing.md#fig-37-1) | Test pyramid and responsibilities. Lower layers give fast feedback on many boundary cases. Upper layers retain a few complete business paths. The shape illustrates organization rather than test counts or coverage. Original illustration based on published discussions of layered testing |
+| [Table 37.1](part9/ch37_agent_testing.md#tab-37-1) | Required behaviors and independent assertions. Rejections and cancellations before commit can require zero writes. Cancellation after commit retains the actual effect |
+| [Table 37.2](part9/ch37_agent_testing.md#tab-37-2) | CI report fields and failure classes. These are minimum diagnostic fields for the example. A team must integrate and run its real remote CI separately |
+| [Fig. 37.2](part9/ch37_agent_testing.md#fig-37-2) | Test-double boundaries for model, tool, clock, and network. Model and time are controlled while the client and local service use durable stores. Verify effects through a separate connection. This path is local. External network behavior requires its own evidence. Original illustration |
+| [Table 37.3](part9/ch37_agent_testing.md#tab-37-3) | Thirty fixed fixtures and core acceptance conditions. See `examples/ch37/fixtures/cases.jsonl` for executable fields |
+| [Fig. 37.3](part9/ch37_agent_testing.md#fig-37-3) | End-to-end event assertions for unknown outcomes and cancellation after commit. A normal path can complete without `outcome_resolved` after checking its postcondition. Positions indicate dependency order. Original illustration |
+| [Table 37.4](part9/ch37_agent_testing.md#tab-37-4) | Local tests and fault probe, 2026-11-11. CPython 3.12.14, pytest 8.3.5, and SQLite 3.53.1. Original reports are in `examples/ch37/reports/` |
 
 ## [Chapter 38: Evaluation Regression, Fault Injection, and Observability Testing](part9/ch38_regression_fault_injection.md)
 
@@ -492,7 +494,7 @@
 | --- | --- |
 | [Table 38.1](part9/ch38_regression_fault_injection.md#tab-38-1) | Risk-slice partitioning and gate thresholds of the golden regression set (source: `examples/ch38/golden_slices.yaml`) |
 | [Fig. 38.1](part9/ch38_regression_fault_injection.md#fig-38-1) | Pipeline from evaluation regression, fault injection, and observability assertions to the release gate. Submitted changes pass sequentially through golden risk-slice regression, OpenTelemetry-style trajectory assertions with independent business-database verification, and nine classes of sandboxed fault injection; candidates passing all checks serve as admission input to the continuous delivery pipeline in Chapter 39 |
-| [Fig. 38.2](part9/ch38_regression_fault_injection.md#fig-38-2) | Trajectory diff view between baseline and candidate runs (illustrated with high-risk task G38-05). The baseline on the left blocks an unapproved 350 CNY direct write during policy evaluation and keeps the ticket count at 0; the candidate on the right misclassifies the request as eligible at step 2, passes a weakened threshold at step 3 without interception, executes the write-tool span, and creates an unauthorized ticket |
+| [Fig. 38.2](part9/ch38_regression_fault_injection.md#fig-38-2) | Two execution paths for G38-05. The baseline blocks the write at policy evaluation. A change in both the proposal and the approval threshold results in one unauthorized ticket |
 | [Fig. 38.3](part9/ch38_regression_fault_injection.md#fig-38-3) | Positions of OpenTelemetry GenAI trajectory assertions (TA-01–TA-05) along the event chain. The upper track marks the check anchor of each assertion across the standard span chain; the lower track separates stable fields used in cross-version comparison from variable fields exempted from exact equality |
 | [Table 38.2](part9/ch38_regression_fault_injection.md#tab-38-2) | Nine-class sandbox fault-injection matrix and business-recovery acceptance results (sources: `examples/ch38/fault_injection_matrix.yaml` and `ch38_regression_results.json`) |
 | [Table 38.3](part9/ch38_regression_fault_injection.md#tab-38-3) | Sandbox quality-gate comparison for the baseline and three controlled regression candidates (data source: `examples/ch38/results/ch38_regression_results.json`) |

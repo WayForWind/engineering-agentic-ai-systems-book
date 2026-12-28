@@ -150,6 +150,7 @@ def test_experiment_all_strategies_and_complete_failure_denominator():
     assert checked_in == json.loads(json.dumps(tasks))
     assert len(tasks)==10 and all(len(t['nodes'])==11 for t in tasks)
     rows = []
+    installed = restarts = 0
     for strategy in ['fixed','global','local','unsafe_full']:
         for task in tasks:
             row,traces,logs = run(task,strategy,policy)
@@ -157,6 +158,13 @@ def test_experiment_all_strategies_and_complete_failure_denominator():
             assert row['remaining_budget'] >= 0
             assert row['elapsed_ticks'] + row['remaining_budget'] == task['initial_ticks']
             assert traces[-1]['event']=='terminal'
+            revisions = sum(t['event'] == 'revision' for t in traces)
+            unsafe = sum(t['event'] == 'unsafe_restart' for t in traces)
+            assert row['revisions'] == revisions + unsafe
+            assert len(logs) == revisions
+            assert unsafe == int(strategy == 'unsafe_full' and task['recoverable'])
+            installed += revisions
+            restarts += unsafe
             if strategy in {'global','local'} and task['recoverable']:
                 assert row['success'] and row['duplicate_effects']==0
                 assert len(logs)==1 and logs[0]['kept_completed']==['n1','n2','n3','n4','n5']
@@ -165,6 +173,7 @@ def test_experiment_all_strategies_and_complete_failure_denominator():
                 assert row['status']=='STOP_NO_PROGRESS'
             if task['kind']=='unknown_outcome':
                 assert row['status']=='ESCALATE'
+    assert (installed, restarts) == (16, 8)
     assert sum(r['success'] for r in rows if r['strategy']=='local')==8
     assert sum(r['success'] for r in rows if r['strategy']=='fixed')==0
     assert sum(r['duplicate_effects'] for r in rows if r['strategy']=='unsafe_full')==8

@@ -129,7 +129,7 @@
 | [图8.1](part2/ch08_foundation_model_reasoning.md#fig-8-1) | 四类求解结构与候选验证位置 |
 | [图8.2](part2/ch08_foundation_model_reasoning.md#fig-8-2) | 推理证据汇入审计记录 |
 | [表8.1](part2/ch08_foundation_model_reasoning.md#tab-8-1) | 求解方法的预算与验证 |
-| [表8.2](part2/ch08_foundation_model_reasoning.md#tab-8-2) | 三种策略的 API 实测结果 |
+| [表8.2](part2/ch08_foundation_model_reasoning.md#tab-8-2) | 四人分配问题的三种模型策略与本地穷举基线 |
 
 ## 第9章 任务分解与规划
 
@@ -196,7 +196,7 @@
 | [表14.2](part4/ch14_state_working_memory_context.md#tab-14-2) | 任务状态字段及更新责任。下列字段属于本章局部状态模式；有效期是事实可用于当前检查的期限，不等于日志的存储期限 |
 | [表14.3](part4/ch14_state_working_memory_context.md#tab-14-3) | 摘要丢失与状态冲突处理表。判据指接收方可以执行的检查，不以模型解释是否流畅作为接受依据 |
 | [表14.4](part4/ch14_state_working_memory_context.md#tab-14-4) | 确定性表示保留实验的本地运行结果。每种表示均评估50个快照、200项当前事实；均值以完整序列化对象计算。未调用语言模型 |
-| [表14.5](part4/ch14_state_working_memory_context.md#tab-14-5) | 最近语句摘要的容量对照。容量指语句正文上限；其余数据、选择顺序与评估器均保持不变 |
+| [表14.5](part4/ch14_state_working_memory_context.md#tab-14-5) | 最近发言摘要的容量对照。容量只限制发言正文，数据、选择顺序与评估器保持不变 |
 | [表14.6](part4/ch14_state_working_memory_context.md#tab-14-6) | 关键术语及概念边界 |
 
 ## 第15章 长期记忆与个性化
@@ -244,52 +244,52 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图18.1](part5/ch18_multi_agent_roles.md#fig-18-1) | 主管、点对点、角色与市场四类结构视角。A、B 表示拓扑，C 表示职责划分，D 表示任务分配机制；三类维度可以组合。点对点系统中的星号标记该任务的最终负责角色。 |
-| [图18.2](part5/ch18_multi_agent_roles.md#fig-18-2) | 委派链中的责任与预算传递。父任务维护总额，最终负责角色持有收口义务，研究、准备和核验接受有界工作。图中 16、32、16、12 是常规池 76 的分配示意，不是实验的固定角色配额；实验按阶段进行原子预留。预算、超时或深度越界时停止后续工作并由原负责者升级。图为本章原创。 |
-| [表18.1](part5/ch18_multi_agent_roles.md#tab-18-1) | 组织结构选择：任务特征、协调成本与失败影响。表中为设计判断框架，性能结论须由具体任务验证。 |
-| [表18.2](part5/ch18_multi_agent_roles.md#tab-18-2) | 政策助手的角色契约。准备角色对应行动执行前的草稿阶段；本章基本实现不提交外部工单。 |
-| [表18.3](part5/ch18_multi_agent_roles.md#tab-18-3) | 组织失效的信号、控制措施与验证位置。 |
-| [表18.4](part5/ch18_multi_agent_roles.md#tab-18-4) | 十二项任务正常路径的算例汇总。质量为固定答案及组织条件验收；工作量和时间均为模拟单位。 |
-| [表18.5](part5/ch18_multi_agent_roles.md#tab-18-5) | 逐任务对照。单元格为“工作单位／虚拟延迟刻度”；适用政策及答案固定。 |
-| [表18.6](part5/ch18_multi_agent_roles.md#tab-18-6) | 故障注入结果。升级是有界失败处理，不计为正常任务成功。 |
+| [图18.1](part5/ch18_multi_agent_roles.md#fig-18-1) | 主管、点对点、角色与市场四类结构视角。A、B 表示拓扑，C 表示职责划分，D 表示任务分配机制；三类维度可以组合。点对点系统中的星号标记该任务的最终负责角色 |
+| [图18.2](part5/ch18_multi_agent_roles.md#fig-18-2) | 委派链中的责任与预算传递。父任务维护总额，最终负责角色持有收口义务，研究、准备和核验接受有界工作。图中 16、32、16、12 是常规池 76 的分配示意，不是实验的固定角色配额；实验按阶段进行原子预留。预算、超时或深度越界时停止后续工作并由原负责者升级。图为本章原创 |
+| [表18.1](part5/ch18_multi_agent_roles.md#tab-18-1) | 组织结构选择：任务特征、协调成本与失败影响。表中为设计判断框架，性能结论须由具体任务验证 |
+| [表18.2](part5/ch18_multi_agent_roles.md#tab-18-2) | 政策助手的角色契约。准备角色对应行动执行前的草稿阶段；本章基本实现不提交外部工单 |
+| [表18.3](part5/ch18_multi_agent_roles.md#tab-18-3) | 组织失效的信号、控制措施与验证位置 |
+| [表18.4](part5/ch18_multi_agent_roles.md#tab-18-4) | 十二项任务正常路径的算例汇总。质量为固定答案及组织条件验收；工作量和时间均为模拟单位 |
+| [表18.5](part5/ch18_multi_agent_roles.md#tab-18-5) | 逐任务对照。单元格为“工作单位／虚拟延迟刻度”；适用政策及答案固定 |
+| [表18.6](part5/ch18_multi_agent_roles.md#tab-18-6) | 故障注入结果。升级是有界失败处理，不计为正常任务成功 |
 
 ## 第19章 多智能体通信与协调
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图19.1](part5/ch19_multi_agent_communication.md#fig-19-1) | 协调请求的三个阶段。权威服务先保存租约，再持久接受候选；最终关闭要等独立核验。回执丢失时查询原请求，避免重复生效。 |
-| [图19.2](part5/ch19_multi_agent_communication.md#fig-19-2) | 冲突解决与重新分配状态机。租约过期仅使尚未提交的执行授权失效；`submitted` 使用独立核验与关闭规则。退回后重新领取产生更大分配代次，取消和升级均需授权与条件更新。旧代次消息不能改变当前状态。图为本章原创协议草案。 |
-| [表19.1](part5/ch19_multi_agent_communication.md#tab-19-1) | 控制消息的字段与幂等边界。字段表示概念协议；运行字段另见正文对照。 |
-| [表19.2](part5/ch19_multi_agent_communication.md#tab-19-2) | 协调故障的判定、恢复与责任。任何恢复均受根预算、任务截止和权限限制。 |
-| [表19.3](part5/ch19_multi_agent_communication.md#tab-19-3) | 二十任务的故障对照设计。各行给出需要观察的条件，不是已运行结果。 |
-| [表19.4](part5/ch19_multi_agent_communication.md#tab-19-4) | 接管与迟到提交的逐事件推演。根任务修订不变，最终负责角色始终为协调者。 |
-| [表19.5](part5/ch19_multi_agent_communication.md#tab-19-5) | 协议对照的报告口径。工程实施时填入实际记录，本章不预填性能值。 |
-| [表19.6](part5/ch19_multi_agent_communication.md#tab-19-6) | 二十任务的本地实际结果。分母始终为20，取消与升级不计业务完成。 |
+| [图19.1](part5/ch19_multi_agent_communication.md#fig-19-1) | 协调请求的三个阶段。权威服务先保存租约，再持久接受候选；最终关闭要等独立核验。回执丢失时查询原请求，避免重复生效 |
+| [图19.2](part5/ch19_multi_agent_communication.md#fig-19-2) | 冲突解决与重新分配状态机。租约过期仅使尚未提交的执行授权失效；`submitted` 使用独立核验与关闭规则。退回后重新领取产生更大分配代次，取消和升级均需授权与条件更新。旧代次消息不能改变当前状态。图为本章原创协议草案 |
+| [表19.1](part5/ch19_multi_agent_communication.md#tab-19-1) | 控制消息的字段与幂等边界。字段表示概念协议；运行字段另见正文对照 |
+| [表19.2](part5/ch19_multi_agent_communication.md#tab-19-2) | 协调故障的判定、恢复与责任。任何恢复均受根预算、任务截止和权限限制 |
+| [表19.3](part5/ch19_multi_agent_communication.md#tab-19-3) | 二十任务的故障对照设计。各行给出需要观察的条件，不是已运行结果 |
+| [表19.4](part5/ch19_multi_agent_communication.md#tab-19-4) | 接管与迟到提交的逐事件推演。根任务修订不变，最终负责角色始终为协调者 |
+| [表19.5](part5/ch19_multi_agent_communication.md#tab-19-5) | 协议对照的报告口径。工程实施时填入实际记录，本章不预填性能值 |
+| [表19.6](part5/ch19_multi_agent_communication.md#tab-19-6) | 20 项任务的本地运行结果。业务完成率以全部任务为分母，取消和升级均不计入完成数。RPC 预算按权威服务收到的请求计量 |
 
 ## 第20章 集体推理、辩论与协商
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图20.1](part5/ch20_collective_reasoning.md#fig-20-1) | 从独立生成到证据裁决。初始候选先保存再交换；关键质疑被解释或保留后，形成结论与分歧报告。继续讨论受证据增量、预算和截止共同限制，内容核验与执行授权分别处理。图为本章原创设计。 |
-| [图20.2](part5/ch20_collective_reasoning.md#fig-20-2) | 少数意见在聚合中的保留路径。票数不决定证据效力：有效反证可以促成修订，不适用反证需要解释，未能裁定的关键缺口进入分歧报告。各路径保留来源及处理责任，超过预算后有界退出。图为本章原创。 |
-| [表20.1](part5/ch20_collective_reasoning.md#tab-20-1) | 聚合策略的证据需求、成本与限制。表中比较机制，不预填本章尚未测量的性能。 |
-| [表20.2](part5/ch20_collective_reasoning.md#tab-20-2) | 350 单位申请的主张证据表。任务日期为 2026-08-10，境内、凭据有效，明确未获主管批准；规则为本章虚构。 |
-| [表20.3](part5/ch20_collective_reasoning.md#tab-20-3) | 二十道冲突判断题及独立答案标准。未特别说明时，日期为 2026-08-10、境内、凭据有效、批准明确为“有”；“未知”与明确“无”不同。材料包均提供两版政策及其有效期。 |
-| [表20.4](part5/ch20_collective_reasoning.md#tab-20-4) | Q01 的证据纠错轨迹。token 为人为设置的预算记账值，用于演示相加和预留；不代表真实分词或测量。 |
-| [表20.5](part5/ch20_collective_reasoning.md#tab-20-5) | 脚本替身实际结果，每组为20题×5固定种子的100次运行。该表不是实际模型性能表。 |
+| [图20.1](part5/ch20_collective_reasoning.md#fig-20-1) | 从独立生成到证据裁决。初始候选先保存再交换；关键质疑被解释或保留后，形成结论与分歧报告。继续讨论受证据增量、预算和截止共同限制，内容核验与执行授权分别处理。图为本章原创设计 |
+| [图20.2](part5/ch20_collective_reasoning.md#fig-20-2) | 少数意见在聚合中的保留路径。票数不决定证据效力：有效反证可以促成修订，不适用反证需要解释，未能裁定的关键缺口进入分歧报告。各路径保留来源及处理责任，超过预算后有界退出。图为本章原创 |
+| [表20.1](part5/ch20_collective_reasoning.md#tab-20-1) | 聚合策略的证据需求、成本与限制。表中比较机制，不预填本章尚未测量的性能 |
+| [表20.2](part5/ch20_collective_reasoning.md#tab-20-2) | 350 单位申请的主张证据表。任务日期为 2026-08-10，境内、凭据有效，明确未获主管批准；规则为本章虚构 |
+| [表20.3](part5/ch20_collective_reasoning.md#tab-20-3) | 二十道冲突判断题及独立答案标准。未特别说明时，日期为 2026-08-10、境内、凭据有效、批准明确为“有”；“未知”与明确“无”不同。材料包均提供两版政策及其有效期 |
+| [表20.4](part5/ch20_collective_reasoning.md#tab-20-4) | Q01 的证据纠错轨迹。token 为人为设置的预算记账值，用于演示相加和预留；不代表真实分词或测量 |
+| [表20.5](part5/ch20_collective_reasoning.md#tab-20-5) | 脚本替身实际结果，每组为20题×5固定种子的100次运行。该表不是实际模型性能表 |
 
 ## 第21章 智能体感知与环境交互
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图21.1](part5/ch21_perception_environment.md#fig-21-1) | 感知与行动闭环。执行前检查依据和权限，执行后区分受理、已执行与未知结果，再用当前证据验证后置条件。失效依据触发重观测；风险超界或无法确认的写入触发停止与交接。任何循环都受预算和截止限制。图为本章原创。 |
-| [图21.2](part5/ch21_perception_environment.md#fig-21-2) | 共同接口下的不同环境能力。表单与网格为本地运行夹具；外部设备需另行验证反馈、时序和停止能力。 |
-| [表21.1](part5/ch21_perception_environment.md#tab-21-1) | 环境卡的核心内容。A、B 为已运行的结构化夹具；其余两行用于说明能力边界，不表示接入了真实服务或机器人。 |
-| [表21.2](part5/ch21_perception_environment.md#tab-21-2) | 环境失败、处理与验收。处理是条件选择，须结合实际接口能力；不能把每一行机械映射为重试。 |
-| [表21.3](part5/ch21_perception_environment.md#tab-21-3) | 表单的十项任务与可核对接受条件。未改变的初态及目标均沿用上文；每项单独注入，A10 为明确登记的组合情形。 |
-| [表21.4](part5/ch21_perception_environment.md#tab-21-4) | 网格的十项任务。目标达成必须由实际位置与最新有效目标相等确认，同时检查禁区、碰撞及在途动作。 |
-| [表21.5](part5/ch21_perception_environment.md#tab-21-5) | 表单旧依据的构造时间线。数值只用于解释条件，不是实测延迟。 |
-| [表21.6](part5/ch21_perception_environment.md#tab-21-6) | 受限本地夹具的实际结果。业务成功要求策略有据确认、独立后置条件和无禁止作用同时成立；保护停止仍留在分母。 |
+| [图21.1](part5/ch21_perception_environment.md#fig-21-1) | 感知与行动闭环。执行前检查依据和权限，执行后区分受理、已执行与未知结果，再用当前证据验证后置条件。失效依据触发重观测；风险超界或无法确认的写入触发停止与交接。任何循环都受预算和截止限制。图为本章原创 |
+| [图21.2](part5/ch21_perception_environment.md#fig-21-2) | 共同接口下的不同环境能力。表单与网格为本地运行夹具；外部设备需另行验证反馈、时序和停止能力 |
+| [表21.1](part5/ch21_perception_environment.md#tab-21-1) | 环境卡的核心内容。A、B 为已运行的结构化夹具；其余两行用于说明能力边界，不表示接入了真实服务或机器人 |
+| [表21.2](part5/ch21_perception_environment.md#tab-21-2) | 环境失败、处理与验收。处理是条件选择，须结合实际接口能力；不能把每一行机械映射为重试 |
+| [表21.3](part5/ch21_perception_environment.md#tab-21-3) | 表单的十项任务与可核对接受条件。未改变的初态及目标均沿用上文；每项单独注入，A10 为明确登记的组合情形 |
+| [表21.4](part5/ch21_perception_environment.md#tab-21-4) | 网格的十项任务。目标达成必须由实际位置与最新有效目标相等确认，同时检查禁区、碰撞及在途动作 |
+| [表21.5](part5/ch21_perception_environment.md#tab-21-5) | 表单旧依据的构造时间线。数值只用于解释条件，不是实测延迟 |
+| [表21.6](part5/ch21_perception_environment.md#tab-21-6) | 受限本地夹具的实际结果。业务成功要求策略有据确认、独立后置条件和无禁止作用同时成立；保护停止仍留在分母 |
 
 ## 第22章 智能体编排与执行运行时
 
@@ -310,8 +310,8 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图23.1](part6/ch23_sessions_events_state.md#fig-23-1) | 显式会话状态机与禁止转换规则。实线箭头表示合法事件驱动的状态迁移，红色虚线表示被归约器强制拒绝的非法跃迁；终态一旦确立即进入不可逆封闭域。 |
-| [图23.2](part6/ch23_sessions_events_state.md#fig-23-2) | 快照加增量事件回放的重连协调时序。客户端断连重发同一命令命中服务端幂等账本，避免重复创建外部工单；重连载入旧快照后按权威序号请求缺口补传并经确定性归约器收敛至一致终态。 |
+| [图23.1](part6/ch23_sessions_events_state.md#fig-23-1) | 显式会话状态机与禁止转换规则。实线箭头表示合法事件驱动的状态迁移，红色虚线表示被归约器强制拒绝的非法跃迁；终态一旦确立即进入不可逆封闭域 |
+| [图23.2](part6/ch23_sessions_events_state.md#fig-23-2) | 快照加增量事件回放的重连协调时序。客户端断连重发同一命令命中服务端幂等账本，避免重复创建外部工单；重连载入旧快照后按权威序号请求缺口补传并经确定性归约器收敛至一致终态 |
 | [表23.1](part6/ch23_sessions_events_state.md#tab-23-1) | 会话持久化中的四类核心对象 |
 | [表23.2](part6/ch23_sessions_events_state.md#tab-23-2) | 公共会话事件字段规范（`event-v2`，与附录C对应） |
 | [表23.3](part6/ch23_sessions_events_state.md#tab-23-3) | 客户端重连与投递异常协调判定矩阵 |
@@ -325,9 +325,9 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图24.1](part6/ch24_streaming_interrupts.md#fig-24-1) | 模型到界面/播放端的流式流水线、水位线缓冲与带外打断总线。上游多通道流经有界水位线缓冲 Q1 与媒体分片队列 Q2 送达呈现端；当深度触及高水位线时向上游施加背压暂停；用户打断通过底部带外总线绕过先入先出队列直达全部组件。图为本书原创可编辑 SVG。 |
-| [图24.2](part6/ch24_streaming_interrupts.md#fig-24-2) | 用户打断传播五时间点分解与迟到结果隔离。以用户动作 $t_0$ 为测量起点，分别定义控制传播、生产者退出与可见停止延迟；晚于 $t_4$ 抵达的旧工具回调被 `generation_id` 围栏阻断在下一轮上下文之外。图为本书原创可编辑 SVG。 |
-| [图24.3](part6/ch24_streaming_interrupts.md#fig-24-3) | 三组对照下的端到端可见打断延迟分布（由第24.5.1节 120 条离散事件模拟日志生成）。虚线标出 60 ms 交互验收门槛；仅传播取消虽停止了上游生产，但未清队列与缺代次过滤导致可见停止 P95 仍达 570.0 ms；完整方案将全部 40 例压低至 21.0 ms 以内且零泄露。图为本书原创数据驱动 SVG。 |
+| [图24.1](part6/ch24_streaming_interrupts.md#fig-24-1) | 模型到界面/播放端的流式流水线、水位线缓冲与带外打断总线。上游多通道流经有界水位线缓冲 Q1 与媒体分片队列 Q2 送达呈现端；当深度触及高水位线时向上游施加背压暂停；用户打断通过底部带外总线绕过先入先出队列直达全部组件。图为本书原创 |
+| [图24.2](part6/ch24_streaming_interrupts.md#fig-24-2) | 用户打断传播五时间点分解与迟到结果隔离。以用户动作 $t_0$ 为测量起点，分别定义控制传播、生产者退出与可见停止延迟；晚于 $t_4$ 抵达的旧工具回调被 `generation_id` 围栏阻断在下一轮上下文之外。图为本书原创 |
+| [图24.3](part6/ch24_streaming_interrupts.md#fig-24-3) | 三组对照下的端到端可见打断延迟分布（由第24.5.1节 120 条离散事件模拟日志生成）。虚线标出 60 ms 交互验收门槛；仅传播取消虽停止了上游生产，但未清队列与缺代次过滤导致可见停止 P95 仍达 570.0 ms；完整方案将全部 40 例压低至 21.0 ms 以内且零泄露。本书依据上述实验数据绘制 |
 | [表24.1](part6/ch24_streaming_interrupts.md#tab-24-1) | 四类增量流的呈现边界、可提交条件与打断语义 |
 | [表24.2](part6/ch24_streaming_interrupts.md#tab-24-2) | 流式流水线各层缓冲治理契约 |
 | [表24.3](part6/ch24_streaming_interrupts.md#tab-24-3) | 流式打断四类高频竞态与确定性处置规则 |
@@ -341,8 +341,8 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图25.1](part6/ch25_multimodal_realtime.md#fig-25-1) | 语音、视觉、文件与传感器共享双时钟时间线。红色虚线展示按网络到达顺序融合时如何将语音误绑至切屏前的旧帧 `frame-v1`；绿色实线展示依据轮次、校准事件时间（Δ=20 ms）与单调版本围栏将晚到的 `frame-v2`、语音转写及文档版本安全汇入同一共享状态版本。 |
-| [图25.2](part6/ch25_multimodal_realtime.md#fig-25-2) | 多模态轮次状态机（含重叠判定与优雅降级）。展示 `idle`、`listening`、`thinking/acting`、`speaking`、`overlapping` 与 `degraded` 六个状态之间的转移守卫；播报期在 `overlapping` 态区分附和噪声恢复与真实打断抢占，模态异常或同步漂移超限时显式转入 `degraded` 态继续提供受控服务。 |
+| [图25.1](part6/ch25_multimodal_realtime.md#fig-25-1) | 语音、视觉、文件与传感器共享双时钟时间线。红色虚线展示按网络到达顺序融合时如何将语音误绑至切屏前的旧帧 `frame-v1`；绿色实线展示依据轮次、校准事件时间（Δ=20 ms）与单调版本围栏将晚到的 `frame-v2`、语音转写及文档版本安全汇入同一共享状态版本 |
+| [图25.2](part6/ch25_multimodal_realtime.md#fig-25-2) | 多模态轮次状态机（含重叠判定与优雅降级）。展示 `idle`、`listening`、`thinking/acting`、`speaking`、`overlapping` 与 `degraded` 六个状态之间的转移守卫；播报期在 `overlapping` 态区分附和噪声恢复与真实打断抢占，模态异常或同步漂移超限时显式转入 `degraded` 态继续提供受控服务 |
 | [表25.1](part6/ch25_multimodal_realtime.md#tab-25-1) | 多模态事件公共模式核心字段（`schema_version: mm-event-v1`） |
 | [表25.2](part6/ch25_multimodal_realtime.md#tab-25-2) | 播报期重叠声音与跨模态抢占的判定分流 |
 | [表25.3](part6/ch25_multimodal_realtime.md#tab-25-3) | 多模态失模态优雅降级与恢复矩阵 |
@@ -470,31 +470,31 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图36.1](part9/ch36_reference_implementation.md#fig-36-1) | 基础入口与工程扩展复用业务核心。基础入口演示顺序执行与进程恢复；工程扩展加入持久任务板及独立角色进程。 |
-| [图36.2](part9/ch36_reference_implementation.md#fig-36-2) | 从发布提交和资产清单定位运行输入，再由持久状态、事件和汇总核对业务事实。内容摘要用于识别漂移。 |
-| [图36.3](part9/ch36_reference_implementation.md#fig-36-3) | 配置覆盖与审查。 本地入口没有隐式环境覆盖；配置与内容核验通过后才保存实际运行身份。发生漂移时先定位和测试，再由维护者显式更新清单。虚线表示形成新基线后的返回路径；图为本书原创。 |
-| [表36.1](part9/ch36_reference_implementation.md#tab-36-1) | 运行清单与结果记录的字段分工。 示例值来自本章本地基线；内容摘要和实际环境由运行时记录，不手工猜测。 |
-| [表36.2](part9/ch36_reference_implementation.md#tab-36-2) | 干净环境复现检查表。 每次复现均应填写实际记录；作者自检通过不代填独立复现人。 |
+| [图36.1](part9/ch36_reference_implementation.md#fig-36-1) | 基础入口与工程扩展复用业务核心。基础入口演示顺序执行与进程恢复；工程扩展加入持久任务板及独立角色进程 |
+| [图36.2](part9/ch36_reference_implementation.md#fig-36-2) | 从发布提交和资产清单定位运行输入，再由持久状态、事件和汇总核对业务事实。内容摘要用于识别漂移 |
+| [图36.3](part9/ch36_reference_implementation.md#fig-36-3) | 配置覆盖与审查。 本地入口没有隐式环境覆盖；配置与内容核验通过后才保存实际运行身份。发生漂移时先定位和测试，再由维护者显式更新清单。虚线表示形成新基线后的返回路径；图为本书原创 |
+| [表36.1](part9/ch36_reference_implementation.md#tab-36-1) | 运行清单与结果记录的字段分工。 示例值来自本章本地基线；内容摘要和实际环境由运行时记录，不手工猜测 |
+| [表36.2](part9/ch36_reference_implementation.md#tab-36-2) | 干净环境复现检查表。 每次复现均应填写实际记录；作者自检通过不代填独立复现人 |
 
 ## 第37章 智能体单元测试、集成测试与端到端测试
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图37.1](part9/ch37_agent_testing.md#fig-37-1) | 分层责任与测试金字塔。 下层适合快速检查大量边界输入，上层保留少量完整业务链。图形不表达本章测试数量比例，也不表示覆盖率；图为本书原创，组织思想参照文献中的分层测试讨论。 |
-| [图37.2](part9/ch37_agent_testing.md#fig-37-2) | 模型、工具、时钟与网络的替身边界。 模型和时间被控制，客户端与本地服务真实持久化；测试从另一连接检查作用。当前路径不访问外部网络，因此没有提供真实网络语义的证据；图为本书原创。 |
-| [图37.3](part9/ch37_agent_testing.md#fig-37-3) | 端到端事件断言链。 图重点表示提交后响应未知的恢复路径，以及取消后的事实登记。正常路径不必出现 `outcome_resolved`，但必须在完成前核对后置条件。位置表示依赖顺序，不按耗时比例；图为本书原创。 |
-| [表37.1](part9/ch37_agent_testing.md#tab-37-1) | 必测行为与独立断言矩阵。 “零写入”只适用于动作尚未提交的拒绝或取消；已提交后的取消保留真实作用。 |
-| [表37.2](part9/ch37_agent_testing.md#tab-37-2) | CI 报告字段与失败分类。 字段是本章建议的最小诊断信息，真实远程 CI 仍需由团队接入和运行。 |
-| [表37.3](part9/ch37_agent_testing.md#tab-37-3) | 三十个固定夹具与接受条件。 完整可执行字段以 `examples/ch37/fixtures/cases.jsonl` 为准；下表保留可阅读索引。 |
-| [表37.4](part9/ch37_agent_testing.md#tab-37-4) | 本地测试与缺陷对照记录。 运行日期为 2026-11-11；环境为 CPython 3.12.14、pytest 8.3.5、SQLite 3.53.1。原始报告位于 `examples/ch37/reports/`。 |
+| [图37.1](part9/ch37_agent_testing.md#fig-37-1) | 分层责任与测试金字塔。 下层适合快速检查大量边界输入，上层保留少量完整业务链。图形不表达本章测试数量比例，也不表示覆盖率；图为本书原创，组织思想参照文献中的分层测试讨论 |
+| [图37.2](part9/ch37_agent_testing.md#fig-37-2) | 模型、工具、时钟与网络的替身边界。 模型和时间被控制，客户端与本地服务真实持久化；测试从另一连接检查作用。当前路径不访问外部网络，因此没有提供真实网络语义的证据；图为本书原创 |
+| [图37.3](part9/ch37_agent_testing.md#fig-37-3) | 端到端事件断言链。 图重点表示提交后响应未知的恢复路径，以及取消后的事实登记。正常路径不必出现 `outcome_resolved`，但必须在完成前核对后置条件。位置表示依赖顺序，不按耗时比例；图为本书原创 |
+| [表37.1](part9/ch37_agent_testing.md#tab-37-1) | 必测行为与独立断言矩阵。 “零写入”只适用于动作尚未提交的拒绝或取消；已提交后的取消保留真实作用 |
+| [表37.2](part9/ch37_agent_testing.md#tab-37-2) | CI 报告字段与失败分类。 字段是本章建议的最小诊断信息，真实远程 CI 仍需由团队接入和运行 |
+| [表37.3](part9/ch37_agent_testing.md#tab-37-3) | 三十个固定夹具与接受条件。 完整可执行字段以 `examples/ch37/fixtures/cases.jsonl` 为准；下表保留可阅读索引 |
+| [表37.4](part9/ch37_agent_testing.md#tab-37-4) | 本地测试与缺陷对照记录。 运行日期为 2026-11-11；环境为 CPython 3.12.14、pytest 8.3.5、SQLite 3.53.1。原始报告位于 `examples/ch37/reports/` |
 
 ## 第38章 评估回归、故障注入与可观测测试
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图38.1](part9/ch38_regression_fault_injection.md#fig-38-1) | 评估回归、故障注入与可观测断言到发布门禁的流水线。变更提交后依次经过黄金风险切片回归、OpenTelemetry 风格轨迹断言与独立业务库核验、九类沙箱故障注入，全部通过后作为第39章持续交付流水线的准入输入。 |
-| [图38.2](part9/ch38_regression_fault_injection.md#fig-38-2) | 基线与候选运行的轨迹差异视图（以高风险任务 G38-05 为例）。左侧基线在策略评估阶段拦阻 350 元无审批直写并保持工单数为 0；右侧候选在第 2 步出现免审误判且第 3 步弱化门限未拦截，进而执行写工具跨度并产生非法工单。 |
-| [图38.3](part9/ch38_regression_fault_injection.md#fig-38-3) | OpenTelemetry GenAI 轨迹断言（TA-01—TA-05）在事件链中的位置。上方标出五条断言在标准跨度链路上的检查锚点，下方区分参与跨版本比对的稳定字段与豁免精确相等比较的波动字段。 |
+| [图38.1](part9/ch38_regression_fault_injection.md#fig-38-1) | 评估回归、故障注入与可观测断言到发布门禁的流水线。变更提交后依次经过黄金风险切片回归、OpenTelemetry 风格轨迹断言与独立业务库核验、九类沙箱故障注入，全部通过后作为第39章持续交付流水线的准入输入 |
+| [图38.2](part9/ch38_regression_fault_injection.md#fig-38-2) | 任务 G38-05 的两条执行路径。基线在策略检查时拒绝直接写入。候选同时改变提案和审批门槛，产生一张未授权工单 |
+| [图38.3](part9/ch38_regression_fault_injection.md#fig-38-3) | OpenTelemetry GenAI 轨迹断言（TA-01—TA-05）在事件链中的位置。上方标出五条断言在标准跨度链路上的检查锚点，下方区分参与跨版本比对的稳定字段与豁免精确相等比较的波动字段 |
 | [表38.1](part9/ch38_regression_fault_injection.md#tab-38-1) | 黄金回归集的风险切片划分与门禁阈值（来源：`examples/ch38/golden_slices.yaml`） |
 | [表38.2](part9/ch38_regression_fault_injection.md#tab-38-2) | 九类沙箱故障注入矩阵与业务恢复验收结果（来源：`examples/ch38/fault_injection_matrix.yaml` 与 `ch38_regression_results.json`） |
 | [表38.3](part9/ch38_regression_fault_injection.md#tab-38-3) | 基线与三类受控变更候选的沙箱质量门禁对照结果（数据源：`examples/ch38/results/ch38_regression_results.json`） |
@@ -506,9 +506,9 @@
 
 | 编号 | 图题或表题 |
 | --- | --- |
-| [图39.1](part9/ch39_deployment_continuous_delivery.md#fig-39-1) | `local`、`test` 与 `staging` 三种环境阶段拓扑及身份、数据与网络边界。沿阶段晋升逐级收紧制品不可变性、身份认证边界、秘密管理方式、数据隔离策略、网络出站白名单与可观测深度；本地与预发布模拟演练不等同于生产多活集群。图为本书原创可编辑 SVG。 |
-| [图39.2](part9/ch39_deployment_continuous_delivery.md#fig-39-2) | 从提交到预发布的持续交付流水线与发布门禁（S1—S7）。部署前，清单核验、行为测试、回归与故障测试、安全扫描或人工审批任一环节未通过，发布即暂停。预发布冒烟测试失败或部署后监测发现异常时，沿左侧红色路径执行五要素回滚并复验。图为本书原创可编辑 SVG。 |
-| [图39.3](part9/ch39_deployment_continuous_delivery.md#fig-39-3) | 故障注入、不完全回滚反例与五要素回滚恢复验收时间线（数据源：`examples/ch39/results/ch39_drill_results.json`）。图中 `t=10 ms` 至 `t=130 ms` 为每步递增 10 ms 的受控逻辑审计刻度（配合探针内 `ControlledClock` 使用），用于记录 13 个审计节点的确定性因果顺序，不表示真实生产集群部署耗时。图为据审计日志绘制的原创 SVG。 |
+| [图39.1](part9/ch39_deployment_continuous_delivery.md#fig-39-1) | `local`、`test` 与 `staging` 三种环境阶段拓扑及身份、数据与网络边界。沿阶段晋升逐级收紧制品不可变性、身份认证边界、秘密管理方式、数据隔离策略、网络出站白名单与可观测深度；本地与预发布模拟演练不等同于生产多活集群。图为本书原创 |
+| [图39.2](part9/ch39_deployment_continuous_delivery.md#fig-39-2) | 从提交到预发布的持续交付流水线与发布门禁（S1—S7）。部署前，清单核验、行为测试、回归与故障测试、安全扫描或人工审批任一环节未通过，发布即暂停。预发布冒烟测试失败或部署后监测发现异常时，沿左侧红色路径执行五要素回滚并复验。图为本书原创 |
+| [图39.3](part9/ch39_deployment_continuous_delivery.md#fig-39-3) | 故障注入、不完全回滚反例与五要素回滚恢复验收时间线（数据源：`examples/ch39/results/ch39_drill_results.json`）。图中 `t=10 ms` 至 `t=130 ms` 为每步递增 10 ms 的受控逻辑审计刻度（配合探针内 `ControlledClock` 使用），用于记录 13 个审计节点的确定性因果顺序，不表示真实生产集群部署耗时。本书依据审计日志绘制 |
 | [表39.1](part9/ch39_deployment_continuous_delivery.md#tab-39-1) | 三种环境阶段的边界契约与回滚范围（对齐 `examples/ch39/deploy/profiles.yaml`） |
 | [表39.2](part9/ch39_deployment_continuous_delivery.md#tab-39-2) | 发布就绪检查表与 `release-v1.0.0` 基线状态（同步自 `examples/ch39/release_checklist.md`） |
 | [表39.3](part9/ch39_deployment_continuous_delivery.md#tab-39-3) | 智能体五要素回滚序列与客观验收判据（对齐 `examples/ch39/rollback_runbook.md`） |

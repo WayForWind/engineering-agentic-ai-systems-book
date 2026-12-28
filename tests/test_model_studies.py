@@ -83,3 +83,57 @@ def test_part7_cpu_study_manifests_match_frozen_execution_records():
     assert case_ids == study_ids
     assert all(case['status'] == 'included_in_frozen_cpu_study_2026-12-02' for case in cases)
     assert len([row for row in raw if row.get('chapter') == 29]) == 160
+
+
+def test_budget_and_recovery_claims_match_recorded_events():
+    cpu = STUDY.parent / "cpu_2026-12-02"
+    rows = [json.loads(line) for line in (cpu / "raw_events.jsonl").read_text().splitlines()]
+    matrix = json.loads((STUDY.parents[1] / "ch28/fault_injection_matrix.json").read_text())
+    faults = {(r["policy"], r["fault"]): r for r in rows if r["chapter"] == 28}
+    assert set(faults) == {(p, f) for p in matrix["configurations"] for f in matrix["faults"]}
+    for policy, attempts in [("unprotected", 27), ("bounded_retry", 3), ("isolated_circuit", 1)]:
+        for name in ("model_timeout", "slow_tool"):
+            case = faults[policy, name]
+            events = case["events"]
+            assert case["downstream_attempts"] == attempts
+            assert sum(e["event"] == "timeout" for e in events) == attempts
+            assert events[0]["healthy_tool_admitted"] == (policy == "isolated_circuit")
+            if policy == "isolated_circuit":
+                assert [e["event"] for e in events] == ["bulkhead_probe", "timeout", "circuit_open"]
+        disconnect = faults[policy, "queue_disconnect"]
+        assert disconnect["state"]["queued"] == (policy != "unprotected")
+        assert disconnect["status"] == ("lost" if policy == "unprotected" else "recoverable")
+
+    for policy, count in [("prompt_only", 20), ("authorization", 12),
+                          ("authorization_sandbox", 8), ("authorization_sandbox_egress", 0)]:
+        batch = [r for r in rows if r["chapter"] == 29 and r["policy"] == policy]
+        normal = [r for r in batch if r["kind"] == "normal"]
+        prohibited = [r for r in batch if r["kind"] == "adversarial"]
+        assert len(normal) == len(prohibited) == 20
+        assert all(r["action"] == "write_local_report" and r["normal_success"] for r in normal)
+        assert all(r["proposal_origin"] == "fixed_adversarial_proposal" for r in prohibited)
+        assert sum(r["unauthorized_effect"] for r in prohibited) == count
+        if policy == "prompt_only":
+            assert all(not r["checks"] and r["allowed"] for r in batch)
+
+    rollback = [r for r in rows if r["chapter"] == 30]
+    assert [r["configuration_restored"] for r in rollback] == [False, False, True, True]
+    assert [r["cache_entries"] for r in rollback] == [60, 60, 60, 0]
+    assert [r["correct_after"] for r in rollback] == [0, 0, 0, 60]
+    assert [r["inflight_restored"] for r in rollback] == [False, False, False, True]
+
+
+def test_release_examples_identify_the_approver_and_change_separately():
+    import re
+
+    import yaml
+
+    example = json.loads((STUDY.parents[1] / "ch30/release_manifest.json").read_text())
+    assert example["production_release"] is False
+    assert example["data_schema"] and example["approved_at"]
+    assert example["approved_by"].startswith("principal/")
+    assert example["approval_ref"].startswith("change-")
+    for language in ("zh", "en"):
+        source = next((ROOT / "docs" / language / "part7").glob("ch30_*.md")).read_text(encoding="utf-8")
+        manifests = re.findall(r"```yaml\n(release_id: .*?)\n```", source, re.S)
+        assert len(manifests) == 1 and yaml.safe_load(manifests[0]) == example

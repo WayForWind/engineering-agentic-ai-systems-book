@@ -6,7 +6,7 @@
 
 ## 关键词
 
-会话生命周期；事件溯源；显式状态机；确定性归约器；快照与增量重放；重连协调；命令幂等；模式演进
+会话生命周期；事件溯源；显式状态机；快照与增量重放；命令幂等；模式演进
 
 [第12章的外部行动与幂等语义](../part3/ch12_action_execution.md)、[第14章的业务状态与工作记忆](../part4/ch14_state_working_memory_context.md)以及[第22章的执行运行时](ch22_orchestration_runtime.md)共同约束会话恢复。[第24章](ch24_streaming_interrupts.md)进一步讨论单轮次内的流式分片与实时打断。
 
@@ -78,7 +78,7 @@
 
 <a id="fig-23-1"></a>
 
-**图23.1**　显式会话状态机与禁止转换规则。实线箭头表示合法事件驱动的状态迁移，红色虚线表示被归约器强制拒绝的非法跃迁；终态一旦确立即进入不可逆封闭域。
+**图23.1**　显式会话状态机与禁止转换规则。实线箭头表示合法事件驱动的状态迁移，红色虚线表示被归约器强制拒绝的非法跃迁；终态一旦确立即进入不可逆封闭域
 
 在具体实现中，合法迁移表将上述规则收敛为离散查表。例如 `created` 仅接受 `turn_started`、`session_cancelled` 与 `session_failed`；`running` 允许在轮次内处理 `turn_started`、`tool_intent_recorded`、`tool_effect_committed`、`turn_completed`，或经由 `approval_requested` 与 `session_paused` 转入 `paused`，或经由三个终态事件结束；`paused` 仅允许经由 `approval_granted`、`session_resumed` 恢复至 `running`，或经由取消、失败事件结束；三个终态的出边集合均为空集。
 
@@ -217,10 +217,12 @@ def initial_state(session_id: str) -> dict:
 
 归约只推进连续的合法转换。若重放本身调用建单服务，每恢复一次就可能多创建一张工单。
 
+事件身份由生产者和事件编号共同确定。两个字段都可以包含冒号，因而 `["service:a", "7"]` 和 `["service", "a:7"]` 必须保留为两个不同的键。用数组保存这一对值，快照经过 JSON 写入和读回后仍能区分它们。清单只展示归约所需的字段。参考实现还会在加载快照时检查键的结构。若旧快照只保留了拼接后的字符串，应从原事件日志重建状态。
+
 ```python
 def apply_event(state: dict, raw_event: dict) -> dict:
     ev = upcast_event(raw_event)
-    dedup_key = f"{ev.get('producer', 'session-authority')}:{ev['event_id']}"
+    dedup_key = [ev["producer"], ev["event_id"]]
     if dedup_key in state["seen_event_ids"] or ev["sequence"] <= state["last_sequence"]:
         return state
     if ev["sequence"] != state["last_sequence"] + 1:
@@ -276,11 +278,11 @@ def check_command(
 def demonstrate() -> None:
     sid = "S23-demo"
     events = [
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e1", "sequence": 1, "event_type": "session_created", "payload": {}},
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e2", "sequence": 2, "event_type": "turn_started", "payload": {}},
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e3", "sequence": 3, "event_type": "tool_intent_recorded", "payload": {"operation_id": "op-1", "tool": "create_ticket"}},
-        {"schema_version": "event-v1", "session_id": sid, "event_id": "e4", "sequence": 4, "event_type": "tool_effect_committed", "payload": {"operation_id": "op-1", "ticket_ref": "TK-1001"}},
-        {"schema_version": "event-v2", "session_id": sid, "event_id": "e5", "sequence": 5, "event_type": "session_completed", "payload": {"verified": True}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e1", "sequence": 1, "event_type": "session_created", "payload": {}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e2", "sequence": 2, "event_type": "turn_started", "payload": {}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e3", "sequence": 3, "event_type": "tool_intent_recorded", "payload": {"operation_id": "op-1", "tool": "create_ticket"}},
+        {"schema_version": "event-v1", "session_id": sid, "producer": "session-authority", "event_id": "e4", "sequence": 4, "event_type": "tool_effect_committed", "payload": {"operation_id": "op-1", "ticket_ref": "TK-1001"}},
+        {"schema_version": "event-v2", "session_id": sid, "producer": "session-authority", "event_id": "e5", "sequence": 5, "event_type": "session_completed", "payload": {"verified": True}},
     ]
     snap3 = replay_from_snapshot(sid, events[:3])
     full_state, tail_state = replay_from_snapshot(sid, events), replay_from_snapshot(sid, events, snap3)
@@ -293,7 +295,7 @@ def demonstrate() -> None:
     assert check_command(receipts, "completed", "cmd-late", {"op": "op-2"})["reason"] == "terminal_session"
     for call, exc in (
         (lambda: check_command(receipts, "running", "cmd-3", {"op": "op-1", "amount": 480}), IdempotencyConflictError),
-        (lambda: apply_event(full_state, {"schema_version": "event-v2", "session_id": sid, "event_id": "e6", "sequence": 6, "event_type": "turn_started", "payload": {}}), StateTransitionError),
+        (lambda: apply_event(full_state, {"schema_version": "event-v2", "session_id": sid, "producer": "session-authority", "event_id": "e6", "sequence": 6, "event_type": "turn_started", "payload": {}}), StateTransitionError),
     ):
         try:
             call()
@@ -335,7 +337,7 @@ $$
 
 <a id="fig-23-2"></a>
 
-**图23.2**　快照加增量事件回放的重连协调时序。客户端断连重发同一命令命中服务端幂等账本，避免重复创建外部工单；重连载入旧快照后按权威序号请求缺口补传并经确定性归约器收敛至一致终态。
+**图23.2**　快照加增量事件回放的重连协调时序。客户端断连重发同一命令命中服务端幂等账本，避免重复创建外部工单；重连载入旧快照后按权威序号请求缺口补传并经确定性归约器收敛至一致终态
 
 实际部署中，乱序缓冲 $B$ 同样应当设有容量上限（例如最多暂存数十条待补帧或限定等待时限）：若长期离线导致缺口跨度过大，继续在内存缓冲中积压推送帧不如清空 $B$ 并直接从服务端拉取最新快照加尾部增量，从而保持客户端内存有界。表23.3汇总了六类重连与投递异常的可观测信号与判定规则。
 

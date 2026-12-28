@@ -1,31 +1,23 @@
 # Ch09: task decomposition and planning
 
-This is a chapter-local teaching proposal, **not a frozen public Plan API**.
+The planner uses a local schema for Chapter 9. Other chapters can use different representations of a plan.
 No network, model, credentials or real approvals are used. All cases and code
-are original and use the repository MIT license. Third-party papers are kept
-outside this directory in ignored private storage.
+are original and use the repository MIT license.
 
 From the repository root (Python 3.11+):
 
 ```powershell
-python examples/ch09/make_cases.py
-python examples/ch09/run_experiment.py
-python examples/ch09/trace_plan.py
+python examples/ch09/run_experiment.py --output-dir outputs/check-09
+python examples/ch09/trace_plan.py --output outputs/check-09/worked_traces.json
 python -m pytest tests/ch09 -q
 ```
 
 Expected: 20 synthetic cases and 60 case/arm records; all commands exit 0.
-`results/exp09-01/summary.json` contains the actual environment, code/input
-SHA-256, one-run timing and counts. Wall-clock timings can vary. For independent
-reproduction, write to a new directory with `--output-dir <chapter-local-path>`
-and compare semantic counts, excluding timing and machine metadata. Do not
-claim independent reproduction for an author rerun.
+Compare `outputs/check-09/summary.json` with the [archived summary](results/exp09-01/summary.json). Check inputs, verdicts and counts separately from timing and machine metadata. The supplied cases are sufficient. Regenerating them with `make_cases.py` writes into the source tree.
 
 Assets:
 
-- `proposals/plan_schema.json`: the only Ch09 experimental schema; do not copy
-  it to a public contracts directory. Replace with an authoritative reference
-  when migrating to a shared interface.
+- `proposals/plan_schema.json`: the schema used to validate plan shapes in this experiment.
 - `plan_validator.py`: schema-subset shape checks, trusted model checks, all
   serial topological order validation and a separate bounded feasibility search.
 - `make_cases.py`, `plan_cases.jsonl`: reproducible original data, stable IDs

@@ -6,7 +6,7 @@ Multi-agent organizations allocate work, decision rights and responsibility for 
 
 ## Keywords
 
-Role · Organizational structure · Delegation · Accountable role · Role contract · Task allocation · Coordination cost
+Organizational structure · Delegation · Accountable role · Role contract · Task allocation · Coordination cost
 
 ## 18.1 Organization and the returns to collaboration
 
@@ -66,7 +66,7 @@ Organizational design has at least three connected dimensions. **Topology** dete
 
 <a id="fig-18-1"></a>
 
-**Figure 18.1** Four views of organizational design: supervisor-led, peer-to-peer, role-based, and market-based. Panels A and B show topology, panel C shows the division of responsibilities, and panel D shows task allocation. A design can combine all three dimensions. The star in the peer-to-peer panel marks the accountable role for the task.
+**Fig. 18.1** Four views of organizational design: supervisor-led, peer-to-peer, role-based, and market-based. Panels A and B show topology, panel C shows the division of responsibilities, and panel D shows task allocation. A design can combine all three dimensions. The star in the peer-to-peer panel marks the accountable role for the task
 
 ### 18.2.2 Starting with a single-agent baseline
 
@@ -120,7 +120,7 @@ For a small set of fixed policy tasks, start with a simple deterministic allocat
 
 <a id="tab-18-1"></a>
 
-**Table 18.1** Organizational design choices by task characteristics, coordination cost, and failure impact. Validate performance against the actual task.
+**Table 18.1** Organizational design choices by task characteristics, coordination cost, and failure impact. Validate performance against the actual task
 
 | Dimension | Single agent | Supervisor-led | Peer-to-peer | Evidence to check |
 | --- | --- | --- | --- | --- |
@@ -146,7 +146,7 @@ Define separate outputs for conclusions, their basis, and status. `decision` con
 
 <a id="tab-18-2"></a>
 
-**Table 18.2** Role contracts for the policy assistant. Preparation produces a draft before execution. The baseline keeps tickets local.
+**Table 18.2** Role contracts for the policy assistant. Preparation produces a draft before execution. The baseline keeps tickets local
 
 | Role | Required input | Direct permissions | Required output | Acceptor and criteria | Stop conditions |
 | --- | --- | --- | --- | --- | --- |
@@ -205,7 +205,7 @@ Delegated allowances still count against the root task. Figure 18.2 shows where 
 
 <a id="fig-18-2"></a>
 
-**Figure 18.2** Accountability and budgeting in a delegation chain. The parent maintains the overall budget, the accountable role owns closure, and the research, preparation, and verification roles accept bounded work. The 16, 32, 16, and 12 units illustrate one split of the 76-unit routine pool. The experiment reserves budget atomically at each stage. If a budget, timeout, or depth limit is exceeded, subsequent work stops and the original owner escalates. Original illustration.
+**Fig. 18.2** Accountability and budgeting in a delegation chain. The parent maintains the overall budget, the accountable role owns closure, and the research, preparation, and verification roles accept bounded work. The 16, 32, 16, and 12 units illustrate one split of the 76-unit routine pool. The experiment reserves budget atomically at each stage. If a budget, timeout, or depth limit is exceeded, subsequent work stops and the original owner escalates. Original illustration
 
 A depth limit bounds the length of a delegation chain. If a member that gets stuck creates a more specialized assistant and each new assistant repeats the process, responsibility and budget can drift away from the root task. Define depth relative to the root and check it before creating a subtask. A prompt requesting bounded recursion needs enforcement at the creation interface.
 
@@ -256,7 +256,7 @@ The same repeated message could result from retry or duplicate assignment. Table
 
 <a id="tab-18-3"></a>
 
-**Table 18.3** Signals, controls, and verification points for organizational failures.
+**Table 18.3** Signals, controls, and verification points for organizational failures
 
 | Failure | Observable signal | Organizational control | Verification in this chapter |
 | --- | --- | --- | --- |
@@ -322,11 +322,11 @@ Every organization uses the same content evaluator to keep differences in evalua
 
 The policy file contains six fictional rules at version 1.0. P01 caps category A amounts at 500 units. P02 caps category B at 200. P03 requires a receipt, P04 supervisor approval, P05 an eligible region, and P06 an eligible cost center. Amounts use fictional units. The six reads take 6, 8, 10, 12, 14, and 16 ticks respectively and cost the same numbers of logical work units. The different values model uneven workloads.
 
-The twelve tasks form three groups of four using one, two, or three policies. Table 18.5 shows the required sets and expected labels. Scheduling needs only those sets and the read costs. If a hard requirement fails, the evaluator returns `ineligible`. If supervisor approval is the only missing condition, it returns `needs_approval`. If all conditions hold, it returns `eligible`. This priority is part of the fictional policy's rules.
+The twelve tasks form three groups of four using one, two, or three policies. Table 18.4 summarizes work and elapsed time for each organizational structure. Table 18.5 reports the required policy sets and expected labels for each task. Scheduling needs only those sets and the read costs. If a hard requirement fails, the evaluator returns `ineligible`. If supervisor approval is the only missing condition, it returns `needs_approval`. If all conditions hold, it returns `eligible`. This priority is part of the fictional policy's rules.
 
-Each task has a predetermined independent standard for its judgment, unmet condition codes, and versioned references. Acceptance checks those outputs along with draft status, the verification marker, one authorized closure event, and budget reconciliation. The answer standard is specified separately from the decision function. Table 18.5 gives the labels as inputs for checking acceptance. Use the rules and expected judgments to check how each organization carries the result through.
+Each task has a predetermined independent standard for its judgment, unmet condition codes, and versioned references. Acceptance checks those outputs along with draft status, the verification marker, one authorized closure event, and budget reconciliation. The answer standard is specified separately from the decision function. The labels in Table 18.5 are supplied in advance. They let us check whether each organization carries the expected decisions through its workflow and verifies them correctly. These cases cannot tell us how accurately the system interprets policy.
 
-Each task has a limit of 80 units, for 960 available units across all twelve. Tasks cannot borrow from one another. Each organization receives the same per-task allowance, shared by all members, while its actual spending can vary. No cache spans tasks. Each starts with a fresh budget and state. The batch runs the twelve root tasks in sequence, with parallelism inside each root task. Its total time measures a sequential batch.
+Each task has a limit of 80 units, for 960 available units across all twelve. Tasks cannot borrow from one another. Each organization receives the same per-task allowance, shared by all members, while its actual spending can vary. No cache spans tasks. Each starts with a fresh budget and state. The batch runs the twelve root tasks in sequence, with parallelism inside each root task. The batch time therefore cannot be used to estimate throughput when several root tasks run concurrently.
 
 ### 18.5.3 The three schedules
 
@@ -358,7 +358,7 @@ Table 18.4 summarizes the twelve fixed cases from Table 18.5. Work sums all stag
 
 <a id="tab-18-4"></a>
 
-**Table 18.4** Normal-path results across twelve tasks. Quality reflects fixed answer and organizational acceptance criteria. Work and time are measured in simulated units.
+**Table 18.4** Normal-path results across twelve tasks. Quality reflects fixed answer and organizational acceptance criteria. Work and time are measured in simulated units
 
 | Design | Tasks passed | Repeated research reads | Total messages | Total work units | Mean latency (ticks) | Sequential batch (ticks) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -374,7 +374,7 @@ The choice set matters. If a single agent may lawfully perform all roles, it mee
 
 <a id="tab-18-5"></a>
 
-**Table 18.5** Per-task results, expressed as work units / virtual ticks. Applicable policies and answers are fixed.
+**Table 18.5** Per-task results, expressed as work units / virtual ticks. Applicable policies and answers are fixed
 
 | Task | Policy set | Expected business judgment | Single agent | Supervisor plus two members | Peer-to-peer |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -401,7 +401,7 @@ T12 illustrates a different trade-off. The reads take 12, 14, and 16 ticks, tota
 
 The two-source group remains slower with teams under these schedules because setup and handoffs cost more time than parallel reads save. The three-source group benefits from parallel work under the chosen read durations, resource assignments, and sharing rules. These details determine where the trade-off changes.
 
-For another single-agent schedule for T12, give the agent three independent read-only slots. All three reads start together and finish by tick 16. The serial tail adds 4 + 3 + 4 + 1 ticks, yielding delivery at tick 28 with the same 54 work units. A real system would also need to check tool quotas and integration cost. The team measurements correspond to the schedules in the table.
+For T12, the three reads take 12, 14, and 16 ticks. A single agent with three independent read-only slots can start all three at once. The last read finishes at tick 16, and the remaining steps take 4 + 3 + 4 + 1 ticks in sequence. Delivery takes 28 ticks, while total work remains 12 + 14 + 16 + 4 + 3 + 4 + 1 = 54 units. A real system would also need to check tool quotas and integration cost. The team measurements correspond to the schedules in the table.
 
 ### 18.5.6 Injecting organizational faults
 
@@ -411,7 +411,7 @@ Table 18.6 shows consumed work and elapsed time by the stage that rejected or st
 
 <a id="tab-18-6"></a>
 
-**Table 18.6** Fault injection outcomes. Escalation is bounded failure handling and is excluded from normal task successes.
+**Table 18.6** Fault injection outcomes. Escalation is bounded failure handling and is excluded from normal task successes
 
 | Fault | Trigger and check | Terminal state | Work units / ticks | Accountability and budget evidence |
 | --- | --- | --- | ---: | --- |
@@ -446,44 +446,44 @@ The sources below support the concepts, organizational mechanisms, and implement
 <a id="fn:r01"></a>
 <a id="ref-18-1"></a>
 
-[1] Shoham, Y. & Leyton-Brown, K. *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*. Cambridge University Press (2009). The authors' page links to an authorized electronic edition. [Book site](https://www.masfoundations.org/)
+[1] Shoham Y, Leyton-Brown K (2009) *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*. Cambridge University Press. The authors' page links to an authorized electronic edition. [Book site](https://www.masfoundations.org/)
 
 <a id="fn:r02"></a>
 <a id="ref-18-2"></a>
 
-[2] Horling, B. & Lesser, V. A survey of multi-agent organizational paradigms. *The Knowledge Engineering Review* **19**(4), 281–316 (2004 issue, published online in 2005). [doi:10.1017/S0269888905000317](https://doi.org/10.1017/S0269888905000317)
+[2] Horling B, Lesser V (2004) A survey of multi-agent organizational paradigms. *The Knowledge Engineering Review* 19(4):281–316. Published online in 2005. [doi:10.1017/S0269888905000317](https://doi.org/10.1017/S0269888905000317)
 
 <a id="fn:r03"></a>
 <a id="ref-18-3"></a>
 
-[3] Smith, R. G. The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver. *IEEE Transactions on Computers* **C-29**(12), 1104–1113 (1980). [doi:10.1109/TC.1980.1675516](https://doi.org/10.1109/TC.1980.1675516)
+[3] Smith R G (1980) The Contract Net Protocol: High-Level Communication and Control in a Distributed Problem Solver. *IEEE Transactions on Computers* C-29(12):1104–1113. [doi:10.1109/TC.1980.1675516](https://doi.org/10.1109/TC.1980.1675516)
 
 <a id="fn:r04"></a>
 <a id="ref-18-4"></a>
 
-[4] Malone, T. W. & Crowston, K. The interdisciplinary study of coordination. *ACM Computing Surveys* **26**(1), 87–119 (1994). [doi:10.1145/174666.174668](https://doi.org/10.1145/174666.174668)
+[4] Malone T W, Crowston K (1994) The interdisciplinary study of coordination. *ACM Computing Surveys* 26(1):87–119. [doi:10.1145/174666.174668](https://doi.org/10.1145/174666.174668)
 
 <a id="fn:r05"></a>
 <a id="ref-18-5"></a>
 
-[5] Wu, Q., Bansal, G., Zhang, J. et al. AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation. *arXiv* 2308.08155v2 (2023). The discussion refers to this version of the paper. [Original preprint](https://arxiv.org/abs/2308.08155v2)
+[5] Wu Q, Bansal G, Zhang J, et al. (2023) AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation. *arXiv* 2308.08155v2. The discussion refers to this version of the paper. [Original preprint](https://arxiv.org/abs/2308.08155v2)
 
 <a id="fn:r06"></a>
 <a id="ref-18-6"></a>
 
-[6] Hong, S., Zhuge, M., Chen, J. et al. MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. *International Conference on Learning Representations* (2024). [ICLR proceedings](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6507b115562bb0a305f1958ccc87355a-Abstract-Conference.html)
+[6] Hong S, Zhuge M, Chen J, et al. (2024) MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework. *International Conference on Learning Representations*. [ICLR proceedings](https://proceedings.iclr.cc/paper_files/paper/2024/hash/6507b115562bb0a305f1958ccc87355a-Abstract-Conference.html)
 
 <a id="fn:r07"></a>
 <a id="ref-18-7"></a>
 
-[7] Cemri, M., Pan, M. Z., Yang, S. et al. Why Do Multi-Agent LLM Systems Fail? *Advances in Neural Information Processing Systems* **38**, Datasets and Benchmarks Track (2025). [Proceedings](https://proceedings.neurips.cc/paper_files/paper/2025/hash/b1041e52d3be19f0a9bc491657488e4a-Abstract-Datasets_and_Benchmarks_Track.html)
+[7] Cemri M, Pan M Z, Yang S, et al. (2025) Why Do Multi-Agent LLM Systems Fail? *Advances in Neural Information Processing Systems* 38, Datasets and Benchmarks Track. [Proceedings](https://proceedings.neurips.cc/paper_files/paper/2025/hash/b1041e52d3be19f0a9bc491657488e4a-Abstract-Datasets_and_Benchmarks_Track.html)
 
 <a id="fn:r08"></a>
 <a id="ref-18-8"></a>
 
-[8] Anthropic. How we built our multi-agent research system. Engineering report, 2025-06-13, describing one implementation and its results. [Official report](https://www.anthropic.com/research/multi-agent-research-system)
+[8] Anthropic (2025) How we built our multi-agent research system. Engineering report, 2025-06-13, describing one implementation and its results. [Official report](https://www.anthropic.com/research/multi-agent-research-system)
 
 <a id="fn:r09"></a>
 <a id="ref-18-9"></a>
 
-[9] Microsoft. Application Stack. *AutoGen Core* development documentation. Accessed on 2026-11-04. This development page may change. The example does not need an AutoGen installation. [Official documentation](https://microsoft.github.io/autogen/dev/user-guide/core-user-guide/core-concepts/application-stack.html)
+[9] Microsoft (n.d.) Application Stack. *AutoGen Core* development documentation. Accessed 4 November 2026. This development page may change. The example does not need an AutoGen installation. [Official documentation](https://microsoft.github.io/autogen/dev/user-guide/core-user-guide/core-concepts/application-stack.html)

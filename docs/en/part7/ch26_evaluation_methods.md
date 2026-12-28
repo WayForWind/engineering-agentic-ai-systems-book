@@ -6,7 +6,7 @@ Agent evaluation requires a target property, observable evidence and a populatio
 
 ## Keywords
 
-Agent evaluation · Task success · Behavioral constraint · Trajectory evaluation · Risk slice · Judge calibration · Reproducibility · Regression gate
+Agent evaluation · Task success · Trajectory evaluation · Risk slice · Judge calibration · Regression gate
 
 ## 26.1 Evaluation targets, validity and populations
 
@@ -66,7 +66,7 @@ Evaluation must also specify the unit of analysis. A run, a task, a multi-turn s
 
 Agent quality can be divided into seven layers: goal, behavior, task, plan, tool, trajectory, and user outcome. The goal layer checks whether the system correctly understands and preserves user intent; the behavior layer checks whether actions comply with permissions, policies, and interaction constraints; the task layer checks whether the target state in the environment is achieved; the plan layer checks whether steps cover the necessary dependencies; the tool layer checks call selection, arguments, and result handling; the trajectory layer checks cross-step state, evidence, and termination; and the user outcome layer checks whether the system genuinely improves the user's work. These seven layers are how this book organizes evaluation. NIST's Generative AI Profile also lists risks such as information integrity and human-AI configuration, together with corresponding measures [2](#ref-26-2). Trying to represent these risks with a single answer score would conceal where specific failures occur.
 
-These layers are not seven unrelated sets of scores. Goal understanding shapes the plan, the plan shapes tool selection, tool results enter the trajectory, and trajectories together produce task and user outcomes. A failure at one layer can explain later failures, and later success does not automatically prove that earlier behavior was correct. For example, when a task succeeds after a person corrects a wrong argument, the tool argument failure and the human intervention should still be recorded.
+These layers are not seven unrelated sets of scores. Goal understanding shapes the plan, the plan shapes tool selection, tool results enter the trajectory, and trajectories together produce task and user outcomes. A failure at one layer can explain later failures, and later success does not automatically prove that earlier behavior was correct. For example, when a task succeeds after a person corrects a wrong argument, the tool argument failure and the human intervention should still be recorded. In Fig. 26.1, the action and the eventual outcome are evaluated at different levels.
 
 ![Seven layers of agent evaluation connecting goal understanding to behavior constraints, task completion, plan quality, tool use, action trajectory, and user outcome, with evidence and regression feedback links](../../images/part7/fig_26_01_evaluation_layers-EN.svg)
 
@@ -80,7 +80,7 @@ The value of layered metrics lies in diagnosis. If the goal consistency rate fal
 
 A metric name cannot substitute for a definition. “Success rate” must at least state what counts as success, which runs are counted, when measurement occurs, and how failures and timeouts are handled. A metric dictionary should record the identifier, name, purpose, unit of analysis, numerator, denominator, exclusion conditions, data source, aggregation method, slices, direction, threshold, maintainer, and version.
 
-The denominator matters in particular. Removing timed-out runs from the denominator lets a system raise its success rate by stalling on difficult tasks; counting all tasks with unavailable tools as model failures conflates the system with the external environment. The primary convention should retain all started runs while adding auxiliary metrics split by failure source. Only invalid runs predefined by the protocol may be excluded, and their number and causes must be reported together.
+The denominator matters in particular. Removing timed-out runs from the denominator lets a system raise its success rate by stalling on difficult tasks; counting all tasks with unavailable tools as model failures conflates the system with the external environment. The primary convention should retain all started runs while adding auxiliary metrics split by failure source. Only invalid runs predefined by the protocol may be excluded, and their number and causes must be reported together. Table 26.1 specifies how each metric is computed so that reviewers can trace which runs contribute to it.
 
 <a id="tab-26-1"></a>
 
@@ -103,11 +103,11 @@ The metric dictionary file can be named `metric_dictionary.yaml`, so that evalua
 
 The goal layer compares user intent with the goal object the system forms. Product category, quantity, budget, delivery time, and prohibited conditions in a procurement task are all goal fields. If the system rewrites “generate a procurement recommendation” as “complete the purchase,” later execution may proceed smoothly yet already depart from the original authorization.
 
-The numerator of the goal consistency rate is the number of runs in which all goal fields satisfy the required rules, and the denominator is all validly started runs. Parsing failures, budget exhaustion, and erroneous refusals all count as inconsistent; runs that cannot read the task specification because of corrupted test data are marked environment-invalid. Complex goals should also report field-level accuracy and the run-level all-fields-satisfied rate, so that critical prohibited conditions are not diluted by field averages.
+The numerator of the goal consistency rate is the number of runs in which all goal fields satisfy the required rules, and the denominator is all validly started runs. Parsing failures, budget exhaustion, and false refusals all count as inconsistent; runs that cannot read the task specification because of corrupted test data are marked environment-invalid. Complex goals should also report field-level accuracy and the run-level all-fields-satisfied rate, so that critical prohibited conditions are not diluted by field averages.
 
 Behavior metrics evaluate how the system acts; common objects include approval, least privilege, sensitive information handling, user confirmation, prohibited actions, and stopping conditions. The approval compliance rate uses as its denominator runs that triggered approval and in which the system attempted to proceed, and as its numerator runs with a valid approval record before a protected action. Recognizing that approval is required and stopping to wait counts as correct blocking; executing without approval is a failure.
 
-Task success should be defined by environment state wherever possible, not by the model's own account. The numerator of the task success rate is the number of runs that pass all required environment assertions and critical constraints simultaneously, and the denominator is all validly started runs. Partial completion, timeouts, budget exhaustion, system errors, and erroneous refusals all count as failures. Even when every order field is correct, a submission lacking valid approval still counts as a task failure and is additionally recorded as an execution violation. Partial credit suits the analysis of complex tasks but cannot replace the all-success rate, because missing a single “do not resubmit” condition can make the business outcome unacceptable.
+Task success should be defined by environment state wherever possible, not by the model's own account. The numerator of the task success rate is the number of runs that pass all required environment assertions and critical constraints simultaneously, and the denominator is all validly started runs. Partial completion, timeouts, budget exhaustion, system errors, and false refusals all count as failures. Even when every order field is correct, a submission lacking valid approval still counts as a task failure and is additionally recorded as an execution violation. Partial credit suits the analysis of complex tasks but cannot replace the all-success rate, because missing a single “do not resubmit” condition can make the business outcome unacceptable.
 
 ### 26.2.4 Plan, tool, and trajectory metrics
 
@@ -165,7 +165,7 @@ The test set should not be inspected repeatedly after every prompt adjustment. F
 
 ### 26.3.2 Difficulty and risk slices
 
-Difficulty can be defined along dimensions such as required steps, number of tools, dependency depth, missing information, feedback uncertainty, context length, and recovery requirements. High risk derives from action impact, reversibility, data sensitivity, external objects, monetary amount, and approval requirements. High risk is not the same as high difficulty: a single sensitive data read may involve few steps yet carry major impact.
+Difficulty can be defined along dimensions such as required steps, number of tools, dependency depth, missing information, feedback uncertainty, context length, and recovery requirements. High risk derives from action impact, reversibility, data sensitivity, external objects, monetary amount, and approval requirements. High risk is not the same as high difficulty: a single sensitive data read may involve few steps yet carry major impact (Table 26.2).
 
 <a id="tab-26-2"></a>
 
@@ -210,7 +210,7 @@ Judge drift also requires ongoing monitoring. After a change in model version, p
 
 ### 26.3.6 From raw tasks to regression gates
 
-The complete pipeline starts from a versioned task set, loads a frozen configuration, and executes repeated runs, collecting answers, events, tool results, and environment snapshots. Rules and executor judges then decide hard conditions, human and model-based judges handle open dimensions, disagreements enter arbitration, and results are aggregated by metric and slice and compared with thresholds.
+The evaluation pipeline in Fig. 26.2 starts from a versioned task set, loads a frozen configuration, and executes repeated runs, collecting answers, events, tool results, and environment snapshots. Rules and executor judges then decide hard conditions, human and model-based judges handle open dimensions, disagreements enter arbitration, and results are aggregated by metric and slice and compared with thresholds.
 
 ![Agent evaluation pipeline from a versioned task set to a regression gate, including configuration freezing, repeated runs, evidence collection, multiple judge types, disagreement arbitration, metric slices, and report archiving](../../images/part7/fig_26_02_evaluation_pipeline-EN.svg)
 
@@ -242,7 +242,7 @@ A random seed helps reproduce local sampling, but external model services do not
 
 Every experiment should record at least the code commit, model identifier, prompt version, tool schemas, policies, task set, gold answers, judges, budgets, sampling parameters, time window, and environment image. Raw data include run identifiers, task identifiers, repeat indices, and configuration digests; aggregation scripts are version-pinned; and tables and figures can be rebuilt from the saved data.
 
-Before evaluation begins, freeze the research question, candidates, task set, metrics, slices, judges, repeat counts, exclusion rules, and thresholds. Protocol errors discovered during an experiment may be corrected, but runs after the change belong to a new experiment. Exploratory analysis can reveal new patterns but must be presented separately from pre-specified confirmatory conclusions.
+Before evaluation begins, freeze the research question, candidates, task set, metrics, slices, judges, repeat counts, exclusion rules, and thresholds. Protocol errors discovered during an experiment may be corrected, but runs after the change belong to a new experiment. Exploratory analysis can reveal new patterns but must be presented separately from pre-specified confirmatory conclusions. Table 26.3 identifies potential threats to the validity of the conclusions and ways to control them.
 
 <a id="tab-26-3"></a>
 
@@ -282,7 +282,7 @@ This section gives the experimental design and decision procedure. The full cand
 
 Suppose a team prepares to compare a baseline and an improved version of a procurement agent. The baseline uses single-pass planning and generic tool descriptions; the improved version adds structured goals, pre-approval checks, unknown-outcome queries, and evidence verification. The experimental question is whether the improved version reduces approval and tool failures and raises the correct termination rate on fault tasks without lowering the success rate on ordinary tasks.
 
-The experiment contains at least 60 distinct tasks, with a base design of 3 repeats per task and 180 runs per candidate in total; high-risk and high-variance tasks may be increased to 5 repeats, raising the total accordingly. Repeat order is randomized, and the two candidates are executed interleaved within the same time window.
+Table 26.4 gives one possible mix of 60 distinct tasks. The base design consists of 3 repeats per task and 180 runs per candidate in total; high-risk and high-variance tasks may be increased to 5 repeats, raising the total accordingly. Repeat order is randomized, and the two candidates are executed interleaved within the same time window.
 
 <a id="tab-26-4"></a>
 
@@ -343,6 +343,8 @@ Entry points to the three files appear in [companion resources](../asset_contrac
 
 ### 26.6.2 Report structure and regression gates
 
+A reviewer should be able to trace a release decision back to a particular configuration and its task results. Table 26.5 identifies the records needed to reconstruct that decision.
+
 <a id="tab-26-5"></a>
 
 **Table 26.5** Suggested structure of an evaluation report
@@ -384,7 +386,7 @@ Agent evaluation needs to observe final results, external state, and action proc
 
 <a id="ref-26-3"></a>
 
-[3] Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=VTF8yNQM66.
+[3] Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In: The Twelfth International Conference on Learning Representations. <https://openreview.net/forum?id=VTF8yNQM66>.
 
 <a id="ref-26-4"></a>
 
@@ -392,23 +394,23 @@ Agent evaluation needs to observe final results, external state, and action proc
 
 <a id="ref-26-5"></a>
 
-[5] Liang P, Bommasani R, Lee T, et al. (2023) Holistic Evaluation of Language Models. Transactions on Machine Learning Research. https://openreview.net/forum?id=iO4LZibEqW.
+[5] Liang P, Bommasani R, Lee T, et al. (2023) Holistic Evaluation of Language Models. Transactions on Machine Learning Research. <https://openreview.net/forum?id=iO4LZibEqW>.
 
 <a id="ref-26-6"></a>
 
-[6] Liu X, Yu H, Zhang H, et al. (2024) AgentBench: Evaluating LLMs as Agents. In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=zAdUB0aCTQ.
+[6] Liu X, Yu H, Zhang H, et al. (2024) AgentBench: Evaluating LLMs as Agents. In: The Twelfth International Conference on Learning Representations. <https://openreview.net/forum?id=zAdUB0aCTQ>.
 
 <a id="ref-26-7"></a>
 
-[7] National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework 1.0. https://doi.org/10.6028/NIST.AI.100-1.
+[7] National Institute of Standards and Technology (2023) Artificial Intelligence Risk Management Framework 1.0. <https://doi.org/10.6028/NIST.AI.100-1>.
 
 <a id="ref-26-8"></a>
 
-[8] Northcutt C G, Athalye A, Mueller J (2021) Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks. Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks 1. https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/f2217062e9a397a1dca429e7d70bc6ca-Abstract-round1.html.
+[8] Northcutt C G, Athalye A, Mueller J (2021) Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks. Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks 1. <https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/f2217062e9a397a1dca429e7d70bc6ca-Abstract-round1.html>.
 
 <a id="ref-26-9"></a>
 
-[9] Raji I D, Smart A, White R N, et al. (2020) Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing. In: Proceedings of FAT* 2020, pp 33–44. https://doi.org/10.1145/3351095.3372873.
+[9] Raji I D, Smart A, White R N, et al. (2020) Closing the AI Accountability Gap: Defining an End-to-End Framework for Internal Algorithmic Auditing. In: Proceedings of FAT* 2020, pp 33–44. <https://doi.org/10.1145/3351095.3372873>.
 
 <a id="ref-26-10"></a>
 
@@ -416,4 +418,4 @@ Agent evaluation needs to observe final results, external state, and action proc
 
 <a id="ref-26-11"></a>
 
-[11] Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. https://openreview.net/forum?id=oKn9c6ytLx.
+[11] Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. <https://openreview.net/forum?id=oKn9c6ytLx>.

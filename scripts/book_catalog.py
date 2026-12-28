@@ -148,7 +148,11 @@ def relocated_links(text: str, chapter: str) -> str:
 
 
 def generated(records: list[dict]) -> dict[str, str]:
-    figure_lines = ['# 图表目录', '', '[图 FM-1](preface.md#fig-fm-1) 全书九篇与智能体的任务执行过程', '', '本目录按正文阅读顺序汇总九篇39章的现用图与表。编号链接返回正文位置；出版页码由最终排版生成。图表的数据、适用条件和来源说明随正文保留，素材许可按具体资产核对，不能由仓库代码许可推定。', '']
+    preface = (ROOT / 'docs/zh/preface.md').read_text(encoding='utf-8')
+    caption = re.search(r'^\*\*图 FM-1\*\*\s+(.+)', preface, re.M)
+    if not caption or 'id="fig-fm-1"' not in preface:
+        raise ValueError('preface.md: missing anchor or caption for fig-fm-1')
+    figure_lines = ['# 图表目录', '', f'[图 FM-1](preface.md#fig-fm-1) {caption[1]}', '', '本目录按正文阅读顺序汇总九篇39章的现用图与表。编号链接返回正文位置；出版页码由最终排版生成。图表的数据、适用条件和来源说明随正文保留，素材许可按具体资产核对，不能由仓库代码许可推定。', '']
     ref_lines = ['# 全书参考文献索引', '', '本索引合并39章的章末书目，按章节保留引用编号、版本、访问日期与支持范围说明。同一来源可能服务于不同章节，因而保留多个使用位置；不同论文版本不自动合并。跨篇选读见[附录H](appendix_h_reading.md)。', '', '书目与原始链接的存在不代表结论已获独立复验。历史访问或核验日期沿用原记录，本次合并不改写为新的访问日期。', '']
     for entry in records:
         n = entry['number']
@@ -174,9 +178,53 @@ def generated(records: list[dict]) -> dict[str, str]:
     }
 
 
+# Match both lead name and work. Retain each edition in the chapter bibliography.
+INDEX_ALIASES = {
+    ('Xie T', 'OSWorld: Benchmarking Multimodal Agents'): 'Xie Tianbao',
+    ('Zhou S', 'WebArena: A Realistic Web Environment'): 'Zhou Shuyan',
+    ('Jimenez Carlos', 'SWE-bench: Can Language Models Resolve Real-World GitHub Issues?'): 'Jimenez C E',
+    ('Liu X', 'AgentBench: Evaluating LLMs as Agents'): 'Liu Xiao',
+    ('Packer C', 'MemGPT: Towards LLMs as Operating Systems'): 'Packer Charles',
+    ('Park J S', 'Generative Agents: Interactive Simulacra of Human Behavior'): 'Park Joon Sung',
+    ('Shinn N', 'Reflexion: Language Agents with Verbal Reinforcement Learning'): 'Shinn Noah',
+    ('Sumers Theodore', 'Cognitive Architectures for Language Agents'): 'Sumers T R',
+    ('Zhong W', 'MemoryBank: Enhancing Large Language Models'): 'Zhong Wanjun',
+    ('Maharana A', 'Evaluating Very Long-Term Conversational Memory of LLM Agents'): 'Maharana Adyasha',
+    ('Wu D', 'LongMemEval: Benchmarking Chat Assistants'): 'Wu Di',
+    ('Madaan A', 'Self-Refine: Iterative Refinement with Self-Feedback'): 'Madaan Aman',
+    ('Huang J', 'Large Language Models Cannot Self-Correct Reasoning Yet'): 'Huang Jie',
+    ('Kirkpatrick J', 'Overcoming catastrophic forgetting in neural networks'): 'Kirkpatrick James',
+    ('Wang G', 'Voyager: An Open-Ended Embodied Agent'): 'Wang Guanzhi',
+    ('John Yang', 'SWE-agent: Agent-Computer Interfaces'): 'Yang J',
+    ('Tianyu Gao', 'Enabling Large Language Models to Generate Text with Citations'): 'Gao T',
+    ('Sewon Min', 'FActScore: Fine-grained Atomic Evaluation'): 'Min S',
+    ('Yijia Shao', 'Assisting in Writing Wikipedia-like Articles'): 'Shao Y',
+    ('Joel Becker', 'Measuring the Impact of Early-2025 AI'): 'Becker J',
+    ('Fabrizio Dell’Acqua', 'Navigating the Jagged Technological Frontier'): 'Dell’Acqua F',
+    ('Fielding R', 'RFC 9110'): 'Fielding R T',
+    ('Eddy W (Ed.)', 'RFC 9293'): 'Eddy W',
+    ('Brynjolfsson', 'Generative AI at Work'): 'Brynjolfsson E',
+    ('Securities and Exchange Commission', 'Investment Adviser Marketing'): 'U.S. Securities and Exchange Commission',
+}
+
+
+def index_name(lead: str, entry: str) -> str:
+    """Group attested variants without treating initials as global identities."""
+    if lead == 'NIST':
+        return 'National Institute of Standards and Technology'
+    if lead == 'OWASP Gen AI Security Project':
+        return 'OWASP GenAI Security Project'
+    for (alias, title), name in INDEX_ALIASES.items():
+        if lead == alias and title.casefold() in entry.casefold():
+            return name
+    return lead
+
+
 def names_index(records: list[dict]) -> str:
     """Index leading authors and organizations, unifying verified name variants."""
-    organizations = ('National Institute of Standards and Technology',
+    organizations = ('ISO/IEC/IEEE', 'Open X-Embodiment Collaboration', 'OpenTelemetry Authors',
+                     'OWASP Gen AI Security Project', 'OWASP GenAI Security Project', 'pytest developers',
+                     'National Institute of Standards and Technology',
                      'Cloud Native Computing Foundation', 'Beijing Academy of Artificial Intelligence',
                      'Open X-Embodiment', 'Temporal Technologies', 'DeepSeek-AI', 'Anthropic',
                      'OpenAI', 'Google', 'Microsoft', 'SQLite', 'OWASP', 'MITRE', 'NIST',
@@ -190,17 +238,13 @@ def names_index(records: list[dict]) -> str:
                      'Farama Foundation', 'European Union', 'National Library of Medicine',
                      'PostgreSQL Global Development Group', 'Model Context Protocol contributors',
                      'Reactive Streams Initiative', 'DeepSeek')
-    # Scope initials to the verified work, since they may denote different authors.
-    author_aliases = {
-        ('Xie T', 'OSWorld: Benchmarking Multimodal Agents'): 'Xie Tianbao',
-        ('Zhou S', 'WebArena: A Realistic Web Environment'): 'Zhou Shuyan',
-    }
     names = {}
     for chapter in records:
         target = chapter['file'].removeprefix('docs/zh/')
         for item in chapter['references']:
             text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', item['text']).lstrip('* ')
-            lead = next((name for name in organizations if text.startswith(name)), None)
+            # Prefer the complete body over a shared prefix (e.g., ISO/IEC/IEEE).
+            lead = max((name for name in organizations if text.startswith(name)), key=len, default=None)
             if lead is None:
                 comma_name = re.match(r"^([A-ZÀ-Ž][\w’'-]+),\s*((?:[A-Z]\.\s*)+|[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)", text)
                 initial_name = re.match(r"^([A-Z][A-Za-z’'-]+(?: [A-Z]){1,4})\.\s", text)
@@ -215,13 +259,10 @@ def names_index(records: list[dict]) -> str:
                     lead = lead.split('. ', 1)[0]
                 if len(lead) > 65:
                     raise ValueError(f'cannot identify leading author: {item["label"]}: {lead}')
-            for (alias, title), full_name in author_aliases.items():
-                if lead == alias and title in text:
-                    lead = full_name
-                    break
+            lead = index_name(lead, text)
             names.setdefault(lead, []).append((f'第{chapter["number"]}章，{item["label"]}', target+'#'+item['id']))
     lines = ['# 人名与机构索引', '',
-             '本索引汇总九篇39章书目中的首位作者和发布机构，提供返回章末来源的入口。经核对确属同一作者的书目姓名写法合用一个入口。完整署名保留在[全书参考文献索引](reference_index.md)和原始来源中。收录不表示相关个人或机构参与、审核或认可本书。', '',
+             '本索引汇总九篇39章书目中的首位作者和发布机构，提供返回章末来源的入口。同一作品中经核实的姓名变体和同一机构的简称共用入口。各章原有署名、版次和引用位置保留在[全书参考文献索引](reference_index.md)中。完整署名以原始文献为准。收录不表示相关个人或机构参与、审核或认可本书。', '',
              '| 作者或机构（按书目列首位） | 章节引用入口 |', '| --- | --- |']
     for name, entries in sorted(names.items(), key=lambda item: item[0].casefold()):
         links = '、'.join(f'[{label}]({target})' for label, target in entries)

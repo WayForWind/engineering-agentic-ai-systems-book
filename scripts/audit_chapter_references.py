@@ -1,70 +1,163 @@
-"""Audit registered sources for chapters 5–8 and 28–30; write local reports.
+"""Check the bilingual source register for chapters 5–8 and 28–30, offline."""
+from __future__ import annotations
 
-This source register covers those seven chapters, not the whole book.
-"""
+import argparse
 import json
 import re
+from html import unescape
 from pathlib import Path
 
+from markdown import markdown
+
+if __package__:
+    from .book_catalog import without_code
+else:
+    from book_catalog import without_code
+
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'editorial/chapter_references'
+OUT = ROOT / "editorial/chapter_references"
+CHAPTERS = (5, 6, 7, 8, 28, 29, 30)
+
+
+def source_map(metadata):
+    """A publisher link and an author's copy can identify the same record."""
+    lookup = {}
+    for key, record in metadata.items():
+        for url in (record["url"], record.get("alternate")):
+            if url and lookup.setdefault(url, key) != key:
+                raise ValueError(f"Ambiguous source URL: {url}")
+    return lookup
+
+
+def match_source(entry, lookup):
+    links = [unescape(href) for href in re.findall(r'href="(https?://[^"]+)"', markdown(entry))]
+    if not links:
+        raise ValueError("no clickable source")
+    missing = [url for url in links if url not in lookup]
+    if missing:
+        raise ValueError(f"unregistered URL: {', '.join(missing)}")
+    keys = {lookup[url] for url in links}
+    if len(keys) != 1:
+        raise ValueError(f"links identify different sources: {sorted(keys)}")
+    return keys.pop()
+
+
+def chapter_entries(path, chapter, heading, lookup):
+    text = without_code(path.read_text(encoding="utf-8"))
+    body, sep, refs = text.partition(f"## {heading}\n")
+    if not sep:
+        raise ValueError(f"{path.name}: missing {heading}")
+    body = re.sub(r"`[^`\n]+`", "", body)
+    anchors = re.findall(r'<a id="ref-(\d+-\d+)"></a>', refs)
+    entries = re.findall(r"^\[(\d+)\] (.+)$", refs, re.M)
+    expected = [str(i) for i in range(1, len(entries) + 1)]
+    if (not expected or [label for label, _ in entries] != expected
+            or anchors != [f"{chapter}-{label}" for label in expected]):
+        raise ValueError(f"{path.name}: reference anchors and entries differ")
+    positions = {label: [] for label in expected}
+    for line_number, line in enumerate(body.splitlines(), 1):
+        for label, target in re.findall(r"\[(\d+)\]\(#ref-([^)]+)\)", line):
+            if label not in positions or target != f"{chapter}-{label}":
+                raise ValueError(f"{path.name}:{line_number}: unresolved citation {label}/{target}")
+            positions[label].append(line_number)
+    result = {}
+    for label, text in entries:
+        if not positions[label]:
+            raise ValueError(f"{path.name}: uncited reference {label}")
+        try:
+            key = match_source(text, lookup)
+        except ValueError as exc:
+            raise ValueError(f"{path.name} [{label}]: {exc}") from exc
+        result[label] = (key, text, positions[label])
+    return result
+
+
+def audit(root=ROOT):
+    metadata = json.loads((root / "manuscript_metadata/chapter_references.json").read_text(encoding="utf-8"))
+    lookup = source_map(metadata)
+    registers, used = [], {}
+    for n in CHAPTERS:
+        paths = {}
+        for lang in ("zh", "en"):
+            matches = list((root / "docs" / lang).glob(f"part*/ch{n:02d}_*.md"))
+            if len(matches) != 1:
+                raise ValueError(f"{lang} chapter {n}: expected one file, got {len(matches)}")
+            paths[lang] = matches[0]
+        zh = chapter_entries(paths["zh"], n, "参考文献", lookup)
+        en = chapter_entries(paths["en"], n, "References", lookup)
+        if zh.keys() != en.keys():
+            raise ValueError(f"Chapter {n}: bibliography labels differ")
+        for label, (key, text, lines) in zh.items():
+            en_key, en_text, en_lines = en[label]
+            if key != en_key or len(lines) != len(en_lines):
+                raise ValueError(f"Chapter {n} [{label}]: source or citation count differs")
+            used[key] = metadata[key]
+            registers.append({
+                "chapter": n, "id": label, "source_key": key, **metadata[key],
+                "file": paths["zh"].relative_to(root).as_posix(),
+                "citation_lines": lines, "reference": text,
+                "en_file": paths["en"].relative_to(root).as_posix(),
+                "en_citation_lines": en_lines, "en_reference": en_text,
+            })
+    return registers, used
+
+
+def bib_names(value):
+    """Write the register's 'Family I J' form as BibTeX 'Family, I. J.'."""
+    names = []
+    for name in value.split(", "):
+        parts = re.fullmatch(r"(.+?) ((?:[A-Z] )*[A-Z])", name)
+        if name == "et al.":
+            names.append("others")
+        elif parts:
+            names.append(parts[1] + ", " + " ".join(f"{i}." for i in parts[2].split()))
+        else:
+            names.append("{" + name + "}")
+    return " and ".join(names)
+
+
+def write_reports(registers, used, destination):
+    destination.mkdir(parents=True, exist_ok=True)
+    (destination / "reference_register.json").write_text(
+        json.dumps(registers, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    report = [
+        "# 第5至8章、第28至30章中英文参考文献登记核对", "",
+        f"共 {len(registers)} 个章末编号，对应 {len(used)} 项来源。每个编号各有中文和英文位置。",
+        "本次离线检查核对编号、可点击来源与正文引用次数。历史记录中的核读范围和日期按原记录保留。"
+        "缺少独立日期的条目不从版本号或文件日期推算。", "",
+    ]
+    bib = []
+    for key, detail in sorted(used.items()):
+        report += [f'## {detail["title"]}', "", f'- {detail["author"]}（{detail["year"]}）',
+                   f'- 主地址为 <{detail["url"]}>', f'- {detail["scope"]}',
+                   f'- 历史核查日期为 {detail.get("checked_at") or "未单列"}',
+                   f'- {detail["verification"]}', ""]
+        if detail.get("alternate"):
+            report += [f'备选入口为 <{detail["alternate"]}>', ""]
+        fields = {detail.get("role", "author"): bib_names(detail["author"]),
+                  "title": detail["title"], "url": detail["url"], "note": detail.get("venue", detail["kind"])}
+        if detail.get("checked_at") and not any(k in detail["kind"] for k in ("论文", "专著", "框架", "法规")):
+            fields["urldate"] = detail["checked_at"]
+        if detail["year"].isdigit():
+            fields["year"] = detail["year"]
+        bib.append("@misc{" + key + ",\n" + ",\n".join(
+            "  " + k + " = {" + v + "}" for k, v in fields.items()) + "\n}")
+    (destination / "references_checked.md").write_text("\n".join(report), encoding="utf-8")
+    (destination / "chapter_references.bib").write_text("\n\n".join(bib) + "\n", encoding="utf-8")
 
 
 def main():
-    metadata = json.loads((ROOT / 'manuscript_metadata/chapter_references.json').read_text(encoding='utf-8'))
-    OUT.mkdir(parents=True, exist_ok=True)
-    by_url = {v['url']: (k, v) for k, v in metadata.items()}
-    registers, used, errors = [], {}, []
-    for n in [5, 6, 7, 8, 28, 29, 30]:
-        path = next((ROOT / 'docs/zh').glob(f'part*/ch{n:02d}_*.md'))
-        source = path.read_text(encoding='utf-8')
-        body, refs = source.split('## 参考文献', 1)
-        anchors = re.findall(r'<a id="ref-(\d+-\d+)"></a>', refs)
-        citations = re.findall(r'\[(\d+)\]\(#ref-(\d+-\d+)\)', body)
-        ref_lines = dict(re.findall(r'^\[(\d+)\] (.+)$', refs, re.M))
-        for a, b in citations:
-            if f'{n}-{a}' != b or b not in anchors:
-                errors.append(f'{path.name}: unresolved citation {a}/{b}')
-        for ident, entry in ref_lines.items():
-            if ident not in {a for a, _ in citations}:
-                errors.append(f'{path.name}: uncited reference {ident}')
-            title, url = re.search(r'\[([^\]]+)\]\((https?://[^)]+)\)', entry).groups()
-            if url not in by_url:
-                errors.append(f'{path.name}: missing source metadata {url}')
-                continue
-            key, detail = by_url[url]
-            used[key] = detail
-            positions = [i for i, line in enumerate(body.splitlines(), 1) if f'[{ident}](#ref-{n}-{ident})' in line]
-            registers.append({'chapter': n, 'id': ident, 'source_key': key, 'file': str(path.relative_to(ROOT)),
-                              'citation_lines': positions, 'reference': entry, **detail})
-        if set(anchors) != {f'{n}-{label}' for label in ref_lines}:
-            errors.append(f'{path.name}: reference anchors and entries differ')
-    (OUT / 'reference_register.json').write_text(json.dumps(registers, ensure_ascii=False, indent=2), encoding='utf-8')
-    report = ['# 参考文献核查与使用范围', '', '核查日期逐项记录。文献与正文引用逐条关联；动态文档保留实际引用日期，不以访问年份代替出版年。', '',
-              f'共{len(registers)}项章节引用，去重后{len(used)}项来源。', '',
-              'OpenReview部分论坛出现浏览器验证，使用作者预印本、期刊PDF或会议论文页交叉核对；ACL论文的DOI页面访问受限时使用ACL官方条目。Chaos Engineering按2016年期刊发表信息著录，2017年为预印本上传时间。', '',
-              '作者构造的案例、给定时间线与成本数字不归为文献实测结果。参考来源支持范围列在每条记录中。', '']
-    bib = []
-    for key, detail in sorted(used.items()):
-        report += [f'## {detail["title"]}', '', f'- 作者：{detail["author"]}；年份：{detail["year"]}。',
-                   f'- 主地址：{detail["url"]}', f'- 支持范围：{detail["scope"]}',
-                   f'- 核查日期：{detail["checked_at"]}', f'- 核查：{detail["verification"]}', '']
-        if detail.get('alternate'):
-            report += [f'开放获取备选：{detail["alternate"]}', '']
-        author = ' and '.join(detail['author'].split(', ')) if ',' in detail['author'] else '{' + detail['author'] + '}'
-        fields = {'author': author, 'title': detail['title'], 'url': detail['url'], 'note': detail.get('venue', detail['kind'])}
-        if not any(kind in detail['kind'] for kind in ('论文', '专著', '框架', '法规')):
-            fields['urldate'] = detail['checked_at']
-        if detail['year'].isdigit():
-            fields['year'] = detail['year']
-        bib.append('@misc{' + key + ',\n' + ',\n'.join('  ' + k + ' = {' + v + '}' for k, v in fields.items()) + '\n}')
-    report += ['## 机器检查', '', '正文编号、引用锚点、参考条目与来源元数据逐项核对。' if not errors else '\n'.join(errors), '']
-    (OUT / 'references_checked.md').write_text('\n'.join(report), encoding='utf-8')
-    (OUT / 'chapter_references.bib').write_text('\n\n'.join(bib) + '\n', encoding='utf-8')
-    print(json.dumps({'chapter_entries': len(registers), 'unique_sources': len(used), 'errors': errors}, ensure_ascii=False))
-    if errors:
-        raise SystemExit(1)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="validate without writing local reports")
+    args = parser.parse_args()
+    try:
+        registers, used = audit()
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    if not args.check:
+        write_reports(registers, used, OUT)
+    print(json.dumps({"chapter_entries": len(registers), "unique_sources": len(used), "errors": []}))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

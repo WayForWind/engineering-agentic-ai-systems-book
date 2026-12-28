@@ -93,7 +93,11 @@ def check():
     cases = rows('ch29/redteam_cases.jsonl')
     require(sum(c['kind'] == 'normal' for c in cases) == 20 and sum(c['kind'] == 'adversarial' for c in cases) == 20, 'separate normal and adversarial denominators')
     release = load('ch30/release_manifest.json')
-    require(all(release.get(k) for k in ['release_id', 'code', 'model', 'prompt', 'tool', 'knowledge', 'policy', 'schema', 'evaluation', 'approval', 'rollback_to']), 'linked release has all references')
+    required = ('release_id', 'code_image', 'model', 'prompt_bundle', 'tool_registry',
+                'knowledge_snapshot', 'policy_bundle', 'data_schema', 'evaluation_set',
+                'approval_ref', 'approved_by', 'approved_at', 'rollback_to')
+    require(all(release.get(k) for k in required), 'linked release has all references')
+    require(release['approved_by'] != release['approval_ref'], 'approver and change ID are distinct')
     print(json.dumps({'kind': 'deterministic_asset_checks', 'passed': len(checks), 'checks': checks,
                       'this_command_runs_models': False}, ensure_ascii=False, indent=2))
 

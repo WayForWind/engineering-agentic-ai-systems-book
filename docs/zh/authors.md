@@ -124,4 +124,4 @@
 
 ORCID：於俊 [0000-0002-3197-8103](https://orcid.org/0000-0002-3197-8103)；余烨 [0000-0002-8646-8426](https://orcid.org/0000-0002-8646-8426)。
 
-[於俊个人主页](https://faculty.ustc.edu.cn/yujun_AI/zh_CN/index.htm)
+本书通讯作者为於俊。[於俊个人主页](https://faculty.ustc.edu.cn/yujun_AI/zh_CN/index.htm)

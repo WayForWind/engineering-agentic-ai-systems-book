@@ -52,7 +52,7 @@ A software task should include at least a problem description, target behavior, 
 
 Context does not mean placing the whole repository into a prompt. The useful context explains how the change relates to the system: who calls the entry point, which parameter values are valid, what adjacent modules depend on, how relevant tests run, and which versions pin configuration and dependencies. The context package should include a baseline commit or content hash so later patches, tests, and reviews target the same object. If library versions or file contents change, old test output no longer proves anything about the new candidate.
 
-A patch deliverable should let a reviewer see why the change was made, where it was made, how it is proved, and what remains undone. It needs an actual diff, a mapping from requirements to evidence, and checks that could not run. “Should pass” remains a hypothesis and must not be mixed with execution results. Abnormal exits, timeouts, zero collected tests, and installation failures should be listed separately. They are not automatically product defects and cannot be counted as acceptance.
+A patch deliverable should let a reviewer see why the change was made, where it was made, how it is proved, and what remains undone. It needs an actual diff, a mapping from requirements to evidence, and checks that could not run. “Should pass” remains a hypothesis and must not be mixed with execution results. Abnormal exits, timeouts, zero collected tests, and installation failures should be listed separately. They are not automatically product defects and cannot be counted as acceptance. Table 31.1 separates the scope of the change, the defect it fixes, and the behavior it must preserve.
 
 <a id="tab-31-1"></a>
 
@@ -97,7 +97,7 @@ A useful handoff lets the recipient answer, without reading the entire chat, wha
 
 For pagination defect D31-05, the requirement cannot say only “the second page returns an error.” The recipient needs to know that page numbers start at 0, page size is 2, input is `[0,1,2,3,4]`, and page 1 should be `[2,3]`. Behavior for page 0 and a short final page must also be explicit. This small data set contains three requirements: the start is determined by page number, the end by page size, and the last page may be short. Omitting one lets an assistant pass the target example without fixing the pagination rule.
 
-An input package can be represented by a completed handoff table. The entries below are local constructed tasks and do not replace the book’s public task definition.
+Table 31.2 uses two constructed tasks to illustrate the inputs required at handoff. The constraints apply only to these cases.
 
 <a id="tab-31-2"></a>
 
@@ -131,7 +131,7 @@ Finally, check whether the materials explain the result in another environment. 
 
 <a id="fig-31-1"></a>
 
-![A reproducible failure leads to a scoped patch, regression checks and review of the exact revision, followed by verification on the target branch.](../../images/ch31/figures/Fig-31-01-EN.svg)
+![After reproducing a failure, the team limits the patch to approved files and runs targeted tests, regression tests, and integrity checks. A reviewer approves a specific revision. The team then verifies the target branch after merging.](../../images/ch31/figures/Fig-31-01-EN.svg)
 
 **Fig. 31.1** From defect reproduction to post-merge checks
 
@@ -159,7 +159,7 @@ A successful merge HTTP response does not prove that the target branch has the e
 
 <a id="fig-31-2"></a>
 
-![Each claim links to a versioned source. Gaps send the writer back to retrieval before synthesis and human review.](../../images/ch31/figures/Fig-31-02-EN.svg)
+![Each claim links to a versioned source. Gaps send the writer back to retrieval. The report remains a draft until a person verifies it. A self-check cannot replace human review.](../../images/ch31/figures/Fig-31-02-EN.svg)
 
 **Fig. 31.2** From a research question to a substantiated report
 
@@ -171,7 +171,7 @@ Working papers, preprints, and formal versions may have different authors, page 
 
 **Acquire and preserve materials.** For publicly available full text, save the download URL, access date, MIME type, file signature, readability, version, license, and SHA-256. PDFs must parse and contain actual body text. Do not treat an HTML error page as full text. A legally obtained reading copy does not gain redistribution rights from this book’s MIT license. For blocked sources, keep metadata, link, and reason without bypassing access controls.
 
-**Complete evidence cards before generating claims.** A SWE-bench card can record the ICLR 2024 original, PDF pages 1–3 and §2.2, issue and repository snapshot as input, an applied patch and associated tests as output, scale 2,294/12, and the limitation that it does not support a production merge guarantee. This supports a bounded definition. An efficiency study also needs objective timing, subjective experience, and participant population. Building claims from cards exposes evidence gaps earlier than generating strong claims first.
+**Complete evidence cards before generating claims.** A SWE-bench card can record the ICLR 2024 original, PDF pages 1–3 and §2.2, issue and repository snapshot as input, an applied patch and associated tests as output, scale 2,294/12, and the limitation that it does not support a production merge guarantee. This supports a bounded definition. An efficiency study also needs objective timing, subjective experience, and participant population. Building claims from cards exposes evidence gaps earlier than generating strong claims first. Table 31.3 links each claim to its supporting sources, conflicting evidence, and citation status.
 
 <a id="tab-31-3"></a>
 
@@ -359,6 +359,8 @@ Both pipelines share a core requirement. Generation may propose a candidate, and
 
 ### 31.6.2 Key Terms
 
+A patch or a claim can pass one check and fail the next. Table 31.6 distinguishes the terms by what each check can establish.
+
 <a id="tab-31-6"></a>
 
 **Table 31.6** Key terms and common distinctions
@@ -386,11 +388,11 @@ The following entries identify original papers or official documentation. Online
 
 <a id="ref-31-1"></a>
 
-[1] Jimenez CE, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can language models resolve real-world GitHub issues? In: *Proceedings of the International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.06770. Original conference version, §2.2 and §7.
+[1] Jimenez C E, Yang J, Wettig A, Yao S, Pei K, Press O, Narasimhan K (2024) SWE-bench: Can language models resolve real-world GitHub issues? In: *Proceedings of the International Conference on Learning Representations (ICLR 2024)*. arXiv:2310.06770. Original conference version, §2.2 and §7. [Conference paper](https://proceedings.iclr.cc/paper_files/paper/2024/hash/edac78c3e300629acfe6cbe9ca88fb84-Abstract-Conference.html)
 
 <a id="ref-31-2"></a>
 
-[2] Yang J, Jimenez CE, Wettig A, Lieret K, Yao S, Narasimhan K, Press O (2024) SWE-agent: Agent-computer interfaces enable automated software engineering. *Advances in Neural Information Processing Systems (NeurIPS)* 37. <https://doi.org/10.52202/079017-1601>; arXiv:2405.15793. Methods in §2–3.
+[2] Yang J, Jimenez C E, Wettig A, Lieret K, Yao S, Narasimhan K, Press O (2024) SWE-agent: Agent-computer interfaces enable automated software engineering. *Advances in Neural Information Processing Systems (NeurIPS)* 37. <https://doi.org/10.52202/079017-1601>; arXiv:2405.15793. Methods in §2–3.
 
 <a id="ref-31-3"></a>
 
@@ -398,15 +400,15 @@ The following entries identify original papers or official documentation. Online
 
 <a id="ref-31-4"></a>
 
-[4] Min S, Krishna K, Lyu X, Lewis M, Yih W, Koh PW, Iyyer M, Zettlemoyer L, Hajishirzi H (2023) FActScore: Fine-grained atomic evaluation of factual precision in long form text generation. In: *Proceedings of EMNLP*, pp 12076–12100. <https://doi.org/10.18653/v1/2023.emnlp-main.741>. Definition in §3.1; Limitations spans PDF pp. 9–10.
+[4] Min S, Krishna K, Lyu X, Lewis M, Yih W, Koh P W, Iyyer M, Zettlemoyer L, Hajishirzi H (2023) FActScore: Fine-grained atomic evaluation of factual precision in long form text generation. In: *Proceedings of EMNLP*, pp 12076–12100. <https://doi.org/10.18653/v1/2023.emnlp-main.741>. Definition in §3.1; Limitations spans PDF pp. 9–10.
 
 <a id="ref-31-5"></a>
 
-[5] Shao Y, Jiang Y, Kanell TA, Xu P, Khattab O, Lam MS (2024) Assisting in writing Wikipedia-like articles from scratch with large language models. In: *Proceedings of NAACL-HLT*, pp 6252–6278. <https://doi.org/10.18653/v1/2024.naacl-long.347>. Methods in §3; human evaluation and failure analysis in §5–6.
+[5] Shao Y, Jiang Y, Kanell T A, Xu P, Khattab O, Lam M S (2024) Assisting in writing Wikipedia-like articles from scratch with large language models. In: *Proceedings of NAACL-HLT*, pp 6252–6278. <https://doi.org/10.18653/v1/2024.naacl-long.347>. Methods in §3; human evaluation and failure analysis in §5–6.
 
 <a id="ref-31-6"></a>
 
-[6] Becker J, Rush N, Barnes B, Rein D (2025) Measuring the impact of early-2025 AI on experienced open-source developer productivity. METR research report, 50-page PDF snapshot from the official website. Related arXiv:2507.09089 (the 51-page arXiv v2 has different pagination). Methods in §2, results in §3, discussion in §4.
+[6] Becker J, Rush N, Barnes B, Rein D (2025) Measuring the impact of early-2025 AI on experienced open-source developer productivity. METR research report, 50-page PDF snapshot from the official website. Related arXiv:2507.09089 (the 51-page arXiv v2 has different pagination). Methods in §2, results in §3, discussion in §4. [METR report](https://metr.org/Early_2025_AI_Experienced_OS_Devs_Study-paper.pdf)
 
 <a id="ref-31-7"></a>
 

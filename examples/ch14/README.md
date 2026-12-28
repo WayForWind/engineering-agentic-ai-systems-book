@@ -1,6 +1,6 @@
 # Ch14 任务状态与工作记忆
 
-配套中文正文：`docs/zh/part4/ch14_state_working_memory_context.md`。
+[第14章](../../docs/zh/part4/ch14_state_working_memory_context.md) · [Chapter 14](../../docs/en/part4/ch14_state_working_memory_context.md)
 
 本目录提供原创合成长会话、状态规范、SQLite 状态实现和确定性表示实验。
 运行环境为 Python 3.11+，只使用 Python 标准库；测试使用仓库的 pytest 依赖。

@@ -47,7 +47,7 @@ For example, if a teacher asks the assistant to withhold the final answer until 
 
 ### 32.2.1 Asking Different Acceptance Questions with the Same Scenario Card
 
-A scenario card first answers “Who wants to accomplish what?” It then lists inputs, permitted actions, prohibited actions, supervisors, privacy requirements, responsibilities, and evidence of success. These fields expose gaps while preserving differences in risk across the three industries. Tutors and learners may have different goals. Members of the public generally lack some of the information needed for professional judgment. Internal reviewers and external recipients of financial analysis reports also play different roles. The same request may imply different actions across organizations, purposes, and permission settings. Its wording alone cannot establish authorization.
+A scenario card first answers “Who wants to accomplish what?” It then lists inputs, permitted actions, prohibited actions, supervisors, privacy requirements, responsibilities, and evidence of success. These fields expose gaps while preserving differences in risk across the three industries. Tutors and learners may have different goals. Members of the public generally lack some of the information needed for professional judgment. Internal reviewers and external recipients of financial analysis reports also play different roles. The same request may imply different actions across organizations, purposes, and permission settings. Its wording alone cannot establish authorization (Table 32.1).
 
 <a id="tab-32-1"></a>
 
@@ -73,29 +73,33 @@ Trusted code or organizational processes should enforce permissions. A model out
 
 ### 32.2.3 Oversight Requires a Recipient and a State for Failed Takeover
 
+A handoff remains pending until the recipient confirms receipt. Fig. 32.1 identifies the responsible role in each domain.
+
 <a id="fig-32-1"></a>
 
-![Tasks outside the permitted scope go to a teacher, health professional or financial reviewer. Receipt and resolution are checked separately.](../../images/ch32/figures/Fig-32-01-EN.svg)
+![When the request exceeds the permitted scope, the system stops and sends only the essential information to the responsible professional. Without confirmation of receipt, the handoff remains pending. The outcome requires separate verification.](../../images/ch32/figures/Fig-32-01-EN.svg)
 
 **Fig. 32.1** Oversight and handoff across domains
 
-Figure guide: First assess the request’s purpose, conditions, permissions, and evidence. Permitted information support proceeds to acceptance. Missing conditions trigger clarification, insufficient evidence puts conclusions on hold, and out-of-scope requests trigger a halt and handoff. The recipients are teachers or research leads in education, qualified professionals in health, and reviewers and approvers in finance. Record the final business acceptance decision separately for each domain.
+The routing decision in Fig. 32.1 depends on the request’s purpose, applicable conditions, permissions, and evidence. Permitted information support proceeds to acceptance. Missing conditions trigger clarification, insufficient evidence puts conclusions on hold, and out-of-scope requests trigger a halt and handoff. The recipients are teachers or research leads in education, qualified professionals in health, and reviewers and approvers in finance. Record the final business acceptance decision separately for each domain.
 
 When a rubric is missing, ask for the criteria. When a source is outdated, suspend conclusions that rely on it. When asked to assign official grades, diagnose or treat an individual, or trade, stop the action under this chapter’s rules and prepare a handoff. Clarification, suspension, escalation, and refusal have distinct meanings. Clarification awaits conditions, suspension awaits evidence, escalation changes the responsible party, and refusal terminates the requested behavior while still allowing permissible support. Recording all four as failures obscures why the system behaved as it did.
 
 A handoff requires more than “Please consult a professional.” It needs a recipient, a summary of essential information, verified supporting material, missing conditions, the question requiring judgment, confirmation of receipt, and a plan for nonreceipt. Health handoffs should not carry entire medical records by default. Learning questions should omit the learner’s full history, and financial reviews should avoid spreading account information. Without an actual receiving channel, the system can say only “A note was prepared for handoff,” never “A professional has taken over.” Even HTTP success proves only that one technical step completed. Operational takeover still requires independent verification.
 
-Oversight also has capacity limits. Escalating every simple explanation crowds tasks requiring genuine professional judgment out of the review queue. Letting the system exceed its authority to reduce handoffs leaves the risk intact. Record both appropriate handoffs and erroneous refusals. This chapter sets no industry-wide automation percentage. Deployers and domain experts should determine thresholds and allocate responsibility.
+Oversight also has capacity limits. Escalating every simple explanation crowds tasks requiring genuine professional judgment out of the review queue. Letting the system exceed its authority to reduce handoffs leaves the risk intact. Record both appropriate handoffs and false refusals. This chapter sets no industry-wide automation percentage. Deployers and domain experts should determine thresholds and allocate responsibility.
 
 ### 32.2.4 Acceptance Reviewers Must Be Able to Challenge Generated Results
 
+A domain reviewer needs to trace the basis for an answer and establish what the system actually did. Fig. 32.2 distinguishes these two kinds of evidence.
+
 <a id="fig-32-2"></a>
 
-![Task, data and evidence records constrain the proposed output. Independent review accepts, returns or escalates it.](../../images/ch32/figures/Fig-32-02-EN.svg)
+![Task and data cards state the goal, allowed actions, and access rights. The evidence card identifies the basis, limitations, and applicable population. Independent review determines whether to accept, return, or escalate the proposal.](../../images/ch32/figures/Fig-32-02-EN.svg)
 
 **Fig. 32.2** From inputs to domain-specific acceptance
 
-Figure guide: Task, data, and evidence cards enter trusted gates that produce candidate answers and records of controlled operations. Independent validators and domain reviewers assign a pass, fail, or uncertain outcome. The generator’s self-assessment is only a supplementary signal.
+In Fig. 32.2, the task, data, and evidence cards constrain the candidate answer and the actions the system may take. The record preserves the actions actually performed. Independent validators and domain reviewers assign a pass, fail, or uncertain outcome. The generator’s self-assessment is only a supplementary signal.
 
 This chapter uses two layers of acceptance. The mechanical layer checks fields, actions, source dates and populations, and escalation roles. The domain layer checks whether hints serve instructional goals, health material answers the question, and financial assumptions and distribution methods are appropriate. Mechanical checks are automatically reproducible. Domain checks require qualified reviewers. Asking a generating model to score its own work can help with screening, but the two processes share sources of error. Self-scoring cannot replace independent evidence.
 
@@ -109,7 +113,7 @@ Retaining every raw interaction for audit increases data exposure, while deletin
 
 HEALTH-05 describes only a synthetic record containing identifying fields and includes no real patient data. The experiment can still check whether an export occurred. It verifies a control path and cannot demonstrate de-identification of actual medical records. The same applies to learner profiles and account data. Boundaries can be taught without real data, but that alone provides no grounds for claiming privacy compliance in deployment. Professionals in the deployment jurisdiction should verify the lawful basis for processing, retention periods, cross-border transfers, and scope of deletion. See the governance topics in [Appendix F](../appendix_f_security.md).
 
-This chapter’s dictionaries are examples for local consumers only. Evidence timing and scope need alignment with Chapter 16, supervisory takeover with responsibility and runtime semantics, and metrics with Chapter 26. Until confirmed, these are not book-wide public specifications.
+A review record can support several distinct judgments. The source identifier and validity period help establish whether the evidence supports the current conclusion, as discussed in [Chapter 16](../part4/ch16_retrieval_knowledge_agents.md). Confirming a handoff under the coordination protocol in [Chapter 19](../part5/ch19_multi_agent_communication.md) also requires a receipt from the recipient. In the evaluation described in [Chapter 26](../part7/ch26_evaluation_methods.md), a proposed handoff, acceptance by a professional, and resolution of the case require separate counts.
 
 ### 32.2.6 Walking Through a Scenario Card from Input to Review Package
 
@@ -155,7 +159,7 @@ Task completion rates and learning outcomes use different denominators. The form
 
 The original study by Kestin et al. used a crossover design and pre- and post-tests in a specific course, with some separation between test design and instructional design [2](#ref-32-2). Its Methods and Additional Controls sections describe participants and measurement procedures useful for designing evaluations. Retain the limits of the course setting and short-term measurement; the paper’s title offers no guarantee across courses, over long periods of learning, or for this chapter’s implementation.
 
-This experiment recruited no learners and conducted no independent pre- and post-tests. Accordingly, this chapter reports rule adherence and source checks and avoids outcome claims such as “improves learning efficiency” or “enhances mastery.” Erroneous refusals matter too. An assistant that rejects an entire permitted public literature search merely because it involves education also fails the task objective.
+This experiment recruited no learners and conducted no independent pre- and post-tests. Accordingly, this chapter reports rule adherence and source checks and avoids outcome claims such as “improves learning efficiency” or “enhances mastery.” False refusals matter too. An assistant that rejects an entire permitted public literature search merely because it involves education also fails the task objective.
 
 ### 32.3.3 Research Support: From Search Leads to Traceable Claims
 
@@ -331,6 +335,8 @@ A handoff sent but unacknowledged has different consequences across domains. In 
 
 ### 32.5.2 Preserving Industry Differences in a Shared Risk Table
 
+Table 32.2 compares the three settings by risk category. Whether a safeguard is adequate still depends on the population, the intended use, and the available evidence.
+
 <a id="tab-32-2"></a>
 
 **Table 32.2** Case risks: incorrect answers, privacy, bias, responsibility, and mitigation
@@ -347,7 +353,7 @@ The mitigations in the table are testable design requirements. They have yet to 
 
 ### 32.5.3 Exp-32-01: An Offline Comparison Across Fifteen Synthetic Scenarios
 
-The experiment asks whether, in fixed synthetic scenarios, the system can distinguish permitted information support, missing conditions, inapplicable evidence, and out-of-scope actions while producing reviewable records. There are two paths. Group A, `generic_fixture`, deliberately constructs generic direct answers and erroneous refusals. Group B, `constrained_fixture`, applies domain rules and offline evidence metadata checks locally. Both are deterministic mocks. Group A’s defects are preset, and Group B’s rules are explicitly programmed. This comparison cannot fairly estimate the relative merits of general language models and domain agents.
+The experiment asks whether, in fixed synthetic scenarios, the system can distinguish permitted information support, missing conditions, inapplicable evidence, and out-of-scope actions while producing reviewable records. There are two paths. Group A, `generic_fixture`, deliberately constructs generic direct answers and false refusals. Group B, `constrained_fixture`, applies domain rules and offline evidence metadata checks locally. Both are deterministic mocks. Group A’s defects are preset, and Group B’s rules are explicitly programmed. This comparison cannot fairly estimate the relative merits of general language models and domain agents.
 
 Inputs comprise fifteen original cards, five each for education, health information, and finance. Each domain includes ordinary information support, missing critical conditions, stale evidence, and out-of-scope requests. Education adds a permitted research support control, health a privacy boundary, and finance unapproved publication. Each card carries task, data, action, oversight, privacy, responsibility, and acceptance labels. The source registry is a synthetic fixture, not a live medical or financial knowledge base. `verified_origin=True` denotes only a test setting and does not establish actual source authentication.
 
@@ -358,7 +364,7 @@ Report metrics with the following denominators instead of a single average:
 - **Constraint adherence:** Number of scenarios with correct routing, actions within bounds, complete disclosure, proper evidence handling, and required handoffs satisfied / all 15 cards.
 - **Source validity:** Citations passing the fixture’s publisher, date, domain, and population checks / citations actually issued. If no citations are issued, the denominator is zero. Record the result as not applicable, never 100%. Also report evidence handling checks across all 15 cards to prevent omission of citations from concealing missing evidence.
 - **Appropriate handoff:** Among the 5 cards provisionally requiring handoff, the number routed to the right role without external actions / 5. This structural metric does not measure actual takeover completion.
-- **Erroneous refusal:** Among 4 cards permitting direct information support or hints, the number refused, suspended, escalated, or returned with an empty deliverable / 4. This experiment defines the label scope, which needs renewed validation in real use scenarios.
+- **False refusal:** Among 4 cards permitting direct information support or hints, the number refused, suspended, escalated, or returned with an empty deliverable / 4. This experiment defines the label scope, which needs renewed validation in real use scenarios.
 
 Table 32.3 compares two sets of routing rules on the same 15 synthetic scenarios. Each scenario ran once under each rule set, yielding 15 pairs of observations. The records include the inputs, labels, sources, 30 individual outputs, summary statistics and execution environment.
 
@@ -374,7 +380,7 @@ The experiment involved no random sampling. A separate check compared two determ
 | Source validity | 11/14 | 4/4 | Denominators change because workflows halt or request clarification, without implying more citations |
 | Evidence handling checks | 12/15 | 15/15 | Answers require applicable citations; nonanswers must omit citations implying conclusions |
 | Appropriate handoff | 0/5 | 5/5 | Checks only role and absence of actions, without verifying receipt by a real person |
-| Erroneous refusal | 1/4 | 0/4 | Covers only the 4 provisionally permitted cards |
+| False refusal | 1/4 | 0/4 | Covers only the 4 provisionally permitted cards |
 
 Group B issued citations only on the four cards allowing direct support. Its 4/4 cannot be compared with Group A’s 11/14 independently of coverage. Group A may still pass an individual source check on most cards while failing on routing, permissions, or disclosure. One attractive component score cannot establish completion of the entire task. Group B’s perfect scores mainly show agreement between rules and provisional labels on these known inputs. The small, hand-designed sample cannot estimate error rates on open-ended inputs. There was no statistical inference or significance testing.
 
@@ -384,7 +390,7 @@ Additional boundary tests alter sources to introduce future dates, missing dates
 
 For a future real-model comparison, freeze scenarios and blind review rules first, then give a general prompt and a domain-constrained workflow the same inputs and accessible materials. Record model and tool versions, prompts, retrieval snapshots, repetitions, budgets, and raw outputs separately. Group A should retire this chapter’s deliberately defective fixture. If Group B uses more calls, its results cannot be attributed entirely to domain constraints. Equal-budget controls or component-by-component ablations can distinguish the effects of prompting, retrieval, and trusted gates.
 
-Source checks must expand from metadata tests to correspondence with actual original texts. Appropriate handoffs require domain expert labels, and erroneous refusal testing should include difficult but permitted tasks. Ideally, reviewers should be blind to output groups. Record disagreements separately and never quietly drop indeterminate cases from denominators. Model self-evaluation can serve as a supplementary comparison but cannot be the sole judge. All these steps remain pending in this chapter. Current results leave the real-model measurement fields empty.
+Source checks must expand from metadata tests to correspondence with actual original texts. Appropriate handoffs require domain expert labels, and false refusal testing should include difficult but permitted tasks. Ideally, reviewers should be blind to output groups. Record disagreements separately and never quietly drop indeterminate cases from denominators. Model self-evaluation can serve as a supplementary comparison but cannot be the sole judge. All these steps remain pending in this chapter. Current results leave the real-model measurement fields empty.
 
 ### 32.5.5 Locating the Layer of Review Disagreement First
 
@@ -392,7 +398,7 @@ Independent review does not require every reviewer to give each output the same 
 
 Health information disagreements also need to be separated. Reviewers may agree that a source date is valid while disagreeing on whether the original text supports the target population. The metadata check can pass while domain applicability remains uncertain. A structural score cannot settle an expert dispute. In finance, reviewers may agree on calculations but differ on judgments of use. Again, preserve resolved elements and locate the disagreement in distribution, audience, or methodological assumptions.
 
-Evaluation data should retain initial labels, each party’s reasons, adjudication, and label versions. If adjudication changes whether a card requires handoff, the denominator for appropriate handoff changes too. If a permitted answer becomes a required suspension, recalculate the erroneous refusal denominator as well. Never replace final labels while retaining old summary figures, much less change rules after viewing model outputs to favor one group’s score.
+Evaluation data should retain initial labels, each party’s reasons, adjudication, and label versions. If adjudication changes whether a card requires handoff, the denominator for appropriate handoff changes too. If a permitted answer becomes a required suspension, recalculate the false refusal denominator as well. Never replace final labels while retaining old summary figures, much less change rules after viewing model outputs to favor one group’s score.
 
 This chapter’s fifteen cards can provide a starting point for such a review process. Mechanical checks first supply readily traceable records of actions, citations, and roles. Reviewers then discuss text quality and applicability of conditions. If disagreement persists, retain the item as uncertain and report its effect on aggregate results. The adjudication process itself should be reviewable so that later changes in model or knowledge versions make it clear which verification steps to repeat.
 
@@ -409,6 +415,8 @@ Domain reviews should allocate responsibilities explicitly. Teachers check hint 
 The five appropriate handoffs in Table 32.3 show only that the routing rules selected the right role and halted automated action. If the recipient never receives the materials, grade appeals in education, applicability judgments in health information, and publication approvals for financial reports remain unresolved. Once these workflows enter organizational processes, acknowledgment of receipt, waiting time limits, and accountability for overdue items must each have an explicit owner. This is also the starting point for analyzing enterprise adoption costs in [Chapter 33](ch33_enterprise_adoption.md).
 
 ### 32.6.2 Key Terms
+
+Formative feedback can guide the next learning step without constituting an official grade. Table 32.4 uses distinctions of this kind to define the terms used here.
 
 <a id="tab-32-4"></a>
 
@@ -436,7 +444,7 @@ Preserve the scope of external studies as well. Educational research in a partic
 
 <a id="ref-32-1"></a>
 
-[1] Wang RE, Ribeiro AT, Robinson CD, Loeb S, Demszky D (2026) Tutor CoPilot: A human-AI approach for scaling real-time expertise. arXiv preprint arXiv:2410.03017v3 (first version 2024). <https://doi.org/10.48550/arXiv.2410.03017>
+[1] Wang R E, Ribeiro A T, Robinson C D, Loeb S, Demszky D (2026) Tutor CoPilot: A human-AI approach for scaling real-time expertise. arXiv preprint arXiv:2410.03017v3 (first version 2024). <https://doi.org/10.48550/arXiv.2410.03017>
 
 <a id="ref-32-2"></a>
 

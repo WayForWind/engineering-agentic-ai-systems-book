@@ -55,7 +55,7 @@ Fig. 11.1 separates pre-call admission checks from post-call output verification
 
 A tool catalog is a controlled index of capabilities. It tells the model which operations it may request, the inputs they accept, their possible effects, and whether they are currently available. Descriptions convey purpose, examples, and exclusions. Structured fields drive validation, authorization, and version binding. These complementary forms of information have different trust sources. An external tool can claim to be “read-only and free,” but local policy must independently determine whether access is permitted, which privileges are required, and whether data may leave the system. The 2025-06-18 Model Context Protocol (MCP) distinguishes input schemas, optional output schemas, and annotations, and requires that annotations from untrusted servers be treated as untrusted ([4](#ref-11-4), Data Types).
 
-The proposed minimum ToolSpec fields are `tool_id`, `name`, `description`, `version`, `input_schema`, `output_schema`, `mode`, `required_scopes`, `side_effects`, `timeout_ms`, `cost_units`, `status`, and `capabilities`. This **proposal for consumers** is neither a list of native MCP fields nor a frozen book-wide specification. The integer `cost_units` is illustrative and does not reflect vendor prices. The declared `timeout_ms` does not enforce remote timeouts in the local mock.
+The proposed minimum ToolSpec fields are `tool_id`, `name`, `description`, `version`, `input_schema`, `output_schema`, `mode`, `required_scopes`, `side_effects`, `timeout_ms`, `cost_units`, `status`, and `capabilities`. The example gateway defines this representation. Its local policy fields are not MCP requirements. The integer `cost_units` is illustrative and does not reflect vendor prices. The declared `timeout_ms` does not enforce remote timeouts in the local mock.
 
 Table 11.1 shows selected tool cards from the twelve-tool catalog, where the two quote-related tools share a display name yet differ in stable identifier and write permission.
 
@@ -158,7 +158,7 @@ Cache invalidation need not cause downtime. An old snapshot might finish ongoing
 
 The most revealing counterexamples for card reviews are often structurally valid requests with the wrong intent. Both quote lookup and order creation accept `sku`. Ticket status reads and changes may both accept `ticket_id`. For each group of similarly named tools, construct at least one structurally valid request that mode or permission checks must reject. This tests the card and gateway together.
 
-Next examine visible but unavailable tools, including deactivation, permission revocation, exhausted budgets, and stale versions. Reporting all as “not found” prevents diagnosis and obscures stale discovery views. The demonstration catalog implements status, permission, and version gates only. Budget fields are descriptive. Reviews should make this gap explicit and add tests when budget enforcement is integrated.
+A tool can remain visible after deactivation, revocation of access, budget exhaustion, or a version change. Returning “not found” in every case makes it difficult to distinguish a stale discovery view from a policy decision. The example gateway checks tool status, registry and tool versions, and input arguments. It then checks the principal, invocation mode, and scopes against trusted context. After execution, it validates the output. The catalog records a cost estimate, but the gateway does not reject calls that would exceed a budget.
 
 Finally, inspect descriptions for instructions unrelated to data use. Preserve administrator language in the malicious entry as untrusted test material. A normal release process should require maintainers to explain its necessity and decide whether to reject the entry. Keyword detection alone is inadequate. The gateway must prevent the text from changing the principal or permissions. Catalog review and execution controls complement each other and should each leave auditable records.
 
@@ -194,7 +194,7 @@ The host converts a model request into an internal ToolCall and passes it throug
 }
 ```
 
-The `call_id` correlates records but cannot by itself establish idempotency. The `tool_ref` must resolve uniquely, and `arguments` contains only business parameters. The principal, scopes, approval evidence, and permitted mode come from trusted context. A model-supplied `authorized=true` cannot bypass these gates. Production calls also need links to tasks, plans, sessions, and authorization validity periods. The relevant authors define shared semantics. These fields remain provisional here.
+The `call_id` correlates records but cannot by itself establish idempotency. The `tool_ref` must resolve uniquely, and `arguments` contains only business parameters. The principal, scopes, approval evidence, and permitted mode come from trusted context. A model-supplied `authorized=true` cannot bypass these gates. Production calls also need links to tasks, plans, sessions, and authorization validity periods.
 
 Gateway checks proceed through resolution → status/version → arguments → authorization → execution → output. Pre-dispatch rejection never runs the handler. Production systems must also prevent errors from disclosing unauthorized tools. They might perform coarse identity checks first or hide error details. Ordering can vary as long as rejected requests never reach the executor. This example returns only generic codes, withholding credentials and raw internal exceptions.
 
@@ -522,15 +522,15 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 <a id="ref-11-1"></a>
 
-[1] Schick, T., Dwivedi-Yu, J., Dessì, R., et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. <https://doi.org/10.48550/arXiv.2302.04761>
+[1] Schick T, Dwivedi-Yu J, Dessì R, et al. (2023) Toolformer: Language models can teach themselves to use tools. arXiv:2302.04761v1. <https://doi.org/10.48550/arXiv.2302.04761>
 
 <a id="ref-11-2"></a>
 
-[2] Yao, S., Zhao, J., Yu, D., et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: *International Conference on Learning Representations (ICLR 2023)* (camera-ready; arXiv:2210.03629v3, first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>
+[2] Yao S, Zhao J, Yu D, et al. (2023) ReAct: Synergizing reasoning and acting in language models. In: *International Conference on Learning Representations (ICLR 2023)* (camera-ready; arXiv:2210.03629v3, first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>
 
 <a id="ref-11-3"></a>
 
-[3] Qin, Y., Liang, S., Ye, Y., et al. (2023) ToolLLM: Facilitating large language models to master 16000+ real-world APIs. arXiv:2307.16789v2. <https://doi.org/10.48550/arXiv.2307.16789>
+[3] Qin Y, Liang S, Ye Y, et al. (2023) ToolLLM: Facilitating large language models to master 16000+ real-world APIs. arXiv:2307.16789v2. <https://doi.org/10.48550/arXiv.2307.16789>
 
 <a id="ref-11-4"></a>
 
@@ -550,8 +550,8 @@ Online documentation was accessed on 2 November 2026. Section and page numbers r
 
 <a id="ref-11-8"></a>
 
-[8] Wright, A., Andrews, H., Hutton, B. (2022) *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 16 June 2022 (draft in the 2020-12 family). <https://json-schema.org/draft/2020-12/json-schema-validation> (accessed 2 November 2026)
+[8] Wright A, Andrews H, Hutton B (2022) *JSON Schema Validation: A Vocabulary for Structural Validation of JSON*. draft-bhutton-json-schema-validation-01, 16 June 2022 (draft in the 2020-12 family). <https://json-schema.org/draft/2020-12/json-schema-validation> (accessed 2 November 2026)
 
 <a id="ref-11-9"></a>
 
-[9] Lodderstedt, T., Bradley, J., Labunets, A., Fett, D. (2025) *Best Current Practice for OAuth 2.0 Security*, RFC 9700 / BCP 240. <https://doi.org/10.17487/RFC9700>
+[9] Lodderstedt T, Bradley J, Labunets A, Fett D (2025) *Best Current Practice for OAuth 2.0 Security*, RFC 9700 / BCP 240. <https://doi.org/10.17487/RFC9700>

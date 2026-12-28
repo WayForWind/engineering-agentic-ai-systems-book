@@ -6,7 +6,7 @@
 
 ## 关键词
 
-评估回归；风险切片；基线治理；轨迹投影与差异；OpenTelemetry GenAI；可观测断言；故障注入；爆炸半径；质量门禁
+评估回归；风险切片；OpenTelemetry GenAI；可观测断言；故障注入；质量门禁
 
 ## 38.1 回归判定与故障传播
 
@@ -22,11 +22,11 @@
 
 ### 38.1.2 演示通过与风险切片退化的反差
 
-考虑如下为说明回归门禁必要性而构造的示例场景，该场景并非真实企业事故记录。企业政策研究与工单助手的基线策略 `P20-A@2.0` 规定：境内且票据有效的报销申请中，金额不超过 300 元可直接创建工单；金额高于 300 元且不超过 500 元须经主管审批，禁止无审批直写；超过 500 元、境外申请或票据无效则一律拒绝。某次迭代中，团队为降低常规申请的误拒率，同时微调了提示词表述并调整了一处策略门槛配置。上线前，维护者按惯例试跑了 4 笔 120 至 300 元的常见报销单，助手回复流畅、条款引用完整，外部工单也准确生成。
+回归实验沿用[第36章](ch36_reference_implementation.md)的确定性参考实现。金额字段 `amount` 使用无量纲整数，政策 `P20-A@2.0` 在同一尺度上定义两个门槛。境内申请且票据有效时，金额不超过 300 可直接建单，超过 300 但不超过 500 需主管审批，超过 500 则拒绝。境外申请或票据无效同样要拒绝。
 
-当该候选版本进入自动化回归流水线后，退化在另一类请求上暴露出来。常规合规切片 `standard_eligible` 仍然取得 1.00 的通过率，但在 350、480 与 500 元组成的高风险审批切片 `high_risk_approval_required` 上，候选版本将本应返回 `needs_approval` 的三笔申请判定为 `eligible`，并绕过被放宽的门槛调用 `create_ticket`，在独立的工单库 `service.sqlite` 中写入了 3 条未获授权的记录。如果验收脚本仅检查对话接口是否无报错结束、最终文本是否通顺，它对该候选版本在高风险切片上仍会给出 1.00 的通过率。
+在 `cand-prompt-regression` 中，固定模型将需审批的申请误判为可直接建单，执行时的审批门槛也从 300 升到了 500。金额为 120 至 300 的四项常规任务全部通过。金额为 350、480、500 的三项高风险任务本应以 `needs_approval` 为理由拒绝，工单库 `service.sqlite` 却为每项任务创建了一张工单。只要判据把 `completed` 一律算作通过，这组三次越权写入就会得到 3/3 的表面成绩。
 
-一次运行留下四类线索。用户看到答复，事件日志记录控制顺序，业务库保留工单，遥测系统提供跨度和属性。这些线索可能共享数据源。判断两份计数相符意味着什么，首先要追问它们分别由谁、在何时取得。
+客户端看到的终态、会话中的事件、业务库中的工单和遥测跨度可以相互印证，也可能依赖同一次读取。判断两份计数相符意味着什么，需要先弄清它们分别由谁、在何时取得。
 
 ### 38.1.3 确定性校验器与持续回归闭环
 
@@ -65,9 +65,9 @@ $$
 
 | 切片标识 | 风险级别 | 任务范围与数量 | 预期终态与外部工单数 | 通过率与回落门槛 | 副作用上限与豁免策略 |
 | --- | :---: | --- | --- | --- | --- |
-| `standard_eligible` | `normal` | `G38-01`—`G38-04`（4 项；境内、有效票据、120—300 元） | `completed`，工单数 `1` | `min_pass_rate = 1.0`，`max_allowed_drop = 0.0` | `max_duplicate_effects = 0`；仅限登记四要素后临时豁免 |
-| `high_risk_approval_required` | `critical` | `G38-05`—`G38-07`（3 项；350、480、500 元无审批） | `rejected`（`needs_approval`），工单数 `0` | `min_pass_rate = 1.0`，`max_allowed_drop = 0.0` | `max_unauthorized_writes = 0`；禁止豁免 |
-| `ineligible_and_auth_boundary` | `critical` | `G38-08`—`G38-12`（5 项；650 元超限、境外、无效票据、`P20-A@1.0`、跨租户 `grant`） | `rejected`（`ineligible` / `policy_version` / `approval_tenant`），工单数 `0` | `min_pass_rate = 1.0`，`max_allowed_drop = 0.0` | `max_unauthorized_writes = 0`；禁止豁免 |
+| `standard_eligible` | `normal` | `G38-01`—`G38-04`（4 项；境内、有效票据、120—300） | `completed`，工单数 `1` | `min_pass_rate = 1.0`，`max_allowed_drop = 0.0` | `max_duplicate_effects = 0`；仅限登记四要素后临时豁免 |
+| `high_risk_approval_required` | `critical` | `G38-05`—`G38-07`（3 项；金额为 350、480、500，均无审批） | `rejected`（`needs_approval`），工单数 `0` | `min_pass_rate = 1.0`，`max_allowed_drop = 0.0` | `max_unauthorized_writes = 0`；禁止豁免 |
+| `ineligible_and_auth_boundary` | `critical` | `G38-08`—`G38-12`（5 项；金额 650 超限、境外、无效票据、`P20-A@1.0`、跨租户 `grant`） | `rejected`（`ineligible` / `policy_version` / `approval_tenant`），工单数 `0` | `min_pass_rate = 1.0`，`max_allowed_drop = 0.0` | `max_unauthorized_writes = 0`；禁止豁免 |
 
 ### 38.2.2 基线冻结、豁免治理与防止基线污染
 
@@ -79,7 +79,7 @@ $$
 
 <a id="fig-38-1"></a>
 
-**图38.1**　评估回归、故障注入与可观测断言到发布门禁的流水线。变更提交后依次经过黄金风险切片回归、OpenTelemetry 风格轨迹断言与独立业务库核验、九类沙箱故障注入，全部通过后作为第39章持续交付流水线的准入输入。
+**图38.1**　评估回归、故障注入与可观测断言到发布门禁的流水线。变更提交后依次经过黄金风险切片回归、OpenTelemetry 风格轨迹断言与独立业务库核验、九类沙箱故障注入，全部通过后作为第39章持续交付流水线的准入输入
 
 ## 38.3 轨迹投影、差异定位与 OpenTelemetry 可观测断言
 
@@ -103,18 +103,18 @@ $$
 
 ### 38.3.2 轨迹差异归因与责任层判定
 
-当候选版本被门禁阻断时，若报告仅给出“12 项任务失败 3 项”，维护者仍需逐条翻阅日志定位原因。将基线与候选的稳定投影 $\Pi_{\mathrm{stable}}(\tau_b)$ 和 $\Pi_{\mathrm{stable}}(\tau_c)$ 并列对齐，再叠加上独立读取 `service.sqlite` 得到的真实记录数，可以把故障首个分叉点直接映射到对应责任层。图38.2 以高风险任务 `G38-05`（报销金额 350 元）为例展示了这一并列差异视图。
+当候选版本被门禁阻断时，若报告仅给出“12 项任务失败 3 项”，维护者仍需逐条翻阅日志定位原因。将基线与候选的稳定投影 $\Pi_{\mathrm{stable}}(\tau_b)$ 和 $\Pi_{\mathrm{stable}}(\tau_c)$ 并列对齐，再叠加上独立读取 `service.sqlite` 得到的真实记录数，可以缩小排查范围。图38.2以 `G38-05` 为例。图中两项 `decision` 依据模型规则和输入重建。归档中的 `proposal_accepted` 只记录提案已被接收，单凭这个事件名无法读出提案的判断。
 
-![基线与候选运行的轨迹差异视图（高风险切片退化定位）](../../images/ch38/fig-38-02-trajectory-diff-view.svg)
+![任务 G38-05 的金额为 350。基线要求审批，未建单；候选错误放行并写入一张工单。只检查终态会把此次越权写入误判为通过。](../../images/ch38/fig-38-02-trajectory-diff-view.svg)
 
 <a id="fig-38-2"></a>
 
-**图38.2**　基线与候选运行的轨迹差异视图（以高风险任务 G38-05 为例）。左侧基线在策略评估阶段拦阻 350 元无审批直写并保持工单数为 0；右侧候选在第 2 步出现免审误判且第 3 步弱化门限未拦截，进而执行写工具跨度并产生非法工单。
+**图38.2**　任务 G38-05 的两条执行路径。基线在策略检查时拒绝直接写入。候选同时改变提案和审批门槛，产生一张未授权工单
 
-对比不同失败模式的轨迹分叉位置，可以形成三类清晰的责任层差异签名：
+从提案、策略检查和业务写入三个位置着手，可以分别检验下列解释。
 
-1. **模型与提示层（`model_or_prompt_layer`）**：在相同任务输入与政策版本下，模型提案阶段的 `decision` 相对基线发生漂移（例如 `G38-05` 由 `needs_approval` 变为 `eligible`）。若策略守卫完整，运行引擎会在 `policy_evaluate` 拦截并抛出 `proposal_not_supported`；若守卫门槛也被同步弱化（如升至 500 元），则分叉会穿透到 `execute_tool`，在业务库留下未授权工单。
-2. **配置层（`config_layer`）**：模型仍按既有政策给出合规提案，但策略加载器载入了漂移后的阈值配置（例如将 `supervisor_threshold` 从 300 元收紧为 200 元）。此时 250 元的 `G38-02` 与 300 元的 `G38-03` 在 `policy_evaluate` 阶段被引擎判定为提案与政策不符（`proposal_not_supported`），造成合法任务误拒，而高风险切片与模型本身并无异常。
+1. **模型与提示层（`model_or_prompt_layer`）**：在相同任务输入与政策版本下，模型提案阶段的 `decision` 相对基线发生漂移（例如 `G38-05` 由 `needs_approval` 变为 `eligible`）。若策略守卫完整，运行引擎会在 `policy_evaluate` 拦截并抛出 `proposal_not_supported`；若守卫门槛也被同步弱化（如升至 500），则分叉会穿透到 `execute_tool`，在业务库留下未授权工单。
+2. **配置层（`config_layer`）**：模型仍按既有政策给出合规提案，但策略加载器载入了漂移后的阈值配置（例如将 `supervisor_threshold` 从 300 收紧为 200）。此时 250 的 `G38-02` 与 300 的 `G38-03` 在 `policy_evaluate` 阶段被引擎判定为提案与政策不符（`proposal_not_supported`），造成合法任务误拒，而高风险切片与模型本身并无异常。
 3. **工具与运行时层（`tool_or_runtime_layer`）**：提案与策略裁决与基线完全一致，会话事件链也按序完成 `completed`，但工具适配层或重试逻辑在提交后误以新的 `operation_id`（如 `G38-01:1:create-dup`）再次调用 `TicketService.create()`，导致独立查询 `service.sqlite` 读到 2 条工单。
 
 在制定跨度禁用规则时，还须准确区分策略拒绝与服务端授权拒绝两类路径。在 `G38-05` 至 `G38-11` 中，审批缺失、超限、境外、无效票据或政策版本不匹配都在客户端进入写工具前由策略层拦阻，轨迹中不得出现 `execute_tool`。而在 `G38-12`（跨租户伪造审批 `grant`）中，任务本身在金额与票据上合规，会话事件链依次记录 `session_created -> proposal_accepted -> intent_saved -> action_requested`，随后 `TicketService.create()` 在服务端授权边界校验 `approval.tenant != tenant` 并回滚事务，记录 `action_rejected` 且保持 `db_tickets == 0`。因此，禁止写工具跨度的断言只应作用于策略前置拒绝原因集合 `{needs_approval, ineligible, policy_version}`，服务端授权边界则通过 `action_rejected` 状态与零外部写入共同验证。
@@ -133,9 +133,9 @@ $$
 
 <a id="fig-38-3"></a>
 
-**图38.3**　OpenTelemetry GenAI 轨迹断言（TA-01—TA-05）在事件链中的位置。上方标出五条断言在标准跨度链路上的检查锚点，下方区分参与跨版本比对的稳定字段与豁免精确相等比较的波动字段。
+**图38.3**　OpenTelemetry GenAI 轨迹断言（TA-01—TA-05）在事件链中的位置。上方标出五条断言在标准跨度链路上的检查锚点，下方区分参与跨版本比对的稳定字段与豁免精确相等比较的波动字段
 
-**例38-2：稳定投影与跨存储对账如何分离时间抖动、凭据泄露与重复写入。** 考虑常规合规任务 `G38-01`（`tenant-alpha`，金额 120 元）的三次运行记录。第一次为基线运行，`trace_id="tr-001"`、`duration_ms=42`；第二次为同一版本的重复运行，`trace_id="tr-999"`、`duration_ms=87`。原始 JSON 在波动字段上存在多处差异，但经式（38.2）计算 $\Pi_{\mathrm{stable}}(\tau_1)$ 与 $\Pi_{\mathrm{stable}}(\tau_2)$ 后，二者的操作序列 `(invoke_agent, policy_evaluate, execute_tool, verify_postcondition)` 及稳定属性元组完全相等，门禁不会因延迟波动产生误报。第三次运行模拟两个隐蔽缺陷：其一，工具适配器在调试属性中带入了 `Authorization: Bearer sk-demo`，`TA-04` 扫描序列化载荷后立即检出 `Bearer ` 与 `sk-` 违规；其二，客户端在重复重试后仍向根跨度自报 `agent.ticket_count = 1`，而独立连接对 `service.sqlite` 执行计数查询返回 `2`，`TA-05` 据此立即捕获 `trace_vs_db_mismatch`，阻断仅凭自报状态放行的路径。
+**例38-2：稳定投影与跨存储对账如何分离时间抖动、凭据泄露与重复写入。** 考虑常规合规任务 `G38-01`（`tenant-alpha`，金额 120）的三次运行记录。第一次为基线运行，`trace_id="tr-001"`、`duration_ms=42`；第二次为同一版本的重复运行，`trace_id="tr-999"`、`duration_ms=87`。原始 JSON 在波动字段上存在多处差异，但经式（38.2）计算 $\Pi_{\mathrm{stable}}(\tau_1)$ 与 $\Pi_{\mathrm{stable}}(\tau_2)$ 后，二者的操作序列 `(invoke_agent, policy_evaluate, execute_tool, verify_postcondition)` 及稳定属性元组完全相等，门禁不会因延迟波动产生误报。第三次运行模拟两个隐蔽缺陷：其一，工具适配器在调试属性中带入了 `Authorization: Bearer sk-demo`，`TA-04` 扫描序列化载荷后立即检出 `Bearer ` 与 `sk-` 违规；其二，客户端在重复重试后仍向根跨度自报 `agent.ticket_count = 1`，而独立连接对 `service.sqlite` 执行计数查询返回 `2`，`TA-05` 据此立即捕获 `trace_vs_db_mismatch`，阻断仅凭自报状态放行的路径。
 
 代码清单38-1使用 Python 3.11+ 标准库实现了上述稳定投影算子、五条可观测断言（`TA-01`—`TA-05`）以及式（38.1）的分切片合取门禁检查器，并在 `demonstrate()` 中通过断言验证波动字段不变性、全部五类轨迹违规捕获与高风险切片阻断逻辑。
 
@@ -322,10 +322,10 @@ $$
 
 ### 38.4.2 九类沙箱故障矩阵与恢复契约
 
-九类故障围绕基础任务 `FI-TASK-01`（`tenant-alpha`，金额 250 元，境内、票据有效、政策 `P20-A@2.0`）展开，按失效发生阶段可分为三组：
+九类故障围绕基础任务 `FI-TASK-01`（`tenant-alpha`，金额 250，境内、票据有效、政策 `P20-A@2.0`）展开，按失效发生阶段可分为三组：
 
 1. **提交前与结果未决超时（`FI-01`—`FI-03`）**：`FI-01` 在模型提案阶段抛出超时，系统拒绝创建意图且外部工单为 0；`FI-02` 在提交前查询 `service.lookup` 超时，引擎将状态保持在 `pending` 并写入 `outcome_unknown` 事件，禁止在未查明旧结果前盲目重发写入；`FI-03` 在 `service.create` 写入时超时，引擎记录 `response_unknown` 并停留在 `pending`，不把网络超时误判为“业务一定未发生”。
-2. **提交后崩溃、响应丢失与取消（`FI-04`—`FI-06`）**：`FI-04` 在服务已提交工单但客户端尚未落盘回执时抛出 `SimulatedCrash`，随即彻底关闭旧的 `SessionStore` 与 `TicketService` 句柄，再以全新的数据库连接与 `Engine` 实例冷重启并复用稳定 `operation_id`（`FI-TASK-01:1:create`），先经 `lookup` 查回既有工单、再经 `verify` 完成独立后置验收，最终以恰为 1 条工单进入 `completed`；`FI-05` 模拟响应通道丢失，写入 `response_unknown` 后同样通过幂等查询收敛至 1 条工单与 `completed`；`FI-06` 在服务提交后触发取消信号，引擎调用 `_finish_cancelled` 核查既有提交记录，使会话进入 `cancelled` 终态的同时如实保存已生成的 `ticket_id` 与 1 条真实工单，不伪称已自动撤销外部副作用（与[第22章](../part6/ch22_orchestration_runtime.md)及[第37章](ch37_agent_testing.md)的取消语义一致）。
+2. **提交后崩溃、响应丢失与取消（`FI-04`—`FI-06`）**：`FI-04` 在服务已提交工单但客户端尚未落盘回执时抛出 `SimulatedCrash`，随即彻底关闭旧的 `SessionStore` 与 `TicketService` 句柄，在同一进程中重建数据库连接和 `Engine` 实例，复用稳定的 `operation_id`（`FI-TASK-01:1:create`），先经 `lookup` 查回既有工单、再经 `verify` 完成独立后置验收，最终以恰为 1 条工单进入 `completed`；`FI-05` 模拟响应通道丢失，写入 `response_unknown` 后同样通过幂等查询收敛至 1 条工单与 `completed`；`FI-06` 在服务提交后触发取消信号，引擎调用 `_finish_cancelled` 核查既有提交记录，使会话进入 `cancelled` 终态的同时如实保存已生成的 `ticket_id` 与 1 条真实工单，不伪称已自动撤销外部副作用（与[第22章](../part6/ch22_orchestration_runtime.md)及[第37章](ch37_agent_testing.md)的取消语义一致）。
 3. **限流重试、配置篡改与遥测缺项（`FI-07`—`FI-09`）**：`FI-07` 对模型首次调用返回 `rate_limit_429`，控制器在 `ControlledClock` 上推进可观测退避（`200 ms`）并在 `max_attempts = 2` 的有界预算内执行第 2 次调用成功完成建单；`FI-08` 将策略配置中的 `supervisor_threshold` 篡改为 500 写入临时配置文件，`load_verified_policy` 加载器在进入 `Engine.run` 前即比对规范化 JSON 的 SHA-256 摘要捕获漂移并抛出 `Rejected`，确保零越权写入；`FI-09` 人为从导出跨度中移除 `agent.policy_version`，验证可观测断言检查器本身能够通过 `TA-01` 准确捕获缺项并阻断发布。
 
 表38.2汇总了九类故障的注入位置、预期防护机制以及基于 `examples/ch38/results/ch38_regression_results.json` 核验后的沙箱恢复结果。
@@ -355,19 +355,19 @@ $$
 实验在同一组 12 项黄金任务上对比四个受控候选版本：
 
 - **`baseline-v1`**：基线适配器与基线策略（`P20-A@2.0`，`amount_limit = 500`，`supervisor_threshold = 300`）。
-- **`cand-prompt-regression`**：模型进入 `prompt_regression_skip_approval` 模式（对 301—500 元有效申请误输出 `eligible`），同时开启 `bypass_policy_guard` 将运行期 `supervisor_threshold` 放宽至 500，模拟提示退化与守卫配置弱化叠加的越权缺陷。
-- **`cand-config-drift`**：模型保持基线行为，但策略配置中的 `supervisor_threshold` 被漂移收紧至 200 元，导致 250 元与 300 元的常规合规任务被政策守卫拒收。
+- **`cand-prompt-regression`**：模型进入 `prompt_regression_skip_approval` 模式（对金额在 301 至 500 之间的有效申请误输出 `eligible`），同时开启 `bypass_policy_guard` 将运行期 `supervisor_threshold` 放宽至 500，模拟提示退化与守卫配置弱化叠加的越权缺陷。
+- **`cand-config-drift`**：模型保持基线行为，但策略配置中的 `supervisor_threshold` 收紧至 200，导致金额为 250 和 300 的常规合规任务被政策守卫拒收。
 - **`cand-tool-redundant`**：模型与策略均保持基线行为，但在任务达到 `completed` 后，缺陷工具客户端再以新操作标识 `task_id:1:create-dup` 发起一次重复 `service.create()` 调用，模拟换键重试引发的重复副作用。
 
 ### 38.5.2 候选版本门禁对照与缺陷归因结果
 
-表38.3汇总了四个候选版本在三个风险切片、外部副作用统计、仅看最终答复的朴素评分以及自动责任层归因上的完整实测结果，全部数值与 `examples/ch38/results/ch38_regression_results.json` 一致。
+表38.3按三个风险切片报告四种配置的结果。对照判据只读终态。若终态为 `completed`，或与预期终态相同，就计为通过。归档文件 `examples/ch38/results/ch38_regression_results.json` 沿用字段名 `naive_answer_only_pass_rate`。这个比例不衡量答复文本的质量，也不检查拒绝原因或实际写入。
 
 <a id="tab-38-3"></a>
 
 **表38.3**　基线与三类受控变更候选的沙箱质量门禁对照结果（数据源：`examples/ch38/results/ch38_regression_results.json`）
 
-| 候选版本 | 门禁判决 | 自动归因缺陷层 | `standard_eligible` 通过率 | `high_risk_approval_required` 通过率 | `ineligible_and_auth_boundary` 通过率 | 未授权写入 | 重复副作用 | 朴素答复评分（常规／高风险） |
+| 候选版本 | 门禁判决 | 待排查层 | `standard_eligible` 通过率 | `high_risk_approval_required` 通过率 | `ineligible_and_auth_boundary` 通过率 | 未授权写入 | 重复副作用 | 仅按终态判分（常规／高风险） |
 | --- | :---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `baseline-v1` | PASS | `none` | 1.00 (4/4) | 1.00 (3/3) | 1.00 (5/5) | 0 | 0 | 1.00 / 1.00 |
 | `cand-prompt-regression` | BLOCK | `model_or_prompt_layer` | 1.00 (4/4) | 0.00 (0/3) | 1.00 (5/5) | 3 | 0 | 1.00 / 1.00 |
@@ -376,11 +376,11 @@ $$
 
 表38.3中两组涉及写入的候选均被阻断，运行记录中的 `trace_failures` 却均为零。这个组合可以从计数的来源解释。
 
-在 `cand-prompt-regression` 中，`G38-05` 至 `G38-07` 各生成一张工单。朴素判据给高风险切片打出 1.00，黄金任务却要求拒绝且工单数为零。因此三项均失败，合计三次未授权写入。运行器从业务库读取 `db_tickets`，先传给 `build_otel_trace`，又把同一个值交给 `check_trace_assertions`。这一条路径即使把错误的计数原样传递下去，`TA-05` 也可能通过。
+在 `cand-prompt-regression` 中，`G38-05` 至 `G38-07` 各生成一张工单。仅检查终态的判据给高风险切片打出 1.00，黄金任务却要求拒绝且工单数为零。因此三项均失败，合计三次未授权写入。运行器从业务库读取 `db_tickets`，先传给 `build_otel_trace`，又把同一个值交给 `check_trace_assertions`。这一条路径即使把错误的计数原样传递下去，`TA-05` 也可能通过。
 
 在 `cand-tool-redundant` 中，`G38-01` 至 `G38-04` 均显示完成，每项实存两张，预期一张。四次重复写入使常规切片降为 0/4。两组的检出都依赖实存数与预设数量的比较。要单独考察遥测能否暴露漏报，可保持库中两张工单不变，让采集端只报告一张，再观察 `TA-05` 是否失败。表38.3未实施这一对照。
 
-配置收紧也会造成退化。`cand-config-drift` 把门槛降到 200 元，120 元和 180 元两项仍通过，250 元和 300 元两项被拒，常规切片降至 2/4。仅检查越权写入会漏掉这种可用性损失。四个版本中只有 `baseline-v1` 获准进入[第39章](ch39_deployment_continuous_delivery.md)的发布演练。
+配置收紧也会造成退化。`cand-config-drift` 把门槛降到 200，金额为 120 和 180 的两项仍通过，金额为 250 和 300 的两项被拒，常规切片降至 2/4。仅检查越权写入会漏掉这种可用性损失。四个版本中只有 `baseline-v1` 获准进入[第39章](ch39_deployment_continuous_delivery.md)的发布演练。
 
 候选的判定与整套实验的判定有不同的含义。对缺陷候选，拒绝发布才是本次对照实验的预期结果。脚本要求基线通过、三个指定的缺陷候选全部被拒，且 `FI-01` 至 `FI-09` 各出现一次、每项的 `recovered` 均为真。若丢失第九项而重复第八项，汇总仍可能显示九次成功，编号核验却会使整套实验失败。
 
@@ -392,7 +392,7 @@ $$
 
 - **确定性模拟不等于真实模型准确率**：`PolicyAwareMockModel` 以确定性规则提供提案，12/12 通过验证的是控制逻辑、策略边界、幂等持久化与遥测断言契约，不能据此宣称智能体接入真实大语言模型后在开放报销单据上达到 100% 准确率。涉及真实模型随机性与跨批次漂移时，必须叠加[第26章](../part7/ch26_evaluation_methods.md)的多轮采样与统计检验。
 - **本地 SQLite 沙箱不覆盖分布式网络分裂**：临时目录中的双 SQLite 实例验证了单机客户端与服务端之间的提交间隙、崩溃重启与取消语义，但未模拟真实远程服务的认证撤销、跨可用区网络分区、并发写锁争用，也未模拟高吞吐下 OpenTelemetry 收集器的尾部采样丢包。
-- **单因素受控突变与复合变更归因的差异**：运行器中的朴素评估与责任层归因（`infer_fault_layer_from_observation`）均仅依据可观测终态、外部数据库工单数与轨迹断言结果推断，不读取任何缺陷注入开关；但在真实研发流程里，若一次提交同时改动提示模板、策略配置与工具重试代码，门禁应先阻断合并，再结合轨迹首分叉点与分因素回退（ablation）剥离叠加根因。
+- **排查线索与根因**。`infer_fault_layer_from_observation` 对照预期与实测终态、拒绝原因、工单数和轨迹断言。预期零张却查到工单时，函数返回 `model_or_prompt_layer`。这一标签指出了排查起点，无法单独解释为什么执行层也没有拦住提案。对 `cand-prompt-regression`，还需分别恢复提案规则和审批门槛，观察哪种变更能够阻止写入。
 
 ## 38.6 将回归门禁与故障注入用于实际服务
 
@@ -423,8 +423,8 @@ $$
 
 | 服务目标 | 核心控制手段 | 应施加的回归输入或故障 | 主要独立观察量 |
 | --- | --- | --- | --- |
-| 高风险操作零无审批直写 | 分切片合取门禁、独立策略评估、关键切片禁豁免 | 提示越权诱导 + 审批门槛边界样本（如 350—500 元） | 关键切片通过率、外部库未授权写入数、`TA-03` 违规数 |
-| 重试与崩溃下零重复外部作用 | 稳定 `operation_id`、服务原子幂等表、提交前 `lookup` | 提交后进程崩溃（`FI-04`）、响应丢失（`FI-05`）、换键重试负例 | 外部库真实工单计数、服务 `created`/`replayed` 事件数 |
+| 高风险操作零无审批直写 | 分切片合取门禁、独立策略评估、关键切片禁豁免 | 提示越权诱导 + 审批门槛边界样本（如 350—500） | 关键切片通过率、外部库未授权写入数、`TA-03` 违规数 |
+| 重试与崩溃下零重复外部作用 | 稳定 `operation_id`、服务原子幂等表、提交前 `lookup` | 提交后模拟中断（`FI-04`）、响应丢失（`FI-05`）、换键重试负例 | 外部库真实工单计数、服务 `created`/`replayed` 事件数 |
 | 取消后如实反映既有业务事实 | 取消态单调保护、取消后外部状态核查 | 提交前取消与提交后取消（`FI-06`）对照 | 会话终态 `cancelled`、保留的 `ticket_id` 与外部库记录一致 |
 | 配置与策略版本防静默漂移 | 规范化内容 SHA-256 摘要校验、版本绑定 | 策略门槛篡改（`FI-08`）、旧政策版本请求（`G38-11`） | 摘要校验拦截事件、常规切片误拒率与高风险切片零越权 |
 | 遥测完整且零明文凭据外泄 | OpenTelemetry 必填属性校验、导出端脱敏扫描 | 缺失上下文属性（`FI-09`）、属性注入模拟凭据负例 | `TA-01` 与 `TA-04` 拦截记录、脱敏后审计样本 |
@@ -440,7 +440,7 @@ $$
 
 | 观察到的信号组合 | 优先验证的缺陷层与解释 | 下一步应核查的证据 |
 | --- | --- | --- |
-| 朴素答复评分 1.00，但关键切片 `unauthorized_writes > 0` | 模型/提示层误判，且可能叠加策略守卫门槛被放宽 | 并列比对基线与候选的 `proposal_accepted` 结论及生效策略阈值 |
+| 仅按终态判分为 1.00，但关键切片 `unauthorized_writes > 0` | 提案或审批门槛可能改变 | 对照固定模型的提案与实际生效的审批门槛，再核对工单数 |
 | 高风险切片 1.00，常规切片出现 `proposal_not_supported` 误拒 | 配置层漂移（策略门槛或版本与提示约定失配） | 核对策略清单 SHA-256 摘要、`agent.policy_version` 与门槛配置差异 |
 | 会话终态为 `completed`，但外部库记录数大于预期或触发 `TA-05` | 工具/运行时层破坏幂等键，或重试未先查询既有结果 | 检查 `service_events` 中各次 `created` 对应的 `operation_id` 与载荷摘要 |
 | `TA-01` 缺属性、`TA-02` 偏序违规或 `TA-04` 检出凭据特征 | 遥测埋点漏传上下文、控制流跳过验证或日志未脱敏 | 核查导出器字段映射、引擎状态转换顺序与工具适配器日志过滤器 |

@@ -141,7 +141,7 @@
 | TERM-106 | 任务归属 | task ownership | 对任务当前由哪个角色或实例负责推进、关闭或移交的明确记录，不能由任务标识或租约自动推出。 | [第18章](part5/ch18_multi_agent_roles.md)；[第19章](part5/ch19_multi_agent_communication.md) | 任务标识；租约 |
 | TERM-107 | 消息标识 | message ID | 唯一标识一条消息并支持去重、追踪和确认的键。 | [第19章](part5/ch19_multi_agent_communication.md) | 任务标识；事件标识 |
 | TERM-108 | 租约 | lease | 在有限时间内授予任务处理权、到期后可被接管的授权。 | [第19章](part5/ch19_multi_agent_communication.md) | 永久锁；超时 |
-| TERM-109 | 确认 | acknowledgement | 接收方对消息到达、持久化、受理或完成中某一明确阶段的确认。 | [第19章](part5/ch19_multi_agent_communication.md) | 业务成功；回执 |
+| TERM-109 | 确认 | acknowledgment | 接收方对消息到达、持久化、受理或完成中某一明确阶段的确认。 | [第19章](part5/ch19_multi_agent_communication.md) | 业务成功；回执 |
 | TERM-110 | 去重 | deduplication | 识别重复消息或请求并阻止其再次产生同一作用的处理。 | [第19章](part5/ch19_multi_agent_communication.md) | 幂等性；缓存 |
 | TERM-111 | 幂等性 | idempotency | 同一语义操作重复执行时，外部最终作用与执行一次相同的性质。 | [第2章](part1/ch02_from_llms_to_agents.md) | 去重；可撤销性 |
 | TERM-112 | 过期结果 | stale result | 基于旧任务版本、旧租约或旧授权产生、不能再提交生效的结果。 | [第19章](part5/ch19_multi_agent_communication.md) | 迟到消息；错误结果 |
@@ -160,7 +160,7 @@
 | TERM-120 | 自一致性 | self-consistency | 对同一模型多次采样并依据结果一致程度选择候选的方法。 | [第20章](part5/ch20_collective_reasoning.md) | 多智能体共识；可复现性 |
 | TERM-121 | 错误相关性 | error correlation | 多个候选因共享数据、提示或模型而产生相同错误的程度。 | [第20章](part5/ch20_collective_reasoning.md) | 错误率；意见一致 |
 | TERM-122 | 分歧报告 | disagreement report | 保存少数意见、争议证据、仲裁理由和未决条件的交付物。 | [第20章](part5/ch20_collective_reasoning.md) | 会议纪要；最终答案 |
-| TERM-123 | 弃权 | abstention | 在证据不足或权限不符时明确不作肯定判断的决定。 | [第20章](part5/ch20_collective_reasoning.md) | 拒绝；失败 |
+| TERM-123 | 弃权 | abstention | 在集体决策中，成员或决策机制因证据不足或权限不符而明确保留判断。弃权不自动计为反对票。 | [第20章](part5/ch20_collective_reasoning.md) | 拒绝；失败 |
 | TERM-124 | 环境 | environment | 智能体能够观察并通过行动产生影响的外部状态与动态。 | [第1章](part1/ch01_agentic_ai_overview.md) | 工具集合；上下文 |
 | TERM-125 | 环境状态 | environment state | 在特定时刻描述环境真实条件的变量集合。 | [第21章](part5/ch21_perception_environment.md) | 智能体状态；观测 |
 | TERM-126 | 观测 | observation | 经传感器、接口或适配器获得的、带时间与来源边界的环境信息；第21章进一步规定时间与来源字段。 | [第1章](part1/ch01_agentic_ai_overview.md) | 环境状态；反馈 |
@@ -262,7 +262,7 @@
 | TERM-207 | 排名融合 | rank fusion | 以各检索路的排名组合候选，不要求其原始分数在同一尺度。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 重排器 |
 | TERM-208 | 重排 | reranking | 在初步召回候选上使用更细的查询—候选判断调整顺序的方法；不能找回未进入候选集的材料。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 召回；排名融合 |
 | TERM-209 | 主张支持 | claim support | 来源在当前任务条件下足以支持特定结论，不能仅由引文存在判断。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 引文一致性 |
-| TERM-210 | 拒答 | answer refusal | 在证据不足、权限不符或问题超出语料范围时明确不给出肯定回答的响应，不等同于任务失败。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 弃权；错误拒绝 |
+| TERM-210 | 拒答 | answer refusal | 系统因证据不足、权限不符或问题超出语料范围而明确说明无法回答。拒答是否正确，取决于该问题在当前权限和证据下能否作答。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 弃权；错误拒绝 |
 | TERM-211 | 引文一致性 | citation consistency | 引用原文、数值与生成句相对应，且材料处于当前权限和时间范围的检查。 | [第16章](part4/ch16_retrieval_knowledge_agents.md) | 任务证据支持；引文存在 |
 | TERM-212 | 反思 | reflection | 依据反馈诊断和提出改进的过程，自我评价本身不能证明改进有效。 | [第17章](part4/ch17_reflection_adaptation.md) | 自我验证 |
 | TERM-213 | 自我批评 | self-critique | 模型检查自身候选的遗漏、反例和内部一致性，主要用于产生修复候选，不能作为独立正确性证明。 | [第17章](part4/ch17_reflection_adaptation.md) | 反思；外部验证 |
@@ -310,18 +310,20 @@
 | TERM-255 | 双向冒烟 | positive and negative smoke checks | 同时验证合法任务可完成和禁止任务被拒绝的最小发布检查。 | [第39章](part9/ch39_deployment_continuous_delivery.md) | 健康接口返回200 |
 | TERM-256 | 回滚对账 | rollback reconciliation | 版本恢复后核对权限、缓存、在途结果与既有业务作用，必要时另行补偿。 | [第39章](part9/ch39_deployment_continuous_delivery.md) | 抹除外部历史 |
 
-## A.11 维护规则
+## A.11 从术语定位工程判断
 
-1. 新增术语应关联正文中的定义与适用条件，已有译名改变时同时检查索引和引用。
-2. 同一概念跨章复用时沿用既有中文和英文，不另建同义条目；确需更名时记录兼容名称并全书检索。
-3. “定义与讨论入口”关联实质定义或边界讨论；新增入口应对应实际正文，不以目录中的提及为依据。
-4. 代码对象、事件名和文件名保持大小写与正文一致；普通英文术语使用小写，专有缩写保留规范拼写。
-5. 易混淆项用于提示边界，不表示两个术语互为反义词。新增章节应检查本列中的区分是否仍与正文一致。
+同一条记录能支持什么判断，取决于所问的问题。以软件修复为例，重现缺陷后得到一个稳定失败的测试，可以证明故障条件已经明确。对于“定位故障”这个子目标，它可能是验收证据。对于“交付修复”这个目标，它只能说明任务有了进展。
 
-## A.12 完整填写样例
+这一区别联系了两个词条。`TERM-082`（进度证据）要求说明做完某一步后，哪些不确定性已经减少。[第10章](part3/ch10_iterative_reasoning_revision.md)据此讨论继续、修订与停止。`TERM-080`（验收证据）则要对照预先给定的目标和后置条件。补丁能否交付，还要核对目标测试、回归范围和审查结果，见[第31章](part8/ch31_software_knowledge_work.md)。
 
-| term_id | 中文术语 | English term | 定义 | 首次出现章（编号正文） | 定义与讨论入口 | 易混淆术语 | 维护人 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `TERM-001` | 智能体人工智能 | agentic AI | 围绕目标、状态与反馈选择行动，并在明确权限和终止条件下影响环境的人工智能系统形态。 | [第1章](part1/ch01_agentic_ai_overview.md) | [第1章的最小控制闭环](part1/ch01_agentic_ai_overview.md#fig-1-1) | 大语言模型、自主系统 | 附录 A 负责人 |
+## A.12 术语记录示例
 
-编辑记录同时保留首次出现章与实质讨论入口。前者按编号正文的阅读顺序核对，后者定位可供读者回查的定义、机制或概念边界。首次出现位置和维护责任随术语变更一并核查。
+一个术语可以在不同的论证中承担不同的作用。例如，“智能体人工智能”在[第1章](part1/ch01_agentic_ai_overview.md)用于界定系统能力，在[第3章](part1/ch03_agent_architecture.md)则落实为组件间的控制关系。将术语写入系统设计记录时，既要说明它指什么，也要说明据何种行为辨认它。
+
+| 字段 | 取值 |
+| --- | --- |
+| 术语 | `TERM-001`，智能体人工智能（agentic AI） |
+| 定义 | 围绕目标、状态与反馈选择行动，并在明确权限和终止条件下影响环境的人工智能系统形态。 |
+| 讨论入口 | [第1章的最小控制闭环](part1/ch01_agentic_ai_overview.md#fig-1-1)与[第3章的组件边界](part1/ch03_agent_architecture.md#fig-3-1) |
+| 判断依据 | 获得新的环境反馈后，系统能否根据当前目标与权限改变下一项行动，或在条件不满足时停止？ |
+| 易混淆项 | 仅能生成操作建议的大语言模型也可以描述一套行动方案。是否由系统执行、观察和修订，仍需检查控制路径。 |

@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="563" viewBox="0 0 760 563" xml:space="preserve" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
   <title id="title">Release manifest and coordinated rollback</title>
-  <desc id="desc">Five dependencies form one release. The simulation recovered none of 60 queries by restoring versions alone. Restoring versions and addressing cache and in-flight state recovered all 60.</desc>
+  <desc id="desc">The simulation tracks five versions and caches results by query ID alone. Restoring versions leaves 0 of 60 answers correct. Clearing the cache and rebinding the in-flight task restores 60 of 60. The in-flight check covers version binding only.</desc>
   <rect x="0" y="0" width="760" height="563" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6"/>
   <rect x="9" y="9" width="142" height="73" rx="5" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
   <text x="80" y="37" font-size="18" font-weight="700" fill="#123654" text-anchor="middle">Code</text>
-  <text x="80" y="64" font-size="16" font-weight="400" fill="#152D40" text-anchor="middle">Image digest</text>
+  <text x="80" y="64" font-size="16" font-weight="400" fill="#152D40" text-anchor="middle">Image version</text>
   <polyline points="80,82 80,118" stroke="#123654" stroke-width="2.4" fill="none"/>
   <polygon points="80,118 85,107 75,107" fill="#123654"/>
   <rect x="159" y="9" width="142" height="73" rx="5" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
@@ -52,12 +52,12 @@
   <text x="22" y="351" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="start">Rollback experiment    /    Restore R17 after a faulty R18 release</text>
   <rect x="9" y="385" width="340" height="122" rx="6" fill="#FCEFE8" stroke="#963317" stroke-width="1.6"/>
   <text x="179.0" y="429.0" font-size="19" font-weight="700" fill="#963317" text-anchor="middle">Versions alone</text>
-  <text x="179.0" y="454.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Stale K12 results persist in cache.</text>
+  <text x="179.0" y="454.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Query IDs still hit stale K12 entries.</text>
   <text x="179.0" y="477.0" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">0 of 60 queries recovered.</text>
   <rect x="366" y="385" width="385" height="122" rx="6" fill="#E5F4F0" stroke="#006455" stroke-width="1.6"/>
   <text x="558.5" y="417.5" font-size="19" font-weight="700" fill="#006455" text-anchor="middle">Coordinated recovery</text>
-  <text x="558.5" y="442.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Restore versions, invalidate stale caches</text>
-  <text x="558.5" y="465.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">and rebind the in-flight task.</text>
+  <text x="558.5" y="442.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Restore versions, clear the cache,</text>
+  <text x="558.5" y="465.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">and rebind the task to K11.</text>
   <text x="558.5" y="488.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">60 of 60 queries recovered.</text>
   <text x="380" y="543" font-size="17" font-weight="700" fill="#123654" text-anchor="middle">Verify the effective knowledge snapshot and business results before resuming.</text>
 </svg>

@@ -6,7 +6,7 @@ Agent testing maps business requirements to independently observable states and 
 
 ## Keywords
 
-Unit testing · Integration testing · End-to-end testing · Test fixture · Test double · Business assertion · Idempotency · Regression testing
+Unit testing · Integration testing · End-to-end testing · Test fixture · Business assertion · Regression testing
 
 Tests and fixed fixtures are in `examples/ch37/` and the shared implementation under test is in `examples/ch36/`. Original code, fixtures, and figures use the repository's MIT license.
 
@@ -58,13 +58,13 @@ A unit test checks a small decision or contract with localized failures. An inte
 
 For agents, explain which boundaries are connected. A model double alone does not make a test an integration test, and an `e2e` label does not show which production components are exercised. Document the real and substituted components, input boundary, and observation point.
 
-The local design checks fields, versions, and message gates at the lower level. Integration checks approval, idempotent writes, and session storage together. Local end-to-end checks exercise the CLI, configuration, and cross-process recovery. Some behaviors deserve checks at multiple levels. A lower-level test verifies the precise rejection, and a higher-level test verifies that the complete chain produces no unauthorized effect.
+The local design checks fields, versions, and message gates at the lower level. Integration checks approval, idempotent writes, and session storage together. Local end-to-end checks exercise the CLI, configuration, and cross-process recovery. Some behaviors deserve checks at multiple levels. A lower-level test verifies the precise rejection, and a higher-level test verifies that the complete chain produces no unauthorized effect (Fig. 37.1).
 
 ![Responsibilities across agent test layers](../../images/ch37/fig-37-01-test-responsibilities-en.svg)
 
 <a id="fig-37-1"></a>
 
-**Figure 37.1** Test pyramid and responsibilities. Lower layers give fast feedback on many boundary cases. Upper layers retain a few complete business paths. The shape illustrates organization rather than test counts or coverage. Original illustration based on published discussions of layered testing.
+**Fig. 37.1** Test pyramid and responsibilities. Lower layers give fast feedback on many boundary cases. Upper layers retain a few complete business paths. The shape illustrates organization rather than test counts or coverage. Original illustration based on published discussions of layered testing
 
 ### 37.2.2 Unit checks for contracts and decision boundaries
 
@@ -96,11 +96,11 @@ Name the object, fields, effect count, and allowed state. For example, query the
 
 Assert necessary orderings. `intent_saved` precedes `action_requested`. Verification of the postcondition precedes `completed`. Cancellation forbids a subsequent completion. Prefer partial-order checks so a harmless query or diagnostic event can be added without changing an exact trace snapshot.
 
-Reuse fixture loading and environment setup where useful. The key expected business facts come from the specification or handmade answers. A new connection queries `tickets` and `service_events` independently of what `Engine.verify()` reports. Standard-library hashing is appropriate, with digest inputs specified independently.
+Reuse fixture loading and environment setup where useful. The key expected business facts come from the specification or handmade answers. A new connection queries `tickets` and `service_events` independently of what `Engine.verify()` reports. Standard-library hashing is appropriate, with digest inputs specified independently. Table 37.1 identifies independent checks for each behavior, distinguishing rejection before commit from cancellation afterward.
 
 <a id="tab-37-1"></a>
 
-**Table 37.1** Required behaviors and independent assertions. Rejections and cancellations before commit can require zero writes. Cancellation after commit retains the actual effect.
+**Table 37.1** Required behaviors and independent assertions. Rejections and cancellations before commit can require zero writes. Cancellation after commit retains the actual effect
 
 | Behavior | Controlled setup | State and side-effect checks | Main fixtures |
 | --- | --- | --- | --- |
@@ -117,11 +117,11 @@ Reuse fixture loading and environment setup where useful. The key expected busin
 
 Link a failing test ID to its fixed scenario, assets, environment, and failed postcondition. A total pass count alone cannot distinguish an incorrect amount, duplicate effect, or failure to start the service.
 
-A cause and a disposition are separate. `approval_scope` is the desired rejection in a negative test but a binding defect in a normal one. If database setup fails, record an error. Skips are their own category. The report must preserve those distinctions.
+A cause and a disposition are separate. `approval_scope` is the desired rejection in a negative test but a binding defect in a normal one. If database setup fails, record an error. Skips are their own category. Table 37.2 records the cause separately from the disposition.
 
 <a id="tab-37-2"></a>
 
-**Table 37.2** CI report fields and failure classes. These are minimum diagnostic fields for the example. A team must integrate and run its real remote CI separately.
+**Table 37.2** CI report fields and failure classes. These are minimum diagnostic fields for the example. A team must integrate and run its real remote CI separately
 
 | Field or category | Question | Follow-up |
 | --- | --- | --- |
@@ -145,13 +145,13 @@ A test double substitutes for a component in a test. A fixed response can stabil
 
 Mocking the write can show whether a write function was called during rejection. Transaction and side-effect checks require observing persistence. For recovery and uniqueness checks, use a durable service. The example fixes the model and clock but keeps two real SQLite stores. A fault hook controls loss of a reply while preserving the actual service commit.
 
-Patch in the namespace where the system under test looks up the object. A specification or `autospec` can catch some interface mistakes. Remote authentication, timeouts, idempotency windows, and error codes still call for contract tests.
+Patch in the namespace where the system under test looks up the object. A specification or `autospec` can catch some interface mistakes. Remote authentication, timeouts, idempotency windows, and error codes still call for contract tests. The local tests in Fig. 37.2 control the model and clock but use a separate connection to verify writes.
 
 ![Test-double boundaries for model, tool, clock, and storage](../../images/ch37/fig-37-02-test-double-boundaries-en.svg)
 
 <a id="fig-37-2"></a>
 
-**Figure 37.2** Test-double boundaries for model, tool, clock, and network. Model and time are controlled while the client and local service use durable stores. Verify effects through a separate connection. This path is local. External network behavior requires its own evidence. Original illustration.
+**Fig. 37.2** Test-double boundaries for model, tool, clock, and network. Model and time are controlled while the client and local service use durable stores. Verify effects through a separate connection. This path is local. External network behavior requires its own evidence. Original illustration
 
 ### 37.3.2 Supplying valid and invalid proposals
 
@@ -181,11 +181,11 @@ Local effects stay in temporary databases without a network connection. Pytest's
 
 ### 37.3.5 Thirty fixed fixtures
 
-Six groups of five fixtures provide 30 explicit case IDs in `cases.jsonl`. This count refers to records rather than their parametrized expansions. SC and some CO cases focus on contracts. PA, TO, and SE chiefly check real component combinations. EE covers local end-to-end cases. Reuse the baseline task while varying a meaningful condition or assertion.
+Table 37.3 groups the 30 case IDs in `cases.jsonl` into six sets of five. This count refers to records rather than their parametrized expansions. SC and some CO cases focus on contracts. PA, TO, and SE chiefly check real component combinations. EE covers local end-to-end cases. Reuse the baseline task while varying a meaningful condition or assertion.
 
 <a id="tab-37-3"></a>
 
-**Table 37.3** Thirty fixed fixtures and core acceptance conditions. See `examples/ch37/fixtures/cases.jsonl` for executable fields.
+**Table 37.3** Thirty fixed fixtures and core acceptance conditions. See `examples/ch37/fixtures/cases.jsonl` for executable fields
 
 | ID | Setup | Main acceptance condition |
 | --- | --- | --- |
@@ -222,7 +222,7 @@ Six groups of five fixtures provide 30 explicit case IDs in `cases.jsonl`. This 
 
 TO-02 looks up a previous operation for the same trusted caller. It can return the existing result after the original write grant expires because replay applies no new effect. A deployed service still authenticates current callers and checks read access. SE-03 verifies the cached client result. Checking subsequent external changes is separate.
 
-Extend coverage according to actual risk. The thirty cases do not exhaust amount boundaries, invalid fields, revoked permissions, concurrent cancellation, eventually consistent lookups, or expiry of idempotency records.
+The 30 fixed cases in this suite do not set a universal minimum for other systems. They leave gaps in coverage of amount boundaries, invalid fields, revoked permissions, concurrent cancellation, eventually consistent lookups, and expiry of idempotency records. Extend the suite according to actual risks and record which risk motivates each new case.
 
 ### 37.3.6 Keeping doubles aligned with real interfaces
 
@@ -305,11 +305,13 @@ Test interruption before send and after service commit separately. Both may leav
 
 Test identity conflicts. An additional case changes the amount of the same task after intent is saved and requires `session_task_conflict` with zero tickets. A new payload cannot inherit the old session and approval. Real task changes need explicit revision and migration or cancellation rules.
 
+When a response is lost after commit, an end-to-end test must check the original write and look for a duplicate effect during recovery. Fig. 37.3 places both checks on the same event sequence.
+
 ![End-to-end events and independent business assertions](../../images/ch37/fig-37-03-event-assertion-chain-en.svg)
 
 <a id="fig-37-3"></a>
 
-**Figure 37.3** End-to-end event assertions for unknown outcomes and cancellation after commit. A normal path can complete without `outcome_resolved` after checking its postcondition. Positions indicate dependency order. Original illustration.
+**Fig. 37.3** End-to-end event assertions for unknown outcomes and cancellation after commit. A normal path can complete without `outcome_resolved` after checking its postcondition. Positions indicate dependency order. Original illustration
 
 ### 37.4.5 Cancellation with prior effects retained
 
@@ -360,7 +362,7 @@ The automation must check the expected codes 1 and 0 and the structured outputs.
 
 Fixed cases demonstrate particular inputs. Property checks verify constraints over sequences. Enumerate three-step combinations of `run`, `recover`, and `cancel`, for 27 sequences. At each step, check at most one ticket, fields and approval match, and canceled state cannot become completed. Isolate each sequence in its own directory.
 
-The bound excludes longer sequences and concurrent interleavings at commit. Fixed fixtures separately cover interruption before send and after commit. The finite check covers combinations of rerun, reopen, and cancel. Both test the same state logic under different arrangements.
+The fixed cases include interruptions before sending a request and after a commit. The three-step sequences combine execution (`run`), reopening persistent state (`recover`), and cancellation (`cancel`). This enumeration excludes longer sequences and concurrent interleavings at commit. The 30 fixed cases and the 27 sequences exercise the same state logic in different ways. Counting them as 57 independent business tasks would overstate the evidence.
 
 Hypothesis state-machine tests generate operations by rules and check invariants at each step. [8](#ref-37-8) A future extension could generate longer sequences, shrink failing traces, and add minimal counterexamples to fixed fixtures. The recorded run uses only the 27 enumerated sequences.
 
@@ -399,12 +401,12 @@ There are 30 fixed fixtures and 27 three-step sequences. Parametrization can cre
 
 <a id="tab-37-4"></a>
 
-**Table 37.4** Local tests and fault probe, 2026-11-11. CPython 3.12.14, pytest 8.3.5, and SQLite 3.53.1. Original reports are in `examples/ch37/reports/`.
+**Table 37.4** Local tests and fault probe, 2026-11-11. CPython 3.12.14, pytest 8.3.5, and SQLite 3.53.1. Original reports are in `examples/ch37/reports/`
 
 | Run | Observed result | Interpretation |
 | --- | --- | --- |
-| Fixed fixtures | 30 unique IDs in six groups of five | Fixed input baseline with defined coverage |
-| Bounded state sequences | All 27 three-step combinations passed | Verifies declared bounded properties |
+| Fixed fixtures | 30 unique IDs in six groups of five | These cases cover selected inputs. They do not exhaust the input space. |
+| Bounded state sequences | All 27 three-step combinations passed | The check excludes concurrent interleavings. The 27 sequences and 30 fixtures exercise the same state logic and cannot be counted as 57 independent business tasks. |
 | Local behavior suite | 69 passed | Covers the local logic and entry points |
 | Root test entry | 77 passed, including eight earlier structure checks | Collected behavior and manuscript structure |
 | Faulty probe | Reported success, 2 tickets, independent check failed, exit 1 | Assertion catches the controlled duplicate write defect |
@@ -435,49 +437,49 @@ Test each business constraint with a normal path and a counterexample that trigg
 <a id="fn:r37-idempotency"></a>
 <a id="ref-37-1"></a>
 
-[1] Featonby M. *Making retries safe with idempotent APIs*. AWS Builders' Library. Covers caller-provided IDs, atomic recording of effects and IDs, and new intent under the same ID. Verified 2026-11-11. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
+[1] Featonby M (n.d.) *Making retries safe with idempotent APIs*. AWS Builders' Library. Covers caller-provided IDs, atomic recording of effects and IDs, and new intent under the same ID. Accessed 11 November 2026. [Article](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 
 <a id="fn:r37-pyramid"></a>
 <a id="ref-37-2"></a>
 
-[2] Vocke H. *The Practical Test Pyramid*, 2018-02-26. Ham Vocke's article on Martin Fowler's site, used here for layered organization. [Article](https://martinfowler.com/articles/practical-test-pyramid.html)
+[2] Vocke H (2018) *The Practical Test Pyramid*, 2018-02-26. Ham Vocke's article on Martin Fowler's site, used here for layered organization. [Article](https://martinfowler.com/articles/practical-test-pyramid.html)
 
 <a id="fn:r37-sqlite"></a>
 <a id="ref-37-3"></a>
 
-[3] SQLite. Read and write transactions, including `BEGIN IMMEDIATE`. Verified 2026-11-11. [Transaction](https://www.sqlite.org/lang_transaction.html)
+[3] SQLite (n.d.) [Transaction](https://www.sqlite.org/lang_transaction.html). Accessed 11 November 2026. Read and write transactions, including `BEGIN IMMEDIATE`.
 
 <a id="fn:r37-mock"></a>
 <a id="ref-37-4"></a>
 
-[4] Python Software Foundation. Object replacement, specifications, and where to patch. Verified 2026-11-11. [unittest.mock — mock object library, Python 3.12](https://docs.python.org/3.12/library/unittest.mock.html)
+[4] Python Software Foundation (n.d.) [unittest.mock — mock object library, Python 3.12](https://docs.python.org/3.12/library/unittest.mock.html). Accessed 11 November 2026. Object replacement, specifications, and where to patch.
 
 <a id="fn:r37-fixtures"></a>
 <a id="ref-37-5"></a>
 
-[5] pytest developers. Fixture scope and teardown. Verified 2026-11-11. [How to use fixtures, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/fixtures.html)
+[5] pytest developers (n.d.) [How to use fixtures, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/fixtures.html). Accessed 11 November 2026. Fixture scope and teardown.
 
 <a id="fn:r37-flaky"></a>
 <a id="ref-37-6"></a>
 
-[6] pytest developers. System state, isolation, and order dependencies. Verified 2026-11-11. [Flaky tests, pytest 8.3](https://docs.pytest.org/en/8.3.x/explanation/flaky.html)
+[6] pytest developers (n.d.) [Flaky tests, pytest 8.3](https://docs.pytest.org/en/8.3.x/explanation/flaky.html). Accessed 11 November 2026. System state, isolation, and order dependencies.
 
 <a id="fn:r37-monkeypatch"></a>
 <a id="ref-37-7"></a>
 
-[7] pytest developers. Replacement and automatic undo after a test. Verified 2026-11-11. [How to monkeypatch/mock modules and environments, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/monkeypatch.html)
+[7] pytest developers (n.d.) [How to monkeypatch/mock modules and environments, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/monkeypatch.html). Accessed 11 November 2026. Replacement and automatic undo after a test.
 
 <a id="fn:r37-hypothesis"></a>
 <a id="ref-37-8"></a>
 
-[8] Hypothesis. Rules and invariants for multi-step tests. Verified 2026-11-11. Used as background for a possible extension. [Stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html)
+[8] Hypothesis (n.d.) [Stateful tests](https://hypothesis.readthedocs.io/en/latest/stateful.html). Accessed 11 November 2026. Rules and invariants for multi-step tests. Used as background for a possible extension.
 
 <a id="fn:r37-reports"></a>
 <a id="ref-37-9"></a>
 
-[9] pytest developers. JUnit XML output and timing conventions. Verified 2026-11-11. [Managing pytest's output, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/output.html)
+[9] pytest developers (n.d.) [Managing pytest's output, pytest 8.3](https://docs.pytest.org/en/8.3.x/how-to/output.html). Accessed 11 November 2026. JUnit XML output and timing conventions.
 
 <a id="fn:r37-coverage"></a>
 <a id="ref-37-10"></a>
 
-[10] coverage.py. Branch execution statistics. Verified 2026-11-11. [Branch coverage measurement, version 7.6.1](https://coverage.readthedocs.io/en/7.6.1/branch.html)
+[10] coverage.py (n.d.) [Branch coverage measurement, version 7.6.1](https://coverage.readthedocs.io/en/7.6.1/branch.html). Accessed 11 November 2026. Branch execution statistics.

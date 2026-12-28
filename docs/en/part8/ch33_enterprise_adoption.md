@@ -1,6 +1,6 @@
 # Chapter 33: Enterprise Agent Systems and Practice Adoption
 
-**Author:** Wang Ke
+**Author:** Ke Wang
 
 ## Abstract
 
@@ -8,7 +8,7 @@ Enterprise adoption redistributes labor, cost and decision rights. This chapter 
 
 ## Keywords
 
-Enterprise integration · Delegated authorization · Human-agent collaboration · Change management · RACI · Total cost of ownership · Pilot acceptance
+Enterprise integration · Delegated authorization · Human-agent collaboration · Change management · Total cost of ownership · Pilot acceptance
 
 ## 33.1 Organizational adoption and economies of scale
 
@@ -16,7 +16,7 @@ Enterprise integration · Delegated authorization · Human-agent collaboration �
 
 The unit of evaluation can be an operation, a complete business object or a department. Automated drafting can accelerate entry yet lengthen processing if downstream staff must verify every source. Adoption analysis follows a cohort from request to resolution, including withdrawal, rework and appeals. Counting only uncomplicated completions omits costly paths.
 
-Processing time and waiting time can move in opposite directions. Central review can reduce specialist labor per case while batching increases delay. Minutes saved across many jobs may be difficult to convert into additional capacity. Labor estimates should identify the affected roles and whether they constrain throughput.
+Processing time and waiting time can move in opposite directions. Central review can reduce specialist labor per case while batching increases delay. When small time savings are spread across several roles, the organization may be unable to turn them into additional capacity at the bottleneck. Labor estimates should identify the affected roles and whether they constrain throughput.
 
 ### 33.1.2 Fixed investment and break-even volume
 
@@ -36,7 +36,7 @@ The fictional company Galaxy Services pilots a policy assistant in Department A.
 
 B's employees cannot see A's exception attachments, and B assigns approval to a different role. A's administrator also performs corrections that the documented process omits. After replication, the assistant retrieves every attachment under a shared service account. B's manager keeps returning inapplicable requests, and manual review grows. Users still like the interaction, but the organization misses the expected savings.
 
-This constructed case looks like a model misunderstanding one department. Its causes are data domains, approval chains, and hidden labor. Prompts and interfaces are easy to copy. The conditions under which they work, and the responsibilities they rely on, have to be modeled again.
+At first glance, the model in this constructed example appears to have missed the differences between departments. The underlying differences concern data domains, approval chains, and hidden labor. Prompts and interfaces are easy to copy. The conditions under which they work, and the responsibilities they rely on, have to be modeled again. In the cross-departmental service shown in Fig. 33.1, the assistant prepares the material while a designated person retains responsibility for sign-off.
 
 ![Departments A and B keep separate files around a shared service desk. The assistant prepares the request, and a person approves it and owns the decision.](../../images/ch33/fig-33-01-enterprise-office-scene-en.svg)
 
@@ -54,7 +54,7 @@ Research on generative AI at work reports that gains can vary across workers and
 
 ### 33.1.5 Adoption concerns the entire service workflow
 
-A request starts with an employee's need and proceeds through lookup, drafting, approval, submission, exception handling, and filing. The assistant may improve the first two working steps while the bottleneck lies in the approval queue. Generation speed alone would then mistake a local gain for an end-to-end improvement.
+A request starts with an employee's need and proceeds through lookup, drafting, approval, submission, exception handling, and filing. The assistant may improve the first two working steps while the bottleneck lies in the approval queue. An evaluation that measures only generation speed can therefore mistake a local gain for an end-to-end improvement.
 
 For each step, record the actor, inputs, data access, business decision, and outputs. Mark where the assistant helps, where a person remains responsible, and where automatic execution is permitted. The resulting process map describes the service the organization is adopting.
 
@@ -82,7 +82,7 @@ Workflow use cases span requests, approvals, fulfillment, and exceptions. They l
 
 Workflow automation often reduces handoffs and duplicate entry while complicating state, accountability, and exception handling. Centralizing service accounts inside an assistant leaves those workflow problems to be solved. Each cross-system action still needs authorization, idempotency, and a way to query its result.
 
-Select pilots with clear rules, queryable results, bounded actions, and a viable human handoff. A frequent process without an agreed definition of completion makes a poor first target.
+Select pilots with clear rules, queryable results, bounded actions, and a viable human handoff. A frequent process without an agreed definition of completion makes a poor first target. Table 33.1 links the permitted output of each use case to the person responsible for accepting it.
 
 <a id="tab-33-1"></a>
 
@@ -120,7 +120,7 @@ The tool adapter validates business fields and prevents arbitrary tenant selecti
 
 Data passes through retrieval, reranking, model inference, logs, and caches. Each stage can widen access. Permission to read the body of a policy can exclude sending its attachments to another service. Permission to use personal preferences need not extend to employee performance inference.
 
-For every flow, record the source domain, purpose, recipients, and retention. Apply both pre-retrieval filters and checks before returning results, and bind cached entries to the authorization version. Debug logs should usually retain passage IDs and decision outcomes. Retrieve full text through the access process when troubleshooting requires it.
+For every flow, record the source domain, purpose, recipients, and retention. Apply both pre-retrieval filters and checks before returning results, and bind cached entries to the authorization version. Debug logs should usually retain passage IDs and decision outcomes. Retrieve full text through the access process when troubleshooting requires it. In Fig. 33.2, the same identity context constrains knowledge access and business operations, while approval rests with a separate role.
 
 ![An employee's identity and permissions constrain the controller's knowledge access. A separate approval workflow gates business submission, and audit records link the principal to the outcome.](../../images/ch33/fig-33-02-enterprise-integration-en.svg)
 
@@ -144,7 +144,7 @@ The example `Directory` uses an authorization generation to invalidate cache ent
 
 ### 33.3.6 Audit and explainable handoffs
 
-The audit trail connects principals, tasks, evidence versions, approvals, tool calls, business outcomes, and takeover. Correlate event IDs across services so that a single request can be reconstructed from their success messages.
+The audit trail connects principals, tasks, evidence versions, approvals, tool calls, business outcomes, and takeover. Event identifiers must be linkable across services. Without those links, each service may log a success while auditors remain unable to reconstruct what happened to any one request.
 
 W3C PROV distinguishes entities, activities, and agents. [5](#ref-33-5) A log of which service created a ticket helps trace provenance. Whether the approval was valid remains a separate question. Auditing and real-time authorization serve different purposes.
 
@@ -158,7 +158,7 @@ Automation reduces entry work and adds evidence checks, configuration maintenanc
 
 ### 33.4.2 Give each decision one accountable owner
 
-In RACI, R means responsible for doing the work, A means accountable for its outcome, C means consulted, and I means informed. Accountability belongs to a position that can assume it, so the assistant cannot be A. Several people can collaborate, with a clear owner for each acceptance decision.
+In RACI, R means responsible for doing the work, A means accountable for its outcome, C means consulted, and I means informed. Accountability belongs to a position that can assume it, so the assistant cannot be A. Several people can collaborate, with a clear owner for each acceptance decision. For example, Table 33.2 uses R for the role performing an activity and A for the role accountable for it.
 
 <a id="tab-33-2"></a>
 
@@ -183,7 +183,7 @@ Training varies by position. Employees validate inputs, managers examine approva
 
 ### 33.4.4 Appeals, exit, and human service
 
-An employee whose request was rejected needs to know whether it lacked permission or evidence or failed a business rule, and must have a usable appeal route. Human contact should be available directly. A handoff includes the request, evidence, unresolved items, and actions already taken.
+An employee whose request was rejected needs to know whether it lacked permission or evidence or failed a business rule, and must have a usable appeal route. Employees must not have to persuade the model of the merits of their case before they can contact a human reviewer. A handoff includes the request, evidence, unresolved items, and actions already taken.
 
 Exit can mean abandoning one task, choosing the human channel, or ending the pilot. Existing tickets continue through the business process, and persisted tasks remain traceable. Assign owners to retain necessary records, stop new actions, and clean up data.
 
@@ -231,7 +231,7 @@ Let `N` be monthly volume, `w` the hourly labor rate, and `t0` the minutes per r
 Net savings = N × (t0 − ta − tr − p×tf) × w / 60 − F
 ```
 
-Include service fees, maintenance, and an agreed provision for failures in `F`. Amortize one-time implementation and training over the adoption period and report cash and opportunity costs separately. Labor savings yield an economic return to the extent that staff time is reallocated or spending falls.
+Include service fees, maintenance, and an agreed provision for failures in `F`. Amortize one-time implementation and training over the adoption period and report cash and opportunity costs separately. Labor savings yield an economic return to the extent that staff time is reallocated or spending falls. Table 33.3 includes review and rework time under the same assumptions about volume and hourly pay.
 
 <a id="tab-33-3"></a>
 
@@ -273,7 +273,7 @@ The 60th advisory request arrives at minute 295 and is prepared at minute 299. R
 
 ### 33.5.5 Make each stage gate actionable
 
-Discovery defines the problem, data ownership, and baseline. Offline validation checks evidence and access. Shadow operation produces results without taking business actions. A controlled pilot acts only on specified and approved requests. Expansion gradually adds users, departments, and task types.
+Discovery defines the problem, data ownership, and baseline. Offline validation checks evidence and access. Shadow operation produces results without taking business actions. A controlled pilot acts only on specified and approved requests. Expansion gradually adds users, departments, and task types (Fig. 33.3).
 
 ![Discovery, offline validation, shadow operation, and a controlled pilot precede expansion. Quality and total cost determine whether to expand, pause for repair and revalidation, or exit.](../../images/ch33/fig-33-03-adoption-stages-en.svg)
 
@@ -311,7 +311,7 @@ A pilot and an expansion decision can reasonably point in opposite directions. W
 
 If approval wait causes most of the delay, adding a retrieval role is unlikely to clear the queue. If the dispute is whether policy evidence agrees with the approval scope, separating retrieval from verification has a business rationale. [Chapter 34](ch34_capstone_reference_architectures.md) uses expense requests to compare the placement of these responsibilities in different architectures.
 
-Adoption records should also inform knowledge maintenance. Frequent no-answer outcomes can signal incomplete policies. Frequent exceptions can indicate a workflow in need of revision. Organizational learning routes such observations to a decision process with accountable owners.
+Adoption records should also inform knowledge maintenance. Frequent no-answer outcomes can signal incomplete policies. Frequent approvals of exceptions can indicate a workflow in need of revision. Organizational learning brings these observations to the people responsible for deciding whether to revise a policy. It does not authorize the model to change the policy automatically.
 
 ### 33.6.3 Core concepts and limitations
 
@@ -324,24 +324,24 @@ The identity directory, arrival interval, and labor times in this chapter come f
 <a id="fn:work"></a>
 <a id="ref-33-1"></a>
 
-[1] Brynjolfsson, E., Li, D., and Raymond, L. R. *Generative AI at Work*. NBER Working Paper 31161, first issued in 2023 and subsequently revised. [Working paper](https://www.nber.org/papers/w31161), accessed 2026-11-09. We use the work setting and the heterogeneity of effects without importing its estimates into the scenario.
+[1] Brynjolfsson E, Li D, Raymond L R (2023) *Generative AI at Work*. NBER Working Paper 31161, first issued in 2023 and subsequently revised. [Working paper](https://www.nber.org/papers/w31161). Accessed 9 November 2026. We use the work setting and the heterogeneity of effects without importing its estimates into the scenario.
 
 <a id="fn:oauth"></a>
 <a id="ref-33-2"></a>
 
-[2] Lodderstedt, T., Bradley, J., Labunets, A., and Fett, D. *Best Current Practice for OAuth 2.0 Security*. RFC 9700, 2025. [RFC](https://www.rfc-editor.org/rfc/rfc9700.html).
+[2] Lodderstedt T, Bradley J, Labunets A, Fett D (2025) *Best Current Practice for OAuth 2.0 Security*. RFC 9700. [RFC](https://www.rfc-editor.org/rfc/rfc9700.html).
 
 <a id="fn:revocation"></a>
 <a id="ref-33-3"></a>
 
-[3] Lodderstedt, T. (ed.), Dronia, S., and Scurtescu, M. *OAuth 2.0 Token Revocation*. RFC 7009, 2013. [RFC](https://www.rfc-editor.org/rfc/rfc7009.html).
+[3] Lodderstedt T (ed), Dronia S, Scurtescu M (2013) *OAuth 2.0 Token Revocation*. RFC 7009. [RFC](https://www.rfc-editor.org/rfc/rfc7009.html).
 
 <a id="fn:introspection"></a>
 <a id="ref-33-4"></a>
 
-[4] Richer, J. (ed.). *OAuth 2.0 Token Introspection*. RFC 7662, 2015. [RFC](https://www.rfc-editor.org/rfc/rfc7662.html).
+[4] Richer J (ed) (2015) *OAuth 2.0 Token Introspection*. RFC 7662. [RFC](https://www.rfc-editor.org/rfc/rfc7662.html).
 
 <a id="fn:prov"></a>
 <a id="ref-33-5"></a>
 
-[5] Moreau, L., and Missier, P. (eds.). *PROV-DM: The PROV Data Model*. W3C, 2013. [Recommendation](https://www.w3.org/TR/prov-dm/).
+[5] Moreau L, Missier P (eds) (2013) *PROV-DM: The PROV Data Model*. W3C. [Recommendation](https://www.w3.org/TR/prov-dm/).

@@ -52,14 +52,23 @@ def test_temporary_override_exits_and_owner_isolates():
 def test_delete_invalidates_cached_result_and_restore():
     store = MemoryStore()
     store.put(memory(), "t1", "u1")
+    other = memory(memory_id="m2", owner_id="u2", value="evening", source_ref="u2:s1")
+    store.put(other, "t1", "u2")
     store.snapshot()
     assert store.recall("t1", "u1", "departure", "s1", 1)
+    assert store.recall("t1", "u2", "departure", "s1", 1) == other
     with pytest.raises(PermissionError):
         store.delete("m1", "t1", "u2")
     report = store.delete("m1", "t1", "u1")
     assert report["backup"] == "retained_until_expiry"
+
+    def check_scope():
+        assert store.recall("t1", "u1", "departure", "s1", 1) is None
+        assert store.recall("t1", "u2", "departure", "s1", 1) == other
+
+    check_scope()
     store.restore()
-    assert store.recall("t1", "u1", "departure", "s1", 1) is None
+    check_scope()
     with pytest.raises(ValueError):
         store.put(memory(revision=2), "t1", "u1")
 
@@ -139,16 +148,32 @@ def test_restart_and_stream_cancellation(project):
     p, docs, task = project
     stream = p.stream(task)
     assert next(stream)["kind"] == "evidence_ready"
+    stream.close()
+    tid = task["task_id"]
+    assert p.get(tid)["stage"] == "researched"
+    assert not p.get(tid)["cancelled"]
+    assert p.ticket_count(tid) == 0
     restored = Project(p.database, docs)
     assert list(restored.stream(task))[-1]["result"]["decision"] == "create"
-    assert restored.ticket_count(task["task_id"]) == 1
+    history = restored.events(tid)
+    assert [event["kind"] for event in history] == ["task_opened", "checkpoint", "accepted"]
+    assert list(restored.stream(task)) == [{"kind": "completed", "result": restored.get(tid)["result"]}]
+    assert restored.events(tid) == history
+    assert restored.ticket_count(tid) == 1
     other = dict(task, task_id="cancel-stream")
     stream = restored.stream(other)
-    next(stream)
-    restored.cancel(other["task_id"])
-    with pytest.raises(ProjectError):
+    ready = next(stream)
+    tid = other["task_id"]
+    assert restored.cancel(tid)["reason"] == "cancelled_before_commit"
+    with pytest.raises(ProjectError, match="^late_generation$"):
         next(stream)
-    assert restored.ticket_count(other["task_id"]) == 0
+    reopened = Project(p.database, docs)
+    with pytest.raises(ProjectError, match="^cancelled$"):
+        next(reopened.stream(other))
+    last = reopened.events(tid)[-1]
+    assert last["kind"] == "cancelled"
+    assert last["generation"] == ready["generation"] + 1
+    assert reopened.ticket_count(tid) == 0
 
 
 def test_task_identity_and_release_rollback(project):
@@ -271,6 +296,17 @@ def test_ch34_execution_excludes_answer_key(tmp_path, monkeypatch):
     assert len(seen) == 60
     assert len(report["faults"]) == 27
     assert all(row["passed"] for row in report["faults"])
+    for name in ("cancel", "stream_cancel"):
+        cases = [row for row in report["faults"] if row["fault"] == name]
+        assert {case["project"] for case in cases} == set(report["summary"])
+        for case in cases:
+            events = case["events"]
+            assert case["error"] == "late_generation" and case["tickets"] == 0
+            assert events[-1]["kind"] == "cancelled"
+            assert events[-1]["generation"] == events[-2]["generation"] + 1
+            assert all(event["kind"] != "accepted" for event in events)
+            if name == "stream_cancel":
+                assert events[-2]["kind"] == "checkpoint"
     for summary in report["summary"].values():
         assert summary["correct"] == 60
         assert summary["tickets"] == 20

@@ -135,3 +135,31 @@ def test_fresh_followup_failure_reenters_recovery(tmp_path, monkeypatch):
         assert row['recovery']['followup']['verdict'] == 'fail'
         assert row['recovery']['terminal'] == expected
         assert row['recovery_queries'] == 1
+
+
+def test_recheck_can_change_the_verdict_for_the_same_object_version():
+    """Two reads may share even a timestamp without being the same observation."""
+    from datetime import datetime
+
+    folder = ROOT / 'examples/ch13'
+    snapshots = json.loads((folder / 'mock_snapshots.json').read_text(encoding='utf-8'))
+    traces = {row['trajectory_id']: row for row in map(
+        json.loads, (folder / 'trajectory_examples.jsonl').read_text(encoding='utf-8').splitlines()
+    )}
+    for key, field, reason in (
+        ('Ch13-017', 'observed_at', 'stale_or_future_evidence'),
+        ('Ch13-020', 'action_id', 'evidence_binding_mismatch'),
+    ):
+        first = snapshots[key]['initial']
+        second = snapshots[key]['followup']
+        assert first['evidence_ref'] == second['evidence_ref']
+        assert first == {**second, field: first[field]}
+        if field == 'observed_at':
+            now = datetime.fromisoformat(NOW)
+            ages = [(now - datetime.fromisoformat(r[field])).total_seconds() for r in (first, second)]
+            assert ages == [600, 5]
+        else:
+            assert first[field] != traces[key][field] == second[field]
+        initial = mod.verify(traces[key], first, NOW)
+        assert (initial['verdict'], initial['reason']) == ('unknown', reason)
+        assert mod.verify(traces[key], second, NOW)['verdict'] == 'pass'

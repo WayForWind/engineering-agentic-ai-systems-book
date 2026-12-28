@@ -1,10 +1,10 @@
 # Chapter 16: Retrieval-Augmented and Knowledge-Driven Agents
 
-**Author:** Wang Ke
+**Author:** Ke Wang
 
 ## Abstract
 
-Retrieval augmentation connects model generation to external knowledge. Whether a result supports a business decision depends on the source’s scope, the evidence needed for each claim and the selection procedure. This chapter compares lexical, dense, hybrid and relation-based retrieval and examines when to rerank, search again or consult another source. A travel policy scenario and a constructed corpus of 50 policies and 40 questions distinguish missing candidates, selection errors and abstention. Knowledge maintenance determines how long a conclusion remains valid.
+Retrieval augmentation connects model generation to external knowledge. Whether a result supports a business decision depends on the source’s scope, the evidence needed for each claim and the selection procedure. This chapter compares lexical, dense, hybrid and relation-based retrieval and examines when to rerank, search again or consult another source. A travel policy scenario and a constructed corpus of 50 policies and 40 questions distinguish missing candidates, selection errors, and answer refusal. Knowledge maintenance determines how long a conclusion remains valid.
 
 ## Keywords
 
@@ -28,7 +28,7 @@ A conclusion that requires joint evidence can be decomposed into necessary claim
 
 The value of another search depends on whether new information can change the decision. Following the value-of-information analysis in Chapter 1, suppose the minimum expected loss from deciding now is 6 units. A query has probability 0.7 of yielding sufficient evidence and reducing the subsequent minimum expected loss to 1. With probability 0.3 it yields nothing new and the loss remains 6. Expected loss after retrieval is $0.7\times1+0.3\times6=2.5$, making 3.5 units the break-even query cost. A query costing 2 units yields a net gain of 1.5. This example restricts choices to permitted actions at both stages and assumes no additional cost of delay.
 
-If the missing fact is the applicant’s identity or current approval status, another document may leave the available actions unchanged. The relevant source is an identity or approval service. Evaluating adaptive retrieval requires tracking which necessary claim acquired support and whether that evidence changed the answer, abstention or action decision.
+If the missing fact is the applicant’s identity or current approval status, another document may leave the available actions unchanged. The relevant source is an identity or approval service. Evaluating adaptive retrieval requires tracking which necessary claim acquired support and whether that evidence changed the decision to answer, refuse, or act.
 
 ### 16.1.3 Knowledge and action in a lodging inquiry
 
@@ -64,7 +64,7 @@ Define correctness before selecting a retriever. A question about today's standa
 
 Records at each stage help isolate an error. If a provision in the source is absent from the parsed text, repair parsing. If the correct passage is missing from the candidates, inspect recall. If it is present but unselected, inspect ranking and evidence selection. If the selected evidence is correct but the answer changes the amount or condition, examine extraction and generation. Use common query and passage IDs across these stages to trace an erroneous answer to the first point of failure.
 
-The evaluation protocol also needs to account for unanswerable and unauthorized requests. Where the sources do not cover the question, report insufficient knowledge. Where the principal lacks access, explain and respond within the permitted scope. The system can distinguish reasons internally and still apply disclosure limits to its response. Section 16.5 reports candidate recall, task-level evidence support, false abstentions, and unauthorized returns separately.
+The evaluation protocol also needs to account for unanswerable and unauthorized requests. Where the sources do not cover the question, report insufficient knowledge. Where the principal lacks access, explain and respond within the permitted scope. The system can distinguish reasons internally and still apply disclosure limits to its response. Section 16.5 reports candidate recall, task-level evidence support, false refusals, and unauthorized returns separately.
 
 ## 16.2 Knowledge organization and retrieval methods
 
@@ -114,7 +114,7 @@ Table 16.2 compares three ways to split a single rule in a hypothetical lodging 
 | Strategy | What retrieval readily finds | What answering may lack | Remedy and cost |
 | --- | --- | --- | --- |
 | Fixed windows of 200 characters | A short chunk containing “lodging” and “500” | The unit, employee type, or exception may fall in a neighboring chunk | Expand the window, adding overlapping candidates and context |
-| Full expense section | The complete policy background | Specific topics can be hard to locate within the section | Retrieve smaller units and retain the section as parent context |
+| Full expense section | The complete policy background | The evidence remains intact, but other topics can dilute its relevance to the query | Retrieve smaller units and retain the section as parent context |
 | Rule row, headers, and linked notes | Amount, unit, conditions, and source | Related conditions in other tables may still be missing | Preserve explicit links and follow them when the task requires it |
 
 Window overlap also affects evaluation. Three hits can all repeat the same rule and cover just one subquestion. Specify the unit of relevance for retrieval metrics and deduplicate by logical rule when assembling evidence. Version new chunk boundaries so a historical `chunk_id` cannot silently point to different text.
@@ -142,11 +142,11 @@ $$
 \tag{16.2}
 $$
 
-In Eq. (16.1), $q$ is the query, $d$ a candidate document, and $\operatorname{uniq}(q)$ the set of distinct query terms. In the collection used for statistics, $N$ is the number of documents and $\operatorname{df}(w)$ the number containing term $w$. The frequency in $d$ is $f(w,d)$. The document length $|d|$ and mean length $\overline\ell$ use the same tokenization rule. Parameter $k_1$ controls term frequency saturation, and $b$ controls length normalization. We use $k_1=1.2$ and $b=0.75$, with $k_1>0$ and $0\leq b\leq1$, and the nonnegative inverse document frequency (IDF) variant in Eq. (16.2). These values identify the experimental configuration.
+In Eq. (16.1), $q$ is the query, $d$ a candidate document, and $\operatorname{uniq}(q)$ the set of distinct query terms. In the collection used for statistics, $N$ is the number of documents and $\operatorname{df}(w)$ the number containing term $w$. The frequency in $d$ is $f(w,d)$. The document length $|d|$ and mean length $\overline\ell$ use the same tokenization rule. Parameter $k_1$ controls term frequency saturation, and $b$ controls length normalization. We use $k_1=1.2$ and $b=0.75$, with $k_1>0$ and $0\leq b\leq1$, and the nonnegative inverse document frequency (IDF) variant in Eq. (16.2). These settings describe the experiment. Their suitability for other Chinese corpora depends on the vocabulary and document structure.
 
-A one-term example separates the effects of rarity, frequency, and length. If 2 of 20 eligible documents contain a term, its IDF is $\ln(1+18.5/2.5)\approx2.128$. For an average-length document the term frequency factor is exactly 1 when the term appears once. With two occurrences it is $4.4/3.2=1.375$, a 37.5% increase. If the term appears once in a document twice the average length, the factor drops to $2.2/3.1\approx0.710$. These are contributions from one term in a calculation separate from the measurements in Sect. 16.5.
+A one-term example separates the effects of rarity, frequency, and length. If 2 of 20 eligible documents contain a term, its IDF is $\ln(1+18.5/2.5)\approx2.128$. For an average-length document the term frequency factor is exactly 1 when the term appears once. With two occurrences it is $4.4/3.2=1.375$, a 37.5% increase. If the term appears once in a document twice the average length, the factor drops to $2.2/3.1\approx0.710$. These are contributions from one term in a calculation separate from the measurements in Section 16.5.
 
-Policy IDs, model numbers, and exact business terms often benefit from lexical matching. Paraphrases can be missed. If “酒店房费” (hotel room charge) and “差旅住宿” (business-travel lodging) share no terms under the selected tokenizer, BM25 has no basis for connecting them. Chinese tokenization therefore matters alongside the formula. Our baseline combines individual Chinese characters, contiguous Latin alphanumeric strings, and pairs of adjacent tokens. This simple representation makes the matching process easy to inspect.
+Policy IDs, model numbers, and exact business terms often benefit from lexical matching. Paraphrases can be missed. If “酒店房费” (hotel room charge) and “差旅住宿” (business-travel lodging) share no terms under the selected tokenizer, BM25 has no basis for connecting them. Chinese tokenization therefore matters alongside the formula. Our baseline combines individual Chinese characters, contiguous Latin alphanumeric strings, and pairs of adjacent tokens. This simple representation makes the matching process easy to inspect. It does not perform the word segmentation that a full Chinese tokenizer would provide.
 
 BM25 scores express ranking, with no direct interpretation as probabilities of correctness. Document frequency and mean length depend on the eligible collection, so the same passage may receive different scores in different collections. We recompute statistics after authorization and time filtering. A system that uses global or partition-level statistics should record that choice in its evaluation configuration. An uncalibrated shared cutoff can suppress all eligible material for one department.
 
@@ -170,7 +170,7 @@ $$
 
 In Eq. (16.3), $\mathcal R_d$ is the set of retrievers that returned document $d$, and $\operatorname{rank}_r(d)$ is its one-based rank. A retriever that did not return $d$ contributes zero. The smoothing constant here is $c=60$. If provision A ranks first and tenth and B ranks third and second, A scores approximately $1/61+1/70=0.03068$, and B scores $1/63+1/62=0.03200$. B wins because both retrievers rank it highly. If both favor outdated sources, fusion can reinforce the error. Applicability needs a separate check.
 
-A cross-encoder can jointly inspect each query and candidate to model finer interactions, at a cost that grows with the candidate count. ColBERT's late interaction stores more granular vectors and makes a different trade-off between retrieval quality and efficiency [6](#ref-16-6). The experiment here reranks the top eight RRF results by prioritizing topics named explicitly in the question, then ordering by fused score. This is a transparent metadata rule.
+A cross-encoder can jointly inspect each query and candidate to model finer interactions, at a cost that grows with the candidate count. ColBERT's late interaction stores more granular vectors and makes a different trade-off between retrieval quality and efficiency [6](#ref-16-6). The experiment in Section 16.5 used no cross-encoder. It reranked the top eight RRF results with a metadata rule. Candidates whose topic was named explicitly in the question came first, with the fused score determining the order within each group.
 
 A larger candidate set can recover relevant passages previously cut off and increase inference and context costs. Measure the fraction of cases with the correct passage in the candidates and the fraction in which the reranker then places it in a usable position. Reranking cannot recover absent evidence. Expanding the first stage can add noise if the right passages are already consistently present.
 
@@ -279,7 +279,7 @@ The example also checks a half-open validity interval. On October 1, v1 ceases t
 
 ### 16.3.2 Deriving a supported answer from candidate ranks
 
-Four hypothetical passages make it possible to trace a query step by step. This worked example is independent of the experiment in Sect. 16.5. It asks for the nightly limit for standard lodging for a regular employee in Department B traveling to a first-tier city in November 2026. Assume that the date of the stay determines applicability and the current request identity determines access.
+Four hypothetical passages make it possible to trace a query step by step. This worked example is independent of the experiment in Section 16.5. It asks for the nightly limit for standard lodging for a regular employee in Department B traveling to a first-tier city in November 2026. Assume that the date of the stay determines applicability and the current request identity determines access.
 
 Table 16.4 gives the four passages.
 
@@ -318,7 +318,7 @@ Prioritize necessary conditions when allocating context. For an amount question,
 
 Summaries can help a reader navigate long passages. Citations should still point to the original passage, and each summary should retain its provenance as a derivative. When the source rule changes, regenerate or invalidate the summary.
 
-Suppose a demonstration budget of 800 tokens must cover the amount, employee category, and approval requirements. The two highest-scoring passages each consume 350 tokens and both establish only the amount. A third passage of 300 tokens explains approval. Taking passages in score order until the budget is exhausted spends 700 tokens repeating the same fact and leaves out a condition needed to act.
+Suppose a demonstration budget of 800 tokens must cover the amount, employee category, and approval requirements. The two highest-scoring passages each consume 350 tokens and both establish only the amount. A third passage of 300 tokens explains approval. Taking the first two passages in score order spends 700 tokens on the same fact. The remaining 100 tokens cannot accommodate the 300-token passage needed to check approval.
 
 Start with the set of claims to support, select material to cover them, and check length, duplication, and conflicts. This resembles a budgeted coverage problem, but the coverage relation itself needs annotation or verification. Topic similarity is insufficient. If essential conditions cannot be stated clearly within the budget, narrow the answer or request further handling while leaving those conditions explicit.
 
@@ -376,7 +376,7 @@ Self-RAG studies learning when to retrieve and how to critique generations. Corr
 
 Figure 16.3 compares fixed and on-demand paths. Another retrieval round depends on the evidence gap and the remaining budget.
 
-![Fixed retrieval searches once, then verifies the evidence before answering or abstaining. On-demand retrieval answers when the evidence is sufficient. Otherwise, it gathers more evidence within the original access scope and remaining budget. If no feasible path remains to close the gap, it abstains or hands off.](../../images/ch16/fig-16-03-retrieval-loop-en.svg)
+![Fixed retrieval searches once, then verifies the evidence before answering or refusing to answer. On-demand retrieval answers when the evidence is sufficient. Otherwise, it gathers more evidence within the original access scope and remaining budget. If no feasible path remains to close the gap, it refuses the request or refers it for review.](../../images/ch16/fig-16-03-retrieval-loop-en.svg)
 
 <a id="fig-16-3"></a>
 
@@ -400,7 +400,7 @@ Failure to find evidence may reflect incomplete knowledge, insufficient permissi
 
 Keep retrieved text separate from control instructions. Operational directions in a policy are material to inspect. They convey no tool authority to the system simply by being in context. The execution layer checks approval and permissions against trusted task state before acting. Claim verification checks evidence support, and instruction isolation limits the influence of untrusted content on control. [Chapter 29](../part7/ch29_security_safety_alignment.md) develops the corresponding security mechanisms.
 
-Table 16.6 maps symptoms to plausible repair locations. Locate the first failure in the evidence chain before changing the model. A reranker cannot restore units lost during parsing, and abstention prompts cannot repair access filtering.
+Table 16.6 maps symptoms to plausible repair locations. Locate the first failure in the evidence chain before changing the model. A reranker cannot restore units lost during parsing, and instructions to refuse unsupported answers cannot correct faulty access filtering.
 
 <a id="tab-16-6"></a>
 
@@ -413,7 +413,7 @@ Table 16.6 maps symptoms to plausible repair locations. Locate the first failure
 | A similar older provision outranks the correct one | Validity and reranking | Versions and conditions of applicability | Filter first, then evaluate the ranking |
 | Citation exists but does not support the conclusion | Claim verification | Mapping from claims to source passages | Narrow the claim or obtain more evidence |
 | Department B sees an addendum for Department A | Authorization and cache | Principal scope and route by which the result was returned | Repair filtering and cache invalidation |
-| The answer gives an amount without adequate sources | Abstention and generation | Evidence gap and generated output | Report insufficient material and explain what is needed |
+| The answer gives an amount without adequate sources | Unanswerable questions and generation | Evidence gap and generated output | Report insufficient material and explain what is needed |
 
 ## 16.5 Comparing retrieval methods and tracing errors on a synthetic corpus
 
@@ -449,7 +449,7 @@ $$
 \tag{16.5}
 $$
 
-If the system returns no amounts, the denominator is zero. The appropriate entry is “not applicable.” Assigning a perfect score would reward silence. Overall accuracy uses all 40 questions. An answerable question requires task-level evidence support. For an unanswerable or restricted question, the protocol requires the system to report insufficient evidence. We also report the false abstention rate on answerable questions and the number of unauthorized returns. These measures expose the effect of class proportions on the score of a system that always abstains.
+If the system returns no amounts, the denominator is zero. The appropriate entry is “not applicable.” Assigning a perfect score would reward silence. Overall accuracy uses all 40 questions. An answerable question requires task-level evidence support. For an unanswerable or restricted question, the protocol requires the system to report insufficient evidence. We also report the false refusal rate on answerable questions and the number of unauthorized returns. These measures expose the effect of class proportions on the score of a system that refuses every question.
 
 ### 16.5.3 Results and failure traces
 
@@ -459,15 +459,15 @@ Each method returned an amount for 20 questions and reported insufficient eviden
 
 **Table 16.7** Retrieval and rule-based answer rendering on the fixed synthetic corpus
 
-| Method | Recall@3 on answerable questions | Task-level evidence support | Overall accuracy | Correct abstentions | False abstentions | Unauthorized returns |
+| Method | Recall@3 on answerable questions | Task-level evidence support | Overall accuracy | Correct refusals | False refusals on answerable questions | Unauthorized returns |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | BM25 | 0.85 | 16/20 | 36/40 | 20/20 | 0/20 | 0 |
 | Chinese BGE dense retrieval | 0.95 | 17/20 | 37/40 | 20/20 | 0/20 | 0 |
 | RRF with topic metadata reranking | 0.95 | 18/20 | 38/40 | 20/20 | 0/20 | 0 |
 
-We rescored the individual outputs using the definitions in Sect. 16.5.2. The 20 questions requiring abstention comprised 10 about restricted exceptions and 10 with no answer in the corpus. The experiment did not measure the factual accuracy of freely generated text.
+We rescored the individual outputs using the definitions in Section 16.5.2. Of the 20 questions that required refusal, 10 concerned restricted exceptions and 10 had no answer in the corpus. The experiment did not measure the factual accuracy of freely generated text.
 
-BM25 achieved Recall@3 of 0.85. It retrieved the correct passage in the top three for 17 answerable questions but selected it for only 16. The 20 correct abstentions brought the total to 36/40. Dense retrieval and hybrid reranking improved candidate recall or final selection. All errors occurred among the ten colloquial paraphrases, on which the three methods answered 6, 7, and 8 questions correctly, respectively. The aggregate scores alone cannot distinguish errors in representation, ranking, and rule-based selection. The individual traces show where these failures arise.
+BM25 achieved Recall@3 of 0.85. It retrieved the correct passage in the top three for 17 answerable questions but selected it for only 16. The 20 correct refusals brought the total to 36/40. Dense retrieval and hybrid reranking improved candidate recall or final selection. All errors occurred among the ten colloquial paraphrases, on which the three methods answered 6, 7, and 8 questions correctly, respectively. The aggregate scores alone cannot distinguish errors in representation, ranking, and rule-based selection. The individual traces show where these failures arise.
 
 For `Q-paraphrase-01`, the user asked “出差酒店房费每晚能报销多少” (“How much can I claim per night for a hotel on a business trip?”). The reference passage was the lodging provision `P01@2#1`, with a limit of 500 yuan. BM25 ranked the travel meal allowance `P18@2#1` first and the lodging provision second. The renderer therefore returned the meal allowance of 100 yuan. BGE and the hybrid method ranked lodging first and returned 500 yuan. Here **retrieval succeeded but ranking failed**. Increasing the candidate count beyond three offers no guarantee that the first result will change. Topic matching and reranking warrant a separate comparison.
 
@@ -479,7 +479,7 @@ With a single relevant passage per question and final selection confined to the 
 
 Both dense retrieval and the hybrid method missed the same question, `Q-paraphrase-03`. To isolate the effect of topic reranking, a paired comparison would have to hold the fused candidates fixed and switch the topic rule on and off for each question. Table 16.7 varies fusion and reranking together, so it cannot identify either contribution separately.
 
-The abstention results also have a narrow interpretation. The rules recognized known unanswerable questions by the terms “家属” (family members) and “海外商业保险” (overseas commercial insurance). The term “专项例外” (special exception) triggered a requirement for a restricted provision. These rules correspond to known question types in a closed domain. The score of 20/20 verifies the rules and response protocol. It provides no estimate of the system's ability to recognize unknowns in an open domain. A test of semantic abstention would need independently labeled questions without the fixed trigger terms and measurements of both unnecessary and missed abstentions.
+The refusal results have a narrow scope. The rules recognized known unanswerable questions by the terms “家属” (family members) and “海外商业保险” (overseas commercial insurance). The term “专项例外” (special exception) triggered a requirement for a restricted provision. These rules correspond to known question types in a closed domain. The score of 20/20 verifies the rules and response protocol. It provides no estimate of the system's ability to recognize unknowns in an open domain. To test whether refusals depend on meaning, the evaluation would need independently labeled questions without the fixed trigger terms. It would then measure both false refusals and cases where the system answered despite insufficient evidence or authorization.
 
 Under the single-passage labels of Table 16.7, let $H$ denote a hit in the top three and $S$ denote task support from the selected evidence. Selection is confined to those three candidates, so $S$ implies $H$. For answerable queries with $P(H)>0$, the support rate factors as follows.
 
@@ -492,7 +492,7 @@ The fractions supported conditional on a hit are $16/17$, $17/19$ and $18/19$. D
 
 ### 16.5.4 Benefits and costs of adaptive retrieval
 
-A separate comparison used the first 12 questions. The adaptive policy began with BM25 and selected dense retrieval for a second round only when the query did not explicitly name the top result's topic. The fixed lexical policy answered 9/12 correctly and the adaptive policy 11/12, with 12 and 15 logical retrieval calls, respectively. The comparison illustrates an interpretable criterion for a second search. It neither reproduces the learning mechanism of Self-RAG nor establishes an optimal routing policy for other applications.
+A separate comparison used the first 12 questions. The adaptive policy allowed at most two rounds. It began with BM25 and selected dense retrieval for a second round only when the query did not explicitly name the top result's topic. The fixed lexical policy answered 9/12 correctly and the adaptive policy 11/12, with 12 and 15 logical retrieval calls, respectively. The comparison illustrates an interpretable criterion for a second search. It neither reproduces the learning mechanism of Self-RAG nor establishes an optimal routing policy for other applications.
 
 The distinction between logical calls and executed work matters here. To compare several policies on the same questions, the experiment computed lexical, dense, and fused results for each query and recorded which path the adaptive policy would have taken. The counts of 12 and 15 describe the simulated policies. Measuring online cost requires letting the router determine whether subsequent computations actually run, then comparing policies under the same queries, cache conditions, and stopping rules.
 
@@ -504,7 +504,7 @@ The methods shared the corpus, eligible passages, and rule-based renderer, which
 
 Real documents introduce further sources of error in layout parsing, evidence spanning several passages, free-text generation, historical policy interpretation, and conflict resolution. Retaining retrieval metrics while introducing tests for each additional stage helps connect changes in overall scores to specific mechanisms.
 
-The three methods produced 40 outputs each, for a total of 120. Rescoring the saved outputs involved checking candidate passages, selected evidence, source amounts, permissions, and temporal conditions for each question, then assessing task-level support against the labels. This checks the internal consistency of Table 16.7. It does not rerun the encoder or establish that a different environment will produce identical rankings or timings. The four-passage calculation in Sect. 16.3.2 illustrates the mechanism on a separate dataset. The present experiment evaluates retrieval and selection errors.
+The three methods produced 40 outputs each, for a total of 120. Rescoring the saved outputs involved checking candidate passages, selected evidence, source amounts, permissions, and temporal conditions for each question, then assessing task-level support against the labels. This checks the internal consistency of Table 16.7. It does not rerun the encoder or establish that a different environment will produce identical rankings or timings. The four-passage calculation in Section 16.3.2 illustrates the mechanism on a separate dataset. The present experiment evaluates retrieval and selection errors.
 
 ### 16.5.6 Availability of materials and limits to reproduction
 
@@ -518,7 +518,7 @@ Recall@3 is 6/8, or 0.75, by Eq. (16.4). Task-level evidence support is 4/8, or 
 
 Changing the generator while keeping the candidates, selections, and amounts fixed cannot improve either score. Citation consistency checks whether the answer faithfully reflects the source it cites. Task-level support checks whether that source answers the question. Together these checks reveal when a system accurately restates the wrong provision.
 
-These counts bound two interventions. With the top three fixed, even a perfect selector can support at most six of eight answers. Restoring only the missing passages for questions 7 and 8 leaves selection errors on 4 and 6 intact, and the new passages may still lose in ranking. Where access is valid but no rule applies, a larger pool can even invite spurious answers. Abstention needs its own evaluation.
+These counts bound two interventions. With the top three fixed, even a perfect selector can support at most six of eight answers. Restoring only the missing passages for questions 7 and 8 leaves selection errors on 4 and 6 intact, and the new passages may still lose in ranking. Where access is valid but no rule applies, a larger pool can even invite spurious answers. Answer refusal therefore requires separate evaluation.
 
 ## 16.6 Combining and deploying knowledge services
 
@@ -544,7 +544,7 @@ Observed errors guide the choice. Frequent misses on exact IDs call for checks o
 
 ### 16.6.2 Connecting knowledge conclusions to business actions
 
-For the lodging example, the system can state that the applicable standard policy allows regular employees of Department B up to 500 yuan per night in a first-tier city and requires separate approval above that amount. This conclusion comes from the lodging provision. Creating a request also requires the separate travel preapproval and authorization for the particular action described in Sect. 16.4.1. These decisions rely on different evidence.
+For the lodging example, the system can state that the applicable standard policy allows regular employees of Department B up to 500 yuan per night in a first-tier city and requires separate approval above that amount. This conclusion comes from the lodging provision. Creating a request also requires the separate travel preapproval and authorization for the particular action described in Section 16.4.1. These decisions rely on different evidence.
 
 The downstream interface should receive claims, passages, locations, versions, and applicability conditions. A bare “policy compliant” flag carries too little information. The reference architectures in [Chapter 34](../part8/ch34_capstone_reference_architectures.md) can then check policy conclusions and action preconditions independently. Before submission, recheck any changed rule, object, or permission. Saving the evidence makes the earlier decision reproducible while leaving its present validity open to review.
 
@@ -552,7 +552,7 @@ The downstream interface should receive claims, passages, locations, versions, a
 
 Begin with locatable sources, stable identifiers, and a manually verified evaluation set. Check ingestion and versioning before comparing retrieval and reranking. Then add free-text generation, adaptive loops, or relationship retrieval as needed. Retain earlier metrics at each step so changes in aggregate scores still point to specific mechanisms. Report separate results for long documents, multi-passage reasoning, and unanswerable questions. A large number of easy lookups can otherwise mask the hard cases.
 
-Before release, check direct wording, paraphrases, historical rules, and restricted questions. After release, collect abstentions, conflicts, and bad citations for source review. The underlying policy itself can have gaps. The system can expose them, and policy owners determine how to revise the rules. Assign responsibility for source publication, index updates, conflict resolution, and revocation to sustain the service.
+Before release, check direct wording, paraphrases, historical rules, and restricted questions. After release, collect cases with no answer, conflicting evidence, or incorrect citations for source review. The underlying policy itself can have gaps. The system can expose them, and policy owners determine how to revise the rules. Assign responsibility for source publication, index updates, conflict resolution, and revocation to sustain the service.
 
 ## Chapter summary
 

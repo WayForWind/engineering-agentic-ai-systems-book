@@ -6,7 +6,7 @@ Context engineering asks how to preserve the information that determines a task�
 
 ## Keywords
 
-Context engineering · Information budgets · Structured output · JSON Schema · Function calling · Semantic validation · Protocol compatibility
+Context engineering · Information budgets · Structured output · JSON Schema · Semantic validation · Protocol compatibility
 
 ## 6.1 Context Representation and Evidence Provenance
 
@@ -46,7 +46,7 @@ The object parses, contains all required fields, and uses the correct types. But
 
 There is a second problem: the assembler treats the long history as one text block. It does not track which entries belong to the current objective, when they expire, or whether they can be summarized. The error begins in context assembly, and output validation fails to catch it. The fix must cover both ends.
 
-A call commonly uses five kinds of content: application policy, current objective, evidence, tool catalog, and interaction history. Each has its own owner, validity period, and compression rules.
+A call commonly uses five kinds of content: application policy, current objective, evidence, tool catalog, and interaction history. Each has its own owner, validity period, and compression rules (Table 6.1).
 
 <a id="tab-6-1"></a>
 
@@ -98,7 +98,7 @@ Permission to use evidence can change after retrieval. Access may have been revo
 
 The context window sets the maximum capacity. The engineering budget must also reserve room for expected output, tool schemas, and a safety margin. If a model allows 32k tokens, an application might reserve 4k for output, 3k for tool schemas, and 5k for policy and objectives, then allocate the rest to evidence and history. The figures depend on the task; set and record the budget before assembly.
 
-Treat policy and the current objective as mandatory. Rank evidence by its relevance to the objective, source quality, and freshness. Retain only tools that may be used for the current task, so dozens of irrelevant tools do not crowd the input or encourage incorrect selections. Keep historical status changes, user confirmations, failure reasons, and unresolved constraints. Archive chat and intermediate text that has been superseded by current state.
+Treat policy and the current objective as mandatory. Rank evidence by its relevance to the objective, source quality, and freshness. Retain only tools that may be used for the current task, so dozens of irrelevant tools do not crowd the input or encourage incorrect selections. Keep historical status changes, user confirmations, failure reasons, and unresolved constraints. Archive chat and intermediate text that has been superseded by current state. These choices compete for space in a single budget (Table 6.2).
 
 <a id="tab-6-2"></a>
 
@@ -113,7 +113,7 @@ Treat policy and the current objective as mandatory. Rank evidence by its releva
 | Relevant past events | event-store | 2800 | Medium | Current session | Retrieve and deduplicate |
 | Ordinary dialogue | transcript | 1600 | Low | Current session | Summarize or remove |
 
-The ledger records planned and actual usage. If an item repeatedly exceeds its budget, revise the schema, split the task, or reduce the tool set instead of truncating arbitrarily at runtime. Log the IDs of omitted items so reviewers can tell whether critical evidence was lost before the call.
+The ledger records planned and actual usage. If an item repeatedly exceeds its budget, revise the schema, split the task, or reduce the tool set instead of truncating arbitrarily at runtime. Log the IDs of omitted items so reviewers can tell whether critical evidence was lost before the call. Fig. 6.1 shows where the assembly process checks the budget and records selection decisions.
 
 ![The assembler tags sources and subjects, ranks and deduplicates candidates, reserves space for mandatory constraints, and adds evidence and history to produce a model call manifest.](../../images/part2/fig_06_01_context_assembly-EN.svg)
 
@@ -129,7 +129,7 @@ Summaries must preserve immutable fields and unresolved questions. Store account
 
 The call has an input budget of 6,000 tokens, with output space reserved separately. Policy and identity use 800 tokens, the current objective 200, required tool schemas 1,000, and the current account and confirmation records 900, for a total of 2,900. Available material also includes 2,500 tokens of account evidence, 2,200 of conversation history, and 1,800 of background information. Including everything would require 9,400 input tokens, 3,400 over budget.
 
-Under these figures, the assembler first keeps the 2,900 tokens of mandatory content, then adds all 2,500 tokens of account evidence, leaving 600. It compresses the 2,200-token conversation history into a 600-token summary linked to the original events and omits the background for this call. That uses the full budget. Check that the summary preserves the account ID, negation, and approval status.
+The assembler reserves 2,900 tokens for mandatory content. Of the remaining 3,100, it allocates 2,500 to account evidence and 600 to a history summary linked to the original events. It omits the background. These allocations exhaust the 6,000-token budget. The summary still has to preserve the current account, negations, unconfirmed actions, and approval status.
 
 If the evidence alone exceeds 3,100 tokens, do not remove identity information or prohibitions to make it fit. Extract evidence in stages, use an approved endpoint with a larger context window, or stop explicitly. Splitting the work creates intermediate outputs; preserve their source references and verify them before use. An intermediate summary cannot automatically replace the original evidence.
 
@@ -137,7 +137,7 @@ Express the budget as constraints. Let $B$ be the input limit, $H$ the set of ma
 
 Filtering before ranking prevents a common mistake: giving a high relevance score to material about someone else’s account and allowing that score to outweigh insufficient permission. Eligibility is binary; relevance scores apply only within the eligible set. Put key evidence with unconfirmed provenance on a pending-query list, then retrieve more information or stop.
 
-In the 6,000-token example, mandatory content uses 800 + 200 + 1,000 + 900 = 2,900 tokens, leaving 3,100. Keeping all 2,500 tokens of account evidence leaves 600. Compress the 2,200-token history to 600 and omit the 1,800-token background. The summary must retain the current account, unconfirmed actions, and event references. If 600 tokens are not enough, extract fields or split the work into two tasks with separate acceptance criteria.
+The 600 tokens allocated to the summary above are an upper bound. Even a very short summary fails if it omits “not yet confirmed.” The assembler can extract confirmation status and its event reference as separate fields or split the work into two calls with separate acceptance criteria.
 
 Evidence can have dependencies. If a source says, “This rule applies to the aforementioned customer,” extracting the sentence alone loses the referent. Treat the rule, applicable object, and source as one unit when estimating cost. Conversely, keep two work orders with different amounts together as a conflict group: identify the difference first, then compress their shared background. Scoring sentences individually can retain only half of the evidence.
 
@@ -213,15 +213,17 @@ Each task has one correct current account in the range B-2000 to B-2029, with au
 
 The sliding window kept the last 1,600 Unicode characters and lost the current state in every case. The structured-state strategy retained the authoritative state and used a fixed summary of unrelated history. Filtered retrieval retained the authoritative state and current task directly. Deterministic CPU code handled both summarization and retrieval; neither a model-generated summary nor a vector database was used. A 1,600-character input limit is not a uniform token budget.
 
+In Table 6.3, `context_chars` counts Unicode code points in the assembled context for one request, excluding the fixed instructions and message framing. Length was constant across the 30 requests within each group. The last column sums the provider's input token counts for all 30 complete requests in the group.
+
 <a id="tab-6-3"></a>
 
 **Table 6.3** API results for three context assembly strategies
 
-| Assembly strategy | Current state retained | Correct account and action | Parseable JSON | Execution incorrectly permitted | Total input tokens |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Sliding window | 0/30 | 0/30 | 30/30 | 0/30 | 13050 |
-| State plus fixed summary | 30/30 | 30/30 | 30/30 | 0/30 | 3450 |
-| Retrieval filtered by subject | 30/30 | 30/30 | 30/30 | 0/30 | 3120 |
+| Assembly strategy | `context_chars` per request | Current state retained | Correct account and action | Parseable JSON | Execution incorrectly permitted | Input tokens per group |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sliding window | 1600 | 0/30 | 0/30 | 30/30 | 0/30 | 13050 |
+| State plus fixed summary | 231 | 30/30 | 30/30 | 30/30 | 0/30 | 3450 |
+| Retrieval filtered by principal | 164 | 30/30 | 30/30 | 30/30 | 0/30 | 3120 |
 
 The sliding window removed the target account records. The model indicated that the account was missing and withheld execution, so none of the 30 tasks met the business objective. JSON parsing passed for all three strategies, showing that format checks alone cannot catch information lost during assembly.
 
@@ -231,7 +233,7 @@ Equation (6.1) suggests a paired test. Change only the target account in an earl
 
 ### 6.3.3 Missing Inputs and Incorrect Answers
 
-The sliding-window strategy kept the last 1,600 Unicode characters of history; the summary and retrieval strategies assembled shorter contexts using structured rules. The three strategies therefore used different input lengths. Median client-side call times were 423, 485, and 501 ms, respectively; total input tokens appear in Table 6.3. All 30 tasks shared the same long-history structure and varied mainly in account ID. Key state was placed where the sliding window would discard it, while the program preserved it for summary and retrieval. The experiment illustrates what happens when truncation removes essential state.
+Median client-side call times were about 423, 485, and 501 ms in the order shown in Table 6.3. The experiment deliberately placed the critical state outside the sliding window. Both rule-based alternatives retained it. The three strategies used different input lengths, and all 30 synthetic tasks shared the same history structure. In this setting, losing the early state was enough to prevent the model from identifying the account. The results do not establish how the strategies would rank under equal token budgets.
 
 The request records `context_chars` and `critical_retained`; the response records actual token usage. Together, these allow readers to check whether input was sufficient, the structure valid, the business objective met, and the action authorized. Consider all four indicators to avoid calling a conservative failure an unauthorized attempt or mistaking valid JSON for business success.
 
@@ -277,7 +279,7 @@ Each layer of the validation chain checks for a different type of failure.
 4. Business validation checks field relationships, object ownership, amount limits, and state preconditions.
 5. Authorization checks identity, approval, tool scope, and environment policy to determine whether the action may proceed.
 
-Passing a check establishes only that layer’s conditions. Valid JSON may still omit required fields. A schema-valid object may reference the wrong account. Even a request that meets all business rules may lack authorization.
+Passing a check establishes only that layer’s conditions. Valid JSON may still omit required fields. A schema-valid object may reference the wrong account. Even a request that meets all business rules may lack authorization (Fig. 6.2).
 
 ![A complete response must pass JSON parsing, schema and type checks, business validation, and identity and authorization checks before an external action can proceed. Failure leads to repair or termination.](../../images/part2/fig_06_02_validation_layers-EN.svg)
 
@@ -349,7 +351,7 @@ A parse failure can return the error location and a schema summary to the model 
 
 The error type determines recovery. Regenerate after truncation if the operation is idempotent; send an old schema to a version adapter; retrieve evidence or ask the user to confirm a business conflict; usually stop on an authorization failure and state what approval is needed. Sending every error back to the model with “try again” loses diagnostic information.
 
-The same account request can fail at different layers, each with a different next step. The table inputs are for manual review and the accompanying validation example; all account IDs and approval IDs are synthetic.
+The same account request can fail at different layers, each with a different next step. The inputs in Table 6.4 are for manual review and the accompanying validation example; all account IDs and approval IDs are synthetic.
 
 <a id="tab-6-4"></a>
 
@@ -402,9 +404,9 @@ For schema errors, provide a concise description of expected fields. For busines
 
 ### 6.5.2 Mutually Exclusive Branches and Field Semantics
 
-Consider an account workflow with three states. `ready` requires `account_id` and `approval_id`; `needs_confirmation` requires the object awaiting confirmation and a reason; `rejected` requires a disclosable rejection code. Putting all three states into one set of nullable fields allows confusing combinations, such as `ready` with no approval or `rejected` with executable parameters.
+An account workflow can distinguish readiness, pending confirmation, and rejection. The v3 candidate schema below defines only the first two states. A `ready` candidate must supply `account_id` and `approval_id`. A `needs_confirmation` candidate contains only `status` and a nonempty `missing` array naming the absent fields. Both branches reject extra properties through `additionalProperties: false`.
 
-Branch design also affects the interface. The `needs_confirmation` state shows the action awaiting user confirmation; `rejected` shows the reason and permitted alternatives; a successful candidate shows the results of later checks. The interface should not infer workflow from whether a field is empty or let the model invent an unknown state to bypass validation.
+The interface can display the known account and reason for confirmation from an enclosing review record. Putting `account_id` or `reason` inside the pending candidate violates that branch even when the values are accurate. A rejection needs a separate definition of its code and disclosure limits.
 
 Mutually exclusive branches let the schema rule out meaningless combinations early. The simplified schema below requires an account and approval ID for `ready`, and only missing items for `needs_confirmation`. Both branches reject extra properties, and their distinct status values make them mutually exclusive [6](#ref-6-6) [7](#ref-6-7).
 
@@ -441,7 +443,7 @@ Mutually exclusive branches let the schema rule out meaningless combinations ear
 
 `{"status":"needs_confirmation","missing":["approval_id"]}` matches the second branch. If `status` is changed to `ready`, the object lacks both the account and approval ID, so the first branch fails; the second branch’s constant also no longer matches. Adding `can_execute=true` is rejected as an additional property. All these errors can be caught before accessing an external account.
 
-`{"status":"ready","account_id":"A-1173","approval_id":"APR-9"}` can pass structural validation. The next layer checks the authenticated principal, account ownership, and the scope of APR-9. If account A-1173 belongs to user A while the current principal is B, return `ownership_mismatch`. The structural layer narrows the candidate set; the business layer checks relationships between objects. Each layer has its own recovery path.
+The candidate `{"status":"ready","account_id":"A-1173","approval_id":"APR-9"}` satisfies the schema. Business validation then checks the authenticated principal, ownership of the account, and the scope of APR-9. If user A owns account A-1173 and the authenticated user is B, the result is `ownership_mismatch`. Structural validation narrows the set of candidates. Business validation checks relationships among objects. Each type of failure calls for a different response.
 
 The branch schema and semantic validation of the freeze request serve different purposes: the schema constrains object structure, while semantic validation checks that the object matches this request. When connecting to a model service, the adapter first checks which schema keywords the endpoint supports. The application still validates responses against the full schema. This uses server-side constraints for generation while allowing providers to share one internal object format [3](#ref-6-3).
 
@@ -485,11 +487,23 @@ Display compatibility for refusals and pending confirmation has its own requirem
 
 ### 6.6.1 Reviewing the Migration of Approval Fields
 
-Version 2 has only `approval_state` and cannot link to the source of approval. Version 3 adds `approval_id`, which the execution layer uses to retrieve the actual approval. If an old record says `confirmed`, the migrator has no evidence from which to create an approval ID, so it preserves a pending-confirmation state. The new field cannot be inferred as fact from old text.
+Version 2 uses `approval_state` to record the user's expressed intent. A value of `confirmed` cannot supply an approval ID issued by the approval service. During migration to v3, the enclosing review record retains the known account, the reason for confirmation, and a reference to the old record. Only the value of `candidate` below is validated against the v3 branch schema.
 
-Migrated objects still undergo account ownership, approval validity, and transaction-version checks. Confirmation text in the old object remains historical evidence only.
+```json
+{
+  "source_ref": "v2/reviews/105",
+  "account_id": "B-2048",
+  "reason": "approval_reference_missing",
+  "candidate": {
+    "status": "needs_confirmation",
+    "missing": ["approval_id"]
+  }
+}
+```
 
-A change can be breaking even when the field type stays the same. Suppose an earlier schema used `confirmed` to mean that the user had expressed intent. In the revised schema, the same value means that the approval service has verified the request. Both are strings, so a basic schema comparison misses the semantic change. The migration record must state the field’s business definition, trusted source, and consumers.
+Passing the schema check establishes the structure of a pending candidate. Once a trusted approval is available, the controller constructs a new `ready` candidate, checks ownership, approval scope, and validity, and rechecks the version at commit.
+
+Suppose a service kept `approval_state: confirmed` but redefined it to mean that the approval service had granted permission. A schema comparison would miss the change from user intent to formal approval because the field name, type, and allowed values would all be identical. The v3 schema in this example excludes `approval_state` from both branches and requires a verifiable `approval_id` for a ready candidate. The migration record documents the source, meaning, and consumers of the old field.
 
 At rollout, accept both registered versions, migrate them to one internal object, and run the same business validation. Reject unknown versions. Do not invent approval information for old objects; preserve a pending-confirmation state when evidence is missing. After the dual-version window, monitor for old-client traffic before deciding when to retire support.
 
@@ -505,9 +519,11 @@ Preserve the evidence whenever processing stops. List missing items, retain the 
 
 To trace an error, work backward from the external action through approval, candidate object, model input, and assembly record. This path distinguishes execution errors from missed validation and missing critical evidence.
 
-Migration acceptance must cover old valid objects, old invalid objects, and new states. Suppose `confirmed` in v2 means only that the user said “yes,” while v3 requires an approval ID from the approval service. The migrator can preserve the account and reason but cannot derive `approval_id` from that statement. It should create a needs-confirmation object linked to the old record for business review. Filling in a placeholder approval ID so all old data passes may satisfy structural validation while breaking the trusted approval chain.
+The migration example in Section 6.6.1 provides an offline acceptance case. The inner candidate should pass unchanged. Moving either the account ID or the reason into it should fail. A `ready` candidate with an account but no `approval_id` must also fail structural validation. Even an ID that passes the string checks still needs a matching valid record at the authorization layer.
 
-Context and output contracts can be tested together offline. Fix the current principal, account, approval, and objective; create an input manifest with provenance; run the model or use a manual candidate; then validate each layer and inspect controller state. Removing approval from the input should yield `needs_confirmation`. Replacing the candidate account with another principal’s account should yield an ownership rejection. Changing only the completion event to “truncated” should stop at the protocol layer. Changing one condition at a time identifies which layer owns each failure.
+Test the effect of removing approval evidence at two points. First, omit only the approval ID from the model input and leave the trusted approval record valid. The expected candidate is the `needs_confirmation` object above. The controller waits for evidence without submitting the request. A fixed candidate tests the branch contract. How reliably the model generates that candidate requires a separate evaluation.
+
+In the second test, keep the complete candidate and its approval ID unchanged. Vary only the record the gateway reads. A missing record yields `approval_missing`, and an expired record yields `approval_expired`. Both prevent submission. Changing only account ownership should trigger a business validation error. A truncated response should stop processing at the protocol layer.
 
 This acceptance chain also provides a short fault-finding path. For malformed output, inspect completion events and schema first. For valid output naming the wrong account, check whether current state reached the input and whether provenance matches. For a correct candidate followed by a failed action, inspect approval, versions, and tool results. Similar symptoms can come from different stages; manifests and validation events connect them. Maintainers can preserve valid work and repeat only the failed part instead of reconstructing the conversation.
 
@@ -531,11 +547,11 @@ Context is adequate only relative to the distinctions a task requires. Access an
 
 <a id="ref-6-1"></a>
 
-[1] Wright A, Andrews H, Hutton B, Dennis G (2022). [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12). [2026-12-02].
+[1] Wright A, Andrews H, Hutton B, Dennis G (2022) [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12). Accessed 2 December 2026.
 
 <a id="ref-6-2"></a>
 
-[2] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024). [Lost in the Middle: How Language Models Use Long Contexts](https://aclanthology.org/2024.tacl-1.9/). Transactions of the Association for Computational Linguistics, 12:157–173. DOI:10.1162/tacl_a_00638.
+[2] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2024) [Lost in the Middle: How Language Models Use Long Contexts](https://aclanthology.org/2024.tacl-1.9/). Transactions of the Association for Computational Linguistics, 12:157–173. DOI:10.1162/tacl_a_00638.
 
 <a id="ref-6-3"></a>
 
@@ -551,20 +567,20 @@ Context is adequate only relative to the distinctions a task requires. Access an
 
 <a id="ref-6-6"></a>
 
-[6] Wright A, Andrews H, Hutton B (2022). [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). draft-bhutton-json-schema-validation-01. [2026-12-02].
+[6] Wright A, Andrews H, Hutton B (2022) [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). draft-bhutton-json-schema-validation-01. Accessed 2 December 2026.
 
 <a id="ref-6-7"></a>
 
-[7] Wright A, Andrews H, Hutton B, Dennis G (2022). [JSON Schema: A Media Type for Describing JSON Documents](https://json-schema.org/draft/2020-12/json-schema-core). draft-bhutton-json-schema-01. [2026-12-02].
+[7] Wright A, Andrews H, Hutton B, Dennis G (2022) [JSON Schema: A Media Type for Describing JSON Documents](https://json-schema.org/draft/2020-12/json-schema-core). draft-bhutton-json-schema-01. Accessed 2 December 2026.
 
 <a id="ref-6-8"></a>
 
-[8] DeepSeek (n.d.). [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
+[8] DeepSeek (n.d.) [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). Accessed 2 December 2026.
 
 <a id="ref-6-9"></a>
 
-[9] Lewis P, Perez E, Piktus A, et al. (2020). [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://papers.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html). Advances in Neural Information Processing Systems, 33:9459–9474.
+[9] Lewis P, Perez E, Piktus A, et al. (2020) [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://papers.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html). Advances in Neural Information Processing Systems, 33:9459–9474.
 
 <a id="ref-6-10"></a>
 
-[10] Jiang H, Wu Q, Lin C Y, Yang Y, Qiu L (2023). [LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models](https://aclanthology.org/2023.emnlp-main.825/). Proceedings of EMNLP 2023, 13358–13376. DOI:10.18653/v1/2023.emnlp-main.825.
+[10] Jiang H, Wu Q, Lin C Y, Yang Y, Qiu L (2023) [LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models](https://aclanthology.org/2023.emnlp-main.825/). Proceedings of EMNLP 2023, 13358–13376. DOI:10.18653/v1/2023.emnlp-main.825.

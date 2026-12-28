@@ -108,9 +108,23 @@ def initial_state(session_id: str) -> Dict[str, Any]:
     }
 
 
-def event_dedup_key(ev: Dict[str, Any]) -> str:
-    """Composite dedup key scoped by producer namespace: (producer, event_id)."""
-    return f"{ev['producer']}:{ev['event_id']}"
+def event_dedup_key(ev: Dict[str, Any]) -> List[str]:
+    """Keep both components intact across JSON snapshot round trips."""
+    return [ev["producer"], ev["event_id"]]
+
+
+def restore_snapshot(session_id: str, snapshot: Dict[str, Any]) -> Dict[str, Any]:
+    """Never guess the boundary of an old delimiter-joined event key."""
+    if snapshot["session_id"] != session_id:
+        raise ReconciliationError("session_id_mismatch")
+    keys = snapshot.get("seen_event_ids")
+    if not isinstance(keys, list) or any(
+        not isinstance(key, list) or len(key) != 2
+        or not all(isinstance(field, str) and field for field in key)
+        for key in keys
+    ):
+        raise ReconciliationError("unsupported_snapshot_keys: replay the event log")
+    return json.loads(json.dumps(snapshot))
 
 
 def apply_event(state: Dict[str, Any], raw_event: Dict[str, Any]) -> Dict[str, Any]:
@@ -189,7 +203,7 @@ def replay_from_snapshot(
     snapshot: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Deterministically materialize session state from snapshot + tail events."""
-    state = json.loads(json.dumps(snapshot)) if snapshot is not None else initial_state(session_id)
+    state = restore_snapshot(session_id, snapshot) if snapshot is not None else initial_state(session_id)
     tail = sorted(
         [e for e in events if e["sequence"] > state["last_sequence"]],
         key=lambda e: e["sequence"],
@@ -329,7 +343,7 @@ class ClientReconciler:
             # Never regress to a stale snapshot
             self.stale_snapshots_reconciled += 1
             return
-        self.state = json.loads(json.dumps(snapshot))
+        self.state = restore_snapshot(self.session_id, snapshot)
         # Always pull tail events after snapshot sequence
         tail = server.fetch_backfill(self.state["last_sequence"])
         if tail:

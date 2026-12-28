@@ -6,7 +6,7 @@ Reproducibility depends on experimental conditions, run records and prespecified
 
 ## Keywords
 
-Reference implementation · Reproducible environment · Run manifest · Configuration drift · Content digest · Dependency locking · Provenance · Independent acceptance
+Reference implementation · Reproducible environment · Run manifest · Configuration drift · Dependency locking · Independent acceptance
 
 The code and data are in `examples/ch36/`, and the tests are in `examples/ch37/`. Code, original fixtures, and original figures use the repository's MIT license.
 
@@ -70,11 +70,13 @@ examples/
     └── regression_probe.py        # Controlled defect comparison
 ```
 
+Both entry points use the same business logic. Fig. 36.1 shows where the extended implementation adds a persistent task board and separate worker processes.
+
 ![Module dependencies and independent tests for the shared reference implementation](../../images/ch36/fig-36-01-module-dependencies.svg)
 
 <a id="fig-36-1"></a>
 
-**Figure 36.1** The baseline entry point and engineering extension share a business core. The baseline demonstrates sequential work and process recovery. The engineering extension adds a persistent task board and independent role processes.
+**Fig. 36.1** The baseline entry point and engineering extension share a business core. The baseline demonstrates sequential work and process recovery. The engineering extension adds a persistent task board and independent role processes
 
 Direct dependencies toward stable contracts. The engine needs the proposal, prior operation state, and verification result. An adapter translates external responses into the contract and preserves rejection, timeout, and unknown outcomes. This concentrates the checks for a replacement model or tool at one boundary.
 
@@ -151,11 +153,11 @@ Use this mapping in review. If a guarantee has no responsible component, determi
 
 The basic core has no third-party runtime dependencies. The declaration and lock document Python compatibility and the place for future dependency changes. The declaration allows Python 3.11 through 3.14, while this run manifest requires 3.12. The local self-check used CPython 3.12.14. Record the actual patch version when testing.
 
-The writing plan's `environment.lock` corresponds here to `pyproject.toml` plus `uv.lock`, and `run_manifest.yaml` corresponds to the TOML manifest. The repository uses uv and Python 3.12 includes `tomllib`. If the team adopts YAML, convert at the entry point and retain the same constraints and tests.
+The reference implementation declares environment and dependency constraints in `pyproject.toml` and locks the resolved dependencies in `uv.lock`. Python 3.12 provides `tomllib` to read `run_manifest.toml`. Table 36.1 distinguishes conditions specified before execution from facts recorded during a run.
 
 <a id="tab-36-1"></a>
 
-**Table 36.1** Responsibilities of run manifest fields and result records. Example values come from the local baseline. The runtime records digests and the actual environment.
+**Table 36.1** Responsibilities of run manifest fields and result records. Example values come from the local baseline. The runtime records digests and the actual environment
 
 | Object or field | Local form and meaning | Handling absence or change |
 | --- | --- | --- |
@@ -164,7 +166,7 @@ The writing plan's `environment.lock` corresponds here to `pyproject.toml` plus 
 | `environment` | Python minor version, lock path, and standard-library mode | Resolve incompatibility in the environment before running |
 | `inputs.task`, `inputs.policy` | Task and policy files | Require files within fixtures |
 | `inputs.model_response`, `inputs.prompt` | Fixed proposal and prompt interface description | Record both versions. The stand-in does not run the prompt |
-| `inputs.expected` | Manually specified fields and counts of effects | Independently review policy changes before updating expected values |
+| `inputs.expected` | Manually specified fields and counts of effects | Review expected values independently whenever the rules change. Never fill them in automatically from the output of the system under test. |
 | `budget` | Attempt cap, deadline, controlled start time, and grant expiration | Reject invalid types or ordering |
 | `asset_inventory.json` | SHA-256 for the raw bytes of listed assets | Refuse ordinary execution on missing files, extra code, or digest drift |
 | `resolved_manifest.json` | Effective manifest, project, digests, and actual environment | Resume only with the original identity |
@@ -190,17 +192,21 @@ approval_expires_at_ms = 4000
 
 The parser checks types and ordering. Start precedes grant expiry, which is no later than the task deadline. Interpret every value in the controlled clock domain. A Unix interpretation of 4000 milliseconds would mark the grant expired, and comparing a relative duration to wall time is also invalid. Define monotonic time, absolute deadlines, and restart conversions before testing a live runtime.
 
+A reviewer first identifies the inputs used and then checks the effects of the run. Fig. 36.2 links the first question to the asset inventory and the second to the execution records.
+
 ![Version lineage for code, configuration, data, and results](../../images/ch36/fig-36-02-version-lineage.svg)
 
 <a id="fig-36-2"></a>
 
-**Figure 36.2** Locate inputs through the release commit and inventory, then check business facts against persistent state, events, and summary. Content digests detect drift.
+**Fig. 36.2** Locate inputs through the release commit and inventory, then check business facts against persistent state, events, and summary. Content digests detect drift
 
-SLSA describes provenance as verifiable information about where, when, and how a software artifact was produced. [3](#ref-36-3) The local JSON records objects and processes for traceability. Git commits, digests, timestamps, and review serve different purposes. Trusted distribution also needs signatures and verification provided by the release process.
+SLSA describes provenance as verifiable information about where, when, and how a software artifact was produced. [3](#ref-36-3) The local JSON reports help trace artifacts and the processes that produced them. They do not establish compliance with any SLSA level. Git commits, digests, timestamps, and review serve different purposes. Trusted distribution also needs signatures and verification provided by the release process.
 
 ### 36.3.3 Making input limitations visible in a data card
 
-`fixtures/` contains original policies, one basic task, a fixed proposal, prompt interface notes, manual expectations, and a data card. The amount is an integer in CNY. Tickets are local SQLite rows without real users or accounts, and no payment system is connected. The card states version, license, generation method, intended use, and scope.
+The `fixtures/` directory contains the policy, base task, fixed proposal, prompt interface notes, manually specified expectations, and a data card. The card documents the version, license, construction method, and scope of the inputs. In task `T-DEMO-01`, `amount=250` uses the same dimensionless integer scale as the two thresholds in policy `P20-A@2.0`. The `demo-1` fixture specifies no currency or monetary unit from which to infer a real amount. Tickets are local SQLite records with no live user accounts or payment connections.
+
+Holding the policy version fixed, consider a domestic request with a valid receipt. An amount of 300 still qualifies for the baseline path. Amounts from 301 through 500 require additional approval from a supervisor, whereas 501 exceeds the policy limit. Additional authorization could allow a request in the middle range to proceed. The minimal implementation handles only requests that require no such approval.
 
 A manually written expected outcome specifies final state, ticket count, `created` event count, and target fields. Revise expectations and add boundary fixtures after reviewing a policy change. Copying current engine outputs into the answer key would allow an implementation error to define correctness. Verify that the approval digest covers the intended payload as well.
 
@@ -220,7 +226,7 @@ Virtual environments isolate packages for an interpreter. Python documents that 
 
 `uv sync --locked` checks the lock against project metadata and fails if an update would be needed. `--frozen` uses the existing lock without checking whether it is stale. [5](#ref-36-5) Acceptance uses the former. Resolve new dependencies explicitly during maintenance so a normal reproduction command keeps the intended environment.
 
-The lock leaves platform, system library, and hardware conditions outside its scope. The Python build determines standard-library SQLite version, and platform differences affect paths, locking, and clock precision. Record them for diagnosis. The baseline requires no GPU. Live models and vector indexes may need additional system requirements.
+The lock file does not capture every detail of the platform, system libraries, or hardware. The Python build determines which SQLite version the standard library uses. Path handling, file locking, and clock precision also vary by platform. Record these details to help diagnose differences between runs. The baseline requires no GPU. If a live model or vector index adds system dependencies, document them alongside the baseline requirements.
 
 ### 36.3.6 Secret inputs through trusted boundaries
 
@@ -248,11 +254,11 @@ Get the source at the chosen release commit and check the inventory. `git archiv
 
 Use a fresh output directory to avoid prior databases and caches. Record the actual interpreter and distinguish same-machine from cross-machine evidence in the environment matrix.
 
-Install uv and Python 3.12. Obtaining the interpreter or root project test dependencies may require network access. The run itself uses only local fixtures and the standard library, with no model or external ticket-service requests. In a restricted environment, prepare a trusted interpreter and cache and record their provenance.
+Install uv and Python 3.12. Obtaining the interpreter or root project test dependencies may require network access. The run itself uses only local fixtures and the standard library, with no model or external ticket-service requests. In a restricted environment, prepare a trusted interpreter and cache and record their provenance. Table 36.2 records environment setup and verification of business outcomes separately so that discrepancies can be traced.
 
 <a id="tab-36-2"></a>
 
-**Table 36.2** Checklist for reproduction in a clean environment. Record actual evidence and identify the operator on each run.
+**Table 36.2** Checklist for reproduction in a clean environment. Record actual evidence and identify the operator on each run
 
 | Checkpoint | Acceptance condition | Evidence to retain |
 | --- | --- | --- |
@@ -338,13 +344,13 @@ Source changes affect ordering and failure handling. Configuration changes affec
 
 Changing the supervisor approval threshold from 300 to 200 sends the baseline amount of 250 down another branch. Revise the expectations or the example task deliberately and add threshold tests. Copying a run into `expected.json` alone obscures whether the rule changed or the result is wrong.
 
-Figure colors and manuscript wording generally lie outside the runtime inventory. Publish exactly which assets are covered. Matching the listed content leaves manuscript, formal team data, and deployment configuration outside this local lock.
+Figure colors and manuscript wording generally lie outside the runtime inventory. Publish exactly which assets are covered. Matching the listed content leaves manuscript, formal team data, and deployment configuration outside this local lock. Fig. 36.3 shows how to trace a discrepancy to its source and when the baseline may be updated.
 
 ![Review process for configuration overrides and baseline changes](../../images/ch36/fig-36-03-configuration-review-en.svg)
 
 <a id="fig-36-3"></a>
 
-**Figure 36.3** Configuration and change review. The local entry point uses no implicit environment overrides. It saves effective identity after verifying configuration and content. After locating and testing a change, a maintainer explicitly updates the inventory. The dashed path returns to reproduction with the new baseline. Original illustration.
+**Fig. 36.3** Configuration and change review. The local entry point uses no implicit environment overrides. It saves effective identity after verifying configuration and content. After locating and testing a change, a maintainer explicitly updates the inventory. The dashed path returns to reproduction with the new baseline. Original illustration
 
 ### 36.5.2 Version numbers as compatibility information
 
@@ -397,39 +403,39 @@ The baseline links task inputs, fixed proposals, independent approval, business 
 <a id="fn:r36-sandve"></a>
 <a id="ref-36-1"></a>
 
-[1] Sandve G K, Nekrutenko A, Taylor J, Hovig E. Ten Simple Rules for Reproducible Computational Research. *PLoS Computational Biology*, 2013, 9(10): e1003285. Rules 1, 6, and 9 cover process tracing, randomness records, and linking claims to results. [DOI:10.1371/journal.pcbi.1003285](https://doi.org/10.1371/journal.pcbi.1003285)
+[1] Sandve G K, Nekrutenko A, Taylor J, Hovig E (2013) Ten Simple Rules for Reproducible Computational Research. *PLoS Computational Biology* 9(10):e1003285. Rules 1, 6, and 9 cover process tracing, randomness records, and linking claims to results. [DOI:10.1371/journal.pcbi.1003285](https://doi.org/10.1371/journal.pcbi.1003285)
 
 <a id="fn:r36-pyproject"></a>
 <a id="ref-36-2"></a>
 
-[2] Python Packaging Authority. Project metadata, dependency, and tool configuration. Verified 2026-11-11. [pyproject.toml specification](https://packaging.python.org/en/latest/specifications/pyproject-toml/)
+[2] Python Packaging Authority (n.d.) [pyproject.toml specification](https://packaging.python.org/en/latest/specifications/pyproject-toml/). Accessed 11 November 2026. Project metadata, dependency, and tool configuration.
 
 <a id="fn:r36-slsa"></a>
 <a id="ref-36-3"></a>
 
-[3] SLSA. General definition of provenance. Verified 2026-11-11. [Provenance, specification v1.2](https://slsa.dev/spec/v1.2/provenance)
+[3] SLSA (n.d.) [Provenance, specification v1.2](https://slsa.dev/spec/v1.2/provenance). Accessed 11 November 2026. General definition of provenance.
 
 <a id="fn:r36-venv"></a>
 <a id="ref-36-4"></a>
 
-[4] Python Software Foundation. Guidance on rebuilding nonportable environments. Verified 2026-11-11. [venv — Creation of virtual environments, Python 3.12](https://docs.python.org/3.12/library/venv.html)
+[4] Python Software Foundation (n.d.) [venv — Creation of virtual environments, Python 3.12](https://docs.python.org/3.12/library/venv.html). Accessed 11 November 2026. Guidance on rebuilding nonportable environments.
 
 <a id="fn:r36-uv"></a>
 <a id="ref-36-5"></a>
 
-[5] Astral. Lock validation, `--locked`, and `--frozen`. Verified 2026-11-11. [Locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/)
+[5] Astral (n.d.) [Locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/). Accessed 11 November 2026. Lock validation, `--locked`, and `--frozen`.
 
 <a id="fn:r36-owasp"></a>
 <a id="ref-36-6"></a>
 
-[6] OWASP. Secret management, audit, and lifecycle. Verified 2026-11-11. [Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
+[6] OWASP (n.d.) [Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html). Accessed 11 November 2026. Secret management, audit, and lifecycle.
 
 <a id="fn:r36-git"></a>
 <a id="ref-36-7"></a>
 
-[7] Git. Archiving a specified tree. Verified 2026-11-11. [git-archive documentation](https://git-scm.com/docs/git-archive)
+[7] Git (n.d.) [git-archive documentation](https://git-scm.com/docs/git-archive). Accessed 11 November 2026. Archiving a specified tree.
 
 <a id="fn:r36-semver"></a>
 <a id="ref-36-8"></a>
 
-[8] Preston-Werner T. Major, minor, and patch releases and public API compatibility. Verified 2026-11-11. [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
+[8] Preston-Werner T (n.d.) [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Accessed 11 November 2026. Major, minor, and patch releases and public API compatibility.

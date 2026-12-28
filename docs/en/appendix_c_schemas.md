@@ -1,6 +1,6 @@
 # Appendix C: Interfaces, Schemas, and Event Traces
 
-The chapters of this book share common object semantics: goals constrain actions, plans organize dependencies, tool call requests enter controlled execution, and results and events support state updates and independent verification. Shared semantics do not mean that every chapter's reference implementation shares one JSON Schema. Chapter 3 introduces conceptual objects; Chapters 9–21 isolate planning, tools, state, memory, and coordination; Chapters 23–25 define interaction events; and Chapter 36 implements a narrowly scoped reference system.
+The chapters of this book share common object semantics: goals constrain actions, plans organize dependencies, tool call requests enter controlled execution, and results and events support state updates and independent acceptance. Shared semantics do not mean that every chapter's reference implementation shares one JSON Schema. Chapter 3 introduces conceptual objects; Chapters 9–21 isolate planning, tools, state, memory, and coordination; Chapters 23–25 define interaction events; and Chapter 36 implements a narrowly scoped reference system.
 
 This appendix specifies how those objects correspond, which fields are not interchangeable, and what integration checks are required. Each local implementation validates against its own schema version; absent cross-implementation compatibility evidence, none is claimed to be a frozen universal wire protocol. Configuration and run records appear in [Appendix E](appendix_e_config.md).
 
@@ -29,7 +29,7 @@ This appendix specifies how those objects correspond, which fields are not inter
 
 ## C.2 Local schemas and version boundaries
 
-| Reference implementation | Locatable schema / version | Key fields | Compatibility not to be assumed |
+| Reference implementation | Schema or version identifier | Key fields | Compatibility limits |
 | --- | --- | --- | --- |
 | Chapter 9 plan | `ch09-proposal-0.1` | `plan_id`, `version`, `previous_version`, `snapshot_id`, `tasks` | Remains a local instructional proposal rather than a book-wide Plan wire protocol |
 | Chapter 14 task state | `agent-state-draft-0.1` | `task_id`, `tenant_id`, `owner_id`, `state_version`, `task_revision`, `facts_revision` | Cannot losslessly substitute for the simplified Chapter 36 task fixture |
@@ -40,7 +40,7 @@ This appendix specifies how those objects correspond, which fields are not inter
 | Chapter 19 local coordination message | `coordination-local-1` | `revision`, `epoch`, `lease_until`, `candidate_id` | Produced by `Board.envelope` and accepted by `Board.submit`; schema lives in `examples/ch36/fixtures/study/message_schema.json` and rejects field spellings from Chapter 19's conceptual JSON |
 | Chapter 36 task fixture | `demo-1` | `task_id`, `tenant`, `revision`, `assignment_epoch`, `amount`, `policy_version` | Trusted local input; provides no real authentication, lease service, or open tool protocol |
 
-The first six chapter JSON Schema files and their declared fields are registered centrally in the repository's [interface source registry](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/manuscript_metadata/interfaces.json), whereas the Chapter 19 local coordination schema `coordination-local-1` lives at `examples/ch36/fixtures/study/message_schema.json` (and the Chapter 36 `demo-1` fixture is validated by local fixture contracts rather than a standalone registry entry). Note that the `main` branch evolves over time; reproducible experiments should pin a specific commit. Schema validation verifies structure only within its declared scope; identity, authorization, temporal validity, and business goals still require execution logic and independent observation.
+The [interface registry](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/manuscript_metadata/interfaces.json) lists the JSON schemas and declared fields for the first six entries. Local implementations define the remaining two. Chapter 19 uses `coordination-local-1` in `examples/ch36/fixtures/study/message_schema.json`. Chapter 36 provides `demo-1` task instances in `examples/ch36/fixtures/study/project_tasks.json`. The `validate_task` function in `examples/ch36/src/book_reference/contracts.py` enforces the field constraints. Reproducing an experiment requires pinning the inputs, validators, and schemas to the commit used for that run. Schema validation checks only the declared structure. Identity, authorization, temporal validity, and business outcomes still require runtime checks and independent observation.
 
 ## C.3 Field mappings and identities that must not be merged
 
@@ -55,9 +55,11 @@ The first six chapter JSON Schema files and their declared fields are registered
 | Lease | `lease_id`, local `lease_until` | The former identifies the lease and the latter marks its expiry under an authoritative clock; the Chapter 36 baseline fixture checks only the epoch |
 | User interaction and output | `session_id`, `turn_id`, `generation_id` | Hierarchically links session, turn, and output generation within a turn; cannot be collapsed into one integer |
 | Commands and external effects | `command_id`, `operation_id`, idempotency key, attempt ID | Track command resends, a single business effect, and individual transport attempts separately; mappings must preserve duplicate detection and same-key different-payload checks |
-| Event identity and ordering | `event_id`, `sequence`, causal links | Event uniqueness and log total order are two distinct constraints; wall-clock timestamps cannot establish a total order across logs |
+| Event identity and order | `producer`, `event_id`, `sequence`, causal links | Chapter 23 deduplicates events by `(producer, event_id)` and orders them by `sequence` within each session. Wall clocks cannot establish a total order across logs. |
 | Project message generation | Chapter 34 `generation` | Interpreted as task generation within that project; does not map directly to Chapter 24's media output generation |
-| Monetary amount and currency unit | Chapter 14 `budget_minor`; Chapter 34 `amount_yuan`, `limit_yuan`; Chapter 36 `amount` | Chapter 14 uses integer minor currency units (fen); Chapter 34 explicitly labels amounts in CNY (yuan); Chapter 36 `demo-1` integer `amount` (and sample amounts in Appendix F Sect. F.3) are interpreted as yuan solely inside a single-currency instructional fixture without a built-in currency field. Cross-chapter or production integration must carry explicit `currency` and unit conversion factors and must never pass minor units and yuan interchangeably |
+| Amounts and units | Chapter 14 `budget_minor`, Chapter 34 `amount_yuan` and `limit_yuan`, Chapter 36 `amount` | Chapter 14 uses integer minor units (fen for CNY). Chapter 34 uses yuan. The `demo-1` fixture in Chapter 36 and the same task in Appendices E and F use dimensionless integers. |
+
+A comparison of monetary amounts requires a known currency and unit. For example, 250 fen equals 2.50 yuan. In Chapter 36, `amount=250` can be compared only with policy thresholds on the same fixture scale. It has no equivalent in yuan or fen. An interface to a live service must specify the currency, unit, and precision. If any of these is missing, the interface should reject the conversion.
 
 Before integrating two components, determine which invariants the producer and consumer must preserve, then decide which fields can be transformed and which data must be fetched anew. When tenant provenance, external operation identity, or version semantics are missing, reject the conversion or narrow the supported scope rather than supplying a plausible default.
 
@@ -94,23 +96,26 @@ The following instructional event uses the Chapter 23 `event-v2` structure. It r
   "schema_version": "event-v2",
   "session_id": "S-C-01",
   "turn_id": "TURN-C-01",
-  "event_id": "EV-C-03",
-  "sequence": 3,
+  "event_id": "EV-C-04",
+  "sequence": 4,
   "event_type": "tool_effect_committed",
-  "occurred_at_ms": 300,
+  "occurred_at_ms": 400,
   "producer": "session-authority",
   "command_id": "CMD-C-01",
   "correlation_id": "S-C-01",
-  "causation_id": "EV-C-02",
+  "causation_id": "EV-C-03",
   "payload": {
     "operation_id": "OP-C-01",
     "tool": "create_ticket",
+    "payload_digest": "digest-C-01",
     "ticket_id": "TK-C-01"
   }
 }
 ```
 
-Assume a trusted snapshot watermark at sequence 2 has already recorded `OP-C-01` issued by `CMD-C-01` with an unknown outcome. Applying sequence 3 marks the operation committed, binds `TK-C-01`, and advances the watermark to 3; receiving an identical copy of `EV-C-03` produces no second effect. If the same `event_id` arrives pointing to a different ticket, the reducer must flag a payload conflict and refuse to overwrite the existing mapping. This single record neither proves that the entire session is replayable nor guarantees through schema validation alone that `TK-C-01` exists externally. During replay, the payload is folded into local state without calling `create_ticket` again. If the business goal is "request approved," ticket creation still does not constitute final acceptance evidence.
+Suppose the first three events create a session, start a turn, and record the intent to create a ticket. At the snapshot watermark of 3, the outcome of `OP-C-01` is still unknown. Applying event 4 associates the operation with `TK-C-01`, removes the pending intent, and advances the watermark to 4. Replay updates local state without invoking `create_ticket` again. If the business goal is approval of the request, even a valid ticket record still leaves approval to be established.
+
+The local reducer in Chapter 23 deduplicates events by `(producer, event_id)`. Redelivery of an identical event leaves state unchanged. If the same producer reuses `EV-C-04` with a different ticket ID, the key alone cannot reveal the conflict. Before suppressing a duplicate, the receiver should compare the entire event with the stored record or its digest and quarantine conflicting copies. The illustrative `payload_digest` covers the original tool request. It cannot establish that the returned ticket ID is unchanged or that the ticket exists in the external system.
 
 Similarly, interruption records in Chapter 24 must retain the timestamps of receiving the request, stopping production, propagating cancellation, draining stale generations, and visible stop; Chapter 25 must retain both capture and receive timestamps alongside calibration evidence. Recording a timestamp does not imply that all devices share a single clock.
 
@@ -118,4 +123,4 @@ Similarly, interruption records in Chapter 24 must retain the timestamps of rece
 
 Whether adding an optional field remains compatible depends on whether consumers reject unknown fields. Renaming fields or changing units, enumerations, or terminal-state semantics generally requires an explicit adapter. Read-time upcasting alters only in-memory interpretation and never overwrites immutable historical events. New consumers encountering an unrecognized major version require an explicit rejection, migration, or degradation path.
 
-Cross-chapter integration tests should cover at least valid payloads, missing fields, unknown fields, legacy versions, duplicate identifiers, same identifier with conflicting content, stale state versions, stale-generation results, and unknown external effects. Verification records should bind producer version, consumer version, input fixture, and observed verdict. Compatibility claims belong only to the specific release scope backed by that evidence; the semantic mappings in this appendix do not by themselves guarantee compatibility across arbitrary implementations.
+At a minimum, cross-chapter integration tests must cover valid payloads, missing fields, unknown fields, legacy versions, duplicate identifiers, conflicting content under the same identifier, stale state versions, results from an earlier generation, and uncertain external effects. Each test record must identify the producer and consumer versions, the input fixture, and the observed verdict. Compatibility claims belong only to the specific release scope backed by that evidence; the semantic mappings in this appendix do not by themselves guarantee compatibility across arbitrary implementations.

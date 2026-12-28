@@ -27,6 +27,6 @@ uv run python examples/ch37/regression_probe.py --client fixed --output outputs/
 
 报告归档在 `reports/`，只代表 2026-11-11 同机自检。第一次克隆运行无需依赖既有报告；以本次生成输出为准。测试已加入根 `pyproject.toml` 的 testpaths，现有 CI 的 pytest 入口会收集；这些归档记录仅对应所列日期和本地环境。
 
-## 2026-11-20 补充验证
+## 2026-11-20 的归档结果
 
-`tests/test_multi_agent_studies.py` 新增21个展开测试项：持久回执、冲突重复、精确到期、旧代次/核验、并发领取、跨重启预算、消息模式、20故障脚本、规则/人工答案、证据缺口、字节预算、两环境200试次、延迟查询/幂等、退役门禁和独立进程PRJ-2。根入口98项通过，原77项均保留。报告见 [新增JUnit](reports/study-20261120-junit.xml) 和 [项目及实验报告](../ch36/experiment_report.md)。旧报告仅代表其原日期；本轮没有声明真实模型、生产部署、远程CI或独立第三方已完成复现。
+[多智能体实验测试](tests/test_multi_agent_studies.py)覆盖持久回执、重复消息、领取、租约、预算、环境交互和独立进程恢复。[当日 JUnit 记录](reports/study-20261120-junit.xml)中的 98 项包含原来的 77 项和 21 项补充检查。它们是当时整套测试的计数，不能用作本章任务数或当前版本的测试总数。实验条件见[项目及实验报告](../ch36/experiment_report.md)。

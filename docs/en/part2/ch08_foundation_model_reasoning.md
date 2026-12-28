@@ -6,7 +6,7 @@ Foundation models can propose solutions, decompose problems, expand states and e
 
 ## Keywords
 
-Task decomposition · Candidate sampling · Search · Verifiers · Uncertainty · Calibration · Reasoning artifacts
+Task decomposition · Candidate sampling · Search · Verifiers · Uncertainty · Calibration
 
 ## 8.1 Choosing a Solution Strategy from Task Constraints
 
@@ -73,7 +73,7 @@ A direct-solution baseline helps determine whether added complexity is worthwhil
 
 Suppose there are two days, each with a day and night shift, and four staff members: A, B, C, and D. Each shift needs at least one person; A cannot work nights; B and C cannot share a shift; and everyone needs at least one full day off. The candidates below were constructed by the authors for inspection; they are not recorded model outputs.
 
-In C1, A works the day shift and B the night shift on day one; on day two, C works the day shift and D the night shift. All shifts are covered, A works no nights, B and C are separated, and everyone gets a day off, so C1 is feasible. C2 swaps day one’s shifts, putting A on a night shift and violating a hard constraint. C3 puts B and C together on the first night: coverage is complete, but mutual exclusion fails. In C4, B works both nights and gets no day off.
+In C1, A works the day shift and B the night shift on day one. On day two, C works the day shift and D the night shift. All four shifts are covered, A works no nights, B and C never share a shift, and everyone gets a full day off. Three variations on C1 each violate a different constraint. C2 swaps the first day’s shifts, putting A on a night shift. In C3, D covers both shifts on day two while C joins B on the first night, violating mutual exclusion. C4 assigns the second night to B, who then works both nights and gets no day off.
 
 First represent staff, dates, shifts, and hard constraints as structured objects. Preserve the source location for each constraint; for example, `constraint-03` points to “B and C cannot be on the same shift.” Candidate tables may reference only registered staff and shifts. The verifier checks that staff exist, all shifts are covered, night restrictions and mutual exclusion hold, and rest days are provided. It returns the IDs of violated constraints.
 
@@ -129,7 +129,7 @@ Verification can use rules, execution, retrieved evidence, people, or another mo
 
 Verifiers can make two critical errors. False acceptance treats an incorrect candidate as correct and directly harms task quality. False rejection discards a correct candidate and increases retries and cost. Reporting only the final success rate hides both. Keep verification data separate from candidate-generation data and cover the boundaries where verifiers are likely to be confused.
 
-A model verifier is less independent when it shares the generator’s biases. Use different prompts, another model family, executable assertions, or human spot checks. Even a stronger model must be measured on fixed samples.
+A model verifier is less independent when it shares the generator’s biases. Use different prompts, another model family, executable assertions, or human spot checks. Even a stronger model must be measured on fixed samples. Table 8.1 compares where each method spends its computation budget and how the result is checked.
 
 <a id="tab-8-1"></a>
 
@@ -188,7 +188,7 @@ Tree of Thoughts organizes intermediate steps into expandable and reversible sea
 
 With $b$ successors per state and depth $d$ below the root, a full tree without pruning or state merging contains $1+b+\cdots+b^d$ nodes. For $b=4$ and $d=3$ this gives 85 nodes. Retaining only the two highest-scoring states at each level for further expansion generates 4, 8 and 8 successors at successive levels, requiring 20 candidate evaluations if each is scored individually. A model can return multiple successors per call, so call counts and candidate counts must be recorded separately.
 
-Search quality depends on state representation and the verifier. A biased scoring function may prune the correct branch too early; increasing width can make exploration of wrong regions more expensive. Record every expansion, score, and backtrack in the budget ledger. When the budget is exhausted, return a budget-exhausted status with the best candidate found so far.
+Search quality depends on state representation and the verifier. A biased scoring function may prune the correct branch too early; increasing width can make exploration of wrong regions more expensive. Record every expansion, score, and backtrack in the budget ledger. When the budget is exhausted, return a budget-exhausted status with the best candidate found so far. The paths from candidate generation to verification in Fig. 8.1 distinguish a single answer from parallel comparison and stepwise search.
 
 ![Direct solution, task decomposition, candidate sampling, and tree search with their respective checks, merge validation, voting, pruning, and expansion steps.](../../images/part2/fig_08_01_reasoning_search-EN.svg)
 
@@ -314,19 +314,24 @@ The experiment used 30 four-person assignment problems. Each person had to occup
 
 The experiment compared direct answers, explicit constraint summaries, and three candidates with verification. Direct answers used one call per problem. Explicit summaries asked the model to list constraints and then provide an assignment, also using one call. The third strategy generated three assignments per problem and used a CPU checker to select a valid one. All groups used the same model and sampling settings, with one run per problem and strategy: 30, 30, and 90 calls. The DeepSeek Chat Completions API [6](#ref-8-6) reported alias `deepseek-flash`; temperature was 0.7 and thinking was disabled. Tasks and simulated business data were synthetic. The service returned only an alias, so the underlying model build cannot be independently confirmed. These small-sample results support per-case analysis, not population-level significance or general claims about reasoning ability.
 
-Direct answers and explicit constraint summaries allowed up to 384 output tokens per call. The three-candidate strategy allowed 128 per call, also totaling 384 per problem, but repeated input transmission increased its total usage. “Explicit constraint summary” means the response visibly lists constraints and an assignment.
+Direct answers and explicit constraint summaries allowed up to 384 output tokens per call. The three-candidate strategy allowed 128 per call, also totaling 384 per problem, but repeated input transmission increased its total usage. “Explicit constraint summary” means the response visibly lists constraints and an assignment. Table 8.2 reports outcomes and usage for these three strategies alongside a local enumeration baseline that solves the same problems directly.
 
 <a id="tab-8-2"></a>
 
-**Table 8.2** API results for three strategies
+**Table 8.2** Three model strategies and a local enumeration baseline for four-person assignments
 
-| Strategy | Correct tasks | Calls | Input tokens | Output tokens | Median sum of call durations per problem |
+| Strategy | Correct tasks | API calls | Input tokens | Output tokens | Median time per problem (definitions below) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Direct answer | 20/30 | 30 | 3600 | 483 | 426 ms |
 | Explicit constraint summary | 26/30 | 30 | 3720 | 2096 | 677 ms |
 | Three candidates with exact verification | 26/30 | 90 | 10800 | 1469 | 1434 ms |
+| Direct CPU enumeration | 30/30 | 0 | — | — | 6.36 µs |
 
-The table sums client-observed call durations within each problem. Explicit constraint summaries and three candidates with verification each solved 26 problems, using 30 and 90 calls respectively. They failed on different tasks; the raw responses show which constraints each missed.
+For the first three rows, client-observed API durations are summed within each problem and the median is taken over 30 problems. The three-candidate figure excludes local checking and does not measure elapsed time under parallel execution. The last row times only local solving, excluding file access and scoring. These timing boundaries preclude an estimate of end-to-end service speedup.
+
+The local solver receives only the people and their allowed positions. It scans all 24 permutations, retaining the first feasible assignment or returning `null` if none exists. Comparison with the original reference sets confirmed all 25 feasible and five infeasible cases. On an Apple M4 running CPython 3.12.11, one warm-up solve per problem preceded 101 batches of 50 consecutive solves timed with `perf_counter_ns`. The elapsed time per batch was divided by 50. The table reports the median of the 30 within-problem medians. Timing repetitions add no independent problems.
+
+Across L01–L30, explicit constraint summaries failed only on L02, L04, L19, and L26. Three candidates with verification failed only on L02, L04, L26, and L28. The two strategies solved 25 problems in common and missed the same three. Of the two strategies, only the candidate pool solved L19 and only the explicit summary solved L28. The identical scores of 26/30 mask these changes in opposite directions.
 
 For infeasible task L06, direct answering returned an array of four nulls, but the protocol required the entire `assignment` value to be null. The JSON parsed, but the answer was invalid. For L02, none of the three candidates was acceptable, so the verifier could not select a solution the model never generated. These failures concern output semantics and candidate coverage, respectively.
 
@@ -334,7 +339,7 @@ Coverage in Eq. (8.1) depends on the permitted answer type. For a feasible insta
 
 ### 8.6.2 Exact Checks and Failure Correction
 
-With only 24 permutations, the checker can solve the problem by enumeration. It verifies people and positions in each proposed assignment, and enumerates the full space to check claims of infeasibility. This exact program provides verification for the three-candidate strategy.
+The input already specifies the allowed positions in these 30 problems. Direct enumeration can find a solution or establish infeasibility without model candidates. The three-candidate verifier can only select from the outputs it receives. It checks people and positions for a proposed permutation and must rule out every feasible permutation to accept an infeasibility claim. Identical constraints thus support two distinct computational roles.
 
 The 24 permutations provide a reference for two checks. Did the pool contain a valid answer, and did selection preserve it? L02 failed the first check. A different ranker would still face the same three invalid assignments. If a valid candidate were discarded, more sampling could mask a selection defect. Exhaustive search grows factorially with group size. Without a complete solver, budget exhaustion leaves feasibility unresolved.
 
@@ -372,7 +377,7 @@ Change one experimental factor at a time. To test verifier feedback, hold the or
 
 Engineering logs should help reproduce actions without preserving the model’s full internal reasoning. Suitable records include shareable subproblems after decomposition, candidate IDs, tool calls and results, brief decision summaries, verifier inputs and outputs, termination reasons, and budget usage.
 
-A shareable plan states a checkable next step, such as “check refund conditions after querying the order status.” It does not require the model to reveal token-by-token internal reasoning. A decision summary says which candidate was selected, which verification results supported it, and which candidates were discarded. Redact personal information, secrets, and protected business data by field, with retention controls.
+A shareable plan states a checkable next step, such as “check refund conditions after querying the order status.” It does not require the model to reveal token-by-token internal reasoning. A decision summary says which candidate was selected, which verification results supported it, and which candidates were discarded. Redact personal information, secrets, and protected business data by field, with retention controls. Fig. 8.2 shows how the evidence needed to review a choice enters the audit record.
 
 ![Subproblem and candidate IDs, tool events, decision summaries, and verification evidence feed into an audit record linked to the task, trace, versions, and retention policy.](../../images/part2/fig_08_02_reasoning_artifacts-EN.svg)
 
@@ -386,7 +391,9 @@ ReAct research interleaves reasoning with actions in the environment and uses ex
 
 Explanations can omit inputs that influenced an answer. Turpin et al. added biasing features to multiple-choice prompts; these features affected answers, but generated explanations did not faithfully disclose their influence [9](#ref-8-9). Retain the original input, candidates, and independent verification events to compare explanations with observed behavior.
 
-In a separate scheduling example, a decision summary might read, “We selected C4. Constraint checker v2 confirmed coverage of every shift. C1 and C3 violated the mutual exclusion rule, and C2 left Sunday night uncovered. We ended the search with two calls left in the budget.” Each claim should link to a candidate or a check event.
+The scheduling problem in Section 8.2.1 asks for any feasible schedule. A decision summary can record the checks and explain why the search stopped.
+
+> We selected C1. Both day and night shifts are covered on both days. A works only a day shift, B and C never share a shift, and each person gets a full day off. C2 assigns A to a night shift, C3 puts B and C on the same shift, and C4 schedules B on both days. We stopped as soon as we found a feasible schedule. We did not compare costs across feasible schedules.
 
 If the checker covers only some constraints, list what remains unchecked. Distinguish finding a feasible solution, proving optimality, and failing to find a solution within budget. A passing schedule shows that a feasible candidate exists under the current constraints. Proving optimality usually needs more search or a formal method. A budget stop is not proof of infeasibility.
 
@@ -446,40 +453,40 @@ Representation determines which constraints the solver sees. Sampling and search
 
 <a id="ref-8-1"></a>
 
-[1] Kadavath S, Conerly T, Askell A, et al. (2022). [Language Models (Mostly) Know What They Know](https://arxiv.org/abs/2207.05221).
+[1] Kadavath S, Conerly T, Askell A, et al. (2022) [Language Models (Mostly) Know What They Know](https://arxiv.org/abs/2207.05221).
 
 <a id="ref-8-2"></a>
 
-[2] Wang X, Wei J, Schuurmans D, Le Q, Chi E, Narang S, Chowdhery A, Zhou D (2023). [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171). ICLR 2023.
+[2] Wang X, Wei J, Schuurmans D, Le Q, Chi E, Narang S, Chowdhery A, Zhou D (2023) [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171). ICLR 2023.
 
 <a id="ref-8-3"></a>
 
-[3] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023). [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629). ICLR 2023.
+[3] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629). ICLR 2023.
 
 <a id="ref-8-4"></a>
 
-[4] Yao S, Yu D, Zhao J, Shafran I, Griffiths T, Cao Y, Narasimhan K (2023). [Tree of Thoughts: Deliberate Problem Solving with Large Language Models](https://proceedings.neurips.cc/paper_files/paper/2023/hash/271db9922b8d1f4dd7aaef84ed5ac703-Abstract-Conference.html). Advances in Neural Information Processing Systems, 36.
+[4] Yao S, Yu D, Zhao J, Shafran I, Griffiths T, Cao Y, Narasimhan K (2023) [Tree of Thoughts: Deliberate Problem Solving with Large Language Models](https://proceedings.neurips.cc/paper_files/paper/2023/hash/271db9922b8d1f4dd7aaef84ed5ac703-Abstract-Conference.html). Advances in Neural Information Processing Systems, 36.
 
 <a id="ref-8-5"></a>
 
-[5] Jiang Z, Araki J, Ding H, Neubig G (2021). [How Can We Know When Language Models Know? On the Calibration of Language Models for Question Answering](https://aclanthology.org/2021.tacl-1.57/). Transactions of the Association for Computational Linguistics, 9:962–977. DOI:10.1162/tacl_a_00407.
+[5] Jiang Z, Araki J, Ding H, Neubig G (2021) [How Can We Know When Language Models Know? On the Calibration of Language Models for Question Answering](https://aclanthology.org/2021.tacl-1.57/). Transactions of the Association for Computational Linguistics, 9:962–977. DOI:10.1162/tacl_a_00407.
 
 <a id="ref-8-6"></a>
 
-[6] DeepSeek (n.d.). [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). [2026-12-02].
+[6] DeepSeek (n.d.) [Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/). Accessed 2 December 2026.
 
 <a id="ref-8-7"></a>
 
-[7] Wei J, Wang X, Schuurmans D, et al. (2022). [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903). Advances in Neural Information Processing Systems, 35:24824–24837.
+[7] Wei J, Wang X, Schuurmans D, et al. (2022) [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903). Advances in Neural Information Processing Systems, 35:24824–24837.
 
 <a id="ref-8-8"></a>
 
-[8] Lightman H, Kosaraju V, Burda Y, et al. (2023). [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050). arXiv:2305.20050.
+[8] Lightman H, Kosaraju V, Burda Y, et al. (2023) [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050). arXiv:2305.20050.
 
 <a id="ref-8-9"></a>
 
-[9] Turpin M, Michael J, Perez E, Bowman S R (2023). [Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting](https://arxiv.org/abs/2305.04388). Advances in Neural Information Processing Systems, 36.
+[9] Turpin M, Michael J, Perez E, Bowman S R (2023) [Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting](https://arxiv.org/abs/2305.04388). Advances in Neural Information Processing Systems, 36.
 
 <a id="ref-8-10"></a>
 
-[10] Guo C, Pleiss G, Sun Y, Weinberger K Q (2017). [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html). Proceedings of ICML 2017, PMLR 70:1321–1330.
+[10] Guo C, Pleiss G, Sun Y, Weinberger K Q (2017) [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html). Proceedings of ICML 2017, PMLR 70:1321–1330.

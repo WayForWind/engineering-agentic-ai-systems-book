@@ -6,7 +6,7 @@ Collective decisions can pool dispersed information or amplify a shared error. T
 
 ## Keywords
 
-Collective reasoning · Debate · Negotiation · Evidence-based adjudication · Disagreement · Error correlation · Abstention · Decision aggregation
+Collective reasoning · Debate · Negotiation · Evidence-based adjudication · Error correlation · Decision aggregation
 
 ## 20.1 Evidence and aggregation in collective decisions
 
@@ -79,7 +79,7 @@ Figure 20.1 marks the first exchange of initial judgments. Sharing earlier would
 
 <a id="fig-20-1"></a>
 
-**Figure 20.1** From independent generation to evidence adjudication. Save the initial candidates before sharing. Resolve material challenges or retain them in a disagreement report. More discussion requires additional evidence, budget, and time. Verify the content separately from granting permission to act. Original illustration.
+**Fig. 20.1** From independent generation to evidence adjudication. Save the initial candidates before sharing. Resolve material challenges or retain them in a disagreement report. More discussion requires additional evidence, budget, and time. Verify the content separately from granting permission to act. Original illustration
 
 ### 20.2.2 Voting and self-consistency
 
@@ -93,13 +93,13 @@ Voting has a clear rule and low adjudication overhead. It describes the distribu
 
 In an idealized example, three binary judges are each correct with probability p and their errors are independent. The majority is correct with probability p³ + 3p²(1−p). For p = 0.7, the result is 0.784. If all three always share one result, the majority remains correct with probability 0.7. Equal group size and individual accuracy can give different aggregation gains.
 
-The policy assistant has four output labels and can encounter missing evidence and invalid candidates. The binary calculation identifies assumptions to test. The system's gain needs actual evaluation.
+The policy assistant has four output labels and can encounter missing evidence and invalid candidates. The value 0.784 applies to the example with three independent binary judgments, each correct with probability 0.7. Whether majority voting improves the assistant's accuracy requires a separate evaluation on actual cases.
 
 ### 20.2.3 Diversity and error correlation
 
 Ensemble methods depend on the accuracy and diversity of their members. Dietterich reviews how classifiers can be combined under specific assumptions. Those assumptions need independent validation for language agents sharing models, prompts, and retrieved materials. [4](#ref-20-4)
 
-Diversity can arise in conclusions, paths to evidence, and decision procedures. Different role names can change the wording alone, and different model names may mask overlapping training sources. Record realized differences in process.
+Record how members differ in the conclusions they reach, the evidence they consult, and the procedures they follow. A count of role names alone cannot establish diversity. Different roles may change only the wording of a response, and different models may share training sources.
 
 For version conflicts, ask one member to check effective dates explicitly. This directly targets the failure where renaming everyone a careful expert may have little effect. Such a role can still miss an exception, so evaluate it against independent questions. Give all groups access to the materials necessary to answer and share evidence only as authorized.
 
@@ -123,7 +123,7 @@ Table 20.1 compares the evidence and compute requirements of the mechanisms.
 
 <a id="tab-20-1"></a>
 
-**Table 20.1** Evidence requirements, costs, and limitations of aggregation strategies. Actual performance requires measurement.
+**Table 20.1** Evidence requirements, costs, and limitations of aggregation strategies. Actual performance requires measurement
 
 | Strategy | Inputs and outputs | Main cost | Applicable conditions and limitations |
 | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ Table 20.2 treats the maximum amount and the approval threshold as separate clai
 
 <a id="tab-20-2"></a>
 
-**Table 20.2** Claim-evidence matrix for an application of 350 units. The date is 2026-08-10, the application is domestic, the receipt is valid, and supervisor approval is explicitly absent. The policies are fictional.
+**Table 20.2** Claim-evidence matrix for an application of 350 units. The date is 2026-08-10, the application is domestic, the receipt is valid, and supervisor approval is explicitly absent. The policies are fictional
 
 | Claim ID | Proposition to check | Source or conditions | Evidence and decision |
 | --- | --- | --- | --- |
@@ -239,7 +239,7 @@ The following draft record challenges an older policy citation.
 }
 ```
 
-After parsing, the receiver checks identity, task scope, current candidate, and operation permissions under Chapter 19. A change to the wording or conditions of a proposition increments `claim_revision`. Changes to accepted task facts affect `task_revision`.
+Parsing a message successfully does not authorize the sender to withdraw another member's candidate. The receiver still checks identity, task scope, current candidate, and operation permissions under Chapter 19. A change to the wording or conditions of a proposition increments `claim_revision`. Changes to accepted task facts affect `task_revision`.
 
 Recheck dependent claims when facts change. If the amount rises from 350 to 550, it now exceeds the limit, making the original approval dispute less decisive. Retain the past debate for audit and bind the new decision to the current revision. A late pass for the old candidate cannot close the updated task.
 
@@ -281,7 +281,7 @@ Figure 20.2 follows a minority view through adjudication and any outstanding che
 
 <a id="fig-20-2"></a>
 
-**Figure 20.2** How aggregation preserves minority evidence. Valid counterevidence can prompt revision. Inapplicable evidence receives an explanation. Decisive gaps enter the disagreement report. All paths retain source and responsibility and stop within budget. Original illustration.
+**Fig. 20.2** How aggregation preserves minority evidence. Valid counterevidence can prompt revision. Inapplicable evidence receives an explanation. Decisive gaps enter the disagreement report. All paths retain source and responsibility and stop within budget. Original illustration
 
 Limit repeatedly raising the same claim with the same evidence. Reopen review when there are new facts, sources, or conditions. Apply resource limits to the procedure and retain material counterevidence regardless of who raised it.
 
@@ -333,7 +333,7 @@ Table 20.3 fixes the facts and answer labels, including boundaries at the versio
 
 <a id="tab-20-3"></a>
 
-**Table 20.3** Twenty conflict questions and independent expected answers. Defaults are 2026-08-10, domestic, a valid receipt, and explicit approval. Unknown status differs from an explicit “no.” The evidence package includes both policy versions and their effective periods.
+**Table 20.3** Twenty conflict questions and independent expected answers. Defaults are 2026-08-10, domestic, a valid receipt, and explicit approval. Unknown status differs from an explicit “no.” The evidence package includes both policy versions and their effective periods
 
 | ID | Changed fact or conflicting evidence | Expected answer | Required check |
 | --- | --- | --- | --- |
@@ -406,7 +406,7 @@ Table 20.4 records the assigned budget costs of each stage.
 
 <a id="tab-20-4"></a>
 
-**Table 20.4** Evidence-based correction for Q01. The simulated token costs illustrate accounting and reservation.
+**Table 20.4** Evidence-based correction for Q01. The simulated token costs illustrate accounting and reservation
 
 | Stage | Added record and handling | Current judgment | Assigned spend / cumulative spend |
 | --- | --- | --- | --- |
@@ -425,13 +425,13 @@ If C instead has an unauthenticated screenshot of the purported new policy, the 
 
 The local study `Exp-20-01-script` ran Q01–Q20 using `ScriptModel-v1`. Five fixed seeds drove single-agent, three-candidate voting, and three-candidate plus two checks, producing 300 trial records. The stand-in injects individual and shared errors under public hash-based rules. Review enumerates policies deterministically. The script does not read the manually authored answer file. The reviewer is correct by construction, so real-model accuracy under debate requires a separate experiment.
 
-Each group has 24,000 serialized UTF-8 bytes per question, including 4,000 reserved for initial generation. The groups used one, three and five calls respectively against a limit of six. Tokenizers can produce different counts for equally long byte strings, so token usage, model prices and provider bills remain null. Frozen answers determine label correctness. Evidence is checked separately against the applicable version, clause and task summary.
+Each group has a budget of 24,000 serialized UTF-8 bytes per question. The initial generation stage can use up to 20,000 bytes. Rule review can use the 4,000-byte reserve plus any budget left over from initial generation. The single-agent and voting groups leave the reserve unused. The groups used one, three and five calls respectively against a limit of six. Tokenizers can produce different counts for equally long byte strings, so token usage, model prices and provider bills remain null. Frozen answers determine label correctness. Evidence is checked separately against the applicable version, clause and task summary.
 
 Table 20.5 reports initial agreement and final correctness separately.
 
 <a id="tab-20-5"></a>
 
-**Table 20.5** Observed scripted results. Each arm comprises 20 questions × 5 fixed seeds, for 100 runs.
+**Table 20.5** Observed scripted results. Each arm comprises 20 questions × 5 fixed seeds, for 100 runs
 
 | Metric | Single agent | Three-candidate vote | Three candidates plus rule review |
 | --- | ---: | ---: | ---: |
@@ -469,39 +469,39 @@ The sources below describe existing mechanisms and their limits. The chapter's f
 <a id="fn:r01"></a>
 <a id="ref-20-1"></a>
 
-[1] Lorenz, J., Rauhut, H., Schweitzer, F. & Helbing, D. How social influence can undermine the wisdom of crowd effect. *Proceedings of the National Academy of Sciences* **108**(22), 9020–9025 (2011). The citation and abstract indexed by Crossref were checked. The human experiment supplies no effect-size estimate for language models. [doi:10.1073/pnas.1008636108](https://doi.org/10.1073/pnas.1008636108)
+[1] Lorenz J, Rauhut H, Schweitzer F, Helbing D (2011) How social influence can undermine the wisdom of crowd effect. *Proceedings of the National Academy of Sciences* 108(22):9020–9025. The cited evidence is limited to the bibliographic record and abstract indexed by Crossref. The human experiment supplies no effect-size estimate for language models. [doi:10.1073/pnas.1008636108](https://doi.org/10.1073/pnas.1008636108)
 
 <a id="fn:r02"></a>
 <a id="ref-20-2"></a>
 
-[2] Du, Y., Li, S., Torralba, A., Tenenbaum, J. B. & Mordatch, I. Improving Factuality and Reasoning in Language Models through Multiagent Debate. *Proceedings of the 41st International Conference on Machine Learning*, PMLR **235**, 11733–11763 (2024). [Proceedings](https://proceedings.mlr.press/v235/du24e.html)
+[2] Du Y, Li S, Torralba A, Tenenbaum J B, Mordatch I (2024) Improving Factuality and Reasoning in Language Models through Multiagent Debate. *Proceedings of the 41st International Conference on Machine Learning*, PMLR 235, 11733–11763. [Proceedings](https://proceedings.mlr.press/v235/du24e.html)
 
 <a id="fn:r03"></a>
 <a id="ref-20-3"></a>
 
-[3] Wang, X. et al. Self-Consistency Improves Chain of Thought Reasoning in Language Models. ICLR 2023, arXiv:2203.11171v4 (2023-03-07). [Versioned preprint](https://arxiv.org/abs/2203.11171v4)
+[3] Wang X, et al. (2023) Self-Consistency Improves Chain of Thought Reasoning in Language Models. ICLR 2023, arXiv:2203.11171v4 (version dated 2023-03-07). [Versioned preprint](https://arxiv.org/abs/2203.11171v4)
 
 <a id="fn:r04"></a>
 <a id="ref-20-4"></a>
 
-[4] Dietterich, T. G. Ensemble Methods in Machine Learning. *Multiple Classifier Systems*, LNCS **1857**, 1–15 (2000). [doi:10.1007/3-540-45014-9_1](https://doi.org/10.1007/3-540-45014-9_1)
+[4] Dietterich T G (2000) Ensemble Methods in Machine Learning. *Multiple Classifier Systems*, LNCS 1857, 1–15. [doi:10.1007/3-540-45014-9_1](https://doi.org/10.1007/3-540-45014-9_1)
 
 <a id="fn:r05"></a>
 <a id="ref-20-5"></a>
 
-[5] Jennings, N. R., Faratin, P., Lomuscio, A. R., Parsons, S., Wooldridge, M. J. & Sierra, C. Automated Negotiation: Prospects, Methods and Challenges. *Group Decision and Negotiation* **10**(2), 199–215 (2001). Author order follows the publisher's version, which differs from the manuscript. [doi:10.1023/A:1008746126376](https://doi.org/10.1023/A:1008746126376) · [Author manuscript](https://www.cs.ox.ac.uk/people/michael.wooldridge/pubs/gdn2001.pdf)
+[5] Jennings N R, Faratin P, Lomuscio A R, Parsons S, Wooldridge M J, Sierra C (2001) Automated Negotiation: Prospects, Methods and Challenges. *Group Decision and Negotiation* 10(2):199–215. Author order follows the publisher's version, which differs from the manuscript. [doi:10.1023/A:1008746126376](https://doi.org/10.1023/A:1008746126376) · [Author manuscript](https://www.cs.ox.ac.uk/people/michael.wooldridge/pubs/gdn2001.pdf)
 
 <a id="fn:r06"></a>
 <a id="ref-20-6"></a>
 
-[6] Liang, T. et al. Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate. arXiv:2305.19118v4 (2024-10-09). [Versioned preprint](https://arxiv.org/abs/2305.19118v4)
+[6] Liang T, et al. (2023) Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate. arXiv:2305.19118v4 (version dated 2024-10-09). [Versioned preprint](https://arxiv.org/abs/2305.19118v4)
 
 <a id="fn:r07"></a>
 <a id="ref-20-7"></a>
 
-[7] Zheng, L. et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. arXiv:2306.05685v4 (2023-12-24). [Versioned preprint](https://arxiv.org/abs/2306.05685v4)
+[7] Zheng L, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. arXiv:2306.05685v4 (version dated 2023-12-24). [Versioned preprint](https://arxiv.org/abs/2306.05685v4)
 
 <a id="fn:r08"></a>
 <a id="ref-20-8"></a>
 
-[8] Sharma, M. et al. Towards Understanding Sycophancy in Language Models. arXiv:2310.13548v4 (2025-05-10). [Versioned preprint](https://arxiv.org/abs/2310.13548v4)
+[8] Sharma M, et al. (2023) Towards Understanding Sycophancy in Language Models. arXiv:2310.13548v4 (version dated 2025-05-10). [Versioned preprint](https://arxiv.org/abs/2310.13548v4)

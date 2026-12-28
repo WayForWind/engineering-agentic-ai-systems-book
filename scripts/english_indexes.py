@@ -5,9 +5,40 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from book_catalog import relocated_links, without_code
+from book_catalog import index_name, relocated_links, without_code
 
 EN = Path(__file__).resolve().parents[1] / "docs/en"
+
+
+# A subject index can cover more concepts than the six keywords on a chapter.
+# Keep these additional entry points available when a chapter has additional searchable concepts.
+ADDITIONAL_TOPICS = {
+    5: ["Few-shot examples"],
+    6: ["Function calling"],
+    8: ["Reasoning artifacts"],
+    14: ["Provenance", "Validity interval"],
+    15: ["Semantic memory", "Procedural memory"],
+    17: ["Rollback"],
+    18: ["Role"],
+    19: ["Coordination", "Consistency"],
+    20: ["Disagreement", "Abstention"],
+    21: ["Observation", "Distribution shift"],
+    23: ["Deterministic reducer", "Reconnection reconciliation"],
+    24: ["High/low buffer watermarks", "Stale-output cleanup"],
+    25: ["Real-time coordination", "Version fencing", "Adaptive interruption"],
+    26: ["Behavioral constraint", "Reproducibility"],
+    27: ["Concurrency", "Queueing", "Cost per successful task"],
+    28: ["Fault classification"],
+    29: ["Unauthorized actions", "Incident response"],
+    30: ["Release manifests", "Auditing"],
+    33: ["RACI"],
+    34: ["Cancellation generation"],
+    35: ["Social intelligence", "Institutional governance"],
+    36: ["Content digest", "Provenance"],
+    37: ["Test double", "Idempotency"],
+    38: ["Baseline governance", "Trajectory projection and diff", "Blast radius"],
+    39: ["Deployment tier", "Environment stage", "Positive and negative smoke checks", "Engineering capstone"],
+}
 
 
 def lead_author(entry):
@@ -30,13 +61,23 @@ def lead_author(entry):
 def generate():
     figures = ["# Figures and Tables", ""]
     references = ["# Reference Index", "",
-                  "Numbers follow each chapter’s bibliography. Select a number to return to the entry.", ""]
+                  "This index preserves the numbering, editions, and access dates of the bibliographies "
+                  "in all 39 chapters. A work may appear in several chapters or in more than one edition. "
+                  "Each number links to the relevant chapter entry. For a guide by topic, see "
+                  "[Appendix H](appendix_h_reading.md).", "",
+                  "An entry records the source cited. It does not establish independent replication of a "
+                  "result. Access and verification dates refer to the original checks.", ""]
     names = defaultdict(list)
     topics = defaultdict(list)
     spellings = {}
     preface = (EN / "preface.md").read_text(encoding="utf-8")
-    if 'id="fig-fm-1"' in preface:
-        figures.extend(["[Fig. FM-1](preface.md#fig-fm-1) The nine parts of the handbook and the agent execution cycle", ""])
+    caption = re.search(r"^\*\*Fig\. FM-1\*\*\s+(.+)", preface, re.M)
+    if not caption or 'id="fig-fm-1"' not in preface:
+        raise ValueError("preface.md: missing anchor or caption for fig-fm-1")
+    figures.extend([f"[Fig. FM-1](preface.md#fig-fm-1) {caption[1]}", ""])
+    figures.extend(["The entries follow the nine parts of the book. Each number links to the figure or table "
+                    "in context, including its sources and conditions of use. Page numbers depend on final "
+                    "typesetting. Permissions must be checked for each asset separately from the code license.", ""])
     for path in sorted(EN.glob("part*/ch*.md")):
         source = path.read_text(encoding="utf-8")
         if "Writing scaffold:" in source:
@@ -58,10 +99,16 @@ def generate():
             figures.append(f"| [{kind} {number}.{index}]({target}#{anchor}) | {caption} |")
             seen.add(anchor)
         figures.append("")
-        for index, entry in re.findall(r"^\[(\d+)\] (.+)", text, re.M):
+        _, marker, bibliography = text.partition("## References\n")
+        if not marker:
+            raise ValueError(f"{path.name}: missing References heading")
+        note = bibliography.split("<a id=", 1)[0].strip()
+        if note:
+            references.extend([relocated_links(note, target), ""])
+        for index, entry in re.findall(r"^\[(\d+)\] (.+)", bibliography, re.M):
             anchor = f"ref-{number}-{index}"
             references.extend([f"[[{index}]({target}#{anchor})] {relocated_links(entry, target)}", ""])
-            names[lead_author(entry)].append(f"[{number}.{index}]({target}#{anchor})")
+            names[index_name(lead_author(entry), entry)].append(f"[{number}.{index}]({target}#{anchor})")
             seen.add(anchor)
         anchors = re.findall(r'<a id="((?:ref|fig|tab)-\d+-\d+)"></a>', text)
         if not anchors or len(anchors) != len(seen) or set(anchors) != seen:
@@ -69,10 +116,15 @@ def generate():
         keywords = re.search(r"^(?:## Keywords|\*\*Keywords:\*\*)\s+(.+)", source, re.M | re.I)
         if not keywords:
             raise ValueError(f"{path.name}: missing keywords")
-        for term in re.split(r"[,;·]", keywords[1]):
+        terms = re.split(r"[,;·]", keywords[1])
+        terms.extend(ADDITIONAL_TOPICS.get(number, ()))
+        for term in terms:
             term = term.strip(" .*")
             if term:
-                topics[spellings.setdefault(term.casefold(), term)].append(f"[{number}]({target})")
+                label = spellings.setdefault(term.casefold(), term)
+                link = f"[{number}]({target})"
+                if link not in topics[label]:
+                    topics[label].append(link)
 
     def index(title, intro, items):
         lines = [f"# {title}", "", intro, "", "| Entry | Locations |", "| --- | --- |"]
@@ -84,9 +136,15 @@ def generate():
         "figures_tables": figures,
         "reference_index": references,
         "name_index": index("Name and Organization Index",
-                            "Each entry identifies the first author or issuing body. "
-                            "Location 12.3 denotes Chapter 12, reference 3.", names),
-        "topic_index": index("Subject Index", "Chapter keywords link to the corresponding discussions.", topics),
+                            "Entries identify the first author or issuing body across the 39 chapter bibliographies. "
+                            "Verified name variants for the same work and abbreviations of the same organization "
+                            "share an entry. Location 12.3 denotes Chapter 12, reference 3. The "
+                            "[Reference Index](reference_index.md) preserves chapter attributions and editions. "
+                            "For full authorship, consult the original work. Inclusion implies no participation, "
+                            "review, or endorsement.", names),
+        "topic_index": index("Subject Index", "Chapter keywords link to the corresponding discussions across all nine "
+                             "parts. See [Appendix A](appendix_a_terms.md) for definitions and "
+                             "[Abbreviations and Symbols](abbreviations.md) for notation.", topics),
     }
     return {EN / f"{key}.md": "\n".join(lines).rstrip() + "\n" for key, lines in pages.items()}
 

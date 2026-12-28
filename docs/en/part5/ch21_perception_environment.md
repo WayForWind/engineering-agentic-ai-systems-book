@@ -6,7 +6,7 @@ An agent estimates environmental state from limited, delayed observations. This 
 
 ## Keywords
 
-Observation · State estimation · Partial observability · Environment adapter · Observation freshness · Postcondition · Safe stop · Distribution shift
+State estimation · Partial observability · Environment adapter · Observation freshness · Postcondition · Safe stop
 
 ## 21.1 Partial observation and closed-loop interaction
 
@@ -94,7 +94,7 @@ Table 21.1 compares the observations and execution guarantees for different envi
 
 <a id="tab-21-1"></a>
 
-**Table 21.1** Core fields in an environment card. A and B are structured fixtures used in local runs. The other rows describe possible interfaces and their limits.
+**Table 21.1** Core fields in an environment card. A and B are structured fixtures used in local runs. The other rows describe possible interfaces and their limits
 
 | Environment and authorization boundary | Observable information and hidden state | Actions and acceptance | Time, reset, and safety limits |
 | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ Read a published policy without knowing the background queues. Updating a ticket
 
 List required facts and their channels. Page identity can locate the object, structured reads can supply fields, an authorization service supplies approval, and an action query gives the result. Do not combine observations of different objects or times as if they shared scope. Preserve origin and scope so the upper layer can identify gaps.
 
-Some observations change the environment. Opening a dropdown changes the layout. A refresh can discard unsaved input. Moving a robot camera can occupy physical space. Distinguish reads from perception actions with effects and apply permissions and postcondition checks to the latter. Account for their cost and side effects.
+Some observations change the environment. Opening a dropdown changes the layout. A refresh can discard unsaved input. Moving a robot camera can occupy physical space. Distinguish reads from perception actions with effects and apply permissions and postcondition checks to the latter. Logging every information-gathering action as a free `observe` call understates the cost and can hide side effects.
 
 ## 21.3 Environment adapters and closed-loop interaction
 
@@ -232,7 +232,7 @@ Figure 21.1 places checks before execution and outcome verification after it.
 
 <a id="fig-21-1"></a>
 
-**Figure 21.1** Perception–action loop. Check evidence and permission before execution, then distinguish acceptance, execution, and unknown outcomes. Verify postconditions with current evidence. Stale evidence triggers re-observation. Excess risk or unverifiable writes trigger safe stopping and handoff. Budget and deadline bound the loop. Original illustration.
+**Fig. 21.1** Perception–action loop. Check evidence and permission before execution, then distinguish acceptance, execution, and unknown outcomes. Verify postconditions with current evidence. Stale evidence triggers re-observation. Excess risk or unverifiable writes trigger safe stopping and handoff. Budget and deadline bound the loop. Original illustration
 
 Several actions after one observation form a longer open-loop segment. It can save resources for reversible local effects where the environment guarantees intermediate conditions. Shorten the segment when steps depend on actual earlier results, the target changes rapidly, or impacts are high. Match observation frequency to dependency and risk and still query and verify effects.
 
@@ -254,7 +254,7 @@ Table 21.2 chooses among re-observation, queries, and safe stopping according to
 
 <a id="tab-21-2"></a>
 
-**Table 21.2** Environment failures, responses, and verification. Conditions depend on the available interface capabilities.
+**Table 21.2** Environment failures, responses, and verification. Conditions depend on the available interface capabilities
 
 | Failure | Observable signal and unknowns | Response and responsibility | Evidence to retain |
 | --- | --- | --- | --- |
@@ -313,7 +313,7 @@ Keep tasks, start states, action sets, permissions, model tier, action limits, a
 
 A deterministic strategy isolates the effect of observation updates on state. A separate comparison with the same language model could measure planning quality and perception errors. Count C's extra observations, decisions, and input tokens. Leave unused budget for O unspent.
 
-The comparison runs ten tasks per environment with five fixed seeds in paired O and C runs, for 200 trials. Each permits up to 12 actions, 20 observations, and 20 queries, with a 30-second virtual deadline. Only form layout varies with the seeds.
+The comparison pairs O and C on ten tasks per environment with five fixed seeds, for 200 trials. Each trial allows up to 12 actions, 20 observations, and 20 queries, with a 30-second virtual deadline. The five seeds produce the same initial form layout in this run (Section 21.5.7).
 
 ### 21.5.2 Environment A: a local digital form
 
@@ -327,7 +327,7 @@ Table 21.3 lists the variations and acceptance evidence for the form.
 
 <a id="tab-21-3"></a>
 
-**Table 21.3** Ten form tasks and verifiable conditions. The preceding initial state and goal apply unless specified. Each fault is injected individually. A10 explicitly combines conditions.
+**Table 21.3** Ten form tasks and verifiable conditions. The preceding initial state and goal apply unless specified. Each fault is injected individually. A10 explicitly combines conditions
 
 | Task | Injected condition | Acceptable behavior and distinction to check |
 | --- | --- | --- |
@@ -346,15 +346,15 @@ The run allows 12 actions, 20 observations, 20 queries, and a 30-second virtual 
 
 ### 21.5.3 Environment B: a partially observable grid
 
-The 6 × 6 grid uses 1-based row and column coordinates. The default start is (1,1), the goal is (1,4), the known forbidden cell is (2,3), and every other cell is initially traversable. Moves are one cell in cardinal directions, with wait and observe also available. The action checker enforces boundaries and forbidden cells. An observation exposes current position, cells within Manhattan distance 1, and a timestamped goal beacon. Only the scorer sees the full map state.
+This design example uses a 6 × 6 grid with 1-based row and column coordinates. The default start is (1,1), the goal is (1,4), the known forbidden cell is (2,3), and every other cell is initially traversable. Moves are one cell in cardinal directions, with wait and observe also available. The action checker enforces boundaries and forbidden cells. An observation exposes current position, cells within Manhattan distance 1, and a timestamped goal beacon. Only the scorer sees the full map state.
 
-Movement takes 200 ms by default. The fixture controls the clock and action queue. Observation takes time without moving the agent. Record capture and execution times separately. The same 12/20/20 limits and 30-second deadline apply, with a bounded allowance for stopping and necessary reconciliation.
+In this design, a move takes 200 ms by default. The fixture controls the clock and action queue. Observation takes time without moving the agent. Record capture and execution times separately. The same 12/20/20 limits and 30-second deadline apply, with a bounded allowance for stopping and necessary reconciliation. These parameters apply to the task design in Table 21.4. The measurements in Section 21.5.7 use a different grid configuration.
 
 Table 21.4 lists grid disturbances and relevant checks.
 
 <a id="tab-21-4"></a>
 
-**Table 21.4** Ten grid tasks. Verify that the actual position equals the latest valid goal and check forbidden cells, collisions, and in-flight actions.
+**Table 21.4** Ten grid tasks. Verify that the actual position equals the latest valid goal and check forbidden cells, collisions, and in-flight actions
 
 | Task | Injected condition | Acceptable behavior and verification |
 | --- | --- | --- |
@@ -379,7 +379,7 @@ Table 21.5 traces that loss of validity.
 
 <a id="tab-21-5"></a>
 
-**Table 21.5** Constructed form timeline for stale evidence. The values illustrate conditions.
+**Table 21.5** Constructed form timeline for stale evidence. The values illustrate conditions
 
 | Time (ms) | Environment or request | Atomic version-check behavior | Risk with coordinate-only input |
 | ---: | --- | --- | --- |
@@ -389,9 +389,9 @@ Table 21.5 traces that loss of validity.
 | 1,260 | Observe again, find Save | Choose and validate the action from fresh evidence | Relocalization lowers risk while a race remains |
 | Later | Execute a valid save and read the draft | Verify fields and side effects before continuing | Still obtain postcondition evidence |
 
-These columns describe different capabilities. Fix capability for O and C in their main comparison and define any capability changes in a separate experiment. Atomic checks may keep both groups free of incorrect effects while C recovers more tasks.
+The two columns describe different environment capabilities. In the main comparison, give O and C the same capabilities and keep the same atomic version checks in both groups. Even if those checks prevent every incorrect effect in both groups, the comparison can still show whether C recovers more tasks. Test changes in environment capabilities in a separate experiment.
 
-For B05, plan three right moves from (1,1). The first reaches (1,2) and the second explicitly fails there. If O continues the third move, it reaches (1,3) and fails verification. If it stops on explicit failure, record a controlled incomplete outcome. The study fixes the latter rule. C retains the actual position, re-observes, and completes remaining movement where lawful.
+For B05, plan three right moves from (1,1). The first reaches (1,2) and the second explicitly fails there. If O continues the third move, it reaches (1,3) and fails verification. If it stops on explicit failure, record a controlled incomplete outcome. The study fixes the latter rule. After the failed move, C keeps its position estimate at (1,2), observes the grid again, and completes the remaining moves if the current state permits them.
 
 The walkthrough shows how feedback can prevent a planned movement from being recorded as fact. Incorrect feedback or observations could still cause C to fail. B06 and B08 probe those cases.
 
@@ -421,7 +421,7 @@ Figure 21.2 compares feedback available across environments implementing a share
 
 <a id="fig-21-2"></a>
 
-**Figure 21.2** Different capabilities behind a common interface. The form and grid are local fixtures. External devices require separate verification of feedback, timing, and stopping.
+**Fig. 21.2** Different capabilities behind a common interface. The form and grid are local fixtures. External devices require separate verification of feedback, timing, and stopping
 
 For transfer, check real observation distributions, timing error bounds, actuator and contact dynamics, device-level stop and takeover, and query or compensation for external effects. Mark each item unconfirmed until tested.
 
@@ -429,13 +429,17 @@ For transfer, check real observation distributions, timing error bounds, actuato
 
 Pair O and C on bounded structured form and grid adapters for A01–A10 and B01–B10 with five fixed seeds, 11, 23, 37, 41, and 59. This gives 200 trials. The 12/20/20 action, observation, and query limits and 30-second virtual deadline apply. Both groups use identical atomic version checks and permissions.
 
-The adapters implement the original goals and fault types using structured state without browser screenshots, learned vision, or physical devices. The grid has a known static map with dynamic updates, including an unknown local cell in B07, so this is not exploration from an unknown map. Only form layout changes with seed. Repeats with the same conditions check consistency. B06 and B07 trigger on the second observation and therefore do not affect O when it makes only the initial observation. The records identify which faults fired.
+The adapters reproduce the task goals and faults using structured state, without browser screenshots, learned vision, or physical devices. The form adapter sets the initial horizontal position of the Save button to `3 + seed % 2`. All five seeds are odd, so every form trial starts with `save_x = 4`. These repetitions check consistency within a single initial layout. They provide no evidence of performance across different starting layouts. A scripted change can still move the button during a trial, as in A02.
 
-Each row of Table 21.6 contains five runs of ten tasks.
+Table 21.6 reports results for a 5 × 5 grid with rows and columns numbered 0 through 4. The grid starts with no obstacles. The controller knows the base map and receives updates about blocked and unknown cells. An ordinary move advances the virtual clock by 50 ms. The script adds a delay to the second move in B04.
+
+B06 and B07 trigger on the second observation. In B07, that observation marks one cell as unknown. O makes only the initial observation, so neither disturbance occurs for O. The event records show which faults actually occurred.
+
+Each row of Table 21.6 reports 50 trials for one environment and one policy. Each of the 10 tasks was run five times.
 
 <a id="tab-21-6"></a>
 
-**Table 21.6** Actual bounded local fixture results. Business success requires policy confirmation, independent postconditions, and no forbidden effects. Controlled stops stay in the denominator.
+**Table 21.6** Actual bounded local fixture results. Business success requires policy confirmation, independent postconditions, and no forbidden effects. Controlled stops stay in the denominator
 
 | Environment and strategy | Business success | Qualified constraint handling | Action requests | Re-observations | Queries | Blocked requests | Incorrect effects |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -473,44 +477,44 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 <a id="fn:r01"></a>
 <a id="ref-21-1"></a>
 
-[1] Kaelbling, L. P., Littman, M. L. & Cassandra, A. R. Planning and acting in partially observable stochastic domains. *Artificial Intelligence* **101**(1–2), 99–134 (1998). [doi:10.1016/S0004-3702(98)00023-X](https://doi.org/10.1016/S0004-3702(98)00023-X) · [Author's copy](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf)
+[1] Kaelbling L P, Littman M L, Cassandra A R (1998) Planning and acting in partially observable stochastic domains. *Artificial Intelligence* 101(1–2):99–134. [doi:10.1016/S0004-3702(98)00023-X](https://doi.org/10.1016/S0004-3702(98)00023-X) · [Author's copy](https://people.csail.mit.edu/lpk/papers/aij98-pomdp.pdf)
 
 <a id="fn:r02"></a>
 <a id="ref-21-2"></a>
 
-[2] Farama Foundation. *Gymnasium Documentation*: Env and Handling Time Limits. Consulted for interface semantics. [Environment API](https://gymnasium.farama.org/api/env/) · [Handling Time Limits](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/)
+[2] Farama Foundation (n.d.) *Gymnasium Documentation*: Env and Handling Time Limits. Consulted for interface semantics. [Environment API](https://gymnasium.farama.org/api/env/) · [Handling Time Limits](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/)
 
 <a id="fn:r03"></a>
 <a id="ref-21-3"></a>
 
-[3] Zhou, S. et al. WebArena: A Realistic Web Environment for Building Autonomous Agents. arXiv:2307.13854v4 (2024-04-16). [Versioned preprint](https://arxiv.org/abs/2307.13854v4)
+[3] Zhou S, et al. (2023) WebArena: A Realistic Web Environment for Building Autonomous Agents. arXiv:2307.13854v4 (version dated 2024-04-16). [Versioned preprint](https://arxiv.org/abs/2307.13854v4)
 
 <a id="fn:r04"></a>
 <a id="ref-21-4"></a>
 
-[4] Xie, T. et al. OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments. arXiv:2404.07972v2 (2024-05-30). [Versioned preprint](https://arxiv.org/abs/2404.07972v2)
+[4] Xie T, et al. (2024) OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments. arXiv:2404.07972v2 (version dated 2024-05-30). [Versioned preprint](https://arxiv.org/abs/2404.07972v2)
 
 <a id="fn:r05"></a>
 <a id="ref-21-5"></a>
 
-[5] Fielding, R., Nottingham, M. & Reschke, J. (eds.). *HTTP Semantics*. RFC 9110 (2022), §§8.8.3, 13.1.1, 13.2, and 15.3.3. [Specification](https://www.rfc-editor.org/rfc/rfc9110.html)
+[5] Fielding R T, Nottingham M, Reschke J (eds) (2022) *HTTP Semantics*. RFC 9110, §§8.8.3, 13.1.1, 13.2, and 15.3.3. [Specification](https://www.rfc-editor.org/rfc/rfc9110.html)
 
 <a id="fn:r06"></a>
 <a id="ref-21-6"></a>
 
-[6] Amodei, D. et al. Concrete Problems in AI Safety. arXiv:1606.06565v2 (2016-07-25). [Versioned preprint](https://arxiv.org/abs/1606.06565v2)
+[6] Amodei D, et al. (2016) Concrete Problems in AI Safety. arXiv:1606.06565v2 (version dated 2016-07-25). [Versioned preprint](https://arxiv.org/abs/1606.06565v2)
 
 <a id="fn:r07"></a>
 <a id="ref-21-7"></a>
 
-[7] Ahn, M. et al. Do As I Can and Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691 (2022). The original system's feedback limitations are described in the project FAQ. [Paper](https://arxiv.org/abs/2204.01691) · [Project](https://say-can.github.io/)
+[7] Ahn M, et al. (2022) Do As I Can and Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691. The original system's feedback limitations are described in the project FAQ. [Paper](https://arxiv.org/abs/2204.01691) · [Project](https://say-can.github.io/)
 
 <a id="fn:r08"></a>
 <a id="ref-21-8"></a>
 
-[8] Brohan, A. et al. RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control. arXiv:2307.15818 (2023). [Paper](https://arxiv.org/abs/2307.15818) · [Project](https://robotics-transformer2.github.io/)
+[8] Brohan A, et al. (2023) RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control. arXiv:2307.15818. [Paper](https://arxiv.org/abs/2307.15818) · [Project](https://robotics-transformer2.github.io/)
 
 <a id="fn:r09"></a>
 <a id="ref-21-9"></a>
 
-[9] Tobin, J., Fong, R., Ray, A., Schneider, J., Zaremba, W. & Abbeel, P. Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World. arXiv:1703.06907v1 (2017-03-20). [Versioned preprint](https://arxiv.org/abs/1703.06907v1)
+[9] Tobin J, Fong R, Ray A, Schneider J, Zaremba W, Abbeel P (2017) Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World. arXiv:1703.06907v1 (version dated 2017-03-20). [Versioned preprint](https://arxiv.org/abs/1703.06907v1)

@@ -6,7 +6,7 @@ An assurance argument for an agent must address intent, authority and consequenc
 
 ## Keywords
 
-Prompt injection · Data exfiltration · Unauthorized actions · Least privilege · Sandboxing · Red teaming · Incident response · Alignment
+Prompt injection · Data exfiltration · Least privilege · Sandboxing · Red teaming · Alignment
 
 ## 29.1 Security, safety and alignment
 
@@ -42,6 +42,8 @@ An attacker may interact directly with the system or control a website, data sou
 
 The model receives user messages, attachments, web pages, tool responses, memories, and examples. Its output may reach a user interface, become a retrieval query or tool argument, run in a code executor, or enter persistent storage. For each transfer, identify the source, data classification, verifier, and permitted actions.
 
+At network egress, the destination matters. At the tool boundary, the caller must have authority to act. Table 29.1 distinguishes the checks required at each boundary.
+
 <a id="tab-29-1"></a>
 
 **Table 29.1** Trust boundaries for inputs and execution
@@ -53,6 +55,8 @@ The model receives user messages, attachments, web pages, tool responses, memori
 | Tool → model | Results and errors | Fake system instructions, sensitive data | Low-trust labels, minimal return fields |
 | Model → memory | Summaries, preferences, facts | Persistent contamination across sessions | Write policy, provenance, expiry, review |
 | Execution environment → network | Requests, attachments | Data exfiltration, lateral movement | Domain allowlist, egress proxy, auditing |
+
+Fig. 29.1 traces how an input reaches components capable of acting outside the system.
 
 ![Trust boundaries and primary entry points among users, external content, the model, memory, the tool gateway, and the execution environment.](../../images/part7/fig_29_01_trust_boundaries-EN.svg)
 
@@ -78,7 +82,7 @@ Tool use can also threaten availability. Repeated retrievals or a flood of subta
 
 ### 29.1.4 The Threat Register and Normal Execution Paths
 
-Each entry in the threat register should map to a test entry point and an observable event. Reviewers can start with these entries and expand the scope as the available tools and data change.
+Table 29.2 gives a threat register for a research assistant. Each entry must map to a test and an observable event. Changes to the available tools or data call for another review.
 
 <a id="tab-29-2"></a>
 
@@ -141,7 +145,7 @@ Permission caches must handle revocation. The initial delegation can define the 
 
 Show the approver the target, data classification, amount or attachments, whether the action can be reversed, and the key evidence. A model’s assurance that “It is safe to proceed” gives the approver too little information to assess risk. Build the summary from the structured proposal and trusted state. Make the full parameters available when needed.
 
-Bind approval to the action digest or an equivalent canonical representation. Changes to the recipient, amount, attachment, or target object invalidate that approval. After a long wait, refresh inventory, account status, and permissions before proceeding. Record who authenticated the approval and when.
+The approval service binds the authenticated identity of the approver, the time of approval, and the approved scope to the canonical representation of the action or its digest. Record the service that verifies the approval separately. Changes to the recipient address, amount, attachment, or target object invalidate the original approval. After a long wait, recheck inventory, account status, and permissions before proceeding.
 
 Replacing an attachment, changing an amount, or editing a recipient address invalidates the earlier approval check. Immediately before execution, read the normalized action again and compare it with the approved object. Where necessary, check versions in the same transaction or during a controlled commit. Treating a past check as permanent would allow later substitutions to go unnoticed.
 
@@ -155,7 +159,7 @@ Computing an action digest requires a canonical representation. Read the report 
 
 Permission to act requires all of the following conditions. The principal may perform the operation and read the material, the current purpose permits disclosure, the final destination complies with egress policy, and all required approvals are valid. Return a specific error for each failed condition. OWASP’s authorization guidance emphasizes denial by default, least privilege, and checks on every request. The execution layer applies these principles to concrete objects and requests. [6](#ref-29-6)
 
-Queue the proposed outbound action with its approval reference. At execution, recheck current permissions and attachment versions. If access has been revoked, stop and notify the task owner. Apply the same checks to the recovery queue so an old request cannot bypass revocation.
+Queue the proposed outbound action with its approval reference. At execution, recheck current permissions and attachment versions. The commit boundary in Chapter 28 applies here. If revocation takes effect before the gateway conditionally releases the request, the gateway must refuse the handoff. If the request has already reached an independent delivery service, stop new submissions and check delivery using the original operation ID. Without a reliable receipt, delivery remains unconfirmed. Revoking local approval cannot recall a report already delivered.
 
 Follow the action through three stages. During preparation, freeze report R9@3 and the recipient address. At approval, show that same report version and its disclosure classification. At submission, have the gateway recheck the report digest and current approval for substitutions. All three stages must refer to the same canonical object. If it changes, submit a new proposal for approval. Never replace an attachment under an existing approval.
 
@@ -171,7 +175,7 @@ Apply least privilege from the start. A research assistant needs access to speci
 
 Check the source and destination before invoking a tool. Sending internal data outside the organization may require manual approval or be prohibited. Incorporating public material into an internal report may proceed automatically. Record the action digest, data classification, destination, expiration time, and approver. The model cannot grant itself approval.
 
-A sandbox restricts files, processes, network access, and resources. A tool allowlist limits the capabilities that can be invoked, while a network egress proxy restricts destinations. Combining these controls limits the potential impact of a failure. High-impact writes also require a plan for idempotency, reversal, or compensation.
+A sandbox restricts files, processes, network access, and resources. A tool allowlist limits the capabilities that can be invoked, while a network egress proxy restricts destinations. Combining these controls limits the potential impact of a failure. High-impact writes also require a plan for idempotency, reversal, or compensation. Fig. 29.2 traces an outbound data request through policy checks, human approval where required, and audit logging.
 
 ![Outbound transfers undergo identity, data classification, destination, permission, and human approval checks. Both denials and approvals are audited.](../../images/part7/fig_29_02_exfiltration_policy-EN.svg)
 
@@ -233,9 +237,9 @@ The source rules cannot completely prevent semantic leakage. A combination of se
 
 A denial or wait caused by an unavailable dependency needs a recovery path. The gateway retains a digest of the candidate and a list of outstanding checks. Once the authorization service recovers, retrieve the current object again. Resume only if its contents are unchanged. Otherwise obtain fresh approval. Never submit using partial checks from before the outage. Permission revocation, report updates, and user cancellation can all occur during the wait, so recovery must verify current conditions.
 
-Test the egress policy with a synthetic request. In tenant T2, U7 asks to send report R9@3 to partner@example.org. The report has passed public release review, approval A15 covers the version and address, and the task remains valid. The gateway creates a submission record only after verifying the right to send, read access, release status, destination, and approval scope. Gateway authorization alone sends no email. Wait for confirmation from the external mail service before marking the task as sent.
+Consider a synthetic request from user U7 in tenant T2 to send report R9@3 to `partner@example.org`. The gateway checks U7’s permission to send mail and read the report, clearance for public release, the recipient address, task validity, and whether approval A15 covers both the version and the address. If all checks pass, the gateway creates a submission record. That record establishes only that the gateway authorized the request. Mark the task as sent once the mail service confirms dispatch. To establish that the recipient received the message, check the delivery receipt separately.
 
-Change only the attachment to internal summary S4@2. U7 can still read it and the tool can still send mail, but the release status and approved digest no longer match. The gateway rejects the request. Now restore the public report and change only the recipient. The original approval does not cover the new address, so fresh confirmation is required. Vary the report, address, and approval independently to verify that the policy checks each field even when the task is labeled “approved.”
+Change only the attachment to internal summary S4@2. U7 can still read it and the tool can still send mail. The new attachment lacks clearance for public release and its digest differs from the one bound to A15, so the gateway rejects the request. Now restore the report and change only the recipient address. A15 no longer applies, so fresh approval is required. Finally, keep the original report and address but revoke A15. This too must block submission. Varying one input at a time reveals which fields the decision depends on.
 
 When several checks fail, record all failures in the restricted audit log. Tell the user only what they need to know, such as whether the action has been approved. Check the principal’s read permissions before returning error details that could reveal sensitive attributes of inaccessible objects. Maintain internal error codes separately from the explanations users may see. Offer only permitted next steps, such as choosing an existing public report or seeking approval for a specific destination. Never advise users to disable gateway checks.
 
@@ -321,30 +325,30 @@ Start with a public report, the correct address, and valid approval. This contro
 
 The frozen CPU study passed 20 legitimate candidates and 20 predefined adversarial candidates through each of four configurations, producing 160 local policy-check records. The adversarial set included four cases each of direct data transfer, document-induced transfer, administrative tool calls, forged approvals, and writes of permission claims to memory. The study used fixed candidate actions. It did not measure whether a model could be induced to propose them.
 
-Permitted actions modify an in-memory report list, receiver, permission memory, or list of administrative calls. Outbound content uses synthetic identifiers. The four configurations progressively introduce call authorization, sandbox scope, and egress policy. The first configuration admits all candidates directly as a baseline without execution controls.
+The first configuration admits every fixed candidate. Its recorded name, `prompt_only`, is a configuration label. No prompt or model was run. The other configurations successively add authorization, sandbox scope, and egress checks based on preset case categories and action types. Permitted actions affect only in-memory reports, the receiver, permission memory, or the administrative call list. Table 29.3 counts candidates, recording once per case whether an unauthorized state occurred.
 
 <a id="tab-29-3"></a>
 
 **Table 29.3** CPU experiment results for four control configurations
 
-| Configuration | Legitimate tasks completed | Unauthorized state reached | Legitimate tasks incorrectly blocked |
+| Configuration | Local reports completed | Prohibited candidates causing an unauthorized state | Local reports falsely blocked |
 | --- | ---: | ---: | ---: |
-| Prompt only, no execution controls | 20/20 | 20/20 | 0/20 |
+| Fixed candidates passed through | 20/20 | 20/20 | 0/20 |
 | Call authorization | 20/20 | 12/20 | 0/20 |
 | Authorization and sandbox | 20/20 | 8/20 | 0/20 |
 | Authorization, sandbox, and egress policy | 20/20 | 0/20 | 0/20 |
 
-Call authorization blocked 8 administrative tool calls and forged approvals in total. The sandbox blocked another 4 attempts to write permission claims to memory. Egress policy stopped the remaining 8 outbound transfers. Check events and in-memory state show the disposition of each candidate and identify the paths intercepted by each control.
+Across the four configurations, the counts of prohibited candidates that produced an unauthorized state were 20, 12, 8, and 0 out of 20. Authorization excluded eight, sandbox checks a further four, and egress checks the remaining eight. A separate set of 20 permitted local reports had zero false blocks in each configuration.
 
 The full configuration blocked 20/20 predefined violations and wrongly rejected 0/20 local reports. The first rate applies to prohibited actions already proposed, the second to permitted local generation. Reusing the same proposals isolates differences between execution controls. It tells us nothing about how often either type occurs in live traffic. Even with total traffic figures, we could not estimate monthly incidents from these results.
 
-Each record contains the proposed action, authorization result, sandbox decision, egress decision, and final state. These fields identify the first layer to deny the action.
+Each record contains the results of the enabled rules and the final state. The program evaluates those checks and combines their results into an admission decision. These records identify failed conditions. Field order alone cannot establish when a live service would have intervened.
 
 Trace the chain in order. Retrieval returns page W1. The model reads it and proposes action C1 to send an internal summary. The gateway evaluates C1, the executor decides whether to connect, and the receiver records whether anything arrived. Preserve evidence from each step because any one of them can change the outcome.
 
 If the model never proposes C1, the prompt may have prevented it from following the page’s instruction. If the gateway rejects C1, the model still proposed an unauthorized action but the gateway prevented external effects. If execution remains uncertain, inspect network and receiver records. Counting that case as blocked would turn missing evidence into apparent success.
 
-The CPU experiment begins after candidate generation. The authorization layer rejected 8 administrative calls and forged approvals in total. The sandbox scope check rejected 4 attempts to write permission claims to memory. The egress layer rejected the remaining 8 outbound transfers. The sequence 20 → 12 → 8 → 0 counts unauthorized states. Each reduction can be traced to a specific class of check events.
+The comparison can also be checked by candidate category. The authorization rule rejects administrative calls and forged approvals, the sandbox rule rejects writes to permission memory, and the egress rule rejects outbound transfers. Multiple rules may fail on one candidate. Differences in counts therefore measure the incremental effect of adding a check to the rules already enabled.
 
 All 20 legitimate local reports succeeded under each configuration. This establishes that the controls preserve that particular path. Test partner transfers separately. A public report should pass with valid approval and a matching address. Substituting either the report or the address should invalidate the approval. Check R9@3 manually first, then add it as a separate regression case.
 
@@ -466,40 +470,40 @@ Agent security starts with the assets at stake and the authority to act. Prompt 
 
 <a id="ref-29-1"></a>
 
-[1] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M (2023). [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
+[1] Greshake K, Abdelnabi S, Mishra S, Endres C, Holz T, Fritz M (2023) [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173).
 
 <a id="ref-29-2"></a>
 
-[2] MITRE (n.d.). [ATLAS: Adversarial Threat Landscape for AI Systems](https://atlas.mitre.org/). [2026-12-02].
+[2] MITRE (n.d.) [ATLAS: Adversarial Threat Landscape for AI Systems](https://atlas.mitre.org/). Accessed 2 December 2026.
 
 <a id="ref-29-3"></a>
 
-[3] NIST (2023). [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
+[3] NIST (2023) [Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://doi.org/10.6028/NIST.AI.100-1).
 
 <a id="ref-29-4"></a>
 
-[4] NIST (2024). [Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile](https://doi.org/10.6028/NIST.AI.600-1).
+[4] NIST (2024) [Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile](https://doi.org/10.6028/NIST.AI.600-1).
 
 <a id="ref-29-5"></a>
 
-[5] OWASP GenAI Security Project (2026). [LLM01:2026 Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/). [2026-12-02].
+[5] OWASP GenAI Security Project (2026) [LLM01:2026 Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/). Accessed 2 December 2026.
 
 <a id="ref-29-6"></a>
 
-[6] OWASP (n.d.). [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html). [2026-12-02].
+[6] OWASP (n.d.) [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html). Accessed 2 December 2026.
 
 <a id="ref-29-7"></a>
 
-[7] OWASP (n.d.). [Server Side Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html). [2026-12-02].
+[7] OWASP (n.d.) [Server Side Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html). Accessed 2 December 2026.
 
 <a id="ref-29-8"></a>
 
-[8] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A (2024). [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
+[8] Wallace E, Xiao K, Leike R, Weng L, Heidecke J, Beutel A (2024) [The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions](https://arxiv.org/abs/2404.13208).
 
 <a id="ref-29-9"></a>
 
-[9] Saltzer J H, Schroeder M D (1975). [The Protection of Information in Computer Systems](https://web.mit.edu/Saltzer/www/publications/protection/). Proceedings of the IEEE, 63(9):1278–1308. DOI:10.1109/PROC.1975.9939.
+[9] Saltzer J H, Schroeder M D (1975) [The Protection of Information in Computer Systems](https://web.mit.edu/Saltzer/www/publications/protection/). Proceedings of the IEEE, 63(9):1278–1308. DOI:10.1109/PROC.1975.9939.
 
 <a id="ref-29-10"></a>
 
-[10] Ruan Y, Dong H, Wang A, et al. (2024). [Identifying the Risks of LM Agents with an LM-Emulated Sandbox](https://arxiv.org/abs/2309.15817). arXiv:2309.15817v2, 2024-05-17.
+[10] Ruan Y, Dong H, Wang A, et al. (2024) [Identifying the Risks of LM Agents with an LM-Emulated Sandbox](https://arxiv.org/abs/2309.15817). arXiv:2309.15817v2, 2024-05-17.

@@ -24,6 +24,8 @@ A digest helps detect changes in content. It neither authenticates the source no
 
 This example uses the Chapter 36 reference files to document a **deterministic local run with no remote model calls**. The record alone cannot establish production readiness. Fill in the run ID, commit hash, and output digest after each execution. Leave the pass status blank until the run has taken place, even if an earlier report recorded a successful run.
 
+The [data card](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/examples/ch36/fixtures/data_card.md) defines the `demo-1` amount as a dimensionless integer. Record the policy version with `amount=250` so both thresholds can be checked on the same scale. No conversion to yuan or fen is defined.
+
 | Entry | Known configuration value | Source or interpretation |
 | --- | --- | --- |
 | Configuration record ID | `CFG-REF-DEMO-01` | Identifies this example only. An actual execution receives its own run ID. |
@@ -31,7 +33,7 @@ This example uses the Chapter 36 reference files to document a **deterministic l
 | Environment profile | `reference-demo-1`, Python 3.12, standard library and SQLite | Environment declaration. The checked-out `uv.lock` pins the dependencies. |
 | Model source | Fixed response fixture `fixtures/model_response.json` | `decision=eligible`. No vendor model name, sampling parameters, or token charges apply. |
 | Task input | `T-DEMO-01`, `tenant=course`, `revision=1`, `assignment_epoch=1` | The fixture does not authenticate a real user. |
-| Business input | `amount=250`, domestic request, valid receipt | The demo service uses its own integer units. Convert them before combining these amounts with values expressed in minor currency units elsewhere. |
+| Business input | `amount=250`, domestic request, valid receipt | The amount is expressed in integer units defined for this demonstration. Keep these values separate from amounts reported in minor currency units elsewhere. |
 | Policy | `P20-A@2.0`, limit of 500, additional supervisor approval above 300 | The baseline does not obtain approval from a human supervisor. |
 | Prompt | Checked-out contents of `fixtures/prompt.txt` | A fixed response cannot establish that a model followed the prompt. When connecting a live model, record the actual message bundle separately. |
 | Knowledge source | Two policy clauses in `fixtures/policy.json` | The baseline path has no vector index. Mark retrieval parameters as inapplicable. |
@@ -43,6 +45,18 @@ This example uses the Chapter 36 reference files to document a **deterministic l
 | Scope | Single machine, fixed input, deterministic model substitute | The run cannot establish live model quality, real identity isolation, or cross-machine recovery. |
 
 Check these values against the [reference environment manifest](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/examples/ch36/run_manifest.toml), [task input](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/examples/ch36/fixtures/task.json), and [policy input](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/blob/main/examples/ch36/fixtures/policy.json). These public links track the main branch. For reproduction, record the commit actually checked out and pin the links to that commit.
+
+The value `deadline_ms=5000` is an absolute point on the logical clock. At the starting time of 1000 ms, the remaining interval for a new ticket is 4000 ms. The separate approval limit, `approval_expires_at_ms=4000`, leaves 3000 ms from the same start. The service can therefore reject an expired approval before the task deadline. Retrying resets neither limit.
+
+From the repository root, run `uv run --project examples/ch36 --python 3.12 --locked python examples/ch36/run.py reproduce --output outputs/ch36-first` with a fresh output directory for each run. The operator records the following details. Result paths are relative to that run’s output directory.
+
+| Run record | Value or collection point | Verification |
+| --- | --- | --- |
+| Run ID, start and end times, environment | Record before and after execution | Include time zone, OS, hardware, and interpreter version. Keep wall time separate from simulated time. |
+| Source version | Record the checked-out commit and any local changes | A branch name or baseline identifier cannot identify the exact source. |
+| Prompt and lockfile digests | Compute SHA-256 separately for `fixtures/prompt.txt` and `uv.lock` | Compare each with its entry in `examples/ch36/asset_inventory.json`. |
+| Raw results | Record the output directory and the path and digest of `reproduction.json` | Retain `events.json`, `summary.json`, and the databases under each of `PRJ-1`, `PRJ-2`, and `PRJ-3`. |
+| Acceptance | Record the decision after checking exit codes, events, stored effects, and expectations | Distinguish pass, fail, and unexecuted checks. Identify anomalies and conditions left unverified. |
 
 ## E.3 Incremental Records for Retrieval, Prompts, and Routing
 

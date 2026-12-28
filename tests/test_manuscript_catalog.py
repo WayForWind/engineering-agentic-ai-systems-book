@@ -32,6 +32,10 @@ def test_name_index_groups_verified_aliases_by_work():
     names = book.names_index(book.collect(ROOT))
     entries = dict(tuple(cell.strip() for cell in row.split('|')[1:3])
                    for row in names.splitlines() if row.startswith('| ') and 'ref-' in row)
+    assert 'Jimenez Carlos' not in entries
+    assert all(f'#ref-{ref})' in entries['Jimenez C E'] for ref in ('26-3', '31-1', '35-2'))
+    assert 'ISO/IEC/IEEE' in entries and 'pytest developers' in entries
+    assert 'OWASP' in entries and 'OWASP GenAI Security Project' in entries
     assert 'Xie T' not in entries
     assert all(f'#ref-{ref})' in entries['Xie Tianbao'] for ref in ('21-4', '35-3'))
     assert 'Zhou S' not in entries
@@ -82,17 +86,43 @@ def test_interface_registry_matches_source_schema_declarations():
         assert item['version_constraint'] == schema.get('properties', {}).get('schema_version')
 
 
-def test_appendix_event_example_is_valid_against_its_declared_schema():
+def test_appendix_event_matches_in_both_languages_and_replays_from_snapshot():
     import json
     import re
     import jsonschema
-    appendix = (ROOT / 'docs/zh/appendix_c_schemas.md').read_text()
-    sample = json.loads(re.search(r'```json\n(.*?)\n```', appendix, re.S)[1])
+    from examples.ch23 import session_replay as replay
+
+    def read_event(language):
+        appendix = (ROOT / 'docs' / language / 'appendix_c_schemas.md').read_text()
+        return json.loads(re.search(r'```json\n(.*?)\n```', appendix, re.S)[1])
+
+    sample = read_event('zh')
+    assert read_event('en') == sample
     schema = json.loads((ROOT / 'examples/ch23/event_schema.json').read_text())
     jsonschema.validate(sample, schema)
     invalid = dict(sample, schema_version='invented-v99')
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(invalid, schema)
+
+    # A schema-valid event may still lack fields consumed by the reducer.
+    session = sample['session_id']
+    intent = {'operation_id': 'OP-C-01', 'tool': 'create_ticket', 'payload_digest': 'digest-C-01'}
+    state = replay.initial_state(session)
+    for seq, kind in enumerate(('session_created', 'turn_started', 'tool_intent_recorded'), 1):
+        event = dict(sample, event_id=f'EV-C-{seq:02}', event_type=kind, sequence=seq,
+                     occurred_at_ms=seq * 100, command_id=f'cmd-{seq}',
+                     causation_id=f'EV-C-{seq-1:02}' if seq > 1 else None,
+                     payload=intent if seq == 3 else {})
+        state = replay.apply_event(state, event)
+    assert sample['causation_id'] == event['event_id']
+    assert 'OP-C-01' in state['pending_intents']
+    updated = replay.replay_from_snapshot(session, [sample], snapshot=state)
+    assert updated['last_sequence'] == 4
+    assert updated['pending_intents'] == {}
+    assert updated['committed_effects']['OP-C-01'] == {
+        'tool': intent['tool'], 'payload_digest': intent['payload_digest'], 'ticket_id': 'TK-C-01',
+    }
+    assert replay.apply_event(updated, sample) == updated
 
 
 def test_generated_page_drift_is_reported(tmp_path):

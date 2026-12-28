@@ -73,7 +73,7 @@ Inner Monologue distinguishes success detection, continuous scene descriptions, 
 
 Evidence also has scope. Yesterday’s inventory check at warehouse A cannot automatically justify switching to warehouse B today. Approval to buy 10 devices under an old goal may not authorize 20 under a new one. A payment record, however, still establishes that payment occurred. When goals change, reassess which current conditions each item of evidence supports instead of discarding everything. This distinction lets local revision preserve completed work.
 
-### 10.2.3 Waiting, Long Operations, and Stalls
+### 10.2.3 Waiting, Long Operations, and Stagnation
 
 Long intervals without a newly completed node need not indicate a lack of progress. Legitimate approval may take hours, and an import may increase the completion count only when batches commit. Use business-relevant signals such as verified document counts, acknowledged chunks, approval stages, or a reliable service progress cursor. Generated tokens and additional log lines alone say little.
 
@@ -278,13 +278,13 @@ validate(candidate)  # Check the entire graph for cycles and dangling dependenci
 
 The explanatory pseudocode uses `build_candidate`. The runnable file constructs each node with `dataclasses.replace` directly inside `revise` and exposes no public function of that name. The excerpt illustrates the call sequence and is not standalone code. The implementation first checks the observation and revision count, then constructs and validates the candidate graph; only after confirming that the remaining balance covers both the synthetic planning charge and the reserved execution budget does it deduct the charge, increment the revision count, and mark the observation consumed. Rejection tests verify that neither graph nor ledger was partially modified.
 
-Affected-closure traversal, topological validation, and edge-set differences can each take `O(|V|+|E|)` time, with space of the same order for mappings and logs. Sorting nodes and edges for deterministic log order adds `O(|V| log |V| + |E| log |E|)` to serialization. The full implementation therefore exceeds linear time. Model generation, formal solving, semantic equivalence proofs, and remote evidence queries would each incur additional costs. Both global and local strategies use deterministic replacement templates without running an optimal planner.
+Affected-closure traversal, topological validation, and edge-set differences can each take $O(|V|+|E|)$ time, with space of the same order for mappings and logs. Sorting nodes and edges for deterministic log order adds $O(|V|\log |V|+|E|\log |E|)$ to serialization. The full implementation therefore exceeds linear time. Model generation, formal solving, semantic equivalence proofs, and remote evidence queries would each incur additional costs. Both global and local strategies use deterministic replacement templates without running an optimal planner.
 
 LLM+P translates natural language problems into the Planning Domain Definition Language (PDDL) for a classical planner. It assumes an expert supplies a correct domain description. Omitting preconditions from the problem file can still cause failure [7](#ref-10-7). Graph validation here establishes structural consistency only. It cannot guarantee complete business semantics. ProgPrompt expresses situational constraints and recovery branches through actions, objects, and assertions. Generated assertions may miss failures, and feedback conditions differ between physical experiments and simulation [8](#ref-10-8). Structural validation must therefore be followed by safeguards before execution and acceptance checks afterward.
 
 Installing a version at runtime requires an additional condition omitted here. The checkpoint’s version must still be current, since another executor may have advanced the state. Production integration requires an expected-version comparison, atomic checkpoints, and dispatch fencing as specified by the runtime contract in Chapter 23. Validation followed by assignment in a single-threaded in-memory example provides no atomic commit guarantee under concurrency.
 
-## 10.4 Stalls, Drift, and Recovery
+## 10.4 Stagnation, Drift, and Recovery
 
 ### 10.4.1 Classifying Failures Before Selecting a Recovery Action
 
@@ -320,7 +320,7 @@ The repair retains ticket registration, binds the unexecuted suffix to the subst
 
 If no substitute meets the original constraints, return infeasibility or escalate. Silently relaxing acceptance requirements to keep execution moving would assume that a change of environment also changed the user’s goal and authorization.
 
-### 10.4.5 Terminating Stalls and Escalating to a Human
+### 10.4.5 Responding to Stagnation and Escalating to a Human
 
 Task 09 uses a service that never progresses. Five steps consume 10 ticks. The change check sets the no-progress counter to 1. Two failed actions with follow-up checks raise it to 2 and 3. At tick 15 the system enters `STOP_NO_PROGRESS` with 25 ticks left, avoiding further idle work or installation of an identical plan. The independent no-progress limit can stop execution before the budget runs out.
 
@@ -386,23 +386,14 @@ Table 10.2 reports task completion, duplicate side effects, and budget consumpti
 
 **Table 10.2** Task completion and budget consumption by strategy (time in simulated ticks)
 
-<style>
-@media screen {
-  .ch10-recovery-table table:not(.highlight) { font-size: .68rem; }
-  .ch10-recovery-table th, .ch10-recovery-table td { min-width: 0 !important; padding: .6em .7em !important; }
-}
-</style>
-
-<div class="ch10-recovery-table" markdown="1">
-
-| Strategy | Completed / all tasks | Completed / designated recoverable tasks | Total duplicate effects | Total revisions installed | Mean ticks from injection to termination | Mean ticks remaining |
+| Strategy | Completed (all) | Completed (recoverable) | Duplicate effects | Plan changes | Mean ticks to stop | Mean ticks left |
 |---|---:|---:|---:|---:|---:|---:|
-| Fixed plan (fixed) | 0/10 | 0/8 | 0 | 0 | 4.6 | 25.4 |
-| History-preserving global replanning (global) | 8/10 | 8/8 | 0 | 8 | 15.8 | 14.2 |
-| Conservative local revision (local) | 8/10 | 8/8 | 0 | 8 | 15.8 | 14.2 |
-| History-loss counterexample (unsafe_full) | 0/10 | 0/8 | 8 | 8 | 24.6 | 5.4 |
+| Fixed plan (`fixed`) | 0/10 | 0/8 | 0 | 0 | 4.6 | 25.4 |
+| Global replanning (`global`) | 8/10 | 8/8 | 0 | 8 | 15.8 | 14.2 |
+| Local revision (`local`) | 8/10 | 8/8 | 0 | 8 | 15.8 | 14.2 |
+| Unsafe restart (`unsafe_full`) | 0/10 | 0/8 | 8 | 8 | 24.6 | 5.4 |
 
-</div>
+A plan change increments the `revisions` counter. The global and local strategies each installed eight revisions through the revision procedure. The eight changes in `unsafe_full` were restarts that discarded the completion ledger. The revision log therefore contains 16 entries, while the traces record eight additional `unsafe_restart` events. Both time averages use all ten runs. The first measures the interval from fault injection to termination, and the second measures the budget left at termination.
 
 Safe global and local revision each yield 8 completions, 1 stall termination, and 1 escalation for an unknown outcome. The fixed group has 9 stall terminations and 1 escalation. The unsafe counterexample has 8 budget terminations, 1 stall termination, and 1 escalation. All failures remain in the denominator of ten.
 
@@ -414,7 +405,7 @@ In eight unsafe runs the registration took effect one extra time before restarti
 
 ### 10.5.4 Comparison Criteria and Failure Diagnosis
 
-The 40 records comprise 30 main runs and 10 unsafe counterexamples. The revision log records 16 installations by the two regular revision strategies. Unsafe restarts appear only in the trace as `unsafe_restart` and never masquerade as safe revisions. Tests cover closure and dependency recomputation, rejection without partial state changes, budget and count limits, bounded waiting, evidence freshness, and environmental acceptance.
+The 40 records comprise 30 main runs and 10 unsafe counterexamples. Tests cover closure and dependency recomputation, rejection without partial state changes, budget and count limits, bounded waiting, evidence freshness, and environmental acceptance.
 
 If results change, verify input and source hashes first, then check the strategy, injection point, synthetic costs, and versions. When inputs or rules change, report the two runs separately and explain any resulting differences in the reported numbers. If the expected stall termination is absent, check whether each checkpoint incorrectly counts the same message as progress. For duplicated effects, inspect the business key, completion history, and executor protections before rerunning the task.
 
@@ -442,13 +433,13 @@ Table 10.3 summarizes the core terms used in this chapter and distinguishes plan
 
 **Table 10.3** Terms used in plan revision
 
-| Concept | English term | Usage and distinctions |
+| Decision or property | Term | Usage and distinctions |
 |---|---|---|
 | Decision point | checkpoint | Reconciles goal, plan, observations, execution facts, and budget. Persistence is a separate capability |
 | Evidence of advancement | progress evidence | Observations supporting business progress. A growing log alone is insufficient |
 | Evidence of completion | completion evidence | Supports the current acceptance predicate independently of model self-assessment |
 | External dependency | waiting | A bounded wait for a specified object and source, without indefinite polling |
-| Lack of advancement | no progress | Consecutive checks yield no fresh, verified business progress |
+| Lack of advancement | stagnation | Consecutive checks yield no fresh, verified business progress |
 | Subgraph revision | local revision | Preserves history and unrelated future structure while modifying affected unexecuted work |
 | Replanning all remaining work | global replanning | Rebuilds every unfinished part from current facts while protecting history |
 | Continuity across revisions | plan stability | Extent to which structure or actions survive revision. It proves no execution safety guarantee |
@@ -475,28 +466,28 @@ The in-memory ledger recognizes prior operations within the current process. An 
 
 <a id="ref-10-3"></a>
 
-[3] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations (ICLR 2023). arXiv:2210.03629v3 (first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>.
+[3] Yao S, Zhao J, Yu D, Du N, Shafran I, Narasimhan K, Cao Y (2023) ReAct: Synergizing Reasoning and Acting in Language Models. In: International Conference on Learning Representations (ICLR 2023). [arXiv:2210.03629v3](https://arxiv.org/abs/2210.03629v3) (first draft 2022). <https://doi.org/10.48550/arXiv.2210.03629>.
 
 <a id="ref-10-4"></a>
 
-[4] Shinn N, Cassano F, Berman E, Gopinath A, Narasimhan K, Yao S (2023) Reflexion: Language Agents with Verbal Reinforcement Learning. arXiv:2303.11366v4. <https://doi.org/10.48550/arXiv.2303.11366>.
+[4] Shinn N, Cassano F, Berman E, Gopinath A, Narasimhan K, Yao S (2023) Reflexion: Language Agents with Verbal Reinforcement Learning. [arXiv:2303.11366v4](https://arxiv.org/abs/2303.11366v4). <https://doi.org/10.48550/arXiv.2303.11366>.
 
 <a id="ref-10-5"></a>
 
-[5] Huang W, Xia F, Xiao T, et al. (2022) Inner Monologue: Embodied Reasoning through Planning with Language Models. arXiv:2207.05608v1. <https://doi.org/10.48550/arXiv.2207.05608>.
+[5] Huang W, Xia F, Xiao T, et al. (2022) Inner Monologue: Embodied Reasoning through Planning with Language Models. [arXiv:2207.05608v1](https://arxiv.org/abs/2207.05608v1). <https://doi.org/10.48550/arXiv.2207.05608>.
 
 <a id="ref-10-6"></a>
 
-[6] Ahn M, Brohan A, Brown N, et al. (2022) Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. arXiv:2204.01691v2. <https://doi.org/10.48550/arXiv.2204.01691>.
+[6] Ahn M, Brohan A, Brown N, et al. (2022) Do As I Can, Not As I Say: Grounding Language in Robotic Affordances. [arXiv:2204.01691v2](https://arxiv.org/abs/2204.01691v2). <https://doi.org/10.48550/arXiv.2204.01691>.
 
 <a id="ref-10-7"></a>
 
-[7] Liu B, Jiang Y, Zhang X, Liu Q, Zhang S, Biswas J, Stone P (2023) LLM+P: Empowering Large Language Models with Optimal Planning Proficiency. arXiv:2304.11477v3. <https://doi.org/10.48550/arXiv.2304.11477>.
+[7] Liu B, Jiang Y, Zhang X, Liu Q, Zhang S, Biswas J, Stone P (2023) LLM+P: Empowering Large Language Models with Optimal Planning Proficiency. [arXiv:2304.11477v3](https://arxiv.org/abs/2304.11477v3). <https://doi.org/10.48550/arXiv.2304.11477>.
 
 <a id="ref-10-8"></a>
 
-[8] Singh I, Blukis V, Mousavian A, Goyal A, Xu D, Tremblay J, Fox D, Thomason J, Garg A (2022) ProgPrompt: Generating Situated Robot Task Plans using Large Language Models. arXiv:2209.11302v1. <https://doi.org/10.48550/arXiv.2209.11302>.
+[8] Singh I, Blukis V, Mousavian A, Goyal A, Xu D, Tremblay J, Fox D, Thomason J, Garg A (2022) ProgPrompt: Generating Situated Robot Task Plans using Large Language Models. [arXiv:2209.11302v1](https://arxiv.org/abs/2209.11302v1). <https://doi.org/10.48550/arXiv.2209.11302>.
 
 <a id="ref-10-9"></a>
 
-[9] Wang L, Xu W, Lan Y, Hu Z, Lan Y, Lee R K-W, Lim E-P (2023) Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models. arXiv:2305.04091v3. <https://doi.org/10.48550/arXiv.2305.04091>.
+[9] Wang L, Xu W, Lan Y, Hu Z, Lan Y, Lee R K-W, Lim E-P (2023) Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models. [arXiv:2305.04091v3](https://arxiv.org/abs/2305.04091v3). <https://doi.org/10.48550/arXiv.2305.04091>.
