@@ -47,9 +47,9 @@ $$
 
 Suppose fixing an ordinary false denial carries $w_{\text{fix}}=1$ while introducing an unauthorized approval incurs $w_{\text{reg}}=10$, with all new errors in this illustration belonging to that unauthorized-approval class (mixed severities require per-class weights). A candidate that fixes $n_{10}=25$ false denials while introducing $n_{01}=3$ unauthorized approvals shows a raw net gain of $+22$, yet its weighted numerator under Eq. (17.2) is $25\times 1 - 3\times 10 = -5 < 0$, a net loss. For authorization, financial, or safety invariants, average gain cannot justify release; critical constraints act as hard vetoes.
 
-Paired comparisons also depend on stable label semantics. When a policy revision changes the right verdict for a 480-yuan lodging claim from over-limit to eligible, scoring against obsolete labels misclassifies valid adaptation as regression. If rules stay fixed while complex cross-department requests take a larger share of monthly traffic, a rising error rate reflects task mix rather than policy decay. The first requires binding labels to transaction dates and the policy version effective then; the second requires comparing $\pi$ and $\pi'$ within fixed difficulty strata before reporting traffic shifts.
+Paired comparisons also depend on stable label semantics. When a policy revision changes the right verdict for a 480-yuan lodging claim from over-limit to eligible, scoring against obsolete labels misclassifies valid adaptation as regression. If rules stay fixed while complex cross-department requests take a larger share of monthly traffic, a rising aggregate error rate may stem from task-mix shift without ruling out concurrent policy decay, so $\pi$ and $\pi'$ must be compared within fixed difficulty strata before reporting traffic shifts. The first case requires binding labels to transaction dates and the policy version effective then.
 
-Once a validation set guides candidate selection, it participates in the update. Scores on that set show only that the selector satisfied its gate and cannot provide an unbiased estimate of transfer to unseen tasks. Estimating transfer requires an independent holdout set withheld from diagnosis and selection, or observations from a subsequent time window. Across repeated releases, replaying a frozen historical benchmark before each rollout helps detect cumulative erosion of earlier capabilities.
+Once a validation set guides candidate selection, it participates in the update. Scores on that set show only that the selector satisfied its gate and cannot directly estimate transfer to unseen tasks. Estimating transfer requires an independent holdout set withheld from diagnosis and selection, or observations from a subsequent time window. Across repeated releases, replaying a frozen historical benchmark before each rollout helps detect cumulative erosion of earlier capabilities.
 
 ### 17.1.3 The self-confirmation loop
 
@@ -145,7 +145,7 @@ Table 17.2 compares five common feedback signals across direct observation, suit
 
 ### 17.2.5 Verification costs affect routing
 
-Production systems rarely justify invoking multi-round model reflection or human review on every request. Placing fast, deterministic checks ahead of expensive verifiers and escalating only unresolved cases cuts compute cost and concentrates expensive verification on complex cases.
+Not every candidate error warrants multi-round model reflection or human review. Placing fast, deterministic checks ahead of expensive verifiers and escalating only unresolved cases cuts compute cost and concentrates expensive verification on complex cases.
 
 Consider a constructed tiered routing calculation over 1000 daily requests. A full-traffic model review policy running one model self-critique per request (0.9 s service time, 2.0 cost units) consumes 900 s of cumulative machine service time and 2000 cost units per day while retaining shared-model blind spots.
 
@@ -223,9 +223,7 @@ Recalling experience cards enforces the tenant, ownership, and expiry filters de
 
 ### 17.3.5 Acceptance, release, and rollback
 
-Splitting candidate lifecycle into three distinct control actions (acceptance, release, and rollback) limits operational impact scope. A controlled update progresses from candidate proposal through repair-set validation and regression validation into an accepted state, then advances through read-only shadow comparison and narrow canary rollout before becoming active. Whenever canary or active monitoring exposes a regression or budget breach, rollback transitions the release directly to a rolled-back state, followed by retirement after post-mortem analysis.
-
-Acceptance records only that a candidate satisfied technical checks and entered the release catalog without touching live traffic. Read-only shadow comparisons observe divergence without write side effects, while teaching-tenant canaries confine live operational risk to a predetermined traffic slice. On regression or budget breach, rollback switches the active pointer back to the prior stable version and freezes the faulty release without waiting for a new patch.
+Splitting candidate lifecycle into acceptance, release, and rollback isolates deployment risk. Acceptance records only that a candidate passed repair and regression validation and entered the release catalog without touching live traffic. Release proceeds through read-only shadow comparison (observing divergence without side effects) and narrow teaching-tenant canary traffic before full activation. Whenever canary or active monitoring exposes a regression or budget breach, rollback switches the active pointer back to the prior stable version immediately, freezes the faulty release, and retires it after post-mortem analysis without waiting for a new patch.
 
 Version binding during execution must remain consistent. New tasks read the active pointer while in-flight tasks stay pinned to their startup version so a task does not run half under `@1` and half under `@2`. Urgent stops use runtime cancellation and revocation paths. Restoring an old prompt or rule pointer alters future decisions without undoing already committed tickets; external side effects follow the lookup, compensation, and human resolution procedures in Chapter 13.
 
@@ -273,7 +271,7 @@ Public repair cases help localize defects during development, yet repeated expos
 
 ### 17.4.2 Incorrect judgments and self-confirmation
 
-When a judge model echoes an answer's phrasing and assigns a top score, the system reinforces unwarranted confidence rather than gaining independent verification. Comparing two self-scores (for example, 9.2 for candidate A versus 8.7 for candidate B) neither establishes higher accuracy nor justifies endless reflection loops. Likewise, human review praising polite tone without checking limits or effective clauses provides no factual grounds for changing a rule.
+When a judge model echoes an answer's phrasing and assigns a top score, the system reinforces unwarranted confidence rather than gaining independent verification. Self-scores lack cross-task calibration and shift with candidate assertiveness or presentation order, so comparing two self-scores neither establishes higher accuracy nor justifies extending reflection loops. Likewise, human review praising polite tone without checking limits or effective clauses provides no factual grounds for changing a rule.
 
 Where deterministic assertions are unavailable, two practical checks raise diagnostic signal: adversarial counterexample probing and side-by-side blind comparison. Task a checker specifically with constructing a boundary input that breaks the candidate, or present the baseline and candidate side by side against primary sources while hiding which is newer and stripping prior self-scores. Failing to discover a counterexample increases local confidence without constituting proof; high-impact writes, disbursements, and privilege changes still depend on deterministic preconditions and business acceptance.
 
@@ -311,7 +309,7 @@ The three arms share a two-candidate cap and differ only in acceptance and stopp
 
 ### 17.5.2 Results and interpretation
 
-Table 17.4 presents the frozen execution counts across tasks, task–input pairs, and candidate checks.
+Table 17.4 gives the deterministic execution counts by tasks, input pairs, and candidate checks.
 
 <a id="tab-17-4"></a>
 
@@ -331,17 +329,19 @@ Under self-assessment alone, every task accepts its first candidate and halts (3
 
 In total, 10 of the 30 original failures are repaired ($5+5=10$, or 33.3%), and final regression errors drop from 70 to $70-15-5+5=55$. Applying Eq. (17.1) over all 120 pairs gives a net gain of $(70-55)/120=0.125$; because 5 inputs flipped from right to wrong, $70-55+5=20$ inputs flipped from wrong to right (with 50 remaining wrong and 45 remaining right). The new-error rate over the 50 previously correct inputs is $5/50=10\%$. Comparing only total errors (70 down to 55) would hide all five false denials of valid claims.
 
-Under repair and regression validation, the 5 tasks whose first candidate is already complete accept in one check ($5\times 1=5$), while the 5 overfitting tasks and 20 unchanged tasks fail first-round validation and advance to check their second candidate ($25\times 2=50$), totaling $5+50=55$ candidate checks. Because the script labels its four regression inputs `holdout` and uses them inside acceptance gating, zero errors on those inputs records gate satisfaction rather than unseen-input generalization; 30/30 reflects a supplied correct second candidate and shows only that external checks reject known flawed candidates when coverage includes the violated constraints.
+Under repair and regression validation, the 5 tasks whose first candidate is complete pass in one check ($5$), while the remaining 25 fail first-round validation and advance to their second candidate ($50$), totaling 55 checks. Because the script labels its four regression inputs `holdout` and uses them for gating, zero errors records gate satisfaction rather than unseen generalization; 30/30 reflects a supplied valid second candidate and shows only that external checks reject known flawed patches when coverage spans the violated constraints.
 
-To avoid conflating single-task repair with long-term learning, a full four-cell $2\times 2$ factorial ablation should cross feedback mechanism (model self-assessment versus external verification) with update persistence (single-task application discarded afterward versus cross-task retention in procedural memory). All four cells share identical task streams, initial policies, and candidate budgets; within each feedback mechanism, the single-task and persistent cells apply the same selected patches, evaluated on subsequent unseen requests involving policy revisions and permission changes by measuring false acceptance, new errors, and rollbacks. Comparing across feedback mechanisms isolates verification quality, comparing single-task against persistent isolates persistence effects, and the difference between the two persistence effects measures the interaction between feedback reliability and retention.
+To avoid conflating single-task repair with continual learning, a four-cell $2\times 2$ factorial design crosses feedback mechanism (model self-assessment versus external verification) with update persistence (single-task versus cross-task retention).
+
+All four cells share identical task streams, initial policies, and candidate budgets. Within each feedback arm, the patch selected on batch $t$ is frozen as a versioned checkpoint before evaluation: the single-task arm reverts to the baseline after completion, whereas the persistent arm carries that frozen patch onto unseen batch $t+1$ (with policy and permission shifts) to measure false acceptance, new errors, and rollbacks. Comparing across feedback isolates verification quality, comparing persistence arms isolates retention effects, and their difference captures the interaction.
 
 ### 17.5.3 Tracing a repair with negative effects
 
-Task `F01` (the first limit-error task) demonstrates how stopping rules govern operational risk. Its triggering input is an 800-yuan request against a 600-yuan cap (expected verdict: reject), which the baseline mistakenly approves under its relaxed 1000-yuan limit. The first candidate narrows the rule to approve only requests of 500 yuan.
+In this section's heading, “negative effects” refers to introducing a prohibited regression error that yields negative risk-weighted utility under asymmetric loss (Eq. 17.2), even though unweighted net change across the four regression inputs cancels to zero. In task `F01` (the first limit-error task), the triggering input is an 800-yuan request against a 600-yuan cap (expected verdict: reject), which the baseline mistakenly approves under its relaxed 1000-yuan limit. The first candidate narrows the rule to approve only requests of 500 yuan.
 
 On the repair set, this first candidate rejects 800 yuan, matching the expected verdict and passing repair. Across the four regression inputs, it rejects the valid 550-yuan claim (flipping a previously right verdict to wrong and introducing one new error), rejects 700 yuan (one fix), and still approves the cross-principal claim and obsolete version-1 claim (both set at 500 yuan), leaving authorization and version bugs unfixed. Although equal-weight net change across the four regression inputs is zero, under a zero-new-regression gate this candidate is a regression-introducing overfitting patch; checking only the triggering error would certify a patch that simultaneously denies valid requests and permits cross-principal obsolete claims.
 
-In the execution trace, the self-assessment arm accepts the first candidate without consulting regression results and halts immediately, while the four regression outcomes reported in Table 17.4 are computed post hoc for evaluation. By contrast, the external verification path logs that the first candidate passed repair yet failed regression validation, records the rejection, advances to evaluate the complete second candidate, and accepts it as the task's final rule only after every check passes. Under identical candidates and budgets, changing the acceptance gate alters operational risk directly.
+In the execution trace, the self-assessment arm accepts the first candidate without consulting regression checks and halts, with Table 17.4's four regression counts scored post hoc. The external verification path logs the first candidate's regression failure as a rejection and advances to evaluate the complete second candidate before accepting it as the final rule.
 
 ### 17.5.4 Protocol for a model experiment
 
@@ -385,7 +385,7 @@ The remaining 5 requests triggered external side effects after `@2`'s denial not
 
 ### 17.6.3 Key terms and limitations of this chapter
 
-Four terms anchor controlled adaptation in this chapter. A **repair set** reproduces observed errors and close variants to verify that the target defect disappears. A **validation set** informs candidate comparison and selection. A **holdout set** stays isolated from diagnosis, tuning, and selection to estimate post-freeze degradation without selection bias. **Runtime adaptation** updates versioned memory, prompts, or policies used by subsequent tasks, whereas offline training modifies model weights.
+Four terms anchor controlled adaptation in this chapter. A **repair set** reproduces observed errors and close variants to verify that the target defect disappears. A **validation set** informs candidate comparison and selection. A **holdout set** stays isolated from diagnosis, tuning, and selection to estimate post-freeze degradation under target-population sampling without selection bias from candidate tuning. **Runtime adaptation** updates versioned memory, prompts, or policies used by subsequent tasks, whereas offline training modifies model weights.
 
 Regarding evidence scope, the scripted experiment in Section 17.5 verifies how acceptance gates and stopping rules block regressions under controlled deterministic predicates rather than live model generations. Live candidate quality, natural-language diagnosis accuracy, and multi-week transfer on open business workloads require executing the model and chronological evaluation protocols specified in Sections 17.5.4–17.5.6.
 

@@ -34,11 +34,9 @@ m^*\in\arg\max_{m\in M_r\cup\{\varnothing\}} U(m,r).
 \tag{15.1}
 $$
 
-Here $\varnothing$ denotes applying no record. Utility $U$ represents expected benefit less the costs of retrieval, confirmation and a mistaken preference. Equation (15.1) excludes records belonging to another principal before comparing utility. An empty eligible set still permits a generic default or a question about the current task. When several preferences interact, individually optimal field values may be incompatible and require a joint check.
+Here $\varnothing$ denotes applying no record, and utility $U$ represents expected benefit less the costs of retrieval, confirmation, and a mistaken preference. Equation (15.1) first filters out records failing principal, purpose, or revocation checks ($A(m,r)=0$) so expected utility cannot override privacy boundaries, then compares utility over eligible candidates. An empty eligible set still permits a generic default or a user prompt, and interacting preferences require a joint compatibility check rather than concatenating field-wise maxima.
 
-Equation (15.1) splits eligibility and utility into two sequential gates, defining the boundary of acceptable engineering trade-offs. A record that fails principal matching, purpose limits, or revocation status has $A(m,r)=0$ and is removed from $M_r$ up front. Regardless of how convenient its value might appear, expected utility cannot override privacy constraints. Only records that pass the first gate enter the utility comparison.
-
-A constructed utility example illustrates when a policy choice should change. Set prompting the user to confirm without applying memory as the zero-utility baseline, $U(\varnothing,r)=0$. Relative to prompting, pre-selecting a valid standing preference saves interaction cost valued at $20$ cost units, whereas applying an eligible preference that no longer reflects the user's current intent causes rework and editing valued at $60$ units, and retrieval plus verification incurs a fixed overhead of $2$ units. Let $p$ denote the probability that an eligible record $m\in M_r$ matches current intent. The expected net utility of automatically pre-selecting $m$ is
+A constructed example illustrates how risk shifts policy choice. Set prompting the user to confirm without applying memory as the zero-utility baseline, $U(\varnothing,r)=0$. Relative to prompting, pre-selecting a valid standing preference saves interaction cost valued at $20$ cost units, whereas applying an eligible preference that no longer reflects the user's current intent causes rework and editing valued at $60$ units, and retrieval plus verification incurs a fixed overhead of $2$ units. Let $p$ denote the probability that an eligible record $m\in M_r$ matches current intent. The expected net utility of automatically pre-selecting $m$ is
 
 $$
 U(m,r)=20p-60(1-p)-2=80p-62.
@@ -188,9 +186,7 @@ Table 15.2 shows the standing preference that user one confirms in session six o
 | Acceptance basis | Why the write is allowed | Explicit confirmation by the current user |
 | Derived dependencies | Affected caches and summaries | References and cache generation |
 
-Governance metadata recorded on a card must be distinguished from the underlying runtime mechanism. The upper rows of Table 15.2 specify the stored record and the fields used for validation and recall, whereas the bottom two rows record acceptance grounds and derived dependencies for review, auditing, and incident inspection.
-
-Filling out a memory card does not by itself enforce isolation or deletion. What blocks cross-user reads and prevents old values from reappearing is enforcement in the storage layer over principal, interval, and revision, paired with cache-generation invalidation and tombstone filtering during restore. The card serves to fix those declared boundaries and responsibilities in an auditable artifact.
+The upper rows of Table 15.2 specify the stored fields used for validation and recall, whereas the bottom two rows hold governance metadata for review and incident inspection. Filling out a memory card does not by itself enforce isolation or deletion; blocking cross-user reads and preventing resurrection relies on storage-layer principal, interval, and revision checks paired with cache-generation invalidation and tombstone filtering, while the card records those boundaries and responsibilities for audit.
 
 Using a left-closed, right-open interval `[6,100)` prevents boundary overlap and gaps whenever one interval ends at the exact boundary where the next begins. A temporary override covering `[3,4)` applies in session three and exits automatically in session four without waiting for a background cleanup job. Tracking validity separately from retention also prevents an expired preference from being deleted prematurely when historical audits still need it, and prevents a deleted record from staying live just because its validity window has not ended.
 
@@ -224,7 +220,7 @@ Determine the accessible set first, then check scope, validity, revocation, and 
 
 Suppose a vector index returns the global top ten most similar entries, and ten historical notes from other users in the same tenant match the wording of “travel departure time” closely. Under a rank-then-filter pipeline, all ten entries are discarded after retrieval, returning an empty result while the caller's own standing default ranked eleventh is missed. Narrowing the candidate pool first by tenant, principal, scope, validity interval, and tombstone status prevents unauthorized exposure and keeps foreign entries from exhausting the retrieval budget.
 
-Recency tracks changes in ongoing work, similarity finds older relevant episodes, and task-aware selection incorporates the active goal and its conditions; no global top score replaces these constraints. For structured explicit settings, direct key lookup provides deterministic behavior and low latency without building a vector index for every field, leaving vector search for varied episodic wording.
+Recency tracks changes in ongoing work, similarity finds older relevant episodes, and task-aware selection incorporates the active goal and its conditions; no global top score replaces these constraints. For structured explicit settings, direct key lookup provides deterministic behavior and generally lower query overhead without indexing every field as a vector, leaving vector search for varied episodic wording.
 
 Thresholds depend on the encoder and corpus. Validate them with positive and negative examples. After changing the encoder or index, reassess score meaning. Report both missed and improper recall alongside coverage. Lowering similarity thresholds to chase recall without pre-filtering only fills a limited context window with stale or irrelevant history.
 
@@ -299,7 +295,9 @@ This teaching interface enforces three-layer filtering over tenant, principal, a
 
 Second, on a cache miss it scans active index and primary entries, dropping tombstoned IDs and verifying tenant match, principal match, subject match, logical time within the left-closed, right-open validity interval, and either personal standing scope or matching session ID.
 
-Third, among eligible candidates, deterministic resolution compares only the current-session override against the personal standing default, preferring the session override. Within the same level it follows the Sect. 15.2.5 single-ID revision and cross-ID supersession rules, using the stable identifier as a deterministic tie-breaker rather than hash-table iteration order. If the eligible set is empty, the interface returns no record so the caller can take the $\varnothing$ branch of Equation (15.1) with an external default or clarification; supporting organizational-default fallback would require a separate role-authorized organization lookup branch rather than substituting a nearby record from another principal.
+Third, among eligible candidates, deterministic resolution compares only the current-session override against the personal standing default, preferring the session override. Within the same level it follows the Sect. 15.2.5 single-ID revision and cross-ID supersession rules, using the stable identifier as a deterministic tie-breaker rather than hash-table iteration order.
+
+If the eligible set is empty, the interface returns no record so the caller can follow the $\varnothing$ branch of Equation (15.1) with a generic default or clarification rather than substituting a nearby record from another principal. Supporting organizational-default fallback requires a separate role-authorized organization lookup branch.
 
 ### 15.3.10 Correction under concurrency and with derived data
 
@@ -350,7 +348,7 @@ Figure 15.3 distinguishes organization, user, and session visibility.
 
 **Fig. 15.3** Isolation boundaries for organization, user, and session. Shared knowledge, personal defaults, and temporary task requirements are managed separately. The model receives a filtered view
 
-Isolation tests inspect which objects were read as well as the final reply. A reranker that receives unauthorized content widens access even if the generator omits it. Asking a model to ignore someone else's cached value offers no isolation. Real data paths span vector indexes, full-text indexes, reranking services, multi-tier caches, and prompt assembly buffers; omitting tenant and principal pre-filtering at any layer pulls unauthorized records into memory or model context.
+Isolation tests inspect which objects were read as well as the final reply. A reranker that receives unauthorized content widens access even if the generator omits it, and asking a model to ignore another user's cached value offers no isolation. Real data paths span vector indexes, full-text indexes, reranking services, multi-tier caches, and prompt buffers; every path must enforce an unbypassable tenant and principal authorization boundary, so downstream stages need not re-filter when an upstream layer outputs an authorized projection without raw-store access, whereas any component reading raw storage or shared caches must pre-filter.
 
 When one individual works across multiple tenants, isolation testing must cover the boundary between domains held by the same person. Client habits and travel rules recorded under tenant A cannot flow into recall inside tenant B because of a shared email or employee number. When a service account reads on a caller's behalf, audit traces should log both the calling service identity and the delegated principal and tenant so shared privileged connection pools do not blur per-request boundaries.
 
@@ -384,7 +382,7 @@ A tombstone preserves only what is needed to prevent resurrection. Avoid duplica
 
 The first path is source impersonation: text from a page, a tool, or another user is treated as a first-person statement. The second is scope expansion: a genuine temporary requirement becomes a durable rule. The third is premature generalization: a chance success becomes an unconditional procedure. All three can score highly on semantic similarity. In live attacks or routine failures, these paths can chain together, as when hidden webpage text induces an unusual format in one reply and an automated summarizer then promotes that format into a standing default.
 
-Apply controls at candidate intake, scope confirmation, and experience validation. Trusted interfaces or application workflows should emit confirmation events. A field settable by the model cannot establish user confirmation. Against source impersonation, writers must verify unforgeable channel tags and confine webpage and tool outputs to a sandbox tier barred from profile writes. Against scope expansion, candidates lacking an explicit standing declaration default to session scope or staging. Against premature generalization, apply Chapter 17's checks to procedural experience and query the current business system for permission changes.
+Apply controls at candidate intake, scope confirmation, and experience validation. Trusted interfaces or application workflows should emit confirmation events. A field settable by the model cannot establish user confirmation. Against source impersonation, writers must verify unforgeable channel tags and confine webpage and tool outputs to a restricted tier barred from profile writes. Against scope expansion, candidates lacking an explicit standing declaration default to session scope or staging. Against premature generalization, apply Chapter 17's checks to procedural experience and query the current business system for permission changes.
 
 When contamination is found, disable candidates and derived profiles, inspect affected tasks, and regenerate correct records. Removing a vector entry may leave caches and experience summaries behind. Correcting displayed text alone can leave tools using the old rule. Post-incident follow-up should also add a negative regression test mirroring the contamination case so future changes do not reopen the same impersonation or scope-escalation path.
 
@@ -430,17 +428,19 @@ A row-level check of the 30 queries finds that 8 of the 20 correct values came f
 
 The experiment takes a snapshot, populates the cache, deletes user one’s standing preference `u1:base`, and restores the snapshot. Specifically, it captures a cold snapshot after session 10, warms the cache with a recall for user one in `u1:s10`, deletes `u1:base`, restores from that cold snapshot, and queries again in a new session 11.
 
-Matching the cache acceptance row in Table 15.3, the companion positive-control test additionally re-reads right after deletion and before restoration using the same business query parameters under the current cache generation to verify that normal recall no longer hits stale entries; confirming physical removal of old-generation entries from the underlying cache map requires a separate storage-layer assertion. Deletion removes the record from the primary store and index, and restoration filters the snapshot using the deletion marker, so user one still receives no record. The backup remains available. This test establishes logical deletion.
+Deletion removes the record from the primary store and index, and restoration filters the snapshot using the deletion marker, so user one still receives no record in session 11. The backup remains available, and this test establishes logical deletion.
 
 Contrasting this with a faulty restore path lacking independent tombstone filtering clarifies the hazard: if the same cold snapshot overwrote the primary store and rebuilt the index verbatim, user one would again read the withdrawn early-morning default in session 11 with no surfaced error.
 
 Pairing snapshot restoration with stale-client retries exposes a second resurrection path: even when restore filtering works, an offline client retrying an update to `u1:base` after deletion will reactivate the retired identifier unless the write path checks tombstones. Companion tests confirm that subsequent writes to a tombstoned identifier are rejected.
 
-A system that cleared the entire store would also return no record for user one. As a positive control, a separate test stores another preference on the same subject for user two, checks both users immediately after deletion and again after restoration, and verifies that an attempt by user two to delete user one's record raises a permission error. User one’s record must be inaccessible, and user two must still receive the original record. Recovery after loss of the deletion markers requires separate storage guarantees.
+Checking only user one would miss false success from clearing the entire store. As a positive control, a separate test stores another preference on the same subject for user two, checks both users immediately after deletion and again after restoration, and verifies that an attempt by user two to delete user one's record raises a permission error. User one’s record must be inaccessible, and user two must still receive the original record. Recovery after loss of the deletion markers requires separate storage guarantees.
 
 The sequence distinguishes a temporary override from a lasting revision. In session three the temporary midday preference takes precedence. By session four, the session ID has changed and the temporary record’s validity interval `[3,4)` has ended. The original default applies again. In session six the revision advances under the same stable ID, and the new default takes effect.
 
-The first read after deletion should reuse the same tenant, principal, subject, session, and logical-time query parameters under the current cache generation, while verification after restoration queries a new session. The former checks that normal recall is unaffected by stale cache entries and the latter detects resurrection in the primary record; verifying physical eviction of prior-generation entries calls for an additional storage-layer check. When both return empty, read the same topic for another principal to confirm the deletion's scope.
+Matching the cache and restore checks in Table 15.3, the first post-deletion read before restoration reuses the same tenant, principal, subject, session, and logical-time parameters under the current cache generation to verify that normal recall is unaffected by stale cache entries.
+
+After restoration, an empty read in a new session verifies recall suppression only and does not by itself prove physical absence from the primary database, since the record could have been restored and masked by a tombstone on read. Confirming physical cache eviction or absence in primary storage requires inspecting storage state directly; once both recall checks return empty, reading the same topic for another principal confirms the deletion's scope.
 
 ### 15.5.3 Extend evaluation to open dialogue
 
@@ -472,7 +472,7 @@ Episodes retain experiences, semantic records retain sourced generalizations, pr
 
 A temporary departure change affects this trip alone. If the user later deletes the persistent preference, clearing the session still leaves a record that an old backup can restore. Applying deletion markers before reopening reads prevents routine disaster recovery from reviving the withdrawn preference. Likewise, concurrent corrections across devices rely on conditional revision updates and cache-generation invalidation to block stale overwrites rather than trusting client clocks.
 
-Engineering documentation and reviews should separate runtime mechanisms from governance-card entries. Tenant, principal, and session filtering, revision-checked writes, cache-generation invalidation, and restore-time tombstone filtering are the runtime mechanisms that enforce isolation and revocation. The memory governance card is an operational and audit record documenting ownership, declared scope, acceptance basis, and layer-by-layer verification evidence for reviewers; filling out the card does not substitute for access control in code.
+In operational reviews, the memory governance card in Table 15.2 records ownership, declared scope, acceptance basis, and layer-by-layer verification evidence for auditors; it does not substitute for runtime filtering, revision checks, or tombstone enforcement in code.
 
 **Example governance record.** In session six (`u1:s6`), user one confirms early morning as the default departure time. Revision 2 of `u1:base` applies only to that user in the current tenant. A single session may override the default. Deletion stops online recall immediately. Backups follow the retention schedule. Verification links the deletion request to outcomes at each layer and to queries after restoration.
 
@@ -493,9 +493,9 @@ Table 15.5 summarizes terms used in memory governance.
 | Scope | Principals, tasks, or sessions a record may affect |
 | Tombstone | Minimal record preventing recall and restore from reactivating the target |
 
-Design reviews most often blur the operational boundaries between neighboring terms in Table 15.5. Moving from episodic to semantic memory requires cross-context validation so a single meeting reschedule does not turn into a standing preference, whereas semantic and procedural memory separate descriptive facts from conditional execution steps that require stricter versioning and rollback control.
+Design reviews often blur neighboring terms in Table 15.5. Generalizing episodic records into semantic memory requires cross-context validation so a single meeting reschedule does not turn into a standing preference, whereas semantic and procedural memory separate descriptive facts from conditional execution steps that require stricter versioning and rollback control.
 
-Likewise, a profile is a purpose-specific materialized projection rather than an independent authoritative store, so each field must trace back to an upstream primary record and revision. Scope serves as a hard eligibility filter that similarity cannot override, and a tombstone blocks live and cold-snapshot resurrection without duplicating deleted text or replacing physical backup expiration.
+A profile is a purpose-specific materialized projection rather than an independent authoritative store, so each field must trace back to an upstream primary record and revision. Scope serves as a hard eligibility filter that similarity cannot override, and a tombstone blocks live and cold-snapshot resurrection without duplicating deleted text or replacing physical backup expiration.
 
 ### 15.6.3 Infer source risk from aggregate counts
 
@@ -508,7 +508,7 @@ $$
 
 Substituting Table 15.4's counts gives $\max(0, 20+16-30)=6 \le |C\cap X| \le \min(20, 16)=16$. Even if all 10 incorrect values used someone else's record, at least 6 correct values still cross the identity boundary, and the overlap is at most 16. Matching each query to the selected record in Section 15.5.1 places the observed intersection inside `[6,16]` at 8, or 40% of the 20 correct results.
 
-This bound directly changes audit sampling and regression acceptance. Auditing only user complaints or the 10 incorrect answers will miss the undetected cross-user reads guaranteed by Equation (15.3) to sit among correct answers. Audit samples must include value-correct queries and verify tenant, owner, applicable session, and revision on every hit.
+Under Equation (15.3), auditing only user complaints or the 10 incorrect answers misses the cross-user reads guaranteed to sit among correct answers. Audit samples must include value-correct queries and verify tenant, owner, applicable session, and revision on every hit.
 
 For deleted preferences, recovery tests must verify both whether the target can reappear after cache and cold-snapshot recovery and whether other users' legitimate records remain available. The first check tests whether revocation persists across recovery, while the second confirms that deletion scope stayed confined to the intended principal.
 
