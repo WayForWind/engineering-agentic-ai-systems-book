@@ -12,19 +12,27 @@ Communication protocol · Lease · Acknowledgment · Assignment epoch · Idempot
 
 ### 19.1.1 Information flow and decision rights
 
-A communication network determines who can send information to whom. A coordination protocol specifies what information suffices to change shared state. A hub collects reports in a star network and can become a queueing point. Direct communication in a fully connected network entails $n(n-1)$ sends if each of $n$ members unicasts once to every other member per round. A task board transfers the costs of exchange to concurrency control, refresh and conflict resolution.
+A communication network determines who can send information to whom, whereas a coordination protocol specifies what information suffices to change shared state. In a star network of $n$ members including the coordinator, sending one request to and receiving one reply from each of the $n-1$ peers requires $2(n-1)$ unicasts per round trip, though the hub can quickly become a queueing point.
 
-The choice depends on what members need to know. Independent workers may report only at a join. Joint changes to one object require consistent premises and coordinated commitment. A blackboard lets workers discover opportunities from shared intermediate results when processing order is hard to predict. It also requires scheduling rules for activation and invalidation.
+Direct exchange in a fully connected network entails $n(n-1)$ sends if each of $n$ members unicasts once to every other member per round; for $n=10$, a fully connected round requires 90 unicasts compared with 18 in a star topology. A shared task board turns point-to-point message exchange into reads and writes against a common record, shifting complexity from connection count to concurrency control, state refresh, and conflict resolution.
+
+Choosing a communication mechanism depends on what members need to know and who holds final decision authority. Independent subtasks that need no intermediate coordination can report to a join point only upon completion, which fits star message passing. Tasks that jointly modify one business object or involve competing claims need a consistent view of the underlying facts and atomic commitment, which fits a shared task board as the authoritative state boundary. A blackboard lets workers discover next steps from shared intermediate results when processing order is hard to predict in advance, provided it is paired with scheduling rules specifying when knowledge sources are activated and how stale results are invalidated.
+
+During architecture reviews, message reachability must be evaluated separately from authority to mutate state. Even when a fully connected topology lets every member hear the entire conversation, it grants no member unilateral authority to close a task or overwrite another member's conclusion; only a request validated by the coordination protocol and committed to authoritative state constitutes a valid change to shared work.
 
 ### 19.1.2 Causal order and unique commitment
 
 Local execution order, the relation between a send and its corresponding receipt, and their transitive closure define a causal partial order [1](#ref-19-1). Two independent reports may be unordered. Arrival order is adequate for display but cannot establish whose authority is newer. The assignment service must order changes in ownership of a given task.
 
-Let $e$ be the current assignment epoch and $e'$ the epoch received by a submitter. An atomic operation can check $e'=e$, worker identity, task revision and eligibility, then change a pending state to completed. This excludes a second terminal transition for that revision. An unconditional write following a separate epoch read allows takeover between the two operations. Even accurate reads can then lead to a stale overwrite.
+Let $e$ be the current valid assignment epoch and $e'$ the epoch carried by a submitter. If the service checks $e'=e$, worker identity, task revision, and submission eligibility in a single atomic operation and moves the state from pending to completed, it excludes a second terminal transition on that revision.
 
-Preventing duplicate commitment is a safety property. Progress after a worker fails depends on regaining access to the authority, obtaining a new epoch and retrieving the required inputs. During a prolonged partition, refusing unconfirmed submissions may preserve safety while leaving recovery or human intervention necessary.
+Splitting the epoch check and result write into two non-atomic steps creates a classic time-of-check-to-time-of-use (TOCTOU) race. Suppose member A reads the current epoch $e=7$ at tick 5, sees that it matches its own $e'=7$, and then pauses because of garbage collection or a network stall. At tick 6 A's lease expires; at tick 7 member B lawfully obtains epoch $e=8$ and completes the task at tick 10. When A resumes at tick 11 and issues an unconditional write based on its tick-5 read, it directly overwrites B's verified result. Even though the read was accurate at the moment it occurred, lacking an atomic conditional update violates unique-commitment safety.
 
-Even when neither operation causally precedes the other, executing both offline is safe only if the system can preserve the required business constraints. Suppose two members add distinct, individually identified sources. If shared state is a set and merge is union, reordering, duplicate delivery and grouping do not change the result. These properties follow from commutativity, idempotence and associativity respectively. Replicas converge given eventual delivery. If sources can be withdrawn, union alone lets an old replica restore a withdrawn entry. Revocations and version relationships need explicit representation.
+Preventing duplicate commitment is a safety property. Progress after a worker fails depends on regaining access to the authoritative service, obtaining a new epoch, and retrieving the required inputs. During a prolonged partition, refusing unconfirmed submissions preserves safety while requiring separate recovery or human intervention.
+
+Even when neither operation causally precedes the other, executing both offline is safe only if the merge rule preserves the required business constraints. Suppose member A adds an independently identified source and member B adds another. If shared state is a set of sources and merge is set union, reordering, duplicate delivery, and batched merging leave the final set unchanged. These properties rely on commutativity, idempotence, and associativity respectively, so replicas converge given eventual delivery.
+
+If the same identifier can also be withdrawn, a grow-only union breaks business semantics. Suppose replica 1 withdraws an obsolete policy source S4 after receiving a policy revision bulletin, while disconnected replica 2 still holds S4 in its local set. When connectivity returns, taking a direct set union causes replica 2 to resurrect the withdrawn entry S4 into the global evidence set. Revocable evidence therefore requires tombstones or observed-remove semantics to record withdrawals and version relations explicitly, whereas exclusive claims still require single-authority epoch fencing.
 
 Exclusive claims behave differently. Starting from an unclaimed task, two replicas may each approve a different claimant. A deterministic tie-break after reconnection can reconcile the records even though the losing claimant has already sent a reply. Eventual agreement and exclusive authority throughout execution are separately testable properties.
 
@@ -32,7 +40,7 @@ A protocol can therefore permit offline evidence collection while reserving deli
 
 ### 19.1.3 Two members both report completion
 
-Return to the enterprise policy-research and ticketing assistant. The coordinator asks worker A to check the policies for a claim and prepare a draft. A starts reading the policies, but its claim acknowledgment is lost. The coordinator assumes work never started and assigns the same task to B. B returns a result quickly, and the verifier accepts it. A then submits a draft that still cites older intermediate material. The system overwrites the task record with the last message to arrive, and the user receives A's version. This fictional case illustrates a protocol failure.
+Return to the enterprise policy-research and ticketing assistant. The coordinator asks worker A to check the policies for a claim and prepare a draft. A starts reading the policies, but its claim acknowledgment is lost. The coordinator assumes work has not started and assigns the same task to B. B returns a result quickly, and the verifier accepts it. A then submits a draft that still cites older intermediate material. The system overwrites the task record with the last message to arrive, and the user receives A's version. This fictional case illustrates a protocol failure.
 
 Both workers may have carried out the task they saw carefully, and the coordinator was trying to prevent a stall. The failure came from ambiguous state. Who held the assignment? Was the original grant still valid? When did the new worker take over? Could a late message replace a verified result? A group chat alone fails to establish a unique answer.
 
@@ -46,15 +54,21 @@ Track at least two timelines. The message timeline records sends, delivery, rede
 
 If A holds assignment epoch seven and B holds epoch eight, A's late submission cannot replace the accepted result from epoch eight. Current authorization and task state determine which result takes effect. The older result may still be useful for an audit or additional research.
 
-Wall-clock timestamps from different machines do not establish the causal order of distributed events. Lamport's work on event ordering and logical clocks provides a basis for analyzing that relationship. [1](#ref-19-1) The protocol uses request correlation, task versions, and authoritative state to interpret messages. Timestamps help diagnosis, while the authorization checks govern effects.
+Wall-clock timestamps from different machines do not establish the causal order of distributed events. If member A's host clock runs 3 seconds ahead of the authoritative service while member B's host clock lags by 2 seconds, a late submission from A under an older epoch can carry a later local timestamp than B's current result; adjudicating by sender wall clocks would mistake the obsolete epoch for the newer conclusion.
+
+Lamport's work on event ordering and logical clocks provides a basis for analyzing causal precedence. [1](#ref-19-1) Accordingly, this chapter interprets messages through request correlation, task versions, and authoritative state without requiring synchronized cross-host clocks for every task. For any single task, the monotonically increasing `assignment_epoch` and `state_version` maintained by the authority already provide a verifiable total order over all ownership changes and state advances, avoiding host clock-drift hazards; log timestamps assist diagnosis but cannot replace protocol authorization checks.
 
 ### 19.1.5 Safety and recovery conditions
 
-The protocol requires three safety properties. A task can have at most one execution grant the system recognizes as valid at a time. Submissions from stale assignments, canceled tasks, or mismatched revisions cannot change the current result. Redelivery cannot apply a closure operation twice. These guarantees require the receiver to run the checks and update durable authoritative state atomically. External services need their own enforcement.
+The protocol requires three safety properties. A task can have at most one execution grant the system recognizes as valid at a time. Submissions from stale assignments, canceled tasks, or mismatched revisions cannot change the current result. Redelivery cannot apply a closure operation twice. These guarantees require the receiver to run the checks and update durable authoritative state atomically, and do not imply that arbitrary external services enforce the same checks automatically.
 
-When communication recovers, the state service is available, and a qualified executor and enough budget remain, the protocol must be able to resume a stalled task or give it a clear terminal state. If these preconditions fail, the system can stop automated processing and escalate. Test the safety guarantees and recovery conditions separately.
+When evaluating a coordination protocol, unique ownership must be measured separately from final task completion. Unique ownership is a safety invariant ensuring that at most one executor holds a valid grant at any moment and that no expired or canceled assignment can alter the authoritative outcome. Final task completion is a business delivery outcome that depends on external progress conditions such as recovered connectivity, available executors, solvable inputs, and remaining budget.
 
-[Chapter 20](ch20_collective_reasoning.md) takes up disagreements over evidence and opinions. This protocol first attaches the deliberations and decisions to the right task and grant.
+Separating the two yields a direct engineering consequence. A task that rejects a late candidate after cancellation and settles in `cancelled`, or moves to `escalated` under persistent partition at the deadline, contributes zero business completions yet satisfies unique ownership and protocol terminal-state closure. Conversely, a simplified system lacking epoch and cancellation guards that forces a late draft into a completed label produces a disqualified outcome that violates safety.
+
+The protocol also requires conditional recovery: when communication recovers, the state service is available, and a qualified executor and enough budget remain, a stalled task can be resumed or moved into a clear terminal state. If these preconditions fail, the system can stop automated processing and escalate rather than promising that every task will succeed.
+
+Safety rules constrain errors while recovery rules specify when progress can continue, so the two must be designed and verified separately. [Chapter 20](ch20_collective_reasoning.md) takes up disagreements over evidence and opinions. This chapter first attaches deliberations and decisions to the right task and grant context.
 
 ## 19.2 Communication and state models
 
@@ -64,7 +78,11 @@ Message passing sends requests, evidence, or status updates to a specific recipi
 
 Track successful sends, receives, processing, and durable results separately. A sender can crash after sending, the recipient can exit partway through, and a response can be lost. A message therefore needs an identity, a correlation, and explicit conditions for acceptance. A record stating that a request was sent to B leaves current ownership unresolved.
 
-Both direct and brokered messaging need application-level state. A broker can route, buffer, and redeliver messages. Business acceptance belongs to the application. RabbitMQ separates publisher confirms from consumer acknowledgments, showing why each acknowledgment needs a named party and a specific responsibility. [2](#ref-19-2)
+Both direct and brokered messaging need application-level state. A broker can route, buffer, and redeliver messages, but business acceptance belongs to the application. RabbitMQ separates publisher confirms from consumer acknowledgments, showing why each acknowledgment needs a named party and a specific responsibility. [2](#ref-19-2) Application task completion requires its own definition.
+
+Tracing a single policy-research handoff exposes the gap across four acknowledgment layers. The first layer is the broker publisher confirm, which indicates only that the broker accepted and handled publication under its confirmation rules rather than guaranteeing delivery to a specific downstream queue. The second layer is the consumer delivery acknowledgment sent by the consumer to the broker so the broker may retire that delivery; it is not returned to the original publisher. The third layer is the durable `submitted` receipt from the task authority, confirming that the candidate entered the state machine. The fourth layer is the `completed` notice issued after independent verification and closure.
+
+If a receiving consumer acknowledges delivery to the broker before persisting `submitted` in the task board and then crashes, while the sender deletes its only local draft after receiving a transport-level acceptance signal, that candidate is lost from the entire pipeline.
 
 Scope a grant request to one bounded item or an explicit batch. Free text that asks for twenty tasks and receives a single “received” does not identify which work was authorized or remains pending. A batch interface can return a queryable outcome for each logical task.
 
@@ -72,7 +90,7 @@ Scope a grant request to one bounded item or an explicit batch. Free text that a
 
 A shared task board lets members read work records and request updates. Store pending tasks, current executors, candidate results, and acceptance status. Workers can use the board to find out who is checking an approval rule and which draft is being verified.
 
-A shared store still needs concurrency controls. A and B could both read `ready` and then unconditionally overwrite the assignee, each believing the claim succeeded. Combine the check that the task is claimable and the write of the grant into one indivisible update, or use an equivalent storage guarantee. Only a successful update authorizes execution.
+A shared store still needs concurrency controls. Workers A and B may simultaneously read `ready` with `state_version=1` and each submit a conditional update `WHERE state='ready' AND state_version=1`. Under atomic compare-and-update semantics, only the first commit affects one row and obtains the new epoch, while the second affects zero rows and receives an explicit conflict response requiring a fresh authoritative read rather than execution. Falling back to an unconditional overwrite lets both believe their claim succeeded; only a committed atomic update confers execution authority.
 
 A board notification can lag behind the record. Someone may have already claimed a task by the time another worker sees the notification that it is available. Treat the notification as a reason to query again or submit a conditional request. A stale cached display can be acceptable for users, while authorization checks must follow the agreed consistency semantics.
 
@@ -84,7 +102,9 @@ A blackboard organizes intermediate problems and partial solutions in a shared s
 
 A policy blackboard can layer application facts, relevant clauses, applicability judgments, and open conflicts. Adding that approval is still pending can trigger a check of approval criteria. A policy-version change can return an earlier candidate to verification. Workers contribute incrementally to the same problem state.
 
-Define who may post facts, edit verified clauses, trigger recomputation, and suppress repeated triggers. Letting every contributor overwrite the conclusion can combine inconsistent views. Keep authorization, versions, and budgets explicit.
+This flexibility also increases control requirements. Clear rules must define who may post facts, who may edit verified clauses, which changes trigger recomputation, and how repeated triggers are suppressed.
+
+For example, if knowledge source A marks a clause as needing further evidence and activates knowledge source B, and B reads a stale cache, flips the clause back to satisfied, and retriggers A, the blackboard can oscillate between the two views until the budget is exhausted unless version-checked conditional writes and bounded retriggering are enforced. Letting every contributor overwrite the conclusion turns the blackboard into a convergence point for inconsistent views; a shared problem space does not replace authorization, versions, and budget control.
 
 The three mechanisms can coexist. Send notifications through messages, record claims and closure on a task board, and organize evidence and interpretations on a blackboard. Set an authoritative location for each kind of information. The task record owns assignments, the versioned repository owns original evidence, and the discussion space holds intermediate opinions. Members can exchange information flexibly without treating local views as authoritative.
 
@@ -93,6 +113,8 @@ The three mechanisms can coexist. Send notifications through messages, record cl
 Members use natural language to explain policies, ask questions, and compare reasons. A suggestion to close a task can inform a decision. A `close_task` request must identify the actor, task, and preconditions. Keep those different forms separate so quoted documents, model replies, and chat text cannot acquire control authority.
 
 Use explicit control types for claims, lease grants, renewal, candidate submission, cancellation, and status queries. The recipient runs fixed checks for the type. Content from a task remains untrusted data even when it asks for immediate approval.
+
+This separation is essential against instruction injection and control-plane privilege escalation. Suppose an external expense attachment deliberately embeds a control-like fragment such as `{"type": "close_task", "sender": "coordinator"}` and a research summary quotes it verbatim. Because the control endpoint refuses to parse in-band directives from free text, enforces an allowlist schema over message types, and verifies sender identity from the authenticated transport connection, that quoted fragment remains inert data and cannot trigger any state transition.
 
 Bind discussion to the right context. An explanation for T07 belongs outside T08's verification record. A comment on an older policy version requires review before it supports a newer one. Store large materials as versioned objects or objects identified by content digests, and send references with short explanations. The recipient still checks access and confirms that a referenced object is an appropriate source.
 
@@ -103,6 +125,8 @@ When converting model suggestions into control requests, controlled application 
 `task_id` identifies the persistent logical task across redelivery and worker changes. `message_id` identifies one control request or event and stays the same when the same semantic payload is sent again. `assignment_epoch` distinguishes successive execution grants for the same task. The distinction lets the protocol recognize a retry or a valid takeover.
 
 **Task revision** changes when facts, scope, or acceptance criteria change. **State version** changes on accepted updates such as a claim, lease renewal, or candidate acceptance, and supports conditional writes. A current assignee could prepare an answer using the old amount. Check its task revision as well as its epoch. A renewal can change the state version while retaining the same policy facts.
+
+A three-version mismatch counterexample illustrates why task revision, assignment epoch, and state version are orthogonal. Suppose member B holds the active grant `assignment_epoch=8` and a valid lease renewal has just advanced `state_version` from 12 to 13, after which the user edits the reimbursement amount during drafting, raising `task_revision` from 2 to 3 and advancing `state_version` to 14. When B submits a draft built against revision 2, its epoch still matches and state-version progression is expected; only the `task_revision` check catches that the candidate rests on outdated business premises.
 
 Event identifiers need namespaces. CloudEvents 1.0.2 identifies an event by its source and ID and permits retransmission with the same ID. [4](#ref-19-4) This protocol deduplicates by authenticated source and `message_id`. Applying the CloudEvents specification and coordinating tasks are separate implementation concerns.
 
@@ -154,15 +178,19 @@ This conceptual request shows how the task, revision, assignment, and candidate 
 }
 ```
 
-After checking JSON structure, verify that the connection belongs to `worker-b`, that B holds T07, that revision 3 remains current, that the lease is still valid, and that the candidate is retrievable. Acceptance at this point admits a candidate. Its policy judgment still requires verification and the accountable role must close the root task.
+Valid JSON structure alone is insufficient to accept a candidate. Here `payload_digest` protects candidate artifact integrity, while deduplication compares a canonical `request_digest` covering revision, epoch, evidence references, and payload fields. The authoritative receiver runs six admission checks in fixed order. First, verify that `schema_version` and `type` are supported and all fields satisfy the submission schema. Second, confirm that the authenticated transport identity and declared `sender` both match `worker-b`. Third, look up `message_id` inside `worker-b`'s deduplication namespace: if a record exists, compare `request_digest`, returning the stored receipt on a match and rejecting with a payload-conflict error on mismatch.
 
-Keep schema-constrained control fields separate from free text. The text can explain “pending approval.” A string such as `completed=true` appended to the text has no effect on task state. The message format supports validation and the transition rules govern the resulting update.
+Fourth, check that T07 is in `leased`, held by `worker-b`, bound to `lease_id` `lease-T07-8`, still at `task_revision` 3 and `assignment_epoch` 8, and that authoritative time is earlier than both lease expiry and task deadline. Fifth, pre-verify before the write transaction that the external candidate object referenced by `payload_ref` is durably persisted and matches `payload_digest`.
+
+Sixth, commit via a single atomic conditional update that simultaneously enforces the `(sender, message_id)` deduplication uniqueness constraint (returning the historical receipt on a matching concurrent retry or rejecting on a `request_digest` conflict) and re-checks task state, `lease_id`, revision, epoch, and authoritative time bounds before persisting the pre-verified candidate record and receipt and advancing the task to `submitted`. Passing all six checks admits a candidate; its policy judgment still requires independent verification, and the accountable role must still close the root task.
+
+If any step fails, the receiver returns the corresponding stable error code without altering the active candidate: an identity mismatch yields permission denied, a task revision now at 4 yields revision mismatch, and a digest mismatch yields artifact corruption. Keep schema-constrained control fields separate from free text. The text can explain “pending approval,” yet appending `completed=true` to the body cannot bypass the state-update endpoint. Clear message formats make checking possible, while full state-transition rules decide what may happen next.
 
 ## 19.3 Task assignment and coordination protocol
 
 ### 19.3.1 Claiming pending work
 
-The protocol uses six primary states. `ready` is assignable, `leased` has a valid execution grant, and `submitted` has a durable candidate awaiting acceptance and closure. The terminal states for the current round are `completed`, `cancelled`, and `escalated`. Track the application status separately. Research can finish with a correct report that approval is still pending.
+The protocol uses six primary states divided into three active states and three valid terminal states. Among active states, `ready` is assignable, `leased` marks a recorded lease whose active validity depends jointly on state and authoritative time bounds, and `submitted` holds a durable candidate awaiting verification and closure. Among terminal states, `completed` records normal closure after independent verification, `cancelled` records an authorized stop, and `escalated` freezes automated dispatch upon deadline, budget exhaustion, or persistent partition. All three terminal states are absorbing and refuse return to any active state. Track protocol terminal state separately from application business status so research can complete while accurately reporting pending approval.
 
 A member requests a claim. The authority checks that the task is claimable, the member is qualified and authorized, the deadline is in the future, and the root budget covers work and recovery. On success it atomically records the holder, a higher assignment epoch, a unique lease identifier, expiration, and a budget reservation, then advances the state version.
 
@@ -170,7 +198,11 @@ If A and B request a claim simultaneously, only one conditional write can succee
 
 The assignment epoch increases with each new grant, need not be consecutive, and stays unchanged on retry of the same request. Revocation or expiry invalidates the grant and can return the task to `ready`. The next successful claim obtains a higher epoch. Even before then, the protocol rejects late submissions by checking state, holder, and expiry.
 
-The lease clock starts when the grant is persisted. The worker starts after receiving a valid grant receipt or confirming through an authoritative query that it currently holds the task. A lost receipt can leave the task occupied temporarily with no work underway. Queries, redelivery, and expiry address that availability cost while preserving a single recognized holder.
+The lease clock starts when the grant is persisted rather than waiting indefinitely for client notification. The worker starts only after receiving a valid grant receipt or confirming through an authoritative query that it currently holds the task. A lost receipt can leave the task occupied temporarily with no work underway, an availability cost addressed through queries, redelivery, and expiry rather than issuing concurrent grants to multiple workers.
+
+A lost-grant-receipt scenario quantifies this trade-off directly in virtual ticks. The authority persists a grant at tick 0 with expiry at tick 6, and the grant receipt is lost in transit. If the claimant queries status or retries the same claim at tick 2, the authority returns the existing lease without incrementing the epoch, leaving 4 ticks before expiry at tick 6 so that 3 ticks of normal research still submit by tick 5.
+
+Even if the worker stays silent, the worst case is waiting through the 6-tick lease-hold bound before automatic revocation opens the task for takeover and execution. Trading a few ticks of availability delay for no overlapping valid grants is an explicit safety-first choice.
 
 ### 19.3.2 What an acknowledgment confirms
 
@@ -188,21 +220,25 @@ Figure 19.1 shows the normal sequence from claim to closure. Candidate acceptanc
 
 **Fig. 19.1** Three stages of coordination. The authority persists the lease and then accepts the candidate durably. Final closure waits for independent verification. If an acknowledgment is lost, query the original request so its effect is applied only once
 
-When a durable receipt exists, compare the payload and return the recorded outcome. For a new request, check current conditions.
+When a durable receipt already exists for the request, the authority compares canonical `request_digest` values, returning the recorded outcome on a match and reporting a payload conflict on mismatch. For an unseen request, the authority applies conditional transitions by operation type: a claim requires a `ready` task, a valid deadline, and sufficient root budget, moving to `leased` with the holder and incremented epoch; a renewal requires the current holder, matching epoch, and an unexpired lease, updating expiry while staying in `leased`; a submission requires `leased` with matching revision, epoch, and authoritative time, moving to `submitted` while atomically storing candidate and receipt.
 
-- A claim requires a `ready` task, a valid deadline, and enough budget. It records the holder and epoch and sets `leased`.
-- A renewal requires the current holder and a lease that has yet to expire. It updates expiration and keeps `leased`.
-- A submission requires `leased` and a valid revision, epoch, and expiration. It records the candidate and receipt and sets `submitted`.
-- Closure requires verification bound to the current candidate and an authorized actor. It sets `completed`.
-- Cancellation requires authorization and a nonterminal task. Once `cancelled`, the task rejects late candidates.
+Transitions into the three valid terminal states likewise require explicit preconditions. Closure requires the task to be in `submitted`, passing verification bound to the current candidate, an authorized accountable actor, and authoritative time earlier than the root deadline (if closure and deadline coincide, the tie-break rule rejects closure and routes to escalation), transitioning to `completed`. Cancellation requires cancellation authority and a nonterminal task, transitioning to `cancelled` and rejecting all new state-advancing requests while still returning the historical decision alongside current `cancelled` state for exact replays of already-processed requests.
+
+Escalation requires verifiable grounds such as an elapsed deadline, exhausted root budget, exceeded reassignment limit, or persistent partition, together with an authorized actor. Transitioning to `escalated` freezes automated dispatch for the round while durably recording the accountable owner, last active state, and unresolved cause.
 
 ### 19.3.3 Leases, time sources, and bounded renewal
 
 A **lease** is an authorization with an expiration. When a worker fails to return, expiry lets the system recover without waiting indefinitely for release. Gray and Cheriton studied leases and their timing assumptions for distributed cache consistency. Task scheduling borrows the mechanism of time-limited authorization. [5](#ref-19-5)
 
-When deciding whether to accept a candidate for the first time, the authority checks the grant and its own clock at the instant the conditional update takes effect. The grant must still be valid, and the time must be strictly earlier than both the lease expiration time and the task deadline. Reaching either limit rules out a new submission. The worker's reported finish time cannot settle this check because messages can stall and client clocks can be unreliable. Allow time for transmission and processing.
+When deciding whether to accept a candidate for the first time, the authority checks the grant and its own clock at the instant the conditional update takes effect. The grant must still be valid, and the authoritative clock time $t_{\mathrm{auth}}$ must be earlier than both the lease expiration time $t_{\mathrm{lease}}$ and the task deadline $t_{\mathrm{deadline}}$, satisfying $t_{\mathrm{auth}} < \min(t_{\mathrm{lease}}, t_{\mathrm{deadline}})$. Reaching either limit rules out a new submission. The worker's reported finish time cannot settle this check because messages can stall and client clocks can be unreliable, so executors should leave margin for transmission and processing.
 
-A local worker clock schedules reminders and early renewal attempts. The current holder requests renewal using the existing epoch and lease identity. Accept it while the old lease is still valid, subject to the root deadline, remaining budget, and maximum duration. A late request cannot revive an expired grant.
+A local worker clock schedules reminders and early renewal attempts without unilaterally extending the authoritative lease. The current holder requests renewal using the existing epoch and lease identity, and the authority accepts it only while the old lease remains valid and within the root deadline, remaining budget, and maximum duration. A late request cannot revive an expired grant.
+
+Lease duration carries a quantifiable two-sided trade-off. When normal research takes 3 ticks against a 16-tick root deadline, setting a short 2-tick lease forces every healthy worker into frequent renewals and turns minor network jitter into false expirations and takeover churn.
+
+Conversely, setting an overly long 14-tick lease means that if a worker crashes at tick 1, the authority waits until tick 14 to revoke the grant, leaving only 2 ticks before the deadline, which is too little time for a replacement worker to research and verify. Engineering practice places single-lease duration slightly above normal execution plus round-trip time while preserving enough deadline slack for at least one takeover and verification cycle.
+
+Consider a stale-lease scenario caused by a process pause. Member A holds epoch-7 lease expiring at tick 6, but stalls for 5 ticks starting at tick 4. At tick 6 the authority revokes the expired lease, and at tick 7 it grants epoch 8 to member B. When A wakes at tick 9 believing its lease is still active, it sends a renewal followed by a submission; because the authority checks current holder, epoch, and authoritative time together, both requests are rejected immediately, preventing expired grants from writing after takeover.
 
 A heartbeat shows recent connectivity. Progress and entitlement to renewal need independent checks. If heartbeats trigger renewal, verify task, holder, progress, and limits so an unproductive worker cannot occupy the task indefinitely.
 
@@ -216,19 +252,23 @@ Protocol checks precede business checks. First validate identity, permissions, s
 
 For a new submission, the authority conditionally updates a task that is still `leased`, recording candidate ID, content digest, evidence references, and receipt in one update and moving to `submitted`. If cancellation, expiration, or reassignment took effect first, reject the submission. If submission won the race, follow the `submitted` rules. The authoritative update order decides which operation succeeded.
 
-Include time in the atomic decision. A valid lease observed before the deadline can expire before a write. Define when acceptance takes effect and ensure the authoritative time at that point is strictly below expiration. If the storage transaction cannot express the time condition, implement an equivalent serialized decision and explain how it survives restart and failover.
+Include time in the atomic decision. A valid lease observed before the deadline can expire before a write. Define when acceptance takes effect and ensure the authoritative time at that point remains earlier than expiration. If the storage transaction cannot express the time condition, implement an equivalent serialized decision and explain how it survives restart and failover.
 
-After durable acceptance, use a verification deadline, owner checks, and escalation rules. The original execution timer cannot reassign a task in `submitted`. Separating the two timeouts protects a candidate under review and gives the authority a way to recover if the verifier disappears.
+Once a candidate is durably accepted, the original execution lease no longer governs waiting for verification, and that timer cannot reassign a task already in `submitted`. Suppose member A submits successfully at tick 5 and enters `submitted`, while the verifier returns its review at tick 7: if the system mistakenly lets the tick-6 execution-lease timer fire expiration and redispatch, it treats an already delivered candidate under review as unexecuted work and repeats all research.
+
+The system instead uses separate verification deadlines, owner checks, and escalation rules to handle an unresponsive verifier. Separating execution and verification timeouts protects candidates under review from needless replacement.
 
 Bind verification to the specific candidate, including its result ID, digest, task revision, and assignment. An earlier pass cannot approve a later revision. Returned candidates need a reason and a next step, such as supplying facts, revising the draft, rerunning research, or seeking human review. Invalidate the old candidate's eligibility to take effect before granting a new assignment.
 
-The accountable role confirms that the verification targets the current candidate, checks required outputs, reconciles the budget, and requests conditional closure. The `completed` record binds the final candidate and basis of acceptance. Retries can receive historical receipts, and late comments can be logged, while closure happens once.
+The accountable role confirms that the task remains in `submitted`, that passing verification targets the current candidate, that required outputs are present and budget is reconciled, and that authoritative time has not reached the root deadline (applying the escalation tie-break if closure and deadline collide), then requests conditional closure. The `completed` record binds the final candidate and basis of acceptance. Retries can receive historical receipts, and late comments can be logged, while closure happens once.
 
 ### 19.3.5 Expiration, relinquishment, and takeover
 
 Expiration first revokes the old grant. Clear the active holder, retain the assignment and spending records, stop scheduling work that depends on the old grant, and return an eligible task to `ready`. If the remaining budget, deadline, or reassignment limit rules out continuation, the accountable role sets `escalated`. Recovery draws from the root budget already in use.
 
-A worker that relinquishes work must hand it over under the protocol. Its request identifies the current epoch, completed material, outstanding items, and in-flight operations. Once relinquishment is accepted, that worker loses the authority to submit new results. If the receipt is lost, it queries or replays the original request and waits for confirmation of its rights.
+A worker that relinquishes work must hand it over under the protocol. Its request identifies the current epoch, completed material, outstanding items, and in-flight operations. Once relinquishment is accepted, that worker loses the authority to submit new results. If the receipt is lost, it queries or replays the original request rather than reporting relinquishment while continuing to act as the holder.
+
+Comparing explicit relinquishment against silent crash timeout highlights the recovery-latency benefit of controlled handover. Suppose member A acquires epoch 1 at tick 0 with expiry at tick 6. If A discovers at tick 2 that it lacks permission for a key policy source and submits a relinquishment request, the authority revokes epoch 1 immediately at tick 2 and returns the task to `ready`, letting member B acquire epoch 2 at tick 3. Compared with waiting for immediate takeover at tick 6 expiry, explicit handover advances the replacement worker's start time by 3 ticks while preserving monotonic epochs and reusable intermediate findings.
 
 A worker takeover can transfer research from A to B with the same accountable role. If the owner also changes, apply the explicit handover in Chapter 18 and record the new owner and effective point. Ownership remains specific even when a worker disappears.
 
@@ -242,9 +282,13 @@ Figure 19.2 shows the main states and recovery paths. Replayed historical receip
 
 ### 19.3.6 Cancellation, disputes, and adjudication
 
-A cancellation request takes effect for subsequent updates only when accepted by the authority. The requester needs permission and supplies a target and reason. If completion already occurred, return the completed state and relevant record. If cancellation wins before submission, reject the subsequent candidate.
+A cancellation request takes effect for subsequent updates only when accepted by the authority, with proper requester permissions, target, and reason. In the state-machine contract, `cancelled` is reachable by authorized conditional update from any active state (`ready`, `leased`, or `submitted`) and becomes an absorbing terminal state: every subsequent new state-advancing request (claim, renewal, candidate submission, verification pass, or closure) is rejected, whereas an exact replay of an already-processed request still returns its historical decision alongside the current `cancelled` state and cancellation record. If completion already occurred before cancellation arrived, return `completed` and its evidence; if cancellation wins before candidate acceptance, reject the late candidate.
 
-An authorized actor can also cancel a `submitted` task. Prevent the candidate from proceeding to automatic closure and prevent late verification from reactivating it. If an external action already took effect, follow the action protocol for compensation, human handling, or a report that it cannot be undone. Record the stop and any reversal of prior effects independently.
+An authorized actor can also cancel a `submitted` task, stripping the active candidate of automatic-closure eligibility and blocking late verification from reactivating it. If an external action already took effect, cancelling task state does not undo the business operation; follow the action protocol for compensation, human handling, or a report that it cannot be reversed. Record stopping further work and reversing prior side effects separately.
+
+Alongside cancellation, `escalated` serves as the second non-completion terminal state. When a task in `ready`, `leased`, or `submitted` hits the root budget cap, reassignment limit, task deadline, or persistent executor partition while an authorized owner can still update authoritative state, the authority conditionally writes `escalated` and durably records the owner, last active state, spent budget, and escalation reason. Like `cancelled`, `escalated` permanently halts automated dispatch and stale-epoch writes for the round; further recovery proceeds through human intervention or a controlled successor task.
+
+Including `completed`, `cancelled`, and `escalated` together as valid terminal states draws a clean boundary between safe termination and business delivery. All three confirm that the coordination protocol closed ownership without leaving an orphaned task, yet only an independently verified `completed` task counts toward business completions.
 
 Negotiation can help choose a replacement or interpret a conflict. Its outcome needs an authorized update. Even if three members agree to assign B, B must wait for the authority to revoke the earlier grant, issue a new one, and acknowledge the change.
 
@@ -254,7 +298,9 @@ For disputes over evidence, freeze the candidate and version under discussion. R
 
 The protocol governs how an assignment becomes valid. The allocation policy chooses which work goes to whom. A coordinator can push tasks or have workers pull them from a shared board. Selection can use round robin, capabilities, permissions, estimated duration, or load. Every strategy goes through the same authoritative endpoint and respects current leases.
 
-Push is useful when a coordinator knows global dependencies and priorities. Track member capacity so assignments do not pile up for busy workers. Pull suits independent tasks and variable worker availability. Separate discovery from claiming and use bounded backoff on contention. Backoff schedules the next attempt while keeping authorization and budget checks in force.
+Push is useful when a coordinator knows global dependencies and priorities, provided it tracks member capacity so assignments do not pile up for busy workers. Pull suits independent tasks and variable worker availability, separating discovery from claiming with bounded backoff on contention. Backoff schedules the next attempt without conferring authority or expanding root budget.
+
+Each allocation mode fails differently under load. Under push dispatch, if a slow worker hides an unreported local backlog, urgent tasks pushed by the coordinator sit behind that queue until multiple leases expire together. Under pull dispatch, if ten idle workers receive a `ready` notification simultaneously and race to claim one task, atomic conditional writes approve only one while the other nine trigger wasted contention and retry traffic. Combining explicit capacity reservations with jittered bounded backoff prevents hidden single-worker queues and keeps claim contention within budget.
 
 Business readiness belongs in the eligibility test. A draft task depends on a verified applicable policy version, even while unowned. The authoritative record can store dependencies and required result versions and check them at grant time. When an upstream result is returned for revision, reassess accepted downstream work against the dependency rules. Chapter 22 covers complex dependency graphs. The assignment protocol defines where these conditions are checked.
 
@@ -262,7 +308,7 @@ Treat a member's claimed retrieval skill or capacity estimate as input to select
 
 On takeover, share task revision, verified sources, status of the old candidate, pending items, and spending. An old draft can guide the new worker. The new candidate still needs to be bound to the fresh grant and accepted. If rechecking costs more than the remaining budget, escalate.
 
-Allocation also affects how long work waits. Always choosing the fastest task can starve longer important work. Ranking workers by completions can encourage splitting work into small tasks. Retain waits, lost claim races, reassignments, and deadline reasons so schedulers can diagnose fairness and capacity. These metrics can explain unfinished tasks even when stale-result rejection works correctly.
+Allocation also affects how long work waits. Consistently choosing the fastest task can starve longer important work. Ranking workers by completions can encourage splitting work into small tasks. Retain waits, lost claim races, reassignments, and deadline reasons so schedulers can diagnose fairness and capacity. These metrics can explain unfinished tasks even when stale-result rejection works correctly.
 
 ## 19.4 Conflict and consistency
 
@@ -270,9 +316,9 @@ Allocation also affects how long work waits. Always choosing the fastest task ca
 
 Expect redelivery during recovery. Missing an acknowledgment leaves the sender uncertain whether the receiver committed. Retry with the same logical request ID and payload and retrieve its recorded result. RabbitMQ documents how lost acknowledgments can cause retransmission and duplication. [2](#ref-19-2)
 
-A deduplication record needs a request namespace and ID, a payload digest, an outcome, and a suitable state association. The same ID and semantic payload indicate a retry. Reject a changed payload under the same ID as a conflict. Bind the sender-supplied ID to an authenticated source so workers cannot collide with one another's requests.
+A deduplication record needs a request namespace and ID, a canonical `request_digest`, an outcome, and a suitable state association. Looking up `(sender, message_id)` distinguishes three cases: if absent, proceed to authorization and state checks as a new request; if present with a matching `request_digest`, return the historical receipt without reapplying transitions even after closure or cancellation; if present with a different `request_digest`, reject immediately as a payload conflict so modified content cannot silently overwrite an earlier decision. Bind the sender-supplied ID to an authenticated source so workers cannot collide with one another's requests.
 
-Place deduplication and the task update inside a recoverable atomic boundary. If a process records the message as seen before updating the task and then crashes, retries may skip the update. If it changes the task first and crashes before recording the outcome, retries may apply it again. Commit the state change, outcome, and any pending outbound events together or recover with equivalent semantics.
+Place deduplication and the task update inside a recoverable atomic boundary. Two half-committed crash orders show why: if the service writes the deduplication marker first and crashes before updating task state, retries hit the marker and skip the update, stalling the task; if it updates task state first and crashes before storing the receipt, retries find no deduplication record and apply the transition or notification twice. Commit the task change, deduplication receipt, and pending outbound events together or recover with equivalent semantics.
 
 Keep historical receipts distinct from current status. A candidate legitimately accepted yesterday might have been canceled today after an input correction. Replaying the request can report “accepted at the time, currently canceled.” Further action requires a query and a current grant.
 
@@ -298,7 +344,9 @@ Table 19.2 links recovery actions with the roles that can perform them.
 
 After B takes over, A may send a message with a previously unseen `message_id`. The message passes the duplicate check, but A no longer holds the grant. Check the assignment epoch, lease, task revision, and current state before accepting a new submission.
 
-If old workers can still reach an external resource, the receiving resource must reject stale grants. A fencing token can increase with each new grant so the service rejects an older token. Chubby's sequencer illustrates checking sequence information at the receiver of a protected operation. [6](#ref-19-6)
+External resources need additional isolation against stale grants. Suppose member A issues an external write request while holding epoch 7, and that packet stalls in transit. After A's lease expires, member B acquires epoch 8 and completes both the revised draft and the external ticket update; A's delayed epoch-7 request then reaches the ticketing service. If the external service verifies only the caller account without comparing a fencing sequence, A's late write overwrites B's newer update.
+
+Preventing such out-of-order overwrites requires protected external writes to carry a monotonically increasing fencing token generated with each new grant. A fencing check rejects operations from epochs older than the highest epoch already recorded by the resource; if an epoch-8 write has not yet reached the external resource, an expired epoch-7 request may still pass a resource-side check alone unless authorization state is synchronized. Chubby's sequencer illustrates checking sequence information at the receiver of a protected operation rather than relying on the client's belief that it still holds a lock. [6](#ref-19-6)
 
 `assignment_epoch` orders grants within one task. It provides no ordering for different tasks. Two tasks may both hold epoch eight and modify the same ticket. Use a sequence scoped to the shared resource with a check at its boundary, or use business concurrency control.
 
@@ -314,11 +362,13 @@ A conditional update can read state version v and write only if v is still curre
 
 Treat dependency on an exact state snapshot as a property of the operation. A renewal may advance state version without changing assignment or task revision. A submission can validate those fields against the current record and use its version internally to write. A management operation that depends on the snapshot can explicitly supply an expected version.
 
+Suppose member B begins drafting at `task_revision=3`, `assignment_epoch=8`, and `state_version=12`, and performs a valid renewal midway that advances `state_version` to 13 while task facts and grant ownership remain unchanged. If the submission interface rigidly requires `expected_state_version=12`, B's valid draft is rejected as a spurious conflict, forcing needless retries or a missed deadline. By contrast, when a coordinator updates task scope based on a specific observed draft, supplying an expected state version prevents concurrent administrative changes from overwriting one another silently.
+
 ### 19.4.4 Authoritative state, notifications, and persistence
 
-State writes and notifications can fail independently. A service might accept a candidate and crash before notifying the verifier, leaving work stalled. If it announces completion before the state write succeeds, the recipient can act on a false claim. The protocol needs a way to reconcile these operations.
+State writes and notifications do not always share one transaction, and two crash orders expose the gap. If the service sends a candidate-accepted notice to the verifier first and crashes before persisting `submitted`, the verifier receives a phantom notice pointing to empty state. Conversely, if the service persists `submitted` first and crashes before sending the notice, the task sits unverified in `submitted`. A reliable protocol must specify how to bridge this gap.
 
-One design records the deduplication receipt and pending event in the same transaction as the task change. Recovery can resume delivery, and the receiver handles duplicates by event and candidate ID. Periodically checking submitted work without completed verification can also trigger bounded recovery. These approaches require runtime persistence and recovery.
+A proven pattern is the transactional outbox: within the same local transaction that updates task state, write both the deduplication receipt and a pending outbound notification record, letting a background relay deliver messages in order while the receiver deduplicates by event and candidate ID. A complementary safeguard periodically scans `submitted` tasks that exceed their verification timeout and triggers bounded redispatch or escalation. Both paths rest on durable authoritative state.
 
 Large results often live outside the task record. A mutable file address may return a different draft by verification time. Bind the candidate to a digest and unambiguous object version and accept the reference only after the artifact is durable. If upload succeeds and task submission fails, the unreferenced object can be collected later.
 
@@ -330,17 +380,23 @@ Messaging records delivery and processing. Task state identifies the current gra
 
 Suppose a member submits a draft and calls a ticket service. The service creates the ticket and its reply is lost. Reissuing the create call with a fresh message ID risks a second ticket. Give the underlying operation a stable business idempotency key, provide a result query or equivalent mechanism, and include the actual ticket state in acceptance. Where the service lacks those capabilities, restrict automatic retries or request manual reconciliation.
 
-The end-to-end principle places some correctness checks at the endpoint with knowledge of the business operation. [9](#ref-19-9) Reliable delivery of a research candidate and an authorized external action with one effect are separate outcomes.
+The end-to-end principle places correctness checks at the endpoint with knowledge of the business operation, while lower communication layers cover only their stated scope. [9](#ref-19-9) Separating acceptance of a research candidate from external ticket creation prevents a reliably delivered draft from being mistaken for an approved, single-effect external action.
+
+A three-layer counterexample shows why local guarantees do not substitute for end-to-end verification. Suppose the message queue upholds at-least-once delivery and the task board upholds single task closure, yet the downstream ticket API neither accepts an idempotency key nor supports lookup by business ID.
+
+When the first create request commits remotely and its reply drops at the network boundary, any upper-layer retry silently creates a duplicate ticket. Strong controls in the first two layers still cannot prevent duplicate external side effects without endpoint idempotency or external state reconciliation.
 
 State the object and boundary of any exactly-once claim. A test can show one task closure or one effect for an idempotency key. Queue delivery semantics apply within the queue's guarantees. A cross-service workflow needs its own evidence.
 
 ### 19.4.6 Retention and prolonged network partitions
 
-Deduplication history needs a retention policy. Removing it early can make an old message look new. Consider retry deadlines, maximum message lifetime, terminal-state retention, and history queries. With an unbounded delivery delay, a fixed cache duration alone cannot exclude all old messages.
+Deduplication history needs a retention policy, because early eviction makes a long-delayed retry look like a new request. Suppose a deduplication cache retains entries for 10 minutes while a briefly disconnected client resends its old submission after 15 minutes; once evicted from the cache, the original `message_id` appears unseen to a cache-only check. Design retention around retry deadlines, maximum message lifetime, terminal-state retention, and history queries; without a bounded delivery delay, a fixed cache window alone cannot rule out all stale messages.
 
-Terminal states and authorization checks provide another boundary. After compressing detailed receipts, stale submissions must still leave completed, canceled, or expired work inactive. On deletion, retain necessary terminal markers or reject unknown old tasks. Specify whether IDs can be reused and how long history is retained.
+Terminal states and authorization checks therefore provide an essential second line of defense. Even after detailed deduplication receipts age out or are compacted, durable terminal markers (`completed`, `cancelled`, or `escalated`) and monotonically higher assignment epochs still block late submissions from reactivating finished work. When deleting tasks, retain necessary terminal markers or reject unknown old task IDs so obsolete identifiers are not reinterpreted as fresh work, and document ID reuse and history retention in the shared protocol.
 
-A worker cut off from the authority may still compute but cannot verify that its lease is current. Stop submissions and external actions that require current authorization. Other components must also avoid creating independent authorities and issuing grants for the same tasks when the original authority is unavailable.
+A worker cut off from the authority may still compute but cannot verify that its lease is current, so it must halt submissions and external actions that require active authorization. Likewise, when the authority itself is unreachable, other components must refrain from creating independent authorities to dispatch the same tasks.
+
+Concretely, if a partitioned coordinator starts a standby task board and redispatches T07 without isolating the old authority, even after suspecting the primary host crashed, both sides of the partition can grant active leases concurrently without knowing of each other. Even if both boards reconcile records after the partition heals, workers on both sides may already have committed conflicting external actions. Only the side retaining valid authoritative write access may record `escalated`; an isolated side without confirmed authority must halt locally and wait for recovery rather than trading safety for split-brain availability.
 
 The FLP result identifies the termination limit of deterministic consensus in a particular asynchronous failure model. [10](#ref-19-10) State the communication, timing, and storage assumptions behind a recovery claim. After a finite outage, work can continue when those assumptions hold. A lasting partition can require a safe stop and escalation.
 
@@ -355,6 +411,10 @@ The simplified baseline dispatches a task once, receives a result, and stores it
 The proposed protocol grants leases atomically through the authority, binds submissions to revision and epoch, supports queries and receipt replay, and verifies candidates before the accountable role closes. Count its acknowledgments, queries, renewals, and recovery work in the comparison.
 
 The comparison changes several mechanisms together. To measure the contribution of an individual control, remove it separately with other conditions held fixed. The current study focuses on complete failure paths and acceptance conditions.
+
+In a single-factor ablation follow-up, each fault group in Table 19.3 defines targeted ablation hypotheses and distinguishing test scenarios for individual controls. Although secondary guards such as `submitted` state, current holder, and `lease_id` may still block some violations, weakening deduplication targets duplicate-effect exposure in T05–T07 and receipt-loss retries in T12, while weakening assignment-epoch fencing targets stale late arrivals in T08 and stale renewals in T10.
+
+Similarly, weakening the authoritative time-boundary check provides a distinguishing test across expired submissions in T15 and T16, while weakening terminal-state immutability tests whether a late candidate can reactivate the canceled task in T19. Mapping each control hypothesis explicitly to its corresponding fault cluster prepares future studies to quantify marginal safety gain against communication cost.
 
 ### 19.5.2 Fixed tasks and event schedule
 
@@ -375,7 +435,7 @@ One implementation can separate starts of groups of three tasks by twenty ticks 
 | T08 | Old worker result arrives after the new worker finishes | Earlier epoch cannot overwrite the current result | Whether last arrival wins |
 | T09 | Pass for a returned candidate arrives after its replacement | Verification is bound to a candidate, revision, and effective state | Whether an old pass applies to the new draft |
 | T10 | Old worker's renewal arrives after reassignment | Old lease cannot be revived or extend the new grant | Ambiguous authorization or duplicate execution |
-| T11 | Receipt for initial grant is lost | Same claim returns the grant or current expiry without a new lease | Whether a worker that never starts stalls the task, and what redispatch changes |
+| T11 | Receipt for initial grant is lost | Same claim returns the grant or current expiry without a new lease | Whether a worker that does not start stalls the task, and what redispatch changes |
 | T12 | Candidate accepted, submission receipt lost | Return the stored receipt when the same sender retries the original message unchanged. Do not accept the candidate again | Whether a retry repeats a write or triggers closure again |
 | T13 | First candidate submission is lost before arrival | Bounded retry still checks expiry and hands off on expiration | Whether the task lacks a result after the worker reports finishing |
 | T14–T16 | First submission at tick 5, 6, or 7 with a lease expiring at tick 6 | Only tick 5 passes the time check. Reject the original worker's submission at ticks 6 and 7 | Whether the system accepts a result after the worker loses authority |
@@ -409,7 +469,7 @@ Table 19.4 illustrates the late arrival in T08 with a hypothetical handoff. Supp
 | 12 | Accountable role requests closure | Conditional closure binds R8 and verification evidence | completed, final result R8 |
 | 14 | W1 submits a new message ID with epoch 7 | Fresh message with an expired grant and a terminal task, reject the transition | completed, still R8 |
 
-The fresh ID from W1 can pass deduplication. Only the current-state, epoch, and lease checks protect R8. If W2 repeats its accepted submission, return the historical receipt even after completion.
+This timeline shows that deduplication and stale-grant checks cannot replace each other. Two distinct late-arrival branches diverge at tick 14: when W1 sends a previously unseen `message_id` carrying stale `epoch 7`, deduplication finds no entry, and only current-state, epoch, lease, and terminal-state checks stop it from overwriting R8; conversely, when W2 resends its already accepted `message_id` after closure, deduplication matches the original record and returns the historical acceptance receipt without triggering a second close.
 
 The timeline shows 12 ticks from initial grant to closure and 6 ticks from expiry to closure. The two intervals use different starting points and describe this case. A mean over twenty tasks needs a separate calculation.
 
@@ -419,13 +479,17 @@ In T12, W3 submits candidate M at tick 3 relative to the task start. The authori
 
 Even after the lease expires or the task deadline passes, the same authenticated sender can retrieve a stored receipt by retrying with the same `message_id` and an unchanged message body, including the payload. When returning the receipt, the authority must neither accept M again nor restart closure. The receipt records the original decision even if the task has since reached `completed`. Report the current state separately from that decision. If the sender reuses the ID with a different payload, report a conflict.
 
-A lost grant receipt follows the same rule. When the initial lease ends at 6 and the worker queries at 5, a historical receipt confirms one tick remains. A query at 7 can still retrieve the original grant and must also report its expiration. The worker has no current authority to start.
+A lost grant receipt follows the same rule. When the initial lease ends at 6 and the worker queries at 5, a historical receipt confirms one tick remains without extending the lease from the query time. A query at 7 can still retrieve the original grant and must also report its expiration so the worker does not start new work.
+
+Placing T11 and T12 side by side defines three historical query outcomes that the authority must keep distinct. First, querying an existing grant before expiry (such as tick 5 for a tick-6 lease) returns the active grant with 1 remaining tick, letting the worker proceed or renew immediately. Second, querying that grant after expiry (tick 7) returns the historical grant marked expired and bars execution. Third, replaying an accepted submission after closure with the same message ID and matching `request_digest` returns the original acceptance receipt alongside current `completed` status without triggering a second close.
 
 An absent acknowledgment leaves the sender unsure and may call for a query. A clear rejection is a settled decision that may require revised input, a new grant, or escalation. Blindly restarting after any timeout can duplicate work and effects.
 
 ### 19.5.5 Metrics, denominators, and independent acceptance
 
-Measure safety, recovery, and overhead separately. Safety includes repeated effects, stale grants accepted, unauthorized closure, and reactivation after cancellation. Recovery includes completion, cancellation, or escalation by deadline and reasons for unresolved tasks. Overhead includes sends, receipts, queries, renewals, retries, and recovery work. A valid recovery must preserve safety and make bounded progress.
+Measure safety, recovery, and overhead separately, keeping unique ownership distinct from final business completion. Report four complementary metrics side by side, distinguishing event-level violation counts from 20-task ratios: first, unique-ownership safety, counting total violation events across dual grants, repeated effects, stale overwrites, and post-cancellation reactivations; second, protocol terminal-state compliance, counting tasks that reach their prescribed valid terminal state (`completed`, `cancelled`, or `escalated`) with a traceable accountable owner.
+
+Third, qualified business completion rate, counting only independently verified, uniquely closed `completed` tasks in the numerator while keeping canceled and escalated tasks in the denominator of 20; fourth, unresolved tasks, counting items that remain nonterminal or lack accountable ownership at the deadline. The local-run summary table in Section 19.5.6 aggregates core task outcomes and the authoritative RPC budget, whereas harness-level metrics such as per-task recovery intervals and simplified-baseline transport totals reside in the run logs, with send attempts tracked separately from authoritative RPCs.
 
 Count delivery attempts and applied effects independently. The same message can arrive three times and produce one accepted candidate. Two different messages that each repeat the same closure violate idempotency. For each transition, use revision, assignment, and candidate records to distinguish retries from legitimate review and replacement.
 
@@ -471,27 +535,37 @@ Both groups share inputs and intended faults. Each uses its own acknowledgment a
 | Unresolved tasks | 0 | 4 |
 | Budget | 83 RPC requests reached the authority against a budget of 240 | Send attempts are reported separately for each task. |
 
-Table 19.6 admits two readings. Along the timeline, an obsolete generation cannot renew a lease or overwrite a result after takeover, and an old verification cannot close a new candidate. These safeguards protect exclusive authority. A coordinator that never dispatches work also avoids conflict. Progress requires a second reading, tracing each task to its owner and state at the deadline.
+Table 19.6 can be read along two orthogonal axes: unique ownership and final completion. Along the safety axis, an obsolete epoch cannot renew a lease or overwrite a result after takeover, an old verification cannot close a new candidate, and a late candidate cannot reactivate a canceled task; these safeguards protect single valid ownership at every instant. Yet a coordinator that does not dispatch work also avoids conflict, so the completion axis must trace each task at the deadline to its accountable owner and valid terminal state.
 
-The protocol completed 18 tasks. Cancellation took effect before the candidate in T19, so accepting the late candidate would violate the cancellation. In T20 isolation lasted to the deadline and the owner could still record escalation. Both outcomes satisfy their respective termination conditions, giving 20/20 protocol acceptances and 18/20 business completions. If the T20 owner also lost access, escalation would lack an authoritative record and the outcome would remain unresolved.
+Examining all 20 tasks in the protocol group separates protocol compliance from business completion. Tasks T01 through T18 all passed verification and closed uniquely before the deadline, yielding an 18/20 qualified business completion rate; across the run, the protocol rejected 10 stale or conflicting messages (2 in T08, 1 in T09, 3 in T10, 1 in T15, 1 in T16, and 2 in T19) with 0 repeated effects, 0 stale overwrites, and 0 post-cancellation reactivations.
 
-The protocol attempted 84 request transmissions and 83 acknowledgments. The 83 requests reaching the authority consumed the RPC budget. Retransmissions measure communication cost, whereas repeated effects measure business consequences. The simplified application completed eight tasks. The gap reflects the protocol as a whole under this fault schedule. Local SQLite cannot establish exclusive authority under multi-primary replication.
+In T19, authorized cancellation took effect before the candidate arrived, so rejecting the late candidate and ending in `cancelled` is the required protocol behavior; in T20, worker isolation persisted to the deadline and the reachable owner recorded `escalated`. Because both entered valid terminal states under their rules, the protocol achieved 20/20 protocol terminal-state compliance and 0 unresolved tasks while reporting 18/20 business completions. If the T20 owner also lost authority access, escalation would lack a persisted record and the task would remain unresolved.
+
+Breaking down the 12 failures in the simplified baseline explains why a raw closed label is misleading. Although 16 simplified-baseline tasks carried a `closed` label at the end, 8 of those 16 violated safety and uniqueness: T05 and T06 accepted duplicate candidates 1 and 3 times respectively; lacking lease and epoch guards, T08, T10, T15, and T16 accepted late results submitted after nominal timeouts or redispatch, overwriting newer outcomes or causing repeated effects; T09 accepted a late verification for a returned draft and closed twice; and T19 allowed a late candidate to reactivate a canceled task back into `closed`.
+
+The remaining 4 simplified-baseline tasks stayed unresolved: T07 received a duplicate submission after closure and reverted from `closed` back to `submitted`; T11 remained awaiting a result after losing its initial grant acknowledgment without re-querying; T13 remained awaiting a result after its first submission dropped without retransmission; and T20 remained open under persistent partition without deadline escalation. Only 8 tasks (T01–T04, T12, T14, T17, and T18) qualified as valid completions, with T12 avoiding duplication only because the simplified baseline omitted retries. Reporting “16/20 closed” would hide safety violations on half (50%) of those tasks.
+
+On communication overhead, the protocol attempted 84 request sends and 83 reply transmissions across the 20 tasks; one first submission in T13 dropped in transit, so 83 requests reached the authoritative endpoint and consumed 34.6% of the 240-RPC budget. Retransmissions measure communication cost, whereas repeated effects measure business consequences. The gap between the two groups reflects the combined effect of leases, epochs, deduplication, and conditional closure under this fault script; local SQLite cannot verify ownership conflicts under multi-primary replication.
 
 See the [local study entry point in Chapter 36](../part9/ch36_reference_implementation.md#local-study-entry) for commands and reports. Tables 19.3–19.6 document the tasks, faults, and metrics.
 
 ### 19.5.7 Submitting again after takeover
 
-Suppose A loses the acknowledgment after submitting. Its candidate is later returned and B takes a new epoch. When A resends, the service checks identity and read authorization and looks up the request in the sender namespace. If the ID and payload digest match, it can return a receipt for the old epoch. B retains the current grant.
+Suppose A loses the acknowledgment after submitting. Its candidate is later returned and B takes a new epoch. When A resends, the service checks identity and read authorization and looks up the request in the sender namespace. If the ID and canonical `request_digest` match, it can return a receipt for the old epoch. B retains the current grant.
 
 If A reuses the ID with different content, reject the conflict so the historical acceptance is not attached to the new content. If A chooses a fresh ID, process it as a new submission and reject the stale epoch and holder. None of these paths should trigger a ticket write. Check any actual write separately by operation ID with the ticket service.
 
-If A disappears awaiting a ticket-creation reply, B can reject decisions from A's old epoch after taking over. The ticket may already exist. B needs the original operation ID to query business state. If the result is temporarily unavailable, record both that B has current authority and that the original result remains unknown. The task assignment establishes the first fact and only business evidence can resolve the second. See [Chapter 13](../part3/ch13_action_traces_recovery.md).
+Suppose worker A sends a ticket-creation request and disappears before receiving a reply. After takeover, worker B holds a higher epoch, so the protocol guarantees B unique authority to advance the task and blocks new decisions from A's obsolete epoch, yet protocol-level ownership handover itself cannot prove that the external ticket was not already created.
 
-Table 19.6 reports 18 qualifying completions and zero unresolved tasks. Cancellation and escalation after isolation account for the other two. Counting terminal outcomes as business successes would credit both as deliveries. Completion counts alone would leave their ownership unresolved in the report.
+Worker B must first obtain the original business operation ID and query the external ticketing service's authoritative record. If business status is temporarily unavailable, the handover record should preserve both independent facts: that B holds active coordination authority, and that the prior ticket-creation outcome remains unknown. Coordination ownership establishes the first fact, whereas only the idempotent execution boundaries of Chapter 12 and the business-acceptance evidence of [Chapter 13](../part3/ch13_action_traces_recovery.md) can resolve the second.
+
+Taken together, Table 19.6 shows why treating terminal coverage as business completion miscounts `cancelled` and `escalated` exits as deliveries, whereas counting completions alone cannot separate controlled exits from orphaned failures.
 
 ## Chapter summary
 
-The authoritative record establishes current execution authority. Durable acceptance of a candidate precedes verification, and redelivery can recover a historical receipt. Cancellation, escalation, and completion have distinct terminal states. Confirm actual ticket creation with the business service.
+Multi-agent coordination centers on preserving unique valid ownership despite out-of-order, duplicated, or lost messages and process pauses, without conflating unique ownership with business completion. This chapter decouples the message timeline from the task timeline through authoritative task state, requiring claims, renewals, submissions, closures, cancellations, and escalations to execute as atomic conditional updates that verify authenticated identity, task revision, assignment epoch, authoritative time, and request deduplication.
+
+`completed`, `cancelled`, and `escalated` form the protocol's valid absorbing terminal states, with only independently verified `completed` tasks counted as business deliveries; real external side effects such as ticket creation still require fencing tokens, business idempotency keys, and external state verification to close the end-to-end loop.
 
 ## References
 
