@@ -576,7 +576,7 @@ $$
 
 <a id="ref-16-4"></a>
 
-[4] Edge D, Trinh H, Cheng N, Bradley J, Chao A, Mody A, Truitt S, Larson J (2024) From Local to Global: A Graph RAG Approach to Query-Focused Summarization. arXiv preprint. <https://doi.org/10.48550/arXiv.2404.16130>.
+[4] Edge D, Trinh H, Cheng N, Bradley J, Chao A, Mody A, Truitt S, Metropolitansky D, Ness R O, Larson J (2024) From Local to Global: A Graph RAG Approach to Query-Focused Summarization. 预印本首次发布于 2024 年，核对版本 v2（2025-02-19）。[arXiv:2404.16130v2](https://arxiv.org/abs/2404.16130v2)。
 
 <a id="ref-16-5"></a>
 

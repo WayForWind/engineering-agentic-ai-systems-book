@@ -26,7 +26,7 @@
 | H-K04 | Khattab、Zaharia，2020，[ColBERT](https://arxiv.org/abs/2004.12832) | 晚交互如何权衡表示能力和检索效率？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-6) |
 | H-K05 | Asai 等，2024 年会议版（2023 年预印本），[Self-RAG](https://arxiv.org/abs/2310.11511) | 检索、生成与批评如何联合学习？与简单循环有什么区别？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-1) |
 | H-K06 | Yan 等，2024，[Corrective RAG](https://arxiv.org/abs/2401.15884) | 检索质量判断如何影响后续取证？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-10) |
-| H-K07 | Edge 等，2024，[GraphRAG](https://arxiv.org/abs/2404.16130) | 全局总结与局部事实查找有什么差别？图构建增加哪些证据责任？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-4) |
+| H-K07 | Edge 等，2024 年预印本（2025 年 v2），[GraphRAG](https://arxiv.org/abs/2404.16130v2) | 全局总结与局部事实查找有什么差别？图构建增加哪些证据责任？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-4) |
 | H-K08 | BAAI，[BGE 中文模型卡](https://huggingface.co/BAAI/bge-small-zh-v1.5) | 查询/片段编码接口、向量使用和模型版本怎样固定？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-2) |
 
 阅读检索论文时分开看候选召回、排序、最终生成和计算成本。权限过滤、制度生效与组织发布属于额外工程约束，不能从开放域问答成绩直接推定已经满足。

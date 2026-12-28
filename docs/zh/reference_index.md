@@ -358,7 +358,7 @@
 
 **[3](part4/ch16_retrieval_knowledge_agents.md#ref-16-3)** Cormack G V, Clarke C L A, Buettcher S (2009) Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods. In: Proceedings of SIGIR 2009, pp 758–759. <https://doi.org/10.1145/1571941.1572114>.
 
-**[4](part4/ch16_retrieval_knowledge_agents.md#ref-16-4)** Edge D, Trinh H, Cheng N, Bradley J, Chao A, Mody A, Truitt S, Larson J (2024) From Local to Global: A Graph RAG Approach to Query-Focused Summarization. arXiv preprint. <https://doi.org/10.48550/arXiv.2404.16130>.
+**[4](part4/ch16_retrieval_knowledge_agents.md#ref-16-4)** Edge D, Trinh H, Cheng N, Bradley J, Chao A, Mody A, Truitt S, Metropolitansky D, Ness R O, Larson J (2024) From Local to Global: A Graph RAG Approach to Query-Focused Summarization. 预印本首次发布于 2024 年，核对版本 v2（2025-02-19）。[arXiv:2404.16130v2](https://arxiv.org/abs/2404.16130v2)。
 
 **[5](part4/ch16_retrieval_knowledge_agents.md#ref-16-5)** Karpukhin V, Oğuz B, Min S, Lewis P, Wu L, Edunov S, Chen D, Yih W-t (2020) Dense Passage Retrieval for Open-Domain Question Answering. In: Proceedings of EMNLP 2020, pp 6769–6781. <https://doi.org/10.18653/v1/2020.emnlp-main.550>.
 
