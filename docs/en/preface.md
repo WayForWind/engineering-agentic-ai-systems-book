@@ -1,32 +1,32 @@
 # Preface
 
-How can a computer keep working toward a goal as its surroundings change? Planning, reasoning and cooperation have long been central to the study of intelligent agents. Large language models have changed how people specify what they want a computer to do. The same model that interprets a request in everyday language can read a technical document, examine a software interface and propose a course of action.
+How can a computer pursue a goal on its own as its surroundings change? Research on planning, reasoning and multi-agent cooperation has long addressed how to select actions, revise plans in response to feedback and divide work among participants. Large language models have changed how people specify that work. A user can describe a goal in everyday language, and a system can draw on the same model to interpret technical documents, understand software interfaces and propose a course of action.
 
-Much can happen between a request and its fulfillment. A user revises an instruction, a source changes, or an external service completes an operation after the conversation has ended. A model may have interpreted the original request correctly. By the time the system acts, the grounds for that decision may no longer hold.
+A task often requires a succession of decisions. While work is under way, users may revise their instructions, sources may change and an external service may complete an operation long after the conversation ends. Even a faithful interpretation of the initial request may no longer justify an action by the time it takes effect. How independently a system can work depends on the judgments its model can make, how the software handles change and which decisions people are willing to delegate.
 
-In an experiment, researchers often fix the tools, information sources and computing budget to isolate the effect of a method. In a deployed system, engineers must choose those very conditions. We wrote this handbook to bring the two perspectives together. Which experimental findings can guide a design decision, and which assumptions must be examined again in the setting where the system will operate?
+These changes complicate the application of research findings. To isolate the effect of a method, researchers often hold tools, information sources and computing budgets fixed. In a deployed system, engineers must choose those very conditions. In turn, recurring difficulties in practice can expose questions that the original experiment left open. We wrote this book to examine methods in agent research in light of the engineering conditions on which they depend.
 
 ## Scope and approach
 
-We follow a task from its inception to its conclusion. Along the way, a model makes judgments, software coordinates execution, and people and organizations decide how much authority to delegate. This perspective connects research on decision making with questions of interface design, distributed state and human control.
+We take a systems engineering perspective on agents built around large language models. Our unit of analysis is a task from its inception to its conclusion. The model makes judgments, software coordinates execution, and people and organizations delegate authority and take responsibility for the consequences. A question about decision making in artificial intelligence thus becomes a question about interface design in software engineering, state management in distributed systems and the allocation of control in human–computer interaction.
 
-An existing workflow often provides the most informative comparison. Knowing where it succeeds and where it calls for human judgment makes it easier to identify the contribution of an agent and the cost of giving it discretion.
+This perspective has shaped our choice of material. We examine how model capabilities and limitations influence architecture and which design problems recur across successive generations of development frameworks. An existing workflow often provides a useful baseline. Understanding which tasks it handles and when it requires human judgment helps establish the costs and benefits of delegating decisions to an agent.
 
 ## Delegating decisions and constraining actions
 
-Which decisions should be made in advance, and which can wait until the task is under way? The answer depends in part on what can be learned only by acting.
+One question arises early in the design of an agentic system. Which decisions should the developer encode in advance, and which should the agent make as the task unfolds? The same language model can perform a single step in a prescribed workflow or select tools, revise the sequence of actions and decide when to stop. These designs make different demands on the model’s judgment and on the software around it.
 
-A search can rule out a promising approach. A test can reveal a constraint that changes how the task should be divided. A prescribed workflow can handle familiar outcomes by branching. A new interpretation of the problem may require the system to revise the plan itself.
+One reason to defer a decision is that some information becomes available only through action. A query may rule out the most promising approach. A test may reveal a constraint that the original plan overlooked. A fixed workflow can branch on these observations when the outcomes and responses are known in advance. A harder problem arises when new information changes the interpretation of the task enough to require a different decomposition. The ability to revise a plan can then extend the range of tasks the system can handle.
 
-Some conditions must hold through every revision. An agent may choose the order in which it consults sources, yet each access still requires permission. If an operation must take effect at most once, the system must retain a record of the attempt even after it has abandoned the plan.
+As execution paths become harder to anticipate, it becomes more important to identify constraints that hold across all of them. An agent may choose the order in which to consult sources, yet each access must fall within its authority. If an operation must take effect at most once, the system needs a record of the original attempt even after abandoning the plan that led to it. Greater discretion in choosing actions can therefore place greater demands on access control and state management.
 
-Such distinctions also matter in evaluation. Identical replies can accompany different changes in the world. Two systems may reach the same result at very different costs in time, computation and human intervention.
+Evaluation extends over the life of a task. Two paths can yield equally good results at different costs in time, computation and human intervention. Conversely, identical final replies may accompany different changes in the external world. A comparison needs to establish both what each system accomplished under the stated conditions and how it did so.
 
-Consider a study in which several agents outperform one. The group may have had more computation, more information or more opportunities to correct mistakes. How much of the advantage would remain if one agent had the same resources? Questions of this kind recur throughout the book.
+Comparisons between agent architectures call for equal care in choosing a baseline. In studies of multi-agent cooperation, adding participants often brings more computation, additional sources of information or more opportunities to correct errors. How much of the observed advantage would remain if a single agent had access to the same resources? Questions of this kind help explain why a method works and how far a finding may carry over to another system.
 
 ## Organization of the book
 
-The handbook comprises nine parts and 39 chapters. Figure FM-1 relates the decisions made during a task to the topics of the nine parts and the platform services that support execution.
+The handbook comprises nine parts and 39 chapters. Figure FM-1 places a possible sequence of actions during a task on the left and the topics of the nine parts in the center. The platform services on the right support the agent throughout the task. An agent may need to discover which tools are available when planning, obtain authorization before using a tool and consult its records when verifying the outcome.
 
 <a id="fig-fm-1"></a>
 
@@ -34,13 +34,13 @@ The handbook comprises nine parts and 39 chapters. Figure FM-1 relates the decis
 
 **Fig. FM-1** The nine parts of the handbook and the agent execution cycle
 
-The return path from verification to planning illustrates why a task may require several decisions. Parts I–III examine agent architectures, model reasoning, planning and tool use, including the circumstances in which new evidence warrants a change of plan.
+The arrow from verification back to planning illustrates a fundamental question in agent design. An action can reveal new information and change the conditions for the next action. When should the system follow its plan, and when should it reconsider? Parts I–III introduce agent architectures, examine how models reason with instructions and context, and explore how systems select tools, carry out plans and revise them in light of observed results.
 
-Over several days or across several agents, decisions depend on what participants can learn about earlier actions. Parts IV–VI examine memory and knowledge, cooperation and interaction with the environment, and the runtime mechanisms that preserve state through handoffs and interruptions.
+A task may last several days or involve several agents. The next decision may depend on whether the information behind an earlier judgment is still current or whether another participant has already performed the same operation. Parts IV–VI examine how information travels across sessions and between participants, and how work continues after handoffs and interruptions. They approach these questions through memory and knowledge, cooperation and interaction with the environment, and runtime management of task state.
 
-Parts VII–IX connect evaluation and governance with applications and engineering practice. A claim about recovery, for instance, can be examined by reproducing an interruption at a known point and inspecting which effects persist. The final part develops these checks in runnable implementations.
+The engineering principles at the foot of the figure provide common criteria for comparing designs. To assess recovery, for example, we need to establish which operations took effect before an interruption, reproduce the interruption under the same conditions and verify the outcome after recovery. Part VII covers evaluation, reliability, safety, security and production governance. Part VIII draws on applications and capstone projects to examine how professional standards and organizational responsibilities shape design choices and to identify open research questions. Part IX uses reference implementations, tests and deployment exercises to examine how the designs perform in operation.
 
-The following questions guide the nine parts.
+The table summarizes the central question of each part.
 
 | Part | Chapters | Central question |
 | --- | --- | --- |
@@ -56,72 +56,46 @@ The following questions guide the nine parts.
 
 ## Who this book is for
 
-We wrote for researchers evaluating methods, architects assigning responsibilities and engineers building and operating services. Readers with a background in computer science can also trace how an assumption enters an implementation and how an experiment puts it to the test.
+We hope the handbook will serve as a common reference for researchers and practitioners. Researchers may find assumptions worth investigating in the constraints that arise during operation. Systems architects and technical leads can compare ways of assigning responsibilities and consider the consequences of today’s choices for maintenance and governance. For engineers who build and operate services, the interface examples, testing methods and failure analyses offer ways to check those judgments in practice.
 
-The models and tools available to us changed repeatedly as we wrote. We hope that when a particular implementation has been superseded, the reasoning behind it will still help readers decide which conclusions carry over to a new system.
+Advanced undergraduates and graduate students with a background in computer science can follow a question across chapters to see how assumptions in a theoretical model enter an implementation and how experiments put them to the test.
 
-## About This Book and Online Resources
+## Reading by engineering problem
 
-### Reading by engineering problem
+A single problem often spans several parts. Reasoning ability influences the quality of a proposed plan. Whether it remains feasible during execution also depends on how soon the system detects changes in the environment. Reading across parts brings the rationale for a method into contact with the conditions for implementing and evaluating it.
 
-A design question often crosses the boundaries between parts. The following paths connect a method with the evidence needed to judge its usefulness.
+**Which decisions should an agent make?** [Chapter 2](part1/ch02_from_llms_to_agents.md) compares prescribed workflows with action selection driven by feedback. Chapters 7 and 8 examine model choice and reasoning. [Chapter 9](part3/ch09_task_decomposition_planning.md) and Chapter 10 turn to decomposition and revision. Together they help distinguish a plan that was never feasible from one that the system continued to follow after conditions changed.
 
-**Which decisions should an agent make?** [Chapter 2](part1/ch02_from_llms_to_agents.md) compares prescribed workflows with feedback-driven action selection. Chapters 7 and 8 examine the model’s role. [Chapter 9](part3/ch09_task_decomposition_planning.md) and Chapter 10 distinguish an infeasible plan from one that became obsolete during execution.
+**How can a system use prior knowledge and correct outdated judgments?** [Chapter 6](part2/ch06_context_structured_outputs.md) examines what enters a single model call. Chapters 14 and 15 extend the timescale to successive turns and long-term memory. [Chapter 16](part4/ch16_retrieval_knowledge_agents.md) and Chapter 17 consider external sources and the agent’s own experience. These chapters trace where a judgment came from, why it persisted and what needs to change when new evidence contradicts it.
 
-**How can an agent revise an outdated judgment?** [Chapter 6](part2/ch06_context_structured_outputs.md) examines what enters a model call. Chapters 14 and 15 trace information across sessions. [Chapter 16](part4/ch16_retrieval_knowledge_agents.md) and Chapter 17 consider how external evidence and experience can change a decision.
+**When do several agents outperform one?** [Chapter 18](part5/ch18_multi_agent_roles.md) through Chapter 20 examine specialization, communication and collective reasoning. [Chapter 34](part8/ch34_capstone_reference_architectures.md) compares complete architectures. The methods in Chapters 26 and 27 help assess whether the gains justify coordination costs under comparable information and computing budgets.
 
-**When do several agents outperform one?** [Chapters 18–20](part5/ch18_multi_agent_roles.md) examine specialization, communication and collective reasoning. Chapters 26 and 27 provide methods for comparing costs and outcomes. [Chapter 34](part8/ch34_capstone_reference_architectures.md) applies that comparison to complete architectures.
+**How can actions remain consistent with observations as the environment changes?** [Chapter 21](part5/ch21_perception_environment.md) examines observation error and delay. Chapters 23 and 24 cover event order, streaming and interruption. [Chapter 25](part6/ch25_multimodal_realtime.md) brings these issues together in multimodal interaction. By the time a spoken instruction arrives, the display may have changed. Identifying the intended object requires knowing when each observation was made.
 
-**How can actions keep pace with a changing environment?** [Chapter 21](part5/ch21_perception_environment.md) considers observation errors and delays. Chapters 23 and 24 examine event order and interruptions. [Chapter 25](part6/ch25_multimodal_realtime.md) shows why a spoken instruction must be associated with the screen the user saw when speaking.
+**What can safely resume after interruption?** Chapters 12 and 13 examine external effects to determine which work has already taken place. [Chapter 22](part6/ch22_orchestration_runtime.md) considers how the runtime maintains and recovers execution state. Chapter 28 examines failure propagation. [Chapter 36](part9/ch36_reference_implementation.md) through Chapter 39 cover implementation, testing, fault injection and release rollback.
 
-**What can safely resume after an interruption?** Chapters 12 and 13 examine the effects of external actions. [Chapter 22](part6/ch22_orchestration_runtime.md) covers runtime state and Chapter 28 covers failure propagation. [Chapters 36–39](part9/ch36_reference_implementation.md) connect these questions with tests, fault injection and rollback.
+**How far do experimental findings generalize?** [Chapter 26](part7/ch26_evaluation_methods.md) and Chapter 27 examine task selection, metrics and workload. Chapters 28–30 consider reliability, safety, security and governance. Comparing these conditions with the applications in Chapters 31–33 helps identify when an experiment needs to be repeated. [Chapter 35](part8/ch35_open_problems.md) examines open questions.
 
-**How far do experimental findings generalize?** [Chapters 26–30](part7/ch26_evaluation_methods.md) relate task selection and workload to evaluation and deployment. Chapters 31–33 revisit those conditions in professional settings. [Chapter 35](part8/ch35_open_problems.md) identifies open questions.
+## Interpreting cases and experimental results
 
-### Interpreting the evidence
+Several chapters revisit a task to compare designs under similar conditions. The criterion for success may change. In software maintenance, locating faulty code, producing a patch that passes existing tests and correcting the defect without introducing regressions require different evidence. Success at one stage can support the next without establishing its outcome.
 
-Several chapters revisit a task under different conditions. In software maintenance, locating a defect, producing a patch that passes the existing tests and correcting the defect without introducing regressions each require different evidence.
+Two percentages may also refer to different populations. A retrieval experiment may include only queries with known relevant documents. A service evaluation may cover every admitted request, including those for which the evidence was insufficient to answer. The difference between the rates cannot be attributed directly to a loss of accuracy during generation. [Appendix B](appendix_b_metrics.md) specifies measurement conventions.
 
-The population behind a rate matters as much as its numerator. A retrieval experiment may include only queries with known relevant documents. A service evaluation may include every request, even when no answer is available. The difference between the two rates alone cannot establish how much accuracy was lost during generation. [Appendix B](appendix_b_metrics.md) describes the measurement conventions.
+Published findings depend on the conditions of the original study. A worked example illustrates what follows from a set of assumptions. A deterministic experiment can reproduce a specific event order, such as an interruption after a write commits but before its acknowledgment arrives. Estimating how often this happens in service and how long recovery takes requires measurements in that environment.
 
-An experiment can establish that a failure is possible without establishing how often it occurs. For example, a test can interrupt an operation immediately after a database commit and before the caller receives an acknowledgment. Inspecting the stored record then reveals what a retry would repeat. Estimating the frequency of that interruption requires observations from the service under a specified workload.
+## Technical background and reference material
 
-A useful comparison therefore begins with the unit of observation. Two attempts may belong to a single task, and two records may describe a single effect. [Chapter 13](part3/ch13_action_traces_recovery.md) examines how to reconstruct such a history. [Chapter 26](part7/ch26_evaluation_methods.md) considers how the choice of unit affects the evaluation.
+The book assumes familiarity with programming, data structures, software interfaces and basic machine learning. Capacity analysis draws on elementary probability and statistics. Coordination and recovery involve concurrency, persistence and distributed systems. No particular agent framework is assumed.
 
-### Technical background and reference material
+Equations, figures and tables are numbered by chapter. Symbols take their meanings and units from the local definitions. The [list of abbreviations and symbols](abbreviations.md) and [Appendix A](appendix_a_terms.md) cover terminology. The interfaces and event traces in [Appendix C](appendix_c_schemas.md) can be read alongside the deployment records in [Appendix D](appendix_d_deployment.md).
 
-The book assumes familiarity with programming, data structures, software interfaces and basic machine learning. Capacity analysis draws on probability and statistics. Coordination and recovery draw on concurrency, persistence and distributed systems. No particular agent framework is assumed.
+Reproduction begins with the code revision, inputs and effective configuration. [Appendix E](appendix_e_config.md) describes how to record models, tools, prompts and knowledge sources. [Appendix F](appendix_f_security.md) covers security and governance checks. [Appendix G](appendix_g_failures.md) covers diagnosis and recovery. The [version notes](afterword.md) describe the supporting materials.
 
-The [list of abbreviations and symbols](abbreviations.md) and [Appendix A](appendix_a_terms.md) cover terminology. [Appendix C](appendix_c_schemas.md) and [Appendix D](appendix_d_deployment.md) connect event traces with deployment records. [Appendix E](appendix_e_config.md) covers configuration history, [Appendix F](appendix_f_security.md) covers governance and [Appendix G](appendix_g_failures.md) covers diagnosis and recovery.
+Each chapter lists its references. [Appendix H](appendix_h_reading.md) organizes further reading by topic. The [subject index](topic_index.md) and [index of names and institutions](name_index.md) provide additional routes across chapters.
 
-Each chapter lists its references. [Appendix H](appendix_h_reading.md) organizes further reading by topic. The [subject index](topic_index.md) and the [index of names and institutions](name_index.md) offer additional routes through the book.
+Models and development tools have continued to evolve rapidly as we have written this book. Long after newer tools have superseded a particular model or framework discussed here, we hope readers will find these analyses useful in deciding which assumptions behind a design still hold and which conclusions deserve another look.
 
-### Online Resources and Community
+## Code and data availability
 
-The English and Chinese editions share chapter and section numbers. The links below connect the text to runnable examples, test data and corrections. Readers can also use them to follow changes to the software after publication.
-
-#### Online Reading and Book Materials
-
-<https://datascale-ai.github.io/engineering-agentic-ai-systems-book/en/>
-
-Read the handbook in English or [Chinese](https://datascale-ai.github.io/engineering-agentic-ai-systems-book/) and browse [data, configurations and tests by chapter](asset_contract.md).
-
-#### Book Repository
-
-<https://github.com/datascale-ai/engineering-agentic-ai-systems-book>
-
-Run the [examples](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples) to trace [tool calls](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/action_pipeline), [compare architectures](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch34) and test [recovery after an interruption](https://github.com/datascale-ai/engineering-agentic-ai-systems-book/tree/main/examples/ch36).
-
-#### DataScale GitHub Organization
-
-<https://github.com/datascale-ai>
-
-Explore related open-source projects on data engineering and agentic AI systems.
-
-#### Discussion and Errata Entrance
-
-<https://github.com/datascale-ai/engineering-agentic-ai-systems-book/issues>
-
-Report an error or ask a question, identifying the chapter, section and version you consulted.
-
-When citing online material, record the access date and the [repository revision](afterword.md). To reproduce an experiment, use the code, configuration files and test data from the same revision.
+The [public repository](https://github.com/datascale-ai/engineering-agentic-ai-systems-book) contains the reference implementations, synthetic tasks, tests and individual records for selected experiments. The [companion resource index](asset_contract.md) identifies the materials for each chapter. Chapters 34 and 36 use different implementations and task sets for architecture comparison and runtime verification. Record the commit and data version when reproducing a result. Archived responses allow rescoring even when a model provider has changed the service and a new request may yield a different response.

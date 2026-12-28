@@ -1,7 +1,7 @@
 # Acknowledgments
 
-We thank the researchers who made their papers, data and evaluation tasks available for scrutiny. Their work helped us examine both the capabilities of agentic systems and the conditions under which they fail.
+We thank the researchers who shared their papers, datasets and evaluation tasks. These materials allowed us to compare experimental results across methods and examine the capabilities and limitations of agentic systems.
 
-We also thank the standards communities that have given engineers a shared vocabulary for identity, provenance and interfaces, and the maintainers of the open-source software and documentation on which the examples depend.
+We are also grateful to the developers, maintainers and documentation authors of the open-source tools used in this book’s examples and tests.
 
 The chapters and Appendix H identify the sources we consulted. The authors of this handbook take responsibility for its interpretations and conclusions.

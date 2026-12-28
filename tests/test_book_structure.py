@@ -169,31 +169,38 @@ def test_bilingual_reader_resources_follow_the_same_paths():
     site = "https://datascale-ai.github.io/engineering-agentic-ai-systems-book/"
     org = "https://github.com/datascale-ai"
     repo = org + "/engineering-agentic-ai-systems-book"
-    for locale, heading in (("en", "About This Book and Online Resources"), ("zh", "本书导读与在线资源")):
-        text = (DOCS / locale / "preface.md").read_text(encoding="utf-8")
-        _, guide = text.split(f"\n## {heading}\n")
-        reading, resources = guide.rsplit("\n### ", 1)
+    for locale, heading in (("en", "Reading by engineering problem"), ("zh", "按问题选择阅读路径")):
+        root = DOCS / locale
+        preface = (root / "preface.md").read_text(encoding="utf-8")
+        reading = preface.split(f"\n## {heading}\n", 1)[1].split("\n## ", 1)[0]
+        resources = (root / "online_resources.md").read_text(encoding="utf-8")
+        assert "](online_resources.md)" in (root / "index.md").read_text(encoding="utf-8")
+        assert len(re.findall(r"^\*\*.+?\*\*", reading, re.M)) == 6
         current, alternate = (site + "en/", site) if locale == "en" else (site, site + "en/")
-        entries = re.findall(r"^#### .+\n\n<(https://[^>]+)>\n\n[^\n]+$", resources, re.M)
+        entries = re.findall(r"^## .+\n\n<(https://[^>]+)>\n\n[^\n]+$", resources, re.M)
         assert entries == [current, repo, org, repo + "/issues"]
-        links = re.findall(r"\]\(([^)]+)\)", guide)
+        links = re.findall(r"\]\(([^)]+)\)", resources)
         assert alternate in links
         assert "asset_contract.md" in links and "afterword.md" in links
         assert all(repo + "/tree/main/examples" + suffix in links
                    for suffix in ("", "/action_pipeline", "/ch34", "/ch36"))
         assert "](part" in reading
-        targets.append([link for link in links if link != alternate])
+        targets.append((re.findall(r"\]\(([^)]+)\)", reading),
+                        [link for link in links if link != alternate]))
     assert targets[0] == targets[1]
 
 
-def test_corresponding_author_and_published_contact_set_agree():
+def test_corresponding_author_is_listed_with_contacts_only():
     contacts = []
-    for locale, role, name in (("en", "Corresponding author", "Jun Yu"), ("zh", "通讯作者", "於俊")):
+    for locale, role, credit in (
+        ("en", "corresponding author", "Jun Yu is the corresponding author for this book."),
+        ("zh", "通讯作者", "本书通讯作者为於俊。"),
+    ):
         root = DOCS / locale
         metadata = (root / "publication_metadata.md").read_text(encoding="utf-8")
-        assert re.search(rf"^\*\*{role}\*\*\s+{name}", metadata, re.M)
+        assert role not in metadata.lower()
         authors = (root / "authors.md").read_text(encoding="utf-8")
-        assert role.lower() in authors.lower()
+        assert authors.lower().count(role) == 1 and credit in authors
         contacts.append(re.findall(r"\]\(mailto:([^)]+)\)", authors))
     assert len(set(contacts[0])) == 3
     assert contacts[0] == contacts[1]
