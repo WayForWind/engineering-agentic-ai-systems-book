@@ -44,7 +44,7 @@ Unlike model-based judges whose scores shift with model updates or sampling temp
 
 A ticket count can detect duplicate writes, but a single successful write cannot by itself establish whether an explanatory reply is adequate. Service recovery also has to be verified separately against where a fault occurs and what the business objective requires. Furthermore, deterministic verifiers produce identical binary verdicts across hosts and dates only when four inputs stay pinned together: fixture payloads, policy snapshot digests, model stub versions, and assertion schemas. Reading a live system clock to check policy validity turns even a database-backed check into a time-dependent flaky test.
 
-A continuous regression loop links three mechanisms: risk slices specify permissible outcomes for each request class, trajectory assertions test constraints on the record, and fault injection alters execution conditions to reveal which effects survive recovery. Whenever a production incident or human audit exposes a new boundary failure, engineers should first capture it as a minimal reproducible fixture inside the matching risk slice before landing the fix so the same defect cannot recur silently.
+A continuous regression loop links three mechanisms: risk slices specify permissible outcomes for each request class, trajectory assertions test constraints on the record, and fault injection alters execution conditions to reveal which effects survive recovery. Whenever a production incident or human audit exposes a new boundary failure, engineers should first capture it as a minimal reproducible fixture inside the matching risk slice before landing the fix so the same defect cannot recur undetected.
 
 ### 38.1.4 Testing the gate with known regressions
 
@@ -139,7 +139,7 @@ $$
 
 Equation (38.2) represents canonicalized causal partial-order comparison in general, with $\alpha_\tau(v)\!\upharpoonright\! F_{\mathrm{stable}}$ restricting span attributes to the stable subset; `project_stable` and `TA-02` in Listing 38.1 implement the special case of linear, sequentially ordered traces. As long as two runs agree on the operation sequence, core control attributes, and causal ordering, they remain in the same equivalence class even when `trace_id` or elapsed duration differs. If both operation order and causal partial order are dropped, leaving only a multiset of spans, an illegal run executing `execute_tool` before `policy_evaluate` would fall into the same equivalence class as a compliant run.
 
-Partitioning $F_{\mathrm{stable}}$ and $F_{\mathrm{var}}$ carries symmetric risks. Placing an environment-dependent attribute such as duration or hostname inside $F_{\mathrm{stable}}$ triggers noisy false alerts on unchanged code. Conversely, adding a new permission or approval-scope field to the runtime while omitting it from $F_{\mathrm{stable}}$ causes the projection to strip that field silently, creating a blind spot for authorization regressions. Excluding prompt and response bodies from spans by default also limits personal-data exposure and prevents minor phrasing variation from generating diff noise under identical structured decisions.
+Partitioning $F_{\mathrm{stable}}$ and $F_{\mathrm{var}}$ carries symmetric risks. Placing an environment-dependent attribute such as duration or hostname inside $F_{\mathrm{stable}}$ triggers noisy false alerts on unchanged code. Conversely, adding a new permission or approval-scope field to the runtime while omitting it from $F_{\mathrm{stable}}$ causes the projection to drop that field without warning, creating a blind spot for authorization regressions. Excluding prompt and response bodies from spans by default also limits personal-data exposure and prevents minor phrasing variation from generating diff noise under identical structured decisions.
 
 In implementation, attribute names and cross-component context propagation should follow vendor-neutral standards. The OpenTelemetry GenAI Semantic Conventions [4](#ref-38-4) define core attributes such as `gen_ai.operation.name` (for example, `invoke_agent` and `execute_tool`), `gen_ai.request.model`, and `gen_ai.tool.name`; this chapter additionally stipulates that prompt and response bodies are not collected. Cross-process context propagation follows the W3C Trace Context standard [8](#ref-38-8).
 
@@ -371,9 +371,9 @@ Production hardening adds two safeguards to `TA-04` and `TA-05`. For redaction, 
 
 ## 38.4 Sandboxed fault injection and business recovery verification
 
-### 38.4.1 Blast-radius bounds and independent postcondition verification
+### 38.4.1 Impact-scope bounds and independent postcondition verification
 
-Routine golden regression tasks verify mainly whether the system follows policy while its dependencies are healthy. They do not establish whether the state machine preserves idempotency and honest record keeping under timeouts, broken links, process crashes, or configuration drift. Drawing on chaos engineering principles of steady-state hypotheses, controlled experiments, and minimizing **blast radius** [5](#ref-38-5), alongside fault-drill practices in site reliability engineering [6](#ref-38-6), fault injection against an agent requires explicit isolation boundaries and objective recovery criteria before any fault is triggered.
+Routine golden regression tasks verify mainly whether the system follows policy while its dependencies are healthy. They do not establish whether the state machine preserves idempotency and honest record keeping under timeouts, broken links, process crashes, or configuration drift. Drawing on chaos engineering principles of steady-state hypotheses, controlled experiments, and minimizing **impact scope** [5](#ref-38-5), alongside fault-drill practices in site reliability engineering [6](#ref-38-6), fault injection against an agent requires explicit isolation boundaries and objective recovery criteria before any fault is triggered.
 
 For any drill item $f \in \mathcal{F}$ in the fault suite $\mathcal{F}$, let $\Omega_f$ denote the temporary isolated sandbox created for that run, $A_f$ the allowed local write-target set satisfying $A_f \cap S_{\mathrm{shared}} = \varnothing$ (where $S_{\mathrm{shared}}$ is the set of all shared stores and live external endpoints), and $W(\Omega_f)$ the set of write targets actually touched during execution.
 
@@ -398,7 +398,7 @@ Deterministic fault activation is equally important for CI signal quality. If CI
 
 The nine fault classes exercise base task `FI-TASK-01` (`tenant-alpha`, 250, domestic, valid receipt, policy `P20-A@2.0`) and fall into three groups covering pre-commit and indeterminate timeouts, post-commit state divergence, and control-plane or telemetry failures.
 
-The first group covers pre-commit and indeterminate-outcome timeouts (`FI-01`–`FI-03`). `FI-01` raises a timeout during model proposal; the system refuses to create a write intent and external tickets remain at 0. `FI-02` times out during the pre-write `service.lookup`; the engine stays `pending` and appends an `outcome_unknown` event rather than blindly reissuing a write before resolving prior state. `FI-03` times out during `service.create`; the engine records `response_unknown` and stays `pending` instead of misclassifying a network timeout as confirmed non-execution.
+The first group covers pre-commit and indeterminate-outcome timeouts (`FI-01`–`FI-03`). `FI-01` raises a timeout during model proposal; the system refuses to create a write intent and external tickets remain at 0. `FI-02` times out during the pre-write `service.lookup`; the engine stays `pending` and appends an `outcome_unknown` event rather than immediately reissuing a write before resolving prior state. `FI-03` times out during `service.create`; the engine records `response_unknown` and stays `pending` instead of misclassifying a network timeout as confirmed non-execution.
 
 The second group covers post-commit crash, lost response, and cancellation (`FI-04`–`FI-06`), testing reconciliation after the service commits while the client loses confirmation. `FI-04` raises `SimulatedCrash` after the service commits the ticket but before the client persists its receipt, then closes the old `SessionStore` and `TicketService` handles. In the same process, a new `Engine` opens fresh database connections, reuses the stable `operation_id` (`FI-TASK-01:1:create`), recovers the existing ticket via `lookup`, completes independent `verify`, and converges to `completed` with 1 ticket.
 
@@ -499,7 +499,7 @@ The fourth boundary distinguishes diagnostic leads from causal proof. The functi
 
 ### 38.6.1 Selecting tiered gates and fault-drill cadences
 
-Running full live-model sampling, cross-service contract tests, and broad fault drills on every pull request (PR) introduces heavy latency and API cost, creating pressure to bypass the gate. Production teams should tier regression gates and fault drills by feedback speed, cost, and blast radius, as summarized in Table 38.4.
+Running full live-model sampling, cross-service contract tests, and broad fault drills on every pull request (PR) introduces heavy latency and API cost, creating pressure to bypass the gate. Production teams should tier regression gates and fault drills by feedback speed, cost, and impact scope, as summarized in Table 38.4.
 
 <a id="tab-38-4"></a>
 
@@ -537,7 +537,7 @@ Listing test cases function by function easily misses cross-component state and 
 | Complete telemetry with zero plaintext credential leaks | OpenTelemetry required-attribute checks, export-boundary redaction scans | Missing context attribute (`FI-09`), injected synthetic credential negative case | `TA-01` and `TA-04` block records, audited redacted telemetry samples |
 | CI signal stability under latency jitter | Explicit projection onto stable versus variable fields (Eq. (38.2)) | Identical version re-run with varying latency and random `trace_id` | Equivalence of $\Pi_{\mathrm{stable}}(\tau)$, zero jitter-induced false alerts |
 
-When designing tests from Table 38.5, pair every positive control with an explicit negative case. For configuration drift protection, verify both that the valid `P20-A@2.0` digest passes loading and that a single-field tampered file like `FI-08` triggers loader rejection before reaching the execution engine. Paired controls catch silently bypassed guards that positive-only suites miss.
+When designing tests from Table 38.5, pair every positive control with an explicit negative case. For configuration drift protection, verify both that the valid `P20-A@2.0` digest passes loading and that a single-field tampered file like `FI-08` triggers loader rejection before reaching the execution engine. Paired controls catch undetected bypassed checks that positive-only suites miss.
 
 Long-term maintenance of golden suites also requires provenance and retirement discipline. Every new fixture should record its originating incident or policy clause so reviewers know which invariant it guards; teams should review slice ratios periodically so routine examples do not overshadow critical slices on dashboards; and fixtures tied to older policies should move into read-only archives only after those policies retire and all in-flight tasks conclude.
 
@@ -562,7 +562,7 @@ When applying Table 38.6, follow a fixed diagnostic order: verify independent st
 
 Consider an ambiguous canary alert where asynchronous reconciliation finds two tickets for one `task_id` while `TA-05` stayed silent. Following the diagnostic order, inspecting `service_events` reveals two `created` entries carrying distinct operation IDs (`:1:create` and `:1:create-dup`), isolating a tool-layer key-rotation bug; inspecting the telemetry exporter then shows `agent.ticket_count` read the post-duplication count from the same database query, explaining why `TA-05` did not fire. Two ordered checks locate both the business defect and the observability blind spot.
 
-Recovery counts for the nine faults belong alongside injection points. Exit before commit and lost acknowledgment after commit can look identical to the caller but require different reconciliation paths. Final success alone cannot establish that the intended fault branch was exercised or distinguish genuine recovery from a silently bypassed injection hook.
+Recovery counts for the nine faults belong alongside injection points. Exit before commit and lost acknowledgment after commit can look identical to the caller but require different reconciliation paths. Final success alone cannot establish that the intended fault branch was exercised or distinguish genuine recovery from a disabled injection hook.
 
 Once triage pinpoints the failing layer, remediation feeds directly into the delivery controls of Chapter 39. Whether the root cause lies in prompt templates, policy configuration, or tool runtime code, the fix should land alongside a new golden slice fixture or fault drill that reproduces the failure before the fix and passes afterward, before advancing to multi-environment rollout and five-element rollback drills.
 
@@ -572,7 +572,7 @@ Conjunctive slice gates allow critical failures in the 12-task golden set to blo
 
 Internal trace consistency does not establish business compliance or independent telemetry reliability when counts share one source. Verifying independent production telemetry requires perturbing the collection channel separately and reconciling business records for the same operation.
 
-Sandboxed fault injection extends verification from nominal compliance paths to nine controlled failure classes, including timeouts, post-commit crashes, lost responses, cancellation, rate limiting, configuration drift, and missing telemetry, evaluated jointly against bounded blast radius, confirmed safeguard activation, and external business postconditions.
+Sandboxed fault injection extends verification from nominal compliance paths to nine controlled failure classes, including timeouts, post-commit crashes, lost responses, cancellation, rate limiting, configuration drift, and missing telemetry, evaluated jointly against bounded impact scope, confirmed safeguard activation, and external business postconditions.
 
 The deterministic local sandbox experiments validate control logic and recovery contracts without substituting for statistical evaluation of live models, distributed network-partition tests, or high-throughput collector drop audits. The next chapter ([Chapter 39](ch39_deployment_continuous_delivery.md)) takes the automated regression reports produced here into multi-environment deployment, five-element rollback, and continuous delivery drills.
 

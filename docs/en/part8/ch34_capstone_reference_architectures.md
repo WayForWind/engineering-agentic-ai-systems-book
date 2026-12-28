@@ -115,7 +115,7 @@ A single agent centralizes control rather than merging every step into one funct
 
 A fixed sequence is sufficient for the example. When input fields are structured, policy rules are bounded, and state transitions are finite, an explicit sequence lowers latency and lets an auditor inspect which passage supported each hold or creation. Handing control order to dynamic model planning becomes worthwhile when inputs are unstructured or require open-ended multi-step exploration.
 
-From a fault-containment perspective, a single-controller loop also bounds failure blast radius cleanly. Missing evidence or failed verification halts execution before touching the ticket store, leaving no partial writes. If a version mismatch or cancellation race intervenes inside the commit transaction, SQLite rolls back the write atomically so storage ends in a clean binary state with either one committed ticket or none.
+From a fault-containment perspective, a single-controller loop also bounds failure impact scope cleanly. Missing evidence or failed verification halts execution before touching the ticket store, leaving no partial writes. If a version mismatch or cancellation race intervenes inside the commit transaction, SQLite rolls back the write atomically so storage ends in a clean binary state with either one committed ticket or none.
 
 ### 34.2.2 Request fields and the policy snapshot
 
@@ -143,7 +143,7 @@ The business interface offers `query_ticket(task_id)` and a `create_ticket` oper
 
 ### 34.2.4 Distinguishing retries from conflicts
 
-A retry of the same task can return its existing result. A second request with the same `task_id` and a different amount is a conflict. Rejecting the conflict prevents an accidentally reused ID from returning the previous request's result. For instance, if an employee receives a ticket for a 499-yuan lodging claim and a buggy client reuses that task ID for a 320-yuan transit claim, naive deduplication by ID alone would return the lodging receipt and silently drop the transit claim.
+A retry of the same task can return its existing result. A second request with the same `task_id` and a different amount is a conflict. Rejecting the conflict prevents an accidentally reused ID from returning the previous request's result. For instance, if an employee receives a ticket for a 499-yuan lodging claim and a buggy client reuses that task ID for a 320-yuan transit claim, naive deduplication by ID alone would return the lodging receipt and drop the transit claim without notice.
 
 The reference implementation canonicalizes and stores the task payload. Reopening the same ID compares the payloads. The ticket table uses `task_id` as its primary key, and the ticket and completion event are written in the same transaction. SQLite groups these local writes into a single commit or rollback [1](#ref-34-1). This enforces two invariants together: for eligible requests, repeated delivery of identical payloads converges to one ticket while repeated holds remain at zero tickets, and an ID collision with an altered payload fails explicitly without overwriting stored state.
 
@@ -259,7 +259,7 @@ The controller enforces the shared budget, and delegated work inherits its remai
 
 Migration should proceed one layer at a time. Start from the local sequential reference and hold deterministic role logic fixed while injecting asynchronous transport faults such as latency spikes, redelivery, reordering, and worker loss. After verifying protocol invariants under those faults, introduce different models or specialist knowledge to assess quality gains. Changing communication and reasoning together entangles failure attribution.
 
-Asynchronous queues also require dead-letter routing and human escalation exits. When a handoff exhausts its shared retry budget or repeatedly fails schema parsing at the receiver, the queue must neither drop the message silently nor loop it back to the head to block other claims. Routing it to a dead-letter store with its full envelope, final rejection code, and remaining budget supports targeted triage and recovery.
+Asynchronous queues also require dead-letter routing and human escalation exits. When a handoff exhausts its shared retry budget or repeatedly fails schema parsing at the receiver, the queue must neither drop the message without trace nor loop it back to the head to block other claims. Routing it to a dead-letter store with its full envelope, final rejection code, and remaining budget supports targeted triage and recovery.
 
 ### 34.3.8 Common faults and extensions
 
