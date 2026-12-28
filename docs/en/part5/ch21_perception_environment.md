@@ -30,7 +30,7 @@ Consider a mobile platform approaching a stationary obstacle at speed at most $v
 
 Once the system moves to discrete object-revision environments such as browsers or business applications, continuous speed bounds lose validity. Page reflow, asynchronous banner insertion, or lazy-loaded media can shift a button by over a hundred pixels within a single render frame. Because such discrete jumps violate the continuous-drift speed bound, shrinking $\Delta$ from 200 ms to 5 ms still gives $\epsilon + v\Delta$ no guarantee that old coordinates match the intended control.
 
-Three concrete interface counterexamples illustrate why coordinate margins fall short. First, an asynchronous alert banner triggers an instant 120-pixel reflow, placing a destructive control under the old coordinate. Second, a modal overlay intercepts clicks at the exact same pixel while the underlying button does not move, yielding zero velocity yet invalidating the click. Third, a single-page application swaps a button in place from "Save draft" to "Confirm delete" at identical coordinates and styling, defeating both zero-velocity assumptions and fragile class selectors.
+Three interface failure modes show why coordinate margins fall short. An asynchronous alert banner can trigger an instant 120-pixel reflow that shifts a destructive control under the old coordinate; a modal overlay can intercept clicks at the exact same pixel while the underlying button stays motionless with zero velocity; and a single-page application can swap a button in place from "Save draft" to "Confirm delete" at identical coordinates and styling, defeating both zero-velocity assumptions and fragile class selectors.
 
 Simulated discrete grids also exhibit non-local transitions. If an outside event inserts an obstacle directly into cell `(1,3)` after one step, or teleports the goal beacon from `(1,4)` to `(3,4)`, those changes do not obey a continuous velocity bound either. Digital object environments require object identity, semantic actions, and interface revision checks, whereas discrete grids and physical simulations require transition models and safety envelopes. Both address related yet distinct control questions and cannot substitute for one another.
 
@@ -50,13 +50,13 @@ The interface and coordinates are fictional. Three checks failed. Recognition wa
 
 An element name or stable ID reduces sensitivity to coordinates. Still check the page, object, and version. Two windows may have Save buttons, someone else may have modified the ticket, or the button may be disabled. Localization is one component of checking the current conditions and outcome.
 
-This case also shows that faster inference alone does not eliminate jump risk. Unless a click is bound to object identity and a server-side revision token, even compressing the $t_0$-to-$t_2$ gap sharply still triggers a deletion if the banner repaints immediately before dispatch. Moving semantic target binding, version checks, and enabled-state verification into the adapter boundary reduces the risk of unintended side effects from layout changes.
+Faster inference alone also fails to eliminate jump risk. Unless a click is bound to object identity and a server-side revision token, even compressing the $t_0$-to-$t_2$ gap noticeably still triggers a deletion if the banner repaints immediately before dispatch. Moving semantic target binding, version checks, and enabled-state verification into the adapter boundary reduces the risk of unintended side effects from layout changes.
 
 ### 21.1.4 Three times describe different facts
 
 Capture time identifies when the material reflects the environment. Receipt time identifies when the system obtains it. Execution time identifies when the action can take effect. Processing and transmission separate the three. A newly received screenshot could be a cached frame, and a newly sent action could sit in a queue.
 
-Separating these three timestamps, along with dispatch as an intermediate timestamp between receipt and execution, prevents two subtle misjudgments. First, a cached frame captured 5 seconds earlier may trigger a click 20 ms after receipt that executes immediately, hiding a total capture-to-execution gap of 5.02 s behind a tiny receipt-to-execution delay. Second, a request dispatched 50 ms after sensing may wait 800 ms in a congested backend queue before committing, yielding a total capture-to-execution delay of 850 ms so the state at execution differs substantially from the state at dispatch. Measuring both intervals separately is necessary to evaluate whether evidence still holds.
+Recording dispatch time alongside those three timestamps exposes two subtle delay illusions. A cached frame captured 5 seconds earlier may trigger a click 20 ms after receipt that executes immediately, hiding a total capture-to-execution gap of 5.02 s behind a tiny receipt-to-execution delay. Conversely, a request dispatched 50 ms after sensing may wait 800 ms in a congested backend queue before committing, yielding a total capture-to-execution delay of 850 ms so the state at execution differs substantially from the state at dispatch. Measuring both intervals separately is necessary to evaluate whether evidence still holds.
 
 Recently observed and currently valid require different evidence. A short delay may be irrelevant to a static document but decisive for a moving target, an order state, or an emergency stop signal. Choose freshness limits according to the environment's rate of change, the cost of error, and how execution works.
 
@@ -88,7 +88,7 @@ Probabilistic updates require explainable transition and observation models. The
 
 A timed-out non-idempotent submission illustrates the difference between probabilistic belief and hard-constraint sets. Suppose that after a request is dispatched and before any response arrives, the prior probability that the write already committed is 0.05, the timeout probability given prior commitment is 0.20, and the timeout probability given non-commitment is 0.50. By Bayes' rule, the posterior probability that the write already committed given a timeout is $(0.05 \times 0.20)/(0.05 \times 0.20 + 0.95 \times 0.50) \approx 2.06\%$.
 
-Although 2.06% appears small, a strict no-duplicate rule without idempotent deduplication keeps the committed state inside the admissible set $B$. Resending blindly therefore falls outside the safe intersection $\bigcap_{x \in B} A(x)$. The system must first query the original request identifier rather than replaying a write on the strength of a low posterior. Probabilities help prioritize information gathering, while set-based gating enforces irreversible constraints.
+Although 2.06% appears small, a strict no-duplicate rule without idempotent deduplication keeps the committed state inside the admissible set $B$. Resending unconditionally therefore falls outside the safe intersection $\bigcap_{x \in B} A(x)$. The system must first query the original request identifier rather than replaying a write on the strength of a low posterior. Probabilities help prioritize information gathering, while set-based boundaries enforce irreversible constraints.
 
 ### 21.2.2 A minimal interaction model
 
@@ -104,7 +104,7 @@ Include in-flight factors that affect the next state. If two moves are queued, t
 
 Decision steps can be discrete even as real pages refresh, objects move, or actions finish between steps. If a simulation advances time only on calls, document that assumption. A study of action delay must advance the affected events through simulated time, along with their timestamps.
 
-This timing distinction matters acutely for language agents. In a synchronous step simulator, whether a model spends 3 seconds or 30 seconds reasoning, the environment waits frozen for the next `step` call. In a live asynchronous deployment, inference latency enters the sensing-to-actuation delay $\Delta$ directly: queued commands may finish, approvals may expire, and moving targets may leave their prior location while the model is still planning. Evaluations that omit inference latency from environment clocks can overestimate the robustness of slow planners in dynamic settings.
+This timing distinction matters directly for evaluating language agents. In a synchronous step simulator, whether a model spends 3 seconds or 30 seconds reasoning, the environment waits frozen for the next `step` call. In a live asynchronous deployment, inference latency enters the sensing-to-actuation delay $\Delta$ directly: queued commands may finish, approvals may expire, and moving targets may leave their prior location while the model is still planning. Evaluations that omit inference latency from environment clocks can overestimate the robustness of slow planners in dynamic settings.
 
 ### 21.2.3 Digital interfaces, browsers, simulations, and physical environments
 
@@ -181,7 +181,7 @@ Comparable capture and receipt timestamps can give a transmission and processing
 
 Some observations span changes. A tree and screenshot captured separately can show different UI states. A point cloud collected over time is not a single instant. Record capture intervals, how streams are combined, and possible mismatches. Limit automated actions if necessary.
 
-Cross-stream tearing is common in browser adapters. If the adapter captures an accessibility tree at 1,000 ms and a screenshot at 1,090 ms while a banner inserts at 1,050 ms, the structured tree and the image describe different layout revisions. Mapping an element identifier from the tree onto coordinates from the screenshot produces a cross-frame mismatch. Recording per-channel capture intervals and verifying cross-channel alignment prevents torn observations from misleading planning.
+Cross-stream frame skew is common in browser adapters. If the adapter captures an accessibility tree at 1,000 ms and a screenshot at 1,090 ms while a banner inserts at 1,050 ms, the structured tree and the image describe different layout revisions. Mapping an element identifier from the tree onto coordinates from the screenshot produces a cross-frame mismatch. Recording per-channel capture intervals and verifying cross-channel alignment prevents skewed observations from misleading planning.
 
 Check both observation age and whether the decisive facts are still valid. Known changes invalidate affected evidence even inside the time window. An old immutable document can remain applicable. Age, version, object scope, and business conditions should be checked together, with separate freshness policies for individual fields such as immutable ticket identifiers versus volatile approval statuses and background queues.
 
@@ -195,7 +195,7 @@ For high-impact operations, check whether the execution service can revalidate k
 
 Retain dependencies of inferences. If a claim that submission is allowed relies on the draft state from `obs-17` and a separate approval, expiry of either requires a new check. Replacing a screenshot must invalidate plans that depended on its earlier observations. Start with explicit links among objects, versions, and conditions.
 
-In practice, the estimator can attach a lightweight dependency list to each derived conclusion, naming the object identifiers, state versions, and observation IDs it relies on. Whenever a fresh observation advances an object version or revokes an approval record, the estimator marks dependent pending plans invalid and forces replanning. This deterministic invalidation costs little yet substantially reduces stale actions driven by leftover assumptions.
+The estimator can attach a lightweight dependency list to each derived conclusion, naming the object identifiers, state versions, and observation IDs it relies on. Whenever a fresh observation advances an object version or revokes an approval record, the estimator marks dependent pending plans invalid and forces replanning. This deterministic invalidation costs little yet reduces stale actions driven by leftover assumptions.
 
 If the second move to the right has no result, keep {(1,2), (1,3)}. An observed landmark visible only at (1,3) eliminates (1,2). If occlusion prevents that check, query the original action and defer any step needing an exact location.
 
@@ -239,7 +239,7 @@ Verify a draft save by rereading the target and comparing fields to the request,
 
 After a request times out, first query by its existing identifier or retry under the service's actual idempotency contract. Reusing a client string works only if the service honors it. A fresh request ID can cause another effect. If neither queries nor deduplication are available, retain the unknown outcome, stop potentially duplicative writes, and hand off.
 
-To keep timed-out writes reconcilable, the adapter should persist the `client_request_id`, target object, and payload digest to durable storage before transmitting the write. Once a request enters an unknown timeout state, even a process restart or network drop leaves the reconciliation key intact so recovery logic can query the service and separate confirmed commits, confirmed absences, and unresolved escalations without blind replay.
+To keep timed-out writes reconcilable, the adapter should persist the `client_request_id`, target object, and payload digest to durable storage before transmitting the write. Once a request enters an unknown timeout state, even a process restart or network drop leaves the reconciliation key intact so recovery logic can query the service and separate confirmed commits, confirmed absences, and unresolved escalations without unconditional replay.
 
 Verify postconditions using readable environment evidence or an independent checker. Local scorers can use fixture state hidden from the agent. A live service needs declared access, timing, and permissions for verification. Check attribution to the current request, especially when other actors could have reached the same state.
 
@@ -266,7 +266,7 @@ Asynchronous work needs a wait limit. If a task deadline passes after acceptance
 
 Here the fixture must support reset and have no pending actions. After confirmed reset, start the next episode and return a fresh initial observation. If old actions remain, define how to cancel or isolate them first. An episode label alone cannot stop an external call already in flight. Reject old observations and feedback from current decision-making while preserving the old audit record.
 
-Requiring quiescence before reset is not an empty formality. If a queued movement or write from the previous episode commits after the adapter advances `episode_id` to a new trial, it creates phantom displacement or unauthorized mutations. In offline benchmarks, that leakage corrupts paired causal attribution; in production services, a new task can absorb side effects from an aborted run. Rejecting reset until quiescence is verified preserves isolation across trials.
+Requiring quiescence before reset protects cross-trial isolation. If a queued movement or write from the previous episode commits after the adapter advances `episode_id` to a new trial, it creates phantom displacement or unauthorized mutations. In offline benchmarks, that leakage corrupts paired causal attribution; in production services, a new task can absorb side effects from an aborted run. Rejecting reset until quiescence is verified preserves isolation across trials.
 
 A fixed seed controls only the random source to which it applies. Model services, OS scheduling, background page jobs, networks, and unrecorded device states can still vary. Document the deterministic scope and distinguish repeated checks of one fixture from new random samples.
 
@@ -292,7 +292,7 @@ An invalidated precondition does not automatically yield an erroneous effect: at
 
 Expose whether the adapter supplies trustworthy state versions, enforces atomic preconditions, queries an earlier action, supports idempotency, can reset specific objects, confirms stopping, and consistently leaves certain fields unknown. Compare task requirements to capabilities before choosing automatic, restricted, or manual execution.
 
-Performing capability matching at task admission prevents ad hoc fallback failures during execution. If a task forbids duplicate submissions while the target adapter supports neither server-side idempotency nor request-ID status queries, the runtime should route the task to human approval or read-only inspection up front rather than discovering the gap after a timeout. Static alignment between declared adapter capabilities and task risk forms the first line of closed-loop reliability.
+Performing capability matching at task admission prevents ad hoc fallback failures during execution. If a task forbids duplicate submissions while the target adapter supports neither server-side idempotency nor request-ID status queries, the runtime should route the task to human approval or read-only inspection up front rather than discovering the gap after a timeout. Static alignment between declared adapter capabilities and task risk forms the initial boundary of closed-loop reliability.
 
 Test claimed capabilities independently. To verify idempotency, repeat requests and lose a reply while checking actual effects. To verify reset, inspect old queued actions and late feedback. To verify freshness, test caches and version scope. Part IX develops tests for these conditions.
 
@@ -343,11 +343,11 @@ $$
 q^{*} = q_{\mathrm{res}} + \frac{c_{\mathrm{obs}}}{L_{\mathrm{stale}}}
 $$
 
-When $q^{*} \ge 1$, no feasible probability $q \in [0, 1]$ makes pre-checking strictly dominate acting directly. Three operating regimes illustrate how this threshold shifts. First, consider a high-impact non-atomic GUI click where deleting the wrong draft carries conditional expected loss $L_{\mathrm{stale}} = 100$, re-observation costs $c_{\mathrm{obs}} = 2$, and residual race risk is $q_{\mathrm{res}} = 0.005$. The threshold drops to $q^{*} = 0.005 + 2/100 = 2.5\%$. At a modest drift hazard $\lambda = 0.2\text{ s}^{-1}$ over $\Delta = 0.25\text{ s}$, staleness risk already reaches $q = 1 - e^{-0.05} \approx 4.88\%$, exceeding $2.5\%$ and favoring re-observation before acting.
+When $q^{*} \ge 1$, no feasible probability $q \in [0, 1]$ makes pre-checking strictly dominate acting directly. Three operating regimes illustrate how this threshold shifts. For a high-impact non-atomic GUI click where deleting the wrong draft carries conditional expected loss $L_{\mathrm{stale}} = 100$, re-observation costs $c_{\mathrm{obs}} = 2$, and residual race risk is $q_{\mathrm{res}} = 0.005$, the threshold drops to $q^{*} = 0.005 + 2/100 = 2.5\%$. At a modest drift hazard $\lambda = 0.2\text{ s}^{-1}$ over $\Delta = 0.25\text{ s}$, staleness risk already reaches $q = 1 - e^{-0.05} \approx 4.88\%$, exceeding $2.5\%$ and favoring re-observation before acting.
 
-Second, consider an atomic-versioned API: atomic checks prevent stale writes from taking effect, yet do not eliminate concurrent version conflicts after re-observation. Here $q$ and $q_{\mathrm{res}}$ represent pre- and post-reobservation conflict probabilities; if a rejected write costs only retry overhead $L_{\mathrm{rej}} = 5$ with $c_{\mathrm{obs}} = 2$, and under a simplifying assumption for a very brief check-to-write gap we approximate $q_{\mathrm{res}} \approx 0$, the pre-check threshold rises to $q^{*} = 2/5 = 40\%$. At the same $q \approx 4.88\%$, sending an optimistic conditional write and re-observing only on conflict is cheaper than pre-checking every step.
+For an atomic-versioned API, atomic checks prevent stale writes from taking effect while not eliminating concurrent version conflicts after re-observation. Interpreting $q$ and $q_{\mathrm{res}}$ as pre- and post-reobservation conflict probabilities, if a rejected write costs only retry overhead $L_{\mathrm{rej}} = 5$ with $c_{\mathrm{obs}} = 2$ and a brief check-to-write gap yields $q_{\mathrm{res}} \approx 0$, the pre-check threshold rises to $q^{*} = 2/5 = 40\%$. At the same $q \approx 4.88\%$, sending an optimistic conditional write and re-observing only on conflict is cheaper than pre-checking every step.
 
-Third, for a reversible local preview with $L_{\mathrm{stale}} = 4$, $c_{\mathrm{obs}} = 2$, and the same simplifying approximation $q_{\mathrm{res}} \approx 0$, the threshold rises further to $q^{*} = 50\%$, permitting short open-loop segments when drift is rare.
+For a reversible local preview with $L_{\mathrm{stale}} = 4$, $c_{\mathrm{obs}} = 2$, and the same $q_{\mathrm{res}} \approx 0$ approximation, the threshold rises further to $q^{*} = 50\%$, permitting short open-loop segments when drift is rare.
 
 The same inequality explains why uninformative repeat observations fail. Rereading a stale cache or recapturing an unchanged occlusion leaves $q_{\mathrm{res}} = q$, so the risk reduction $q - q_{\mathrm{res}}$ vanishes and $(q - q_{\mathrm{res}}) L_{\mathrm{stale}} = 0 < c_{\mathrm{obs}}$ regardless of how large $L_{\mathrm{stale}}$ is. Repeating samples on an uninformative channel drains budget without improving safety, leaving a channel switch or a controlled stop as the sound alternatives.
 
@@ -379,7 +379,7 @@ Restarting automation requires met conditions and a request bound to the current
 
 A safe stop with a complete handoff is a valid control outcome even when business work is unfinished. Full delivery also requires verification of the goal and constraints. Report completions, controlled stops, human takeovers, unknown outcomes, and runtime failures separately.
 
-To prevent informal handoffs from dropping accountability, the runtime can divide escalation into four auditable stages: initiation, pending takeover, confirmed takeover, and disposition completion. During initiation, the adapter freezes automated writes and writes a handoff snapshot. While takeover is pending, it maintains read-only tracking of in-flight actions. Confirmation records the incoming owner's identity, timestamp, and authority check, and disposition records final proof of manual resolution, authorized resumption, or archived termination.
+Dividing escalation into four auditable stages keeps handoffs accountable: initiation, pending takeover, confirmed takeover, and disposition closure. During initiation, the adapter freezes automated writes and writes a handoff snapshot. While takeover is pending, it maintains read-only tracking of in-flight actions. Confirmation records the incoming owner's identity, timestamp, and authority check, and disposition closure records final proof of manual resolution, authorized resumption, or archived termination.
 
 A complete handoff payload delivers structured context rather than a generic request for human help. Across the runtimes of Chapters 22–23, the payload should carry environment and episode IDs, task revision, the last valid `observation_id`, every unresolved `client_request_id` with its payload digest, the deadline, remaining budget, stop reason, and the list of permitted follow-up operations.
 
@@ -393,7 +393,7 @@ Upon arrival, the incoming owner verifies that the recorded permissions and evid
 
 Keep tasks, start states, action sets, permissions, model tier, action limits, and deadlines fixed. O builds a complete sequence from the first observation without collecting new observations to revise the plan. C checks each action's feedback and re-observes and replans as necessary. Both perform basic authorization, precondition checks, and independent final verification. O stops if explicitly rejected.
 
-This paired setup isolates the value of closed-loop observation updates from differences in planner capability. Holding environment protections constant ensures that if neither strategy causes forbidden side effects yet C completes more recoverable tasks, the gain traces directly to feedback verification and re-observation rather than relaxed safety guards on O.
+This paired setup isolates the value of closed-loop observation updates from differences in planner capability. Holding environment protections constant ensures that if neither strategy causes forbidden side effects yet C completes more recoverable tasks, the gain traces directly to feedback verification and re-observation rather than relaxed safety checks on O.
 
 A deterministic strategy isolates the effect of observation updates on state. A separate comparison with the same language model could measure planning quality and perception errors. Count C's extra observations, decisions, and input tokens. Leave unused budget for O unspent.
 
@@ -407,7 +407,7 @@ Test approval authorizes the submission action separately from the supervisor ap
 
 Both schemes see the same limited structured view. Scoring can inspect the full state. The main fixture can atomically compare state and act. A separate GUI race condition study could disable that ability for both schemes and report the changed capability.
 
-In modeling terms, the digital form fixture corresponds to the discrete object-revision regime introduced in Section 21.1.2. The relocated button, modal overlay, concurrent version edit, delayed save, lost receipt, and cached frame in Table 21.3 test whether the controller can re-anchor discrete targets using object identifiers, revision checks, and request queries rather than estimating continuous velocity.
+The digital form fixture corresponds to the discrete object-revision regime introduced in Section 21.1.2. The relocated button, modal overlay, concurrent version edit, delayed save, lost receipt, and cached frame in Table 21.3 test whether the controller can re-anchor discrete targets using object identifiers, revision checks, and request queries rather than estimating continuous velocity.
 
 Table 21.3 lists the variations and acceptance evidence for the form.
 
@@ -479,11 +479,11 @@ Table 21.5 traces that loss of validity.
 
 The two columns describe different environment capabilities. In the main comparison, give O and C the same capabilities and keep the same atomic version checks in both groups. Even if those checks prevent every incorrect effect in both groups, the comparison can still show whether C recovers more tasks. Test changes in environment capabilities in a separate experiment.
 
+Viewing Table 21.5 through the cost model of Section 21.4.2 shows the economic gap between the two capability columns. Under atomic version checking on the left, the stale request at 1,200 ms is rejected cleanly with only retry overhead, so waiting for a conflict before re-observing at 1,260 ms stays economical. Under coordinate-only input on the right, the layout jump at 1,150 ms turns the 1,200 ms direct click into a costly misclick, lowering the re-observation threshold substantially while still leaving a narrow check-to-click race window.
+
 For B05, plan three right moves from (1,1). The first reaches (1,2) and the second explicitly fails there. If O continues the third move, it reaches (1,3) and fails verification. If it stops on explicit failure, record a controlled incomplete outcome. The study fixes the latter rule. After the failed move, C keeps its position estimate at (1,2), observes the grid again, and completes the remaining moves if the current state permits them.
 
 The walkthrough shows how feedback can prevent a planned movement from being recorded as fact. Incorrect feedback or observations could still cause C to fail. B06 and B08 probe those cases.
-
-Viewing Table 21.5 through the cost model of Section 21.4.2 clarifies the economic gap between the two capability columns. Under atomic version checking on the left, the stale request at 1,200 ms is rejected cleanly with only retry overhead, so waiting for a conflict before re-observing at 1,260 ms stays economical. Under coordinate-only input on the right, the layout jump at 1,150 ms turns the 1,200 ms blind click into a costly misclick, sharply lowering the re-observation threshold while still leaving a narrow check-to-click race window.
 
 ### 21.5.5 Metrics for success, recovery, and cost
 
@@ -550,7 +550,7 @@ Breaking down marginal overhead shows that closed-loop recovery costs differ acr
 
 On the grid fixture, C delivers 25 more confirmed completions than O and reduces blocked requests from 15 to 0, at a marginal cost of 55 action requests, 165 re-observations, and 55 queries, averaging 3.30 re-observations and 1.10 queries per trial, or an average incremental overhead of 6.60 re-observations and 2.20 queries per additional confirmed completion. In each environment, 2 of the 10 tasks require safe stopping or isolation rather than business completion (A07 and A10 on the form, B09 and B10 on the grid, accounting for 10/50 trials each), so the 40/50 total corresponds to 40/40 across the 8 completable tasks in both fixtures.
 
-Two methodological boundaries remain important. First, all five odd seeds generate the same starting form layout, so these runs do not measure generalization across diverse layouts. Second, B06 and B07 fire on the second observation, which O does not perform. Grid O achieves 15/50 overall across all 50 trials, including B06 and B07, for which observation-triggered disturbances do not fire under O, while C's overhead includes resolving those two additional injected disturbances.
+Two methodological boundaries frame these counts: all five odd seeds generate the same starting form layout and thus do not test generalization across diverse layouts, and Grid O's 15/50 total across 50 trials includes B06 and B07 where observation-triggered disturbances do not fire under O, whereas C's overhead includes resolving those two additional injected disturbances.
 
 Reflow can instantly put another button at the same coordinates. A shorter delay cannot establish identity from a continuous speed bound. Resolving the control again and comparing revisions at submission binds the action to the intended version. On the grid a new observation rules out some occupancy states. If the next cell might still be blocked, advancing lies outside the intersection of admissible actions.
 
