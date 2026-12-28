@@ -72,7 +72,7 @@ Table 22.1 distinguishes the objects involved.
 
 The design and experiments keep these categories separate. A task rejected for overload may have completed planning or earlier work before requesting resources for a later fan-out. Rejection metrics must identify which stage rejected the work.
 
-Crossing boundaries among these three layers also creates subtle failures. If the orchestrator bypasses admission control and spawns background coroutines for every fan-out branch directly, concurrency caps lose effect. If the scheduler silently drops a mandatory dependency step under queue pressure while allowing the join node to proceed, business output appears successful despite missing required evidence. Keeping orchestration confined to dependency contracts, scheduling to resource grants or explicit rejections, and the runtime to lifecycle cleanup makes cross-layer faults diagnosable.
+Crossing boundaries among these three layers also creates subtle failures. If the orchestrator bypasses admission control and spawns background coroutines for every fan-out branch directly, concurrency caps lose effect. If the scheduler drops a mandatory dependency step without error under queue pressure while allowing the join node to proceed, business output appears successful despite missing required evidence. Keeping orchestration confined to dependency contracts, scheduling to resource grants or explicit rejections, and the runtime to lifecycle cleanup makes cross-layer faults diagnosable.
 
 ## 22.2 The execution lifecycle and fault boundaries
 
@@ -383,7 +383,7 @@ Checkpoint recovery for long-running tasks connects execution authority to durab
 
 After a worker crash or host restart, recovery branches along two dispatch-crash paths according to what the checkpoint recorded. On a crash before intent persistence, the checkpoint confirms no write intent was logged or sent, so recovery replays remaining steps from the last committed checkpoint.
 
-On a crash after write-intent persistence without a confirmed outcome, the checkpoint cannot distinguish an unsent request from a sent request whose acknowledgment was lost. Recovery must not blindly re-execute the write; it acquires a new execution generation, establishes that generation at the resource, and queries the target business system by action-level idempotency key. If the record exists, recovery folds that outcome into the next checkpoint; it retries with the same key only after confirming non-existence or when the target enforces atomic deduplication.
+On a crash after write-intent persistence without a confirmed outcome, the checkpoint cannot distinguish an unsent request from a sent request whose acknowledgment was lost. Recovery must not re-execute the write without verification; it acquires a new execution generation, establishes that generation at the resource, and queries the target business system by action-level idempotency key. If the record exists, recovery folds that outcome into the next checkpoint; it retries with the same key only after confirming non-existence or when the target enforces atomic deduplication.
 
 Separate from crash location, long pauses also introduce workflow and schema version compatibility issues when newer code deploys during an approval wait. Recovery reads the pinned workflow and schema versions from the checkpoint and follows a declared compatibility policy: run on a pinned compatible executor, execute an explicit state migration, or escalate to human handoff instead of replaying old state through altered logic.
 
@@ -476,7 +476,7 @@ Beta's fan-out increased step-level queue pressure and it incurred more rejectio
 
 To attribute a disadvantage to scheduler starvation would require the set of ready tenants at each dispatch and service time allocated to each. Completion counts cannot distinguish waiting on a dependency from repeatedly losing a dispatch opportunity while ready.
 
-A constructed counterexample shows how unrecorded ready sets produce false positives for scheduler starvation. Suppose over a 10-second window on a single slot, Alpha completes 20 tasks and Beta completes 4. In Trace 1, Beta's 4 tasks are three-step serial chains where each step waits 1.5 s for an external approval callback before becoming ready; whenever Beta actually has a ready step, the scheduler grants a slot within 50 ms, so Beta experiences no scheduler-induced starvation.
+Consider how unrecorded ready sets produce false positives for scheduler starvation. Over a 10-second window on a single slot, suppose Alpha completes 20 tasks and Beta completes 4. In Trace 1, Beta's 4 tasks are three-step serial chains where each step waits 1.5 s for an external approval callback before becoming ready; whenever Beta actually has a ready step, the scheduler grants a slot within 50 ms, so Beta experiences no scheduler-induced starvation.
 
 In Trace 2, Beta already holds 20 single-step ready tasks in the queue at start time, yet a greedy priority policy continually dispatches Alpha's newly arriving short tasks while Beta's ready steps wait 8 s; once Alpha's load eases after 8 s, 4 of Beta's tasks receive slots and finish within the window while the remaining 16 time out or are rejected. Aggregate counts of 20 versus 4, or 21 versus 16 in Table 22.5, cannot separate Trace 1 from Trace 2.
 
@@ -596,7 +596,7 @@ When one tenant completes fewer tasks in the simulation, its ready set at each s
 
 In production incident triage, correlate phase timestamps and ready-set records by task and attempt IDs along a four-step diagnostic sequence. First, inspect ingress admission and rejection causes to check whether quotas or deadlines filtered traffic before queueing. Second, separate dependency wait (from waiting on predecessors to becoming ready) from post-ready enqueue delay (from becoming ready to entering the scheduler queue) to rule out legitimate waits on external approvals or slow predecessors.
 
-Third, pair enqueue-to-slot waiting times with concurrent slot occupancy to distinguish downstream service overload from permit-ordering faults or scheduling skew. Fourth, inspect the action-level idempotency ledger after timeouts or cancellations to verify whether outcome-unknown external writes remain pending. Narrowing hypotheses in this order avoids scaling worker pools blindly when tools are slow or dependencies are unmet.
+Third, pair enqueue-to-slot waiting times with concurrent slot occupancy to distinguish downstream service overload from permit-ordering faults or scheduling skew. Fourth, inspect the action-level idempotency ledger after timeouts or cancellations to verify whether outcome-unknown external writes remain pending. Narrowing hypotheses in this order prevents scaling worker pools indiscriminately when tools are slow or dependencies are unmet.
 
 ## Chapter summary
 

@@ -223,7 +223,7 @@ Recalling experience cards enforces the tenant, ownership, and expiry filters de
 
 ### 17.3.5 Acceptance, release, and rollback
 
-Splitting candidate lifecycle into three distinct control actions (acceptance, release, and rollback) reduces operational blast radius. A controlled update progresses from candidate proposal through repair-set validation and regression validation into an accepted state, then advances through read-only shadow comparison and narrow canary rollout before becoming active. Whenever canary or active monitoring exposes a regression or budget breach, rollback transitions the release directly to a rolled-back state, followed by retirement after post-mortem analysis.
+Splitting candidate lifecycle into three distinct control actions (acceptance, release, and rollback) limits operational impact scope. A controlled update progresses from candidate proposal through repair-set validation and regression validation into an accepted state, then advances through read-only shadow comparison and narrow canary rollout before becoming active. Whenever canary or active monitoring exposes a regression or budget breach, rollback transitions the release directly to a rolled-back state, followed by retirement after post-mortem analysis.
 
 Acceptance records only that a candidate satisfied technical checks and entered the release catalog without touching live traffic. Read-only shadow comparisons observe divergence without write side effects, while teaching-tenant canaries confine live operational risk to a predetermined traffic slice. On regression or budget breach, rollback switches the active pointer back to the prior stable version and freezes the faulty release without waiting for a new patch.
 
@@ -373,7 +373,7 @@ A completed task yields four distinct engineering artifacts worth preserving: ex
 
 Promoting a local repair into cross-task persistent memory requires explicit evidence and scope justification. When a fix addresses an isolated incident without covering cross-department or boundary counterexamples, confine it to the current task and keep it out of shared memory. When it passes repair and regression validation sets yet lacks independent release acceptance or policy-owner sign-off, hold it as an inactive candidate in the review queue for shadow observation (keeping the independent holdout set reserved strictly for post-freeze final estimation).
 
-Admit a repair to controlled cross-task recall only when independent verification logs, explicit tenant and tool-version boundaries, and a one-step rollback handle are all in place. Holding a repair at the candidate tier to bound blast radius is sound engineering discipline; pushing every single-task correction straight into shared long-term memory amplifies isolated noise into systemic regression.
+Admit a repair to controlled cross-task recall only when independent verification logs, explicit tenant and tool-version boundaries, and a one-step rollback handle are all in place. Holding a repair at the candidate tier to bound impact scope is sound engineering discipline; pushing every single-task correction straight into shared long-term memory amplifies isolated noise into systemic regression.
 
 ### 17.6.2 Business checks after a policy rollback
 

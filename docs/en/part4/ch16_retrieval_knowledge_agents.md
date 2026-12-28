@@ -125,7 +125,7 @@ Table 16.2 compares three ways to split a single rule in a hypothetical lodging 
 | Full expense section | The complete policy background | The evidence remains intact, but other topics can dilute its relevance to the query | Retrieve smaller units and retain the section as parent context |
 | Rule row, headers, and linked notes | Amount, unit, conditions, and source | Related conditions in other tables may still be missing | Preserve explicit links and follow them when the task requires it |
 
-Window overlap also affects evaluation. Three hits can all repeat the same rule and cover just one subquestion. Specify the unit of relevance for retrieval metrics and deduplicate by logical rule when assembling evidence. Version new chunk boundaries so a historical `chunk_id` cannot silently point to different text.
+Window overlap also affects evaluation. Three hits can all repeat the same rule and cover just one subquestion. Specify the unit of relevance for retrieval metrics and deduplicate by logical rule when assembling evidence. Version new chunk boundaries so a historical `chunk_id` cannot point to different text unnoticed.
 
 Check parsing quality separately from retrieval. For scans, check optical character recognition (OCR) for missing negations and decimal points. For multicolumn papers, check reading order and references to figures and tables. In policy tables, check that headers, units, merged cells, and footnotes are carried to the correct rows. A manually verified sample of representative pages lets reviewers compare fields and relationships with the originals. A count of extracted characters would miss an error that assigns “500 yuan per night” to the wrong employee type.
 
