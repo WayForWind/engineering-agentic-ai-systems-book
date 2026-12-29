@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Production governance connects service objectives, active versions and accountability to individual tasks. This chapter compares three deployment tiers and examines admission, in-flight work, observability and retirement. An R17/R18 rollback exercise and CPU experiments reconcile the effective state of code, models, prompts, tools, knowledge and caches.
+Production governance connects service objectives, active versions and accountability to individual tasks. This chapter compares three deployment tiers and examines admission, in-flight work, observability and retirement. An R17/R18 rollback exercise and CPU experiments illustrate how to verify and restore the effective configuration across code, models, prompts, tools, knowledge and caches.
 
 ## Keywords
 
@@ -24,6 +24,10 @@ Canary control must account for delayed outcomes. Suppose a service receives one
 
 A limit of twenty unverified exposures can instead be implemented as an in-flight cap. Each admission holds a slot until independent confirmation. Long delays stall expansion and slow evidence collection. For rare severe errors, early checks of policy versions and approval paths can pause expansion before outcomes arrive. Subsequent business results remain necessary to validate these leading indicators.
 
+At a steady ten admissions per minute and a fixed ten-minute verification delay, the continuous policy has about 100 unverified tasks in flight. The 120 exposures over twelve minutes count all admissions, including tasks already verified. A cap of 20 unverified tasks lets the first 20 enter in about two minutes, then stalls admission until the first results arrive. If slots are immediately reused after verification, the long-run rate is at most $20/10=2$ tasks per minute. The cap bounds outstanding exposure. It permits more than 20 admissions over the lifetime of the test. A separate cumulative limit is needed if every admission incurs an irreversible cost.
+
+Across a task's lifecycle, release timing, active index or policy versions, and in-flight task state define three key audit checkpoints. Admission at time $t_{\text{in}}$ binds the release manifest and immutable knowledge snapshot; deployment switching or rollback at $t_{\text{sw}}$ updates worker configurations and cache partitions; commitment or delivery at $t_{\text{out}}$ rechecks live authorizations and active security policies. Recording these checkpoints alongside traces for intermediate dependency changes is necessary to reconstruct behavior across a deployment boundary.
+
 ### 30.1.2 Responsibility for a Deployed Service
 
 A customer service agent’s knowledge base receives a batch of new product documents. When the retrieval index is updated, entries for older products are incorrectly mapped to new models. Answer quality deteriorates within hours, but the monitoring system reports normal API availability. The team rolls back the most recent code deployment. The knowledge index and cache still use the new versions, so the errors persist.
@@ -31,6 +35,8 @@ A customer service agent’s knowledge base receives a batch of new product docu
 The incident exposes two gaps. The release record omits the knowledge version, and the service objective measures only HTTP success. The team traces affected tasks to the faulty index, restores the knowledge snapshot, cache, and related prompts, then reruns those tasks to verify the answers.
 
 Assign each agent release a unique `release_id` linking its code image, model identifier, prompt bundle, tool catalog, policies, knowledge snapshot, and data schemas. A change to any single component also creates a new release record.
+
+Without coordinated version binding, rolling back one component can break cross-artifact contracts. Suppose new code `support-service@4.0.1` expects structured outputs conforming to `support-record@3` with a required `evidence_version` field, while an older prompt bundle `support-answer@4.1` omits that field. Reverting only the prompt bundle under strict schema validation without a compatibility fallback causes deserialization and audit failures whenever the model omits that field, turning a content regression into a parsing outage.
 
 The impact of a shutdown helps determine the deployment tier. When a departing instance holds the sole record of pending work in memory, a replacement restores admission capacity but loses that work. A durable shared queue preserves requests, yet the successor must identify external actions already completed. Identical replica counts can therefore require different recovery evidence.
 
@@ -57,6 +63,8 @@ Define what it means to accept a task. After submission, return an accepted stat
 Worker ownership must cover the submission window. A lease identifies the worker scheduled to handle a task, but external tools must also verify the current task version and business idempotency key. If a paused worker resumes after losing ownership, it must not initiate writes. A replacement first reads persistent state to determine whether the original operation was not submitted, completed, or has an unknown outcome, then decides whether to continue. Redelivery does not mean every action should be repeated from scratch.
 
 Plan capacity against users’ deadlines. Suppose a worker completes one task every 20 seconds on average. Four concurrent workers can complete about 12 tasks per minute under stable conditions; if 18 arrive per minute, the backlog will keep growing. Adding instances also requires headroom in shared tools and model quotas. Consider queue length, oldest-task age, and expected wait time; CPU utilization alone cannot show whether more tasks can be accepted.
+
+Carrying those numbers forward quantifies how interface availability diverges from user deadlines. An excess of 6 tasks per minute accumulates 60 queued tasks in 10 minutes; at a processing rate of 12 tasks per minute, a task entering at the tail of that 60-item backlog waits about 5 minutes in the queue before execution starts. Throughout that interval, the asynchronous intake endpoint still returns success codes, leaving teams blind to widespread deadline misses if they monitor only intake availability.
 
 Specify delivery terms for both synchronous requests and asynchronous tasks. Return short query results in the original response. When accepting a long report job, provide a task ID and specify how the user will be notified. Closing the page leaves the job running. Selecting Cancel creates a separate cancellation event. Deliver the finished material only through agreed channels. State the deadline, storage location, and notification scope at intake and honor them throughout the task.
 
@@ -86,6 +94,8 @@ Fig. 30.1 shows which components require isolation and how they communicate in e
 
 Carry the tenant ID through task state, object storage, caches, retrieval indexes, approvals, and audit records. Even with correct database filters, a cache key that omits the tenant can expose one tenant’s data to another. Trace tenant isolation through the entire data flow, starting with authentication at login.
 
+Cross-tenant leakage frequently arises in shared result caches. Even when row-level database security and vector-index namespaces isolate tenants properly, a caching layer that hashes only the normalized query string without `tenant_id` and `knowledge_snapshot` breaks isolation. When tenant T1 queries a proprietary warranty exception and populates the cache, an identical phrasing from tenant T2 hits that entry and exposes T1's private summary, bypassing every downstream authorization check.
+
 Record platform administrators’ troubleshooting permissions separately. Administrators may view operational metrics without having default access to all tenant content. Access to content, when necessary, should be controlled and audited. Platform operations do not replace user delegation, and service accounts must not use their technical capabilities to expand a user’s scope.
 
 Shared model quotas and worker pools also affect availability isolation. A tenant’s long-running tasks can exhaust shared resources and affect others. Define enforceable rules and exceptions for quotas, scheduling, and resource pools; high-priority tasks remain subject to total capacity. If promised demand exceeds capacity, adjust the service commitment rather than hiding the shortfall through model routing.
@@ -93,6 +103,8 @@ Shared model quotas and worker pools also affect availability isolation. A tenan
 Trace tenant isolation through one report. Task Q belongs to T2 and reads T2’s index. Its result cache key includes T2, and the report resides in T2’s object namespace. At download time, check the current principal’s permissions for T2 again. Omitting tenant scope at any step can create a cross-tenant access path. Test with similar documents bearing distinct IDs in two tenants. Query each tenant and verify the scope of every read and generated artifact.
 
 Make shared-resource allocation rules enforceable. If one tenant submits 100 long reports while another submits one short query, a single FIFO queue may leave the short query waiting. Set per-tenant concurrency limits, queue shares, and maximum task budgets, and schedule at the task level when needed. Priority changes how scarce resources are allocated; it does not bypass authorization or data boundaries. Record the reason and duration of quota changes so a temporary increase does not become permanent occupation of shared capacity.
+
+Suppose tenant A places 100 reports in an empty four-worker FIFO queue just before tenant B submits a five-second query. Each report occupies a worker for 20 s. The reports require 2,000 worker-seconds, or 25 waves of four reports. B waits $25 \times 20 = 500$ seconds before starting. With a two-worker cap for A and a scheduler that can skip ineligible reports, B can start immediately in this two-tenant example. A cap alone offers no general waiting-time bound. If other tenants can borrow every slot, such a bound requires a limit on how long borrowed slots can remain occupied and a rule for serving waiting queries.
 
 Observability and backups are also part of isolation. Metrics can usually be aggregated, while detailed traces may contain object IDs or business data. Tenant administrators should read only their own authorized events. If a backup restores T1’s index into T2’s namespace, online authentication may work correctly while still returning the wrong data. In recovery drills, use synthetic tenants to verify storage, indexes, caches, and download paths, and confirm that post-recovery boundaries match the intended ones.
 
@@ -105,6 +117,8 @@ When the execution plane fails, the control plane must still be able to throttle
 Keep the emergency stop path short and document its dependencies. During an incident, it may be impossible to disable an outbound tool if shutdown relies on the failing model or an unavailable business database. Provide the execution gateway with access-controlled switches for individual actions and time-limited configurations. On-call staff operate them according to the runbook; execution processes confirm which settings they loaded. Record each change, its propagation, and instances that have not acknowledged it. A dashboard showing “off” is not sufficient evidence.
 
 Once the control plane recovers, reconstruct the sequence of operations during the outage. Refreshing an old configuration after disabling a tool could reenable it. The release controller should compare versions and reject stale updates. Use the historical release ID to reconstruct which model and prompt a task used. Apply current restrictions to decide what it can still do. Keeping these decisions separate preserves reproducibility without extending revoked permissions for tasks pinned to an older release.
+
+Omitting monotonic policy revisions in an independent recovery domain lets control-plane restoration undo an emergency stop. Suppose an on-call engineer disables an outbound email tool via an emergency switch at 10:05, and a storage fault at 10:12 restores the configuration database to its 10:00 snapshot. Unless the monotonic revision counter and emergency-disable log reside in an independent recovery domain and replay after restoration, the 10:00 snapshot overwrites the 10:05 kill switch without review and reopens high-risk outbound actions.
 
 Define disaster recovery objectives in the deployment plan. The recovery time objective (RTO) sets the maximum time from disruption to restoration of essential functions. The recovery point objective (RPO) sets the maximum acceptable data loss, expressed as a time interval. An internal reporting service might require recovery within 45 minutes and tolerate losing at most 15 minutes of draft edits. RTO governs restoration time; RPO informs backup frequency. A single “recovered” flag cannot demonstrate both. Independently verify committed external actions if their local records are lost.
 
@@ -122,7 +136,7 @@ A process may be running before its model adapter and configuration are ready. E
 
 Readiness criteria for an agent service can include a loaded release manifest, a verified schema version, reachable mandatory dependencies, and assurance that recovering tasks will not block new work. Loose criteria admit traffic to partially initialized instances. Overly strict criteria can take every instance out of service when just one optional dependency fails. Design readiness checks together with the policy for degraded operation.
 
-Treating a temporary outage of an external model as a liveness failure can send every instance into a restart loop. Restarts cannot repair the remote dependency and may discard local connections and caches. A liveness check determines whether the process needs a restart. A readiness check determines whether the instance can accept tasks now. Business SLOs measure user outcomes separately.
+Treating a temporary outage of an external model as a liveness failure can send every instance into a restart loop that cannot repair the remote dependency and discards local connections and caches. For example, in a 10-replica support service that places upstream model-endpoint latency inside its HTTP liveness probe, repeated timeouts during a 45-second provider brownout can trigger near-simultaneous container restarts once failure thresholds are reached, flushing local pools and causing a synchronized cold-start surge when the provider recovers. Liveness checks determine whether a process needs a restart, readiness checks determine whether it can accept tasks now, and business SLOs measure user outcomes separately.
 
 At startup, resolve `release_id`, load all dependencies, and check the schemas and tool catalog before declaring the instance ready. If some configuration values load while others fall back to defaults, record the anomaly and apply the compatibility rules. Silent defaults can leave instances running different combinations of versions.
 
@@ -139,6 +153,8 @@ When an instance is terminated, it first stops accepting new tasks and tells the
 Finish and verify short tasks within the grace period. For longer tasks, save checkpoints or release leases. Leave a verification record for any action with an unknown external outcome. Resume unfinished tasks from durable state after the grace period and continue tracking actions already submitted.
 
 Compare the grace period with the time remaining on each task. With 30 seconds to shut down and five minutes of work left on a report, the worker cannot simply wait. Stop accepting tasks, checkpoint input references, proposed actions, and submissions, then transfer or release the lease. Flag unresolved external operations for the recovery worker. Recording only “task failed” would obscure whether any side effects occurred.
+
+Operational shutdown budgets front-load persistence inside the grace window, which also includes any `preStop` hook duration that typically runs before the termination signal. Facing a 30-second grace period with five minutes of work remaining, this example allocates 5 to 10 seconds for checkpointing: upon termination, the worker stops starting new tool calls, flushes its latest verified checkpoint, marks unconfirmed outbound calls as `pending_external_reconciliation`, and releases its queue lease once persistence finishes. This provides a bounded draining window, though slow hooks or blocked storage can still exhaust the grace period before forced termination.
 
 Shutdown can interrupt a checkpoint write. Persist the intent and submission ID before making a critical call so shutdown only needs to update the latest state. Even if time runs out, the recovery worker can distinguish unstarted tasks from those awaiting confirmation. Test interruptions after intake, before the call, after external success, and before local confirmation. Verify the recovered state at each point.
 
@@ -161,6 +177,10 @@ Process permission revocations separately in real time. Retaining an older promp
 Fixed dependencies still leave external facts that can change. Model services may expose only aliases, knowledge sources may update in real time, and permissions may be revoked at any moment. Record the resolved versions and read times where available, and specify which facts a task must keep current. Preserve acquired evidence at checkpoints when appropriate, and reauthorize before critical actions. Freezing every object can extend expired permissions; always reading the latest version can mix evidence in a long-running task. Define the contract for each object type.
 
 Detect configuration drift by comparing runtime snapshots across instances. If W1 loads K11 and W2 loads K12 under R17, show the discrepancy in the management console. Withhold new retrieval tasks from W2 until known queries confirm that it uses K11. A restart alone may resolve the same incorrect alias to K12 again, trapping the worker in a restart loop.
+
+Ordering tasks around release switch time $t_{\text{sw}}$ separates three time-based task groups from their actual resolved version combinations and live authorization state. The first group finished before $t_{\text{sw}}$ under pure R17, pure R18, or mixed rolling dependencies; any artifact citing faulty K12 requires retrospective impact review. The second group was admitted before $t_{\text{sw}}$ and remains in flight across the switch, including both R18 tasks such as Q7 holding K12-derived evidence E12 and longer-running R17 tasks; Q7 can retain its original binding while suspended for review, or rebind to K11 and invalidate K12-derived artifacts if resumed under R17.
+
+The third group arrives after $t_{\text{sw}}$ and should run under R17 with K11, yet can still receive K12 answers if it hits an unpartitioned cache or a lagging worker like W2, creating a false recovery. Orthogonal to these three time-based groups is live authorization revocation: regardless of admission timing, any task whose active permissions or policies are revoked before $t_{\text{out}}$ keeps reproducible generation metadata while obeying current execution restrictions. Auditing each dimension separately keeps one group's recovery from masking another's failure.
 
 ## 30.3 Business Observability, Service Level Objectives, and Alerts
 
@@ -198,7 +218,7 @@ Of 10,000 tasks accepted in one window, 9,850 have succeeded, 120 have failed, a
 
 If 20 of the 30 outstanding tasks later succeed and 10 fail, the final counts are 9,870 successes and 130 failures. Verification updates the outcomes while the denominator stays at 10,000. Temporarily excluding unresolved tasks would yield 9,850/9,970, or about 98.80%. A changing denominator makes dashboard trends hard to interpret.
 
-Alerts should also account for burn rate. Suppose 60 confirmed failures occur in the first four hours. Only 40 failures remain in the budget for that same fixed window. On-call staff should check whether failures cluster around R18, queries about older product models, or a particular tenant, then limit the affected traffic according to policy. Error budgets help prioritize reliability work; serious unauthorized incidents still follow separate suspension procedures.
+The final count says little about how quickly the budget was spent. Suppose 60 of those 130 failures were confirmed in the first four hours. At that point, 40 of the 100 allowed failures remained. To estimate the burn rate for those hours, the operator also needs the number of eligible tasks in that interval. With 1,000 such tasks, 60 failures would mean a 6% failure rate, six times the 1% allowance. A breakdown by release, product generation and tenant helps locate the change. Confirmed unauthorized operations have a separate stop condition.
 
 Aggregate latency and cost using the same task relationship. Task Q7 calls the model three times internally, and all three calls are recorded, but the final count is one task. Retain costs incurred by failed tasks as well. Use traces to inspect individual retries, metrics to observe rates, and business verification events to determine final task status. Link all three through `task_id` and keep the aggregation rules consistent.
 
@@ -206,11 +226,17 @@ A latency target needs explicit start and end points. If users must be able to r
 
 If the objective allows a 1% failure rate and the observed rate is 5%, the service is consuming its error budget at five times the allowed rate. If the task mix and failure rate hold steady, the budget will run out early. Use a short window to detect sudden regressions and a longer one to assess persistence. Together they help limit false alarms from small samples without hiding recent failures.
 
+For a fixed 30-day period with uniform traffic, a fresh error budget of 1% would last $720/5=144$ hours at a sustained failure rate of 5%, or $720/10=72$ hours at 10%. These times change with the remaining budget and the traffic profile. Aggregate rates also obscure who is affected. Suppose 5% of queries concern older products and 20% of those queries fail under K12. If the other 95% fail at 0.2%, the overall failure rate is $0.05 \times 20\% + 0.95 \times 0.2\% = 1.19\%$. Overall success of 98.81% is close to the 99% objective, yet one in five queries about older products fails.
+
+The multiwindow example in The Site Reliability Workbook pairs a one-hour window with a five-minute window at 14.4 times the allowed rate, and a six-hour window with a 30-minute window at six times the allowed rate [11](#ref-30-11). Both windows in a pair must exceed their threshold. Either pair can trigger a page. With uniform traffic over 30 days, the longer windows correspond to $14.4/720=2\%$ and $6 \times 6/720=5\%$ of the budget. The shorter windows check whether errors persist. When outcomes arrive late or volume is low, an operator must also examine unresolved counts and the number of observations behind each rate.
+
 Track service outcomes and security incidents separately. Correctly refusing an unauthorized request can count as compliant handling even when it produces no business deliverable. An unapproved disclosure must trigger its own incident even if the report was generated successfully. Define metrics around actual task goals and document the numerator, denominator, and treatment of each status. A single score may be convenient to display. Retain the underlying categories so that on-call staff can identify which capability to disable.
 
 ### 30.3.2 Alert Runbooks and Event Correlation
 
 Start a quality investigation by comparing affected task groups across releases. Then check evidence sources and changes to the verifier. For latency alerts, inspect queueing and dependency times before looking at retries. For cost alerts, check actual usage, routing escalations, and pricing snapshots. All three alerts can fire together, yet each calls for a different first check.
+
+In the R18 knowledge regression, cross-signal correlation shortens root-cause localization effectively. While HTTP availability metrics remain flat, business-verification failure metrics climb on the legacy-product slice. On-call staff sample affected `task_id` records from that slice, pivot via `trace_id` into retrieval spans resolving `knowledge_snapshot=K12` under `release_id=R18`, and run a paired K11-versus-K12 retrieval comparison on the same task to confirm the index mismatch without opening unredacted user content.
 
 Include the affected scope, start time, release ID, and links to the relevant dashboards and runbook in each alert. Keep full user inputs and sensitive attachments out of notifications. Give on-call staff correlation IDs for access to permission-controlled traces. Specify how to restrict high-risk actions when telemetry fails. Suspend batch submissions if their outcomes cannot be observed.
 
@@ -234,6 +260,8 @@ Voluntary feedback often concentrates on a few task types. Missing feedback and 
 
 Using individual user IDs, task IDs, and file hashes as metric labels creates a large number of time series and may expose identifiers. Aggregate by service, version, task type, and a bounded set of error codes. Keep detailed links in restricted logs or traces and use task IDs to look up individual cases.
 
+Telemetry loss caused by excessive label cardinality is most dangerous during incident spikes. Traffic surges multiply distinct `task_id` values while retry storms multiply per-call and event identifiers; a metrics collector that runs out of memory or drops new time series creates gaps or artificially low failure curves right when degradation peaks. Confining metrics to low-cardinality version and slice dimensions while storing `task_id` links and evidence digests in controlled traces keeps telemetry reliable under load.
+
 Control version granularity too. Use release IDs for short-term comparisons and stable version families or release dates for long-term reports. Preserve the evidence needed for incident reviews and audits before deleting old time series.
 
 List the events that must survive sampling. Retain structured evidence of approval, submission, and verification for high-impact actions, along with serious denials and unexpected state transitions. Sample routine successful calls more lightly. Aggregate counts should cover every task. Even without a complete trace, investigators need the basic status and links to related events. A missing trace does not imply that nothing happened.
@@ -241,6 +269,8 @@ List the events that must survive sampling. Retain structured evidence of approv
 Measure audit completeness as the fraction of accepted tasks with a release ID, proposal validation, required approvals, and final status. If linked events keep disappearing while model calls succeed, restrict high-risk actions and repair telemetry. Specify in the service contract which gaps merely hinder troubleshooting and which must halt an action. Decide this before an incident.
 
 As unknown outcomes are resolved, keep both timestamps. The task timestamp determines the intake cohort. The verification timestamp marks when the outcome became known. If a task from last week is confirmed today to have failed, update last week’s cohort and log the verification today. Grouping failures by verification date alone can make an old problem look like a regression in today’s release.
+
+Concrete counts clarify why dual timestamps prevent misattribution. Suppose 40 tasks admitted on Monday fail delayed human review on Thursday alongside 5 genuine Thursday failures. Aggregating by verification date plots 45 failures on Thursday, tempting on-call staff to blame and roll back a benign Thursday release; anchoring outcomes to intake cohorts keeps those 40 failures attached to Monday's `release_id` and directs triage accurately.
 
 Record how each quality sample was selected. Complaints overrepresent failures, random samples better reflect the population, and safety reviews may target high-risk actions. Keep their success rates separate. Show total tasks, verified samples, and unresolved tasks, and explain how any population estimate was derived. Changes to feedback channels can shift observed rates even when model capability stays constant.
 
@@ -287,11 +317,15 @@ Fig. 30.2 shows the five versions tracked in the rollback simulation. They form 
 
 A 99% success objective allows a 1% failure rate. If failures reach 2% during an observation window, the error budget burn rate is twice the allowed rate. With stable task volume and measurement rules, the budget will run out faster. This example illustrates the ratio. Each service needs its own alert thresholds.
 
-A release policy may pause feature changes that increase risk when the error budget runs out, giving reliability work priority. Security fixes and other changes that reduce risk may still need to proceed. In the Google SRE example, routine changes pause, with exceptions for urgent security fixes and fixes for defects responsible for excess errors [2](#ref-30-2). Each project defines who can approve these changes.
+An error budget policy defines which changes may proceed while a service is outside its objective. The example in Appendix B of The Site Reliability Workbook suspends changes and releases when the budget for the preceding four weeks is exceeded. It makes exceptions for the highest-priority issues (P0) and security fixes until the service meets its objective again [2](#ref-30-2). The four-week window belongs to that example. A project must state its own measurement period, who approves exceptions and how it verifies recovery.
 
 An error budget never authorizes serious access violations. If a hard stop condition is met, restrict the affected capability immediately. Track business quality, latency, and serious security incidents separately.
 
 A shadow version receives copies of tasks for comparison and review. Prohibit real external writes. Record proposed tool calls or simulate them in isolation. The same data policies apply to copied traffic, even when users never see the shadow output. Keep access within the authorized scope.
+
+Two recurring failure modes in shadow and canary evaluation involve write isolation and traffic coverage. In the first, a shadow environment blocks the primary submission endpoint while an auxiliary notification helper remains wired to a live webhook, sending duplicate emails to real customers before canary admission is approved.
+
+In the second, a canary routes 1,000 queries from two large tenants whose catalogs contain only current product models, posting 100% canary accuracy while masking a 20% failure rate on legacy SKUs until full rollout. Shadow runs therefore require end-to-end write interception, and canary progression requires explicit coverage across product and risk slices.
 
 A canary release affects real users, so define the scope of risk, stopping conditions, and rollback path. Selecting by traffic share alone may admit high-impact tasks too early. First restrict task types, data classification, and reversibility of actions. Document the evidence for each expansion.
 
@@ -323,7 +357,7 @@ Irreversible migrations require a forward repair plan and verified backups. The 
 
 Suppose existing records contain only `product_id` and the new schema requires both `product_id` and `product_version`. Deploy readers that accept both formats, then include the version in new writes. Backfill historical versions from trusted sources before enforcing the new requirement. Flag unresolved records for verification. Substituting the current version could change the historical meaning of a record and compromise rollback.
 
-Before rolling back, check for legitimate work created since the release. Reports written under R18 may use fields that R17 cannot read. Restoring an old database snapshot could erase those reports. Plan separately for the application, stored data, and new writes. Preserve read compatibility or deploy a forward fix where necessary. Recovery is complete when user-visible results agree with system state, even if some components must remain on newer versions.
+Before rolling back, check for legitimate work created since the release. In a release that introduces schema changes, reports written under the newer version may use fields that the older program cannot read, whereas restoring an old database snapshot would erase those reports. Plan separately for the application, stored data, and new writes. Preserve read compatibility or deploy a forward fix where necessary. Recovery is complete when user-visible results agree with system state, even if some components must remain on newer versions.
 
 Keep the approved release immutable. The change request specifies the manifest and evaluation results, and the operator may deploy only that combination. If the knowledge snapshot is missing or a tool schema is incompatible, halt deployment and reopen the review. Substituting the latest available version would put the deployment outside the scope of approval. Record the dependencies actually resolved and compare them with the approved manifest item by item. Any mismatch fails the release gate.
 
@@ -331,9 +365,13 @@ Check for changes in tool permissions at the release gate. A catalog update that
 
 Verify dependency integrity against the manifest. Record source versions and asset digests at build time. Evaluate that combination and deploy it unchanged after approval. If fetched prompts or knowledge assets fail the digest check, halt deployment even when the filenames match. For dynamic remote assets, log the resolved values and constrain their permitted range where necessary. A name locates an asset. Comparing contents establishes whether the evaluated and deployed assets match.
 
-Protect approved releases against later edits. Freeze the manifest and evaluation references at approval so that the operator cannot silently replace a knowledge snapshot. If a change is necessary, create a new version and rerun the relevant checks. Emergency fixes may follow a predefined expedited process. Record the actual changes, decision maker, rationale, and follow-up verification even then. Without that history, the next rollback may lack a trustworthy target.
+Substituting a mutable alias for a pinned snapshot ID and content digest leaves an unreviewed change gap between approval and deployment. As a hypothetical variation on the pinned `change-1842` manifest above, suppose the manifest had listed the mutable alias `products@latest` at 09:15Z rather than the pinned snapshot `products@2026-12-02T08:00Z` and its content digest. If an upstream indexing job ran at 09:40Z, the 10:00Z deployment would ship unreviewed data under a valid approval ticket without passing regression gates.
 
-Apply the same business checks to forward fixes and rollbacks. If R18 writes data that R17 cannot interpret, R19 may need to read the new format and correct the knowledge base. In either case, verify the effective dependencies, invalidation of stale caches, consistency of evidence for in-flight tasks, and external impact. Document rollback limits and alternatives for each component so responders can choose a compatible path during an incident.
+Protect approved releases against later edits. Freeze the manifest and evaluation references at approval so that an operator cannot replace a knowledge snapshot without review. If a change is necessary, create a new version and rerun the relevant checks. Emergency fixes may follow a predefined expedited process. Record the actual changes, decision maker, rationale, and follow-up verification even then. Without that history, the next rollback may lack a trustworthy target.
+
+A forward fix and a rollback face the same business acceptance checks. The response team verifies the effective dependencies, invalidates stale caches, checks evidence attached to in-flight tasks and reconciles external effects. The runbook should identify which components can safely revert and which require a compatible replacement.
+
+In the R18 exercise only the knowledge snapshot changes. A separate release that changes the storage schema presents a different problem. Adding a nullable column that older readers can ignore may leave a direct rollback available. Dropping a column or changing monetary units can make the previous program fail or misread stored values. A compatible forward release can restore access, but reading both schemas cannot recover data from a dropped column. That requires a historical snapshot or a reliable source for backfill.
 
 ## 30.5 A Knowledge Regression and Its Rollback Experiment
 
@@ -355,9 +393,13 @@ Retain the manifest, dependencies, order of operations, and verification criteri
 
 Kubernetes manages workload updates and rollbacks. The application manifest also covers knowledge, prompts, and tools. Use the same manifest to guide recovery and verify the outcome on actual tasks. [3](#ref-30-3)
 
+This chapter establishes the governance contracts and acceptance invariants linking release timing, active index and policy versions, and in-flight task state; Chapter 39 builds on these contracts with concrete rollback runbooks, automated release gates, and end-to-end verification drills.
+
 Prevent further incorrect answers while versions coexist. Pause generation for affected task groups or restrict their answers, then preserve the R18 evidence. Switch to the full R17 manifest and confirm that every instance loads the target dependencies. Address caches and in-flight tasks before testing a fixed set of questions. Save the actual state after each step. Keep any instance still resolving K12 out of rotation for these tasks.
 
 The cache key determines the scope of invalidation. If keys include the knowledge version, switch to the target namespace and gradually reclaim the affected partitions. If keys omit the version and no other record identifies entries derived from K12, broaden the cleanup and run additional checks. Invalidate affected answers, retrieval results, and derived summaries. Preserve data for tenants and snapshots known to be unaffected. Version identifiers therefore affect recovery costs.
+
+Encoding tenant ID, knowledge snapshot, prompt bundle, and policy version directly into the cache key turns a disruptive global flush into an instant namespace switch. Upon rolling back to R17, new requests immediately target the K11 partition and bypass K12 entries while healthy tenants retain their hit rates. Background jobs can then evict the isolated K12 partition under retention policy without destabilizing origin traffic.
 
 ### 30.5.2 Caches, In-Flight Tasks, and CPU Experiments
 
@@ -392,6 +434,8 @@ In a production system, rebinding Q7 to K11 also requires invalidating results d
 
 Further acceptance tests should compare the expected version, cache partition, evidence identifier, and answer content for each query. Even the right version can carry incorrect product data. To isolate the effects of cache clearing and rebinding, each intervention should also be tested alone after version restoration, with separate observations for new queries and work in flight.
 
+In the first two rows of Table 30.3, Row 1 leaves degradation undetected without quality alerts, while Row 2 serves as a no-effective-change control because R17 and R18 share code image C4 and redeploying unchanged C4 leaves K12 active. Extending Row 4 from the simulation to production requires pairing its steps with the derived-evidence invalidation and checkpoint replay described above.
+
 An acceptance report should distinguish the checks performed by the script from the business conditions still awaiting confirmation. If new queries use the target version but older tasks still cite invalid evidence, those tasks should remain isolated until the new checks establish that they can proceed.
 
 ### 30.5.3 Acceptance, Handoff, and Outstanding Tasks
@@ -405,6 +449,8 @@ Rolling back the knowledge base cannot recall an email that gave the wrong warra
 Tell users what the evidence supports. For example, new queries may be working while earlier answers remain under review. Explain how users can check affected queries. Claim that all past answers have been corrected only when each case has been verified. Specify the audience and release time of the message and give support staff the same facts across channels.
 
 Watch for a surge in requests to the K11 index and the model after cache invalidation. Simultaneous misses can cause queues to build up again. Invalidate entries in batches, warm the cache with frequent public queries, or limit concurrent requests to the origin. Keep data and version restrictions in force. If capacity is tight, explain the limits of the service, queue requests, or serve verified answers cached under the target version. Never return known incorrect K12 answers to relieve load.
+
+The 60/60 result in Table 30.3 closes one question. The simulator returned the expected values for the 60 new lookups. It did not establish whether the in-flight task Q7 rebuilt its evidence or whether a previously delivered warranty email was corrected. An incident record should track those outcomes separately. A successful lookup after rollback cannot amend a message already in the recipient’s mailbox.
 
 A snapshot name cannot establish content integrity. If the index behind K11 was overwritten, the manifest can look correct while answers remain wrong. Keep immutable snapshot IDs or content digests. Use known product questions to compare retrieved passages with source documents. Version checks establish which asset was selected, content checks establish what it contains, and business checks assess the final answer.
 
@@ -430,7 +476,11 @@ Revoke credentials, drain queues, handle unknown tasks, and retain necessary evi
 
 Trace deletion requests along the data path. Even after the original attachment disappears, indexes, answer caches, summaries, and task logs may retain fragments. Link the source object to its derivatives and delete or invalidate each under the relevant storage policy. Retain only permitted processing records. Apply the backup schedule and reapply effective deletions on restore so old snapshots cannot return withdrawn data to service.
 
+Backup restoration can also reintroduce deleted records into active indexes. Suppose a customer requests deletion of a sensitive attachment on Monday and the system purges the file and its index entries, then a storage incident on Wednesday requires restoring Sunday night's object storage and index snapshots (or rebuilding the index from restored source data). If recovery reopens traffic without replaying a durable deletion tombstone log, the withdrawn attachment re-enters the K11 index and surfaces in future answers, violating deletion commitments.
+
 Stop accepting new work before reviewing outstanding obligations. Complete, cancel, or transfer unfinished tasks. Preserve limited lookup access for unresolved outcomes until verification finishes. A typical sequence disables new submissions, retains essential read access, then revokes all credentials. Follow the tool protocol and runbook for the exact order. Account for each task even after the service closes.
+
+Reversing the credential-revocation order blinds final reconciliation. If a platform revokes all external API keys at once before draining the `pending_external_reconciliation` queue, operators cannot query whether pre-shutdown tickets or orders landed, forcing manual cross-system audits. Read-only lookup credentials should therefore be revoked only after permitted in-flight writes drain and unknown outcomes are reconciled.
 
 Verify retirement against a reverse dependency inventory. Primary and backup routes, scheduled jobs, offline evaluations, legacy workflows, and incident recovery scripts must all exclude the retired endpoint. Use synthetic requests to verify that it is unreachable, then check monitoring, billing, and network egress for residual calls. Preserve historical registration details to explain prior records while excluding the endpoint from current selection. Removing a button cannot disable these background paths.
 
@@ -450,6 +500,8 @@ Translate launch conditions into enforceable settings. If public research is all
 
 Begin a service expansion by reviewing what changes. Suppose the original service reads only public web pages and the new version adds internal summaries. New data flows now connect business storage to the model, the model to artifacts, and artifacts to logs. Existing public-page tests remain useful, but filtering internal records by principal, data classification, and output disclosure require fresh evidence. If outbound transfers are added, include approvals and destinations as well. Focus the review on these changes and limit earlier approvals to their original scope.
 
+Differential launch gates translate those added risks into concrete release checks. Expanding a read-only public-docs assistant into internal retrieval and email drafting reuses existing public-parser regressions, yet requires three incremental gates: cross-tenant retrieval isolation tests, separation between draft creation and outbound send permissions, and binding verification for human approval receipts. Without all three, the expanded scope cannot ship under routine change procedures.
+
 Connect review decisions to daily operations. The service owner implements the approved scope. On-call staff may suspend operations under the runbook, the data owner handles retention and deletion, and an independent reviewer verifies the evidence. If R18 degrades answer quality, responders can suspend affected traffic without seeking permission again. Use predefined thresholds to approve recovery and reopening. Clear authority reduces delays during an incident.
 
 ### 30.6.3 Decision Rights, Handoffs, and Ongoing Monitoring
@@ -462,7 +514,7 @@ The handoff should include the current release manifest, known limitations, aler
 
 In the R17/R18 exercise, follow the rollback from the manifest through the knowledge index and cache to in-flight tasks. Checking each point reveals where a task can retain stale evidence after the release has been restored.
 
-Table 30.4 distinguishes who approves, who performs the work, and who verifies acceptance. One person may hold several roles in a small team. Record the individual involved in each decision and the basis for it.
+Table 30.4 distinguishes who approves, who executes, and what acceptance evidence is required. One person may hold several roles in a small team. Record the individual involved in each decision and the basis for it.
 
 <a id="tab-30-4"></a>
 
@@ -494,7 +546,11 @@ Verify the incoming maintainer’s ability to read required metrics, disable des
 
 Review dependencies periodically even when the service has not changed. A fallback model may retire, certificates or tokens may expire, and knowledge sources or APIs may change. Use low-risk synthetic probes to check essential paths. Run business regression tests against key documents and schemas. Have owners review exceptions and retention rules. Record the scope and rationale for each interval. Open a release or maintenance record when something changes, since past verification covers only the earlier configuration.
 
+Such dependency-decay checks typically run quarterly or on credential-expiry and provider-deprecation schedules, verifying primary and backup model deprecation dates, tool OAuth scope alignment with active approvals, and live knowledge-snapshot digests against the pinned manifest. Writing audit results back into the governance ledger exposes hidden degradation before unchanged services fail in production.
+
 In the R17/R18 exercise, reconstructing versions at task admission, component transition and final commitment can expose sessions still using stale caches after new requests recover. Aggregate success can recover before affected objects do. Closing the incident requires checking their final disposition.
+
+When those three checkpoints are verified alongside in-flight rechecks and external remediation, the release manifest acts as an operational check during rollout and rollback rather than static post-hoc documentation. Subsequent changes then preserve traceability across versions through the same object identifiers and sign-off records.
 
 ## Chapter Summary
 
@@ -508,7 +564,7 @@ Multiple component versions jointly determine how a production agent behaves. De
 
 <a id="ref-30-2"></a>
 
-[2] Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media, Appendix B, Error Budgets. [online edition](https://sre.google/sre-book/example-best-practices/).
+[2] Beyer B, Murphy N R, Rensin D K, Kawahara K, Thorne S (eds) (2018) The Site Reliability Workbook: Practical Ways to Implement SRE. O’Reilly Media, Appendix B, [Example Error Budget Policy](https://sre.google/workbook/error-budget-policy/).
 
 <a id="ref-30-3"></a>
 
@@ -541,3 +597,7 @@ Multiple component versions jointly determine how a production agent behaves. De
 <a id="ref-30-10"></a>
 
 [10] Mitchell M, Wu S, Zaldivar A, et al. (2019) [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993). Proceedings of FAT* 2019, 220–229. DOI:10.1145/3287560.3287596.
+
+<a id="ref-30-11"></a>
+
+[11] Thurgood S, with Frame J, Lenton A, Quinito C, Tolchanov A, Trdin N (2018) [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/). In: The Site Reliability Workbook: Practical Ways to Implement SRE. O’Reilly Media, Chapter 5.

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Multi-agent organizations allocate work, decision rights and responsibility for acceptance. This chapter derives limits on time savings from dependencies and resource constraints, compares supervisory, peer and market allocation, and examines coordination costs, completion time and takeover across twelve policy tasks.
+Multi-agent organizations allocate work, decision rights and responsibility for acceptance. This chapter derives limits on time savings from dependencies and resource constraints, compares supervisory, peer and market allocation, and examines coordination costs, completion time, and accountability across twelve policy tasks.
 
 ## Keywords
 
@@ -14,7 +14,13 @@ Organizational structure · Delegation · Accountable role · Role contract · T
 
 A task graph describes dependencies between products. An organization specifies who can assign, perform and accept work. Allocation connects the two. A single role can process several nodes in sequence, while several workers can inspect the same artifact. The former reduces handoffs. The latter can expose omissions if reviewers have independent grounds for judgment and a rule for resolving disagreement. Node counts alone cannot determine team size.
 
+Single-agent internal modularization and multi-agent organizational division represent two distinct engineering boundaries. Inside one execution loop, a single agent can advance through retrieval, draft assembly, and schema checks via structured state transitions, or dispatch concurrent read-only tool calls. Without separate isolation mechanisms, these stages share a context window, a credential set, and a failure domain, avoiding cross-entity message serialization and ownership conflicts. Organizational splitting becomes structurally useful when stages require separate context windows, separate tool permissions, or multiple independent execution slots for long-running parallel work.
+
+Ignoring that boundary invites role proliferation. Splitting a single-policy amount check across four roles (a planner, a policy reader, a draft writer, and a style reviewer) turns one read-only lookup into three inter-role handoffs, repeated context restatements, and state parses. Every handoff risks omitting a field or distorting a structured fact, multiplying total effort without adding new evidence.
+
 Three dimensions distinguish organizations. Centralized decision rights allow a supervisor to track progress and settle conflicts, but its processing capacity limits throughput. Distributed authority lets peers negotiate using local information and requires rules for shared resources. Assignments can be fixed or awarded through bids reflecting load and expected completion time. Bidding reallocates work while authority to accept the result follows the task contract. Centralized acceptance can coexist with dynamic bidding.
+
+Team size therefore depends jointly on task dependencies, authorization boundaries, and handoff costs. Whenever adding a role fails to shorten the critical path, isolate permissions, or supply independent verification evidence, the extra entity raises coordination costs and widens the failure surface. The sections that follow establish these speedup and accounting bounds before testing concrete organizations on fixed tasks.
 
 ### 18.1.2 Limits on parallel speedup
 
@@ -24,9 +30,15 @@ Suppose preparation takes 2 units, two independent checks take 6 and 4, and synt
 
 Specialization introduces an opportunity cost. Suppose policy interpretation and numerical verification take Alice 3 and 4 minutes respectively, and Ben 5 and 12. Assigning each operation to its fastest worker gives both to Alice and takes 7 minutes. With parallel work, Ben can interpret the policy while Alice checks the numbers. Both results are ready after 5 minutes. Alice is faster at either task, yet reserving her time for numerical work saves the team more elapsed time.
 
-The objective here is the latest finish time. Billing by worker minutes reverses the ranking. The parallel assignment consumes 9 minutes of labor and the serial assignment only 7. If Alice must sign the interpretation, her review introduces a further dependency. Organizational forms supply allocation and adjudication rules [2](#ref-18-2). The preferred assignment depends on acceptance authority, cost and dependencies.
+The objective here is the makespan. Billing by worker minutes reverses the ranking. The parallel assignment consumes 9 minutes of labor and the serial assignment only 7. If Alice must sign the interpretation, her review introduces a further dependency. Organizational forms supply allocation and adjudication rules [2](#ref-18-2). The preferred assignment depends on acceptance authority, cost and dependencies.
 
 This distinction also determines where timing ends. Once both checks return, someone must still accept, reconcile and deliver the result. Stopping the clock at the last model response can misclassify omitted acceptance work as time saved.
+
+Bringing setup and cross-role handoffs explicitly into the timing model converts the ideal bound into an auditable breakeven condition. Suppose splitting work introduces setup time $T_{\text{setup}}$ and setup work $W_{\text{setup}}$, adds critical-path serialization $T_{\text{critical}}$ from handoffs and dispatch, and adds total message and management work $W_{\text{msg}}$. The dependency critical path provides a lower bound on delivery time, while resource constraints can lengthen the actual makespan. Elapsed delivery time is then bounded by $T_{\text{org}} = T_{\text{parallel}} + T_{\text{setup}} + T_{\text{critical}}$, while aggregate effort rises to $W_{\text{org}} = W + W_{\text{setup}} + W_{\text{msg}}$.
+
+These relations yield two direct constraints. A multi-agent team finishes sooner than a serial single agent only if the work moved off the critical path exceeds $T_{\text{setup}} + T_{\text{critical}}$; when parallelizable work is small, fixed handoff overhead absorbs the savings and leaves the team slower and costlier. Conversely, if one topology spends extra $W_{\text{msg}}$ to move a long stage off the critical path, and the duration removed exceeds its added critical-path coordination overhead, its ranking on completion time and total effort inverts relative to another topology.
+
+The Alice-and-Ben split illustrates this inversion in miniature, reducing completion time from 7 to 5 minutes while raising labor from 7 to 9 worker-minutes. Section 18.5 quantifies this workload-versus-latency inversion across twelve fixed policy tasks, showing where each topology crosses its breakeven threshold and where retaining a single agent remains more economical.
 
 ### 18.1.3 A policy answer that never reached the applicant
 
@@ -38,6 +50,8 @@ Three problems contributed to the failure. First, the task left the scope of res
 
 Another expert might contribute more explanation, but acceptance still requires an owner. Organizational design begins with who accepts a task, which work they can delegate, who determines whether the evidence suffices, who can close the task, and who must arrange the next step after a failure. Resolve these questions before choosing role names, conversation limits, or model sizes.
 
+Adding an advisory reviewer with no delivery obligation is a related form of role proliferation. When a reviewer can comment on a draft yet lacks both a designated owner to receive revisions and responsibility for closing the claim, polite multi-turn exchanges mask unresolved disagreement behind busy transcripts. Logs record sustained activity while the business request remains undelivered.
+
 ### 18.1.4 Turning symptoms into checks
 
 To diagnose this kind of failure, fix the task and policy version, then examine the trace. An independent verifier may reread the original clause to catch omissions in a summary. Count a repeated read as wasted work only if it addresses no new question, uses the same version, and yields no new verification record. Two members who cite different policy versions can sound consistent while failing to coordinate.
@@ -46,9 +60,9 @@ Four records locate the failures in this case. The task input omits part of the 
 
 A suitable result after the repair is: “The amount and receipt meet the requirements. Supervisor approval is outstanding. The claim is pending approval. A draft has been prepared and is awaiting submission.” The policy research and preparation task can now close while the expense claim still awaits approval. Collapsing these two states into a single `done` field leaves different members free to interpret completion differently.
 
-The chapter tests three questions on a fixed set of tasks. Which constraint does decomposition address? Who is accountable for the result? Do the benefits cover the cost of coordination? Research on multi-agent organizations offers several paradigms for analysis and design. Each still needs validation against the task at hand. [2](#ref-18-2) The comparison retains counterexamples in which a single agent is more economical.
+Recording business-domain state separately from orchestration task state also supports enforcement of action preconditions across handoffs. Business state answers whether the claim is eligible, ineligible, or pending approval, whereas execution state records whether the research workflow closed normally, was rejected at admission, or ended in bounded escalation. Writing both fields into structured task logs helps locate the failure when combined with stage-level event records, without guessing from long chat transcripts which role missed a clause.
 
-For the pending claim, choose the organization first, then specify who can accept, verify, and close the task.
+The chapter tests three questions on a fixed set of tasks: which constraint decomposition addresses, who is accountable for the result, and whether the gains cover the cost of coordination. Research on multi-agent organizations offers several paradigms for analysis and design, though each still needs validation against the task at hand [2](#ref-18-2). For the pending claim, the sections below first specify who can accept, verify, and close the task, then select an organization that supports those responsibilities, and evaluate each option on fixed tasks including counterexamples where a single agent is more economical.
 
 ## 18.2 Roles and organizational structures
 
@@ -58,9 +72,11 @@ An **agent** is an execution entity that owns a task, state, actions, and a feed
 
 Changing a prompt identity from “assistant” to “senior reviewer” leaves the underlying evidence, permissions, and failure domains as they were. A generator and verifier that share an incorrect summary may produce the same conclusion twice. If instances share write credentials, the runtime must enforce the intended read-only role through authorization. Encode each role in its inputs, tool permissions, and acceptance criteria, then enforce those constraints at runtime.
 
+Privilege separation breaks down when a role is declared read-only in system instructions while sharing an external write credential at runtime. Suppose a policy researcher is instructed only to retrieve clauses, yet its execution environment mounts the same tool registry and submission token as the closing role. If a policy document contains unexpected instructions or triggers a malformed tool call, persona text does not block unauthorized submission; runtime mechanisms such as per-role capability checks at the tool boundary, isolated credentials, or downstream access controls enforce the read-only boundary.
+
 Classical multi-agent theory examines information, decisions, and interaction among autonomous entities. It provides a basis for analyzing distributed control and conflicting interests. [1](#ref-18-1) A single application often maintains multiple roles in an LLM-based system, so those roles can share economic interests. This chapter focuses on cooperative organizations and examines the limits of bids and incentives in its discussion of markets.
 
-Organizational design has at least three connected dimensions. **Topology** determines through whom control and communication flow. **Responsibility** defines what each role delivers. **Allocation** selects a member for a particular task. Supervisor-led and peer-to-peer designs chiefly describe topology. Research, preparation, and verification describe responsibilities. Markets chiefly describe allocation. Figure 18.1 places them in four panels so their features can be compared and combined.
+Organizational design has at least three connected dimensions. Topology determines through whom control and communication flow. Responsibility defines what each role delivers. Allocation selects a member for a particular task. Supervisor-led and peer-to-peer designs chiefly describe topology. Research, preparation, and verification describe responsibilities. Markets chiefly describe allocation. Figure 18.1 places them in four panels so their features can be compared and combined.
 
 ![Four panels showing topology, role responsibilities, and market allocation](../../images/ch18/fig-18-01-organization-en.svg)
 
@@ -72,9 +88,13 @@ Organizational design has at least three connected dimensions. **Topology** dete
 
 A single agent can make several model calls, retrieve multiple sources, perform several tool operations, revise its answer, and close the task within one explicit execution loop. Give the baseline the same sources, tool access, and acceptance criteria as the team. Otherwise, the measured difference combines the advantages of information access and organization.
 
-There are three testable reasons to use multiple execution instances. One is **parallelizable work**. The agents can read independent policies concurrently and combine their findings afterward. A second is **specialization in capabilities or permissions**. A researcher can have retrieval access, a preparer can write a structured draft, and a verifier can read original records with no permission to submit. A third is **context isolation**. Instances process separate materials, keep individual contexts bounded, and return versioned evidence when their results are combined. Each potential benefit requires a mechanism to deliver it.
+There are three testable reasons to use multiple execution instances. One is parallelizable work. The agents can read independent policies concurrently and combine their findings afterward. A second is specialization in capabilities or permissions. A researcher can have retrieval access, a preparer can write a structured draft, and a verifier can read original records with no permission to submit. A third is context isolation. Instances process separate materials, keep individual contexts bounded, and return versioned evidence when their results are combined. Each potential benefit requires a mechanism to deliver it.
 
 For a simple amount lookup, a single agent can answer after one read, while assignment, reporting, and acceptance can account for most of a team's work. Adding instances offers little critical-path improvement when later steps must wait for a decision that cannot be parallelized. If every member needs the full history, context isolation can make repeated copying expensive. Meaningful separation of responsibilities requires enforceable permission boundaries.
+
+Multi-agent teams should also be compared against a single agent equipped with concurrent tool calls. When the bottleneck is serial waiting on several read-only documents that live inside one permission domain and fit within one context window, enabling concurrent read slots inside the single agent removes waiting without paying inter-agent message and synchronization overhead. Multiple execution entities become structurally necessary only when permission isolation, independent verification, or context limits forbid a single shared runtime.
+
+Pseudo-independent review creates extra roles without adding checking power. If a verifier inspects only the preparer's rewritten summary rather than the versioned original policy clauses, adding a second execution entity still leaves both roles coupled to the same extraction error. The extra role raises invocation count and latency while creating the appearance of independent checking without an independent evidence path.
 
 State the constraint addressed by another member as a falsifiable hypothesis. For example, concurrent reads of three independent policy sources should reduce virtual completion latency for tasks that use those sources. The claim identifies what to compare and which aspect of the outcome should improve.
 
@@ -88,6 +108,8 @@ Centralization can create a bottleneck. If the supervisor rewrites all of the me
 
 Configure coordination authority and tool permissions independently. A supervisor can assign tasks without holding expense-submission credentials. A member can read a policy without permission to set the final task state. Section 18.3 distinguishes the root authorization scope, direct role permissions, and the authority to close a task.
 
+The supervisor's single-threaded scheduling queue also bounds how far specialization scales. During a multipolicy task, the supervisor sequences setup, per-policy dispatch, judgment, draft handoff, verification handoff, and closure. Whenever the number of independent reads exceeds the number of available workers, one worker must execute multiple reads sequentially while supervisor dispatches and reports sit on the critical path. As policy counts grow, routing every handoff through one coordinator can let queueing delay erase parallel read savings.
+
 ### 18.2.4 Peer-to-peer topology with explicit task ownership
 
 In a peer-to-peer organization, members exchange information directly and coordinate their local dependencies. A policy researcher can explain a clause to the preparer without waiting for a supervisor to relay it. Direct contact can shorten communication paths when members have complementary knowledge, handoffs are frequent, and dependencies can be resolved locally. A peer network can use sparse links and reserve broadcasts for specific events.
@@ -97,6 +119,8 @@ Task boundaries can become ambiguous. If A recommends an action to B, is B oblig
 A practical approach is to name one accountable role for each root task. The role can vary by task type, and a different member can take over when explicit handover conditions are met. The owner can leave local exchanges to the peers while tracking outstanding deliverables, conflicts that affect acceptance, and when work should stop. In this chapter's experiment, `peer_0` owns the root task while the other members exchange evidence directly. The findings apply to that particular peer-to-peer design with a designated task owner.
 
 As members join, the number of possible links grows. Actual message volume depends on which links a given event uses. Define which events send a message, which information goes only to the owner, and which must be broadcast. Chapter 19 covers delivery and acknowledgment. This chapter counts the message stages defined for the comparison.
+
+Under all-to-all evidence sharing across $k$ peers, each newly retrieved evidence item triggers $k-1$ outbound shares, multiplying message volume with both policy count and team size. Even when some broadcasts occur off the critical path, every share still enters the total work ledger. Trading higher message work for shorter read latency therefore pays off only when enough independent reads exist for the added peer to execute concurrently; when reads are fewer than peers, extra broadcast edges raise cost without cutting completion time.
 
 ### 18.2.5 Role-based specialization through concrete deliverables
 
@@ -108,6 +132,8 @@ MetaGPT provides a research example of combining role responsibilities and inter
 
 Consider how independent verification needs to be. Assigning generation and verification to different members keeps the generator from being the sole judge of its own success. Both roles can still reach the same wrong conclusion if they use the same erroneous input. Meaningful verification requires original sources, explicit checks, and acceptance conditions independent of generation.
 
+In the research, preparation, and verification triad, privilege-separation failures concentrate around draft handoffs and closure boundaries. If the preparer holds an external ticket-submission handle alongside local drafting permissions and treats a complete draft as submission authorization, an unverified write may be executed before the verifier flags missing supervisor approval. Likewise, if the verifier shares the closure endpoint with the accountable role and closes the root task after a partial check, unchecked clauses bypass final reconciliation.
+
 ### 18.2.6 Market-based allocation with explicit selection rules
 
 A market-based mechanism announces a task, solicits bids, and selects a member according to a rule. A bid can express estimated cost, delivery time, available capabilities, or resource consumption without involving money. The Contract Net Protocol is a classic starting point for studying task announcements, responses, and award decisions. [3](#ref-18-3) A market makes it possible to explain why a particular member was selected.
@@ -115,6 +141,8 @@ A market-based mechanism announces a task, solicits bids, and selects a member a
 A supervisor might announce a task to read the approval policy and return the clauses and an applicability judgment. Each candidate reports access to that version, estimated effort, and availability before the deadline. The allocation rule first excludes candidates without the required permissions or time, then ranks the remainder by a predetermined measure. This keeps an infeasible low bid from winning.
 
 A member's claim to be the cheapest still needs measured cost evidence, and its claim to be the most capable needs verification. Participants with different interests may misreport, hoard assignments, or leave tasks unfinished. Inaccurate estimates can misallocate work even when everyone serves the same application. The overall design still needs separate checks for allocation quality and deliverable acceptance. Announcement, bidding, assignment, and confirmation add coordination work.
+
+Optimistic underbidding can displace an authorized specialist and cause market allocation to fail. Suppose verifying an approval policy requires access to a versioned clause store: a qualified specialist quotes 12 work units reflecting full retrieval and checking, whereas an under-equipped member quotes 6 units by omitting validation cost or overestimating its access. If the selection rule awards the cheapest bid without verifying permissions and historical estimate accuracy first, the winner fails or times out mid-execution, forcing recovery spend and reassignment that can push total work above the specialist's estimate and delay completion.
 
 For a small set of fixed policy tasks, start with a simple deterministic allocation rule. Compare a market when member capabilities, loads, or task sizes vary enough to warrant it. Figure 18.1 uses the market panel to illustrate the allocation dimension. The baseline experiment evaluates other mechanisms.
 
@@ -144,6 +172,8 @@ A prompt that asks the model to act as a policy research specialist can set the 
 
 Define separate outputs for conclusions, their basis, and status. `decision` conveys the current judgment. `evidence` identifies retrievable materials. `reason_codes` explains which conditions are unmet. The exit status distinguishes a completed delivery, refusal to accept the work, and a stop due to a limit. The recipient can then decide what comes next without rereading the whole conversation.
 
+Enforcing structured output schemas at the contract boundary also prevents unnoticed handoff degradation. If a researcher returns free-form prose stating that the amount appears acceptable without binding policy IDs, versions, and missing-condition codes, a downstream preparer can convert tentative wording into a firm eligibility claim. Requiring clause locators and extraction status fields causes omissions to trigger rejection or re-query at handoff rather than passing into final delivery.
+
 <a id="tab-18-2"></a>
 
 **Table 18.2** Role contracts for the policy assistant. Preparation produces a draft before execution. The baseline keeps tickets local
@@ -155,11 +185,15 @@ Define separate outputs for conclusions, their basis, and status. `decision` con
 | Preparation / pre-execution | Accepted policy judgment, necessary facts, and output schema | Create a local ticket draft. Submission and approval are outside this role's permissions | Structured draft with a business status | Verifier checks fields, evidence, and status, preserving pending approval where applicable | Missing required facts, insufficient authorization, cancellation, or budget limit |
 | Verification | Original policy references, candidate judgment, draft, and checks | Read evidence and record checks. Policy updates and root-task closure require separate authority | Pass, return for revision, or escalate, with reasons | Accountable role receives the record. Offline fixtures check final answers and accountability records | Unverifiable evidence, version conflict, cancellation, or budget limit |
 
-The responsibilities in Table 18.2 can run in fewer than four processes. The supervisor-led experiment uses one supervisor and two members. Member 1 performs research and preparation, and member 2 performs research and verification. When an agent serves several roles, specify which permissions it uses at each stage. In the single-agent design, one executor performs every stage and checks its own output. Offline acceptance still operates separately from its decisions.
+The responsibilities in Table 18.2 can run in fewer than four processes. The supervisor-led experiment uses one supervisor and two members. Member 1 performs research and preparation, and member 2 performs research and verification. When an agent serves several roles, specify which permissions it uses at each stage, noting that combining research and verification in member 2 does not constitute fully independent review.
+
+In the single-agent design, one executor performs every stage and checks its own output, while offline acceptance still operates separately from its decisions. Three layers of checking therefore remain distinct: Table 18.2 defines the full role contract, the Section 18.5 simulator checks citations and draft consistency during execution, and offline fixtures grade the final policy judgment separately.
 
 Task inputs must define both the question and the evidence boundary. Task `T09` supplies three facts: the amount is 450, a receipt is available, and a supervisor has approved it. It specifies the amount, receipt, and approval policies. Members are required to consider all three and use only the supplied facts. Mark an absent fact as missing and request it. When a policy is unavailable or has conflicting versions, halt the automated decision or follow the designated human review path.
 
 An evidence reference should let another checker retrieve the source. Here, `P04@1.0:P04#1` identifies a specific clause in version 1.0 of policy P04. A deployed system can keep document versions, content digests, passage locators, and access records. A statement that “the policy says so” leaves too little to verify. If the conclusion depends on three rules, cite all three.
+
+Version-tagged citations also prevent cross-role version skew. Suppose policy P04 is revised from version 1.0 to 1.1 during a long-running task, so the researcher reads the earlier approval requirement while the verifier fetches the newer rule. If handoff payloads record only the policy ID without the version tag, both roles appear to cite the same rule while combining incompatible premises. Making version tags mandatory contract fields lets verification catch skew before closure and trigger a bounded re-read or human escalation.
 
 One output design includes a task identifier, judgment, reasons, evidence, and verifier. The fixtures use three judgments, `eligible`, `ineligible`, and `needs_approval`, for applications that meet the current requirements, fail them, or still require approval. Execution states for the research task include `closed` and `escalated`. A well-explained `needs_approval` judgment that matches the evidence and passes verification is a valid deliverable for a closed research task.
 
@@ -175,11 +209,13 @@ Delegation passes some work and its constraints to another member. Accountabilit
 
 If accountability must change hands, record the takeover explicitly. Include the old and new owners, current task version, completed evidence, remaining work and budget, and the point at which takeover takes effect. Without an effective point, the old owner might close the task while the new one starts work. Chapter 19 and the runtime chapters describe rejecting stale results by assignment epoch and related fields. The baseline simulation keeps ownership fixed throughout the run.
 
+Without an explicit takeover version, a stale owner can close the task out of turn. Suppose a backup supervisor assumes ownership after the primary supervisor stops responding and waits for the verifier to check the approval clause. If the primary supervisor reconnects and writes a closure event from its outdated summary while the closure endpoint ignores ownership versions, the root task can end with duplicate terminal records or overwrite a verified draft. Binding closure checks to the active ownership epoch gives takeover genuine exclusivity.
+
 Independent acceptance checks results against external facts, business state, or predetermined criteria. It can be implemented without another model. For a structured policy task, manually authored answer fixtures, original-clause reference checks, and a check for exactly one closure event are easy to verify.
 
 There are three layers of checks. Schema validation checks required fields and reference formats. Content validation checks the judgment against the facts and policy clauses. Organizational and action checks confirm valid verification records, an authorized closer, a bounded budget, and zero unapproved writes. A result must satisfy each layer on its own.
 
-Here, the answer file and evaluator were written separately. The offline checker never calls the evaluator, so it can detect edits to judgments, reasons, references, or closure events. The same writing process still maintains both the code and fixtures, which have yet to receive independent review by another team member. The answer criteria are available for outside inspection. Independent certification would require another party to check the questions, sources, and expected answers.
+Here, the answer file and evaluator were written separately. The offline checker does not call the evaluator, so it can detect edits to judgments, reasons, references, or closure events. The same writing process still maintains both the code and fixtures, which have yet to receive independent review by another team member. The answer criteria are available for outside inspection. Independent certification would require another party to check the questions, sources, and expected answers.
 
 Frameworks can provide message routing, agent lifecycles, and interaction patterns. AutoGen's application-stack documentation distinguishes those runtime facilities from the behavior that the application defines and implements through messages. The application still decides who can close a business task. [9](#ref-18-9)
 
@@ -192,6 +228,10 @@ Track consumed work, valid pending reservations, and a reserve for recovery. Bef
 ```text
 consumed + valid reservations for concurrent work + recovery reserve <= root task limit
 ```
+
+Concrete numbers show how omitting atomic reservations creates an overspending race. Under an 80-unit root cap with a 4-unit recovery reserve and 40 units already consumed, only 36 routine units remain. If two concurrent delegations read that same unreserved balance of 36 and each admits a 24-unit subtask, committed work jumps to 48 against 36 available, bringing total regular commitment to 88 units and total exposure including the 4-unit reserve to 92 units, exceeding the 80-unit root cap by 12. Once both run, the system must either breach the root ceiling or abort a stage mid-flight and discard sunk effort.
+
+Setting the recovery reserve to zero creates a related failure mode. If routine execution can spend all 80 units, a member timeout at unit 79 leaves only one unit, insufficient to cover the two-unit escalation and evidence archival step. The accountable role then faces a dilemma: enforce the ceiling and drop the task without recording why it stopped, or waive the cap during failure and void the budget contract when containment is needed most. Separating a dedicated recovery reserve keeps failure handling bounded.
 
 Reservations draw from the existing budget. A completed stage converts its reservation to consumption. Canceling before work starts can release unused capacity. For work that started and whose consumption is unknown, account conservatively according to policy or wait for reliable settlement. The simulation charges the full cost of each admitted stage, including in-flight stages that are later canceled. This avoids undercounting failure costs. Actual service billing by tokens, calls, or time is outside this model.
 
@@ -211,11 +251,13 @@ A depth limit bounds the length of a delegation chain. If a member that gets stu
 
 Permission restrictions address a separate issue. Give a subtask only the authorization it needs. Specify **the scope the root task can delegate** and **the coordinator's own direct execution permissions** independently. A supervisor without a policy-reading tool can grant a researcher read-only access if that grant falls within the root task's authorized scope.
 
+Omitting intersection checks enables privilege escalation along a delegation chain. Suppose the root task's delegable scope permits only read-only policy lookup and local draft creation, and a researcher encountering a pending approval attempts to spawn a downstream subtask requesting external ticket submission. In multi-hop delegation, the creation interface intersects the root task's delegable scope, the delegator's re-delegatable scope, and the target role's permitted scope, then follows explicit policy either to reject any out-of-scope request outright or to clip the grant to the intersection before execution begins, blocking downstream roles from widening a read-only boundary.
+
 Record the delegable scope and each role's direct permissions separately in the contract. At creation, check depth and whether the requested authorization is a subset of what the root can delegate. At execution, require the direct permissions needed for the stage. The first check prevents an invalid grant. The second enforces the grant when the role acts. Production systems also enforce these permissions at tool and service boundaries.
 
 Escalation needs a defined exit artifact. The member returns a failure reason, completed evidence, consumed and in-flight work, impact scope, and a proposed recipient. The accountable role then uses the contract to request missing inputs, reassign lawfully, wait for a person, or close the research attempt. The shared budget and retry limits still apply.
 
-A timeout needs to identify what was awaited. The member may have finished and failed to send the result, may still be running, or may never have accepted the task. Each case calls for different recovery. The simulation exercises a read that starts but fails to return within the wait limit. It cancels downstream stages, charges admitted work conservatively, and leaves escalation to the accountable role. Actual process termination, cancellation acknowledgments, and network message recovery need separate runtime validation.
+A timeout needs to identify what was awaited. The member may have finished and failed to send the result, may still be running, or may not have accepted the task. Each case calls for different recovery. The simulation exercises a read that starts but fails to return within the wait limit. It cancels downstream stages, charges admitted work conservatively, and leaves escalation to the accountable role. Actual process termination, cancellation acknowledgments, and network message recovery need separate runtime validation.
 
 ### 18.3.4 A contract excerpt for organizational design
 
@@ -242,6 +284,8 @@ Here, `shared.input` labels the input description. The actual contract must spel
 
 Reserve atomically before starting a stage, then convert the reservation to consumption at completion. If reservation fails, stop scheduling new work and use the recovery reserve to escalate. For example, 40 units consumed, 4 reserved for recovery, and outstanding reservations of 16 for A and 12 for B leave a balance of 8. When A finishes and charges its 16, the balance remains 8. Canceling B before it starts releases its 12 and increases the balance to 20. A new reservation of 10 can pass only after that release.
 
+At runtime admission, permission intersection, delegation-depth checks, and atomic budget reservation serve as three pre-launch admission checks, while timeout bounds are enforced by runtime monitoring once a stage starts. Permission intersection determines who may perform the stage, depth bounds limit chain length, and atomic reservation verifies that the routine pool covers the stage without touching the recovery reserve. Execution begins only when all three pre-launch checks pass; otherwise the rejected stage incurs zero execution cost, and any required escalation is charged separately against the recovery reserve.
+
 The comparison in Section 18.5 uses fixed stage dependencies and enforces role permissions. Ordinary delegation has depth one. Requests beyond the limit are rejected before new work starts. This model supports step-by-step checks of responsibility and overhead. Dynamic task trees and production orchestration require additional validation.
 
 ## 18.4 Organizational failure and coordination cost
@@ -249,6 +293,10 @@ The comparison in Section 18.5 uses fixed stage dependencies and enforces role p
 ### 18.4.1 Tracing conversation symptoms to the organization
 
 Multi-agent failures often surface in conversation. Members repeat explanations, wait for one another, declare success early, or keep asking others to continue. Trace those symptoms back to tasks and roles. Repetition can come from overlapping assignments. Waiting can occur when two roles both expect the other to accept first. Early completion can follow from checking only a local deliverable. Repeated delegation can signal a missing stop rule.
+
+Patching those symptoms with conversational tone instructions rarely addresses their cause. Appending reminders to be concise, avoid repeating work, or reach closure promptly does not supply a missing accountable role, strip an unauthorized write handle, or prevent concurrent delegations from overspending the root budget. Until the missing contract fields and runtime admission checks are enforced, the same structural fault reappears under different phrasing.
+
+A practical diagnostic sequence starts with trace fields rather than transcript prose. When exchanges stall, inspect the task state machine for open dependency edges and an assigned closer. When conclusions conflict, compare policy version identifiers and input fact sets across roles. When spending spikes, inspect delegation depth, active reservations, and repeated-read counts. Grounding each symptom in verifiable fields clarifies whether the fix belongs in task inputs, permission boundaries, or topology.
 
 The Multi-Agent System Failure Taxonomy (MAST) examines failure classes including system design, inconsistencies among agents, and task verification. It provides a research reference for these observations. The categories below are specific to the policy assistant's control logic. Inspect the task trace to establish which failure occurred when a reply appears repetitive. [7](#ref-18-7)
 
@@ -284,13 +332,21 @@ Dependencies and resources constrain the critical path together. Three policy re
 
 Coordination research examines dependencies among activities, which helps explain the work created by shared resources, ordering constraints, and decomposition. For the policy assistant, the largest gain might come from transmitting less text, letting supervisors keep member summaries intact, or waiting for complete evidence before drafting. Use the actual dependencies and costs to select the change. [4](#ref-18-4)
 
+Connecting the parallel speedup bounds in Section 18.1.2 to schedule ledgers splits organizational effort into four auditable terms. Let $W_{\text{core}}$ denote intrinsic task processing and verification work, $W_{\text{setup}}$ team organization setup, $W_{\text{handoff}}$ total dispatch, reporting, broadcast, and handoff messages, and $W_{\text{recovery}}$ escalation or recovery work. Total effort satisfies $W_{\text{total}} = W_{\text{core}} + W_{\text{setup}} + W_{\text{handoff}} + W_{\text{recovery}}$.
+
+Delivery latency can be partitioned into three mutually non-overlapping intervals bounded by the start of the first read and the convergence of all required evidence: $T_{\text{delivery}} = T_{\text{dispatch}} + T_{\text{read\_span}} + T_{\text{tail}}$. Here $T_{\text{dispatch}}$ spans setup and initial dispatch up to the first read start, $T_{\text{read\_span}}$ spans concurrent reads together with subsequent dispatch, queueing, and returns until evidence converges, and $T_{\text{tail}}$ covers post-join decision, drafting handoff, verification handoff, and closure. Relative to a serial single agent with zero inter-member handoffs, a team adds critical-path coordination overhead $\Delta T_{\text{coord}}$ while moving parallel read work $\Delta T_{\text{saved}}$ off the critical path.
+
+An auditable breakeven rule follows immediately. When core task work is held constant and no recovery is required, adding a team raises total effort by $W_{\text{setup}} + W_{\text{handoff}}$, and delivery latency improves over a serial single agent only when $\Delta T_{\text{saved}} > \Delta T_{\text{coord}}$. Moreover, a topology that spends extra message work to move a long read off the critical path, when the removed critical-path duration exceeds its added coordination overhead, trades higher total effort for lower completion time and inverts the two rankings. Section 18.5 verifies these accounting equations across twelve fixed tasks.
+
 ### 18.4.3 Accountability after a member stops responding
 
 First protect the task and budget boundaries. The accountable role stops scheduling dependent work, checks which evidence is still usable, and accounts for in-flight stages. If missing material is necessary for the final judgment, an absent result leaves the question open.
 
-Recovery can involve waiting for one bounded retransmission, reassigning the subtask to an authorized member, or asking a person to intervene. Before reassigning, check whether the earlier result can arrive late, whether any external side effect has occurred, and whether the root budget can cover another attempt. A read-only policy task can be reassigned relatively simply. Ticket submission and payment also need the approval and idempotency controls from the action protocol.
+Recovery can involve waiting for one bounded retransmission, reassigning the subtask to an authorized member, or asking a person to intervene. Before reassigning, check whether the earlier result can arrive late, whether any external side effect has occurred, and whether the root budget can cover another attempt. A read-only policy task can be reassigned with little friction. Ticket submission and payment also need the approval and idempotency controls from the action protocol.
 
 Escalation can be the correct terminal state. Report which policies were read, which subtask is missing, why the judgment is incomplete, and which external operations have yet to occur. This completes the organization's bounded response to failure. The experiment excludes `escalated` tasks from the count of accepted answers.
+
+When recovery chooses reassignment over immediate escalation, late responses must be quarantined. A timed-out member can still return after a replacement starts, and without checking the active assignment epoch or root terminal state, that delayed reply can overwrite a fresh draft or double-charge the ledger. Routing replies from canceled or superseded subtasks directly to an audit log keeps recovery from introducing secondary state corruption.
 
 ### 18.4.4 Distinguishing duplicated work from necessary verification
 
@@ -300,6 +356,8 @@ The experiment uses a narrow duplication metric: extra successful research reads
 
 For real models, add content annotation criteria. Check whether two retrievals address the same unresolved question, whether the later read adds evidence, and whether it serves planned cross-verification. These distinctions are difficult to make using string similarity alone. Retain enough records of the task, evidence, and purpose to support review within the allowed data access boundaries.
 
+From an accounting standpoint, legitimate cross-verification and uncoordinated duplicate research differ in trigger and budget category. Cross-verification is triggered explicitly by the verification contract to check a candidate draft against original clause versions and is charged to verification cost. Uncoordinated duplication occurs when missing task-level assignment records let two researchers fetch the same policy independently, creating avoidable coordination waste. Separating the two allows teams to cut redundant reads without weakening independent verification.
+
 ### 18.4.5 Keeping comparisons fair across organizational structures
 
 Asymmetric settings confound organizational comparisons. A team might receive three full budgets where the baseline receives one, have access to sources where the baseline sees only summaries, start its clock at success while the baseline starts at retrieval, or leave supervisor and verifier calls uncharged while counting self-checks for one agent. Each changes more than the organizational structure.
@@ -307,6 +365,8 @@ Asymmetric settings confound organizational comparisons. A team might receive th
 This comparison uses identical tasks, materials, rule evaluator, and per-task root budget, with every scheduling stage counted. The same ceiling permits different actual spend. Earlier completion and lower spending under that ceiling are outcomes to report.
 
 Reporting only favorable tasks distorts the distribution. Four multisource tasks may benefit from parallelism while most small tasks run faster on a single agent. Dropping the small tasks narrows any conclusion to the remaining distribution. Report aggregate and per-group results and specify whether the mix was designed for the study or observed in actual use. The comparison includes all twelve tasks and the single-agent counterexample.
+
+Keep the evidence boundary for quality attribution equally explicit. When competing organizations share the same deterministic rule evaluator and fixed answer criteria, a perfect pass rate confirms that final deliverables and inspected records met the acceptance criteria; it cannot measure whether multi-agent interaction improved team judgment. Testing whether deliberation corrects model reasoning errors requires independent candidate generation, blind external scoring before and after interaction, and an explicit check of whether accuracy gains justify the added messages and delay.
 
 ## 18.5 Comparing organizational structures
 
@@ -318,6 +378,8 @@ The worked example is a **deterministic discrete-event model** with fixed judgme
 
 Every organization uses the same content evaluator to keep differences in evaluation capability from confounding the comparison. On the normal path, quality acceptance checks whether the team transmits and delivers the expected answer correctly. An experiment using real models also needs model versions, prompts, sampling settings, repeated trials, and independent annotations.
 
+Isolating scheduling overhead inside a deterministic discrete-event model before running live LLM evaluations separates error sources cleanly. Live model runs mix sampling variance, network jitter, and provider rate limits, making it hard to tell whether extra latency came from topology handoffs or longer completions. Deterministic simulated ticks and logical work units are not substitutes for production latency or inference bills; transferring any conclusion to live teams requires frozen model snapshots, repeated trials, independent human labels, and instrumented token and wall-clock telemetry.
+
 ### 18.5.2 Materials, tasks, and answer criteria
 
 The policy file contains six fictional rules at version 1.0. P01 caps category A amounts at 500 units. P02 caps category B at 200. P03 requires a receipt, P04 supervisor approval, P05 an eligible region, and P06 an eligible cost center. Amounts use fictional units. The six reads take 6, 8, 10, 12, 14, and 16 ticks respectively and cost the same numbers of logical work units. The different values model uneven workloads.
@@ -327,6 +389,8 @@ The twelve tasks form three groups of four using one, two, or three policies. Ta
 Each task has a predetermined independent standard for its judgment, unmet condition codes, and versioned references. Acceptance checks those outputs along with draft status, the verification marker, one authorized closure event, and budget reconciliation. The answer standard is specified separately from the decision function. The labels in Table 18.5 are supplied in advance. They let us check whether each organization carries the expected decisions through its workflow and verifies them correctly. These cases cannot tell us how accurately the system interprets policy.
 
 Each task has a limit of 80 units, for 960 available units across all twelve. Tasks cannot borrow from one another. Each organization receives the same per-task allowance, shared by all members, while its actual spending can vary. No cache spans tasks. Each starts with a fresh budget and state. The batch runs the twelve root tasks in sequence, with parallelism inside each root task. The batch time therefore cannot be used to estimate throughput when several root tasks run concurrently.
+
+Summing intrinsic task work by group clarifies the baseline against which coordination overhead is measured. The four single-policy tasks require 6, 8, 10, and 12 read units, totaling 36 units; the four two-policy tasks total 72 read units; and the four three-policy tasks total 138 read units. Across all twelve tasks, policy reading consumes 246 units and the common 12-unit tail adds 144 units, yielding the single-agent baseline of 390 core work units. Every unit spent above 390 by either team comes from setup and inter-role messages.
 
 ### 18.5.3 The three schedules
 
@@ -348,6 +412,12 @@ Peer-to-peer:       R + 12 + 2 + (2n + 6)
 
 The 12 covers the common decision, preparation, checking, and closure work. The 2 covers team setup. The parentheses give the message work. These formulas describe work for the chosen schedules. Calculate latency along dependencies and resource usage.
 
+Writing out the critical-path equations makes every latency entry in the tables auditable. After reads finish, the single agent executes a 12-tick continuous tail. Because both teams separate drafting and verification across distinct roles, their post-join tail consists of decision (4), draft request (1), drafting (3), draft return (1), check request (1), checking (4), check return (1), and closure (1), stretching the serial tail to 16 ticks and adding 4 fixed handoff ticks on every task.
+
+Policies are assigned in increasing policy-ID order, which in this task set matches increasing read durations $d_0 \le d_1 \le d_2$. Under supervision, setup takes 2 ticks and sequential dispatch starts member 1 on $d_0$ at tick 3 and member 2 on $d_1$ at tick 4; for three-policy tasks, $d_2$ waits until member 1 finishes and reports $d_0$, putting critical-path latency at $d_0 + d_2 + 21$.
+
+Under peer coordination, `peer_0` spends 2 ticks registering and 2 ticks announcing sequentially to both peers. On two-policy tasks, `peer_1` starts reading $d_1$ at tick 3 upon receiving its announcement and broadcasts two shares serially, giving $d_1 + 21$. On three-policy tasks, each peer reads one policy and broadcasts two shares serially, shortening the critical path to $d_2 + 22$ by moving $d_0$ off the critical path.
+
 The preparation stage creates a structured local record with the task, business status, references, and `external_submitted: false`. Simulated verification checks the reference set and draft consistency and records a marker. The offline fixture independently checks the policy judgment. The fixed check does not model human reading quality or use another model to evaluate meaning.
 
 The event traces in the [companion resources](../asset_contract.md) distinguish cumulative expenditure from outstanding reservations at the start of each stage. In T12, the supervisor can assign work while a member reads a policy. The role timelines show the overlap, while the root ledger accounts for both activities.
@@ -368,9 +438,13 @@ Table 18.4 summarizes the twelve fixed cases from Table 18.5. Work sums all stag
 
 All three schedules preserved the judgments, citations and closure conditions for all 12 tasks. With the evaluator and answers fixed before scheduling, organization can change when evidence arrives, how often it travels and whether it survives a handoff. A test of correction through deliberation would need members who can produce different candidates and independent scoring before and after discussion.
 
-The ranking of the teams reverses with the objective. Peer coordination cuts sequential batch time from 418 to 398 ticks while raising work from 510 to 534 units. A third reader can shorten the critical path, but distributing evidence to both peers consumes resources. Of the teams, only the peers meet a hypothetical 400-tick deadline. Only the supervisory team fits a hypothetical 520-unit work budget.
+Applying the accounting framework from Section 18.4.2 to Table 18.4 exposes where coordination work goes. The single agent spends all 390 units on 246 units of reading and 144 units of tail work, with zero organizational overhead. Supervision adds 24 setup units and 96 messages, totaling 120 overhead units, or 30.8% above the single agent and 23.5% of its own 510-unit total. Peer coordination adds 24 setup units and 120 messages, totaling 144 overhead units, or 36.9% above the single agent and 27.0% of its 534-unit total.
 
-The choice set matters. If a single agent may lawfully perform all roles, it meets both constraints at 390 units and 390 ticks. The tradeoff between teams becomes decisive when a separation-of-duties rule excludes that option or a different workload changes the gains from parallelism.
+Among the two teams, the preferred schedule depends on the constraint. Peer coordination takes 398 ticks for the batch and uses 534 work units. Supervision takes 418 ticks and uses 510 units. A deadline of 400 ticks admits only the peers. A budget of 520 work units admits only supervision. If both constraints apply, neither team qualifies.
+
+The per-task times in Table 18.5 explain the difference. The peer schedule sends two extra messages per task, adding 24 units of work. On T09–T12, the shortest read no longer lies on the critical path. The saving of $d_0-1$ ticks per task is 5, 7, 5, and 11 ticks, respectively. These 28 ticks offset the 8 extra ticks on T01–T04. Both schedules take the same time on T05–T08, leaving a net saving of 20 ticks.
+
+The choice set matters. If a single agent may lawfully perform all roles, it meets both constraints at 390 units and 390 ticks. The tradeoff between teams becomes decisive when a separation-of-duties rule excludes that option or a different workload changes the gains from parallelism. At the same time, the 12/12 pass score in Table 18.4 reflects workflow fidelity under fixed answers and a shared evaluator; it cannot measure whether multi-agent interaction improves team judgment.
 
 <a id="tab-18-5"></a>
 
@@ -401,7 +475,11 @@ T12 illustrates a different trade-off. The reads take 12, 14, and 16 ticks, tota
 
 The two-source group remains slower with teams under these schedules because setup and handoffs cost more time than parallel reads save. The three-source group benefits from parallel work under the chosen read durations, resource assignments, and sharing rules. These details determine where the trade-off changes.
 
+Substituting the critical-path equations from Section 18.5.3 states these breakeven thresholds explicitly. On two-source tasks, the single agent takes $d_0 + d_1 + 12$ ticks while both teams take $d_1 + 21$, so teams beat the serial baseline only when the shorter read satisfies $d_0 > 9$. In Table 18.5, T05 through T08 have $d_0$ equal to 6 or 8, so both teams take 3 ticks or 1 tick longer per task, totaling 8 extra ticks. On three-source tasks, supervision beats the single agent whenever $d_1 > 9$, saving 1, 1, 5, and 5 ticks (12 ticks total across T09 through T12), whereas peer coordination beats it whenever $d_0 + d_1 > 10$, saving 6, 8, 10, and 16 ticks (40 ticks total).
+
 For T12, the three reads take 12, 14, and 16 ticks. A single agent with three independent read-only slots can start all three at once. The last read finishes at tick 16, and the remaining steps take 4 + 3 + 4 + 1 ticks in sequence. Delivery takes 28 ticks, while total work remains 12 + 14 + 16 + 4 + 3 + 4 + 1 = 54 units. A real system would also need to check tool quotas and integration cost. The team measurements correspond to the schedules in the table.
+
+The three-slot result is a calculation under the assumed schedule. Table 18.5 measures the serial single-agent baseline. Separating the two comparisons matters because a concurrent client can overlap independent reads without assigning new roles. On T12 this schedule would also avoid 12 work units of supervisory overhead or 14 units of peer overhead. When access is partitioned or drafting and sign-off must be separated, the single-agent schedule may be inadmissible regardless of its predicted speed.
 
 ### 18.5.6 Injecting organizational faults
 
@@ -421,23 +499,31 @@ Table 18.6 shows consumed work and elapsed time by the stage that rejected or st
 
 When a member fails to return, the program retains completed policy evidence and events, stops downstream judgment, drafting, and closure, and records `member_timeout`. Required evidence remains missing, so the program withholds a success answer. It charges the full admitted read cost and escalates using 2 units of the recovery reserve. The 34 units of work accumulate over parallel stages along a 25-tick elapsed path.
 
-The recursive fault is rejected at subtask creation, before any new work can start. Missing accountability fails even earlier, at root-task admission. Checking ownership there prevents any role from starting work on an unowned task.
+Auditing the ledger reproduces both numbers step by step. The supervisor spends 2 units on setup and 3 units dispatching the three policy assignments. Member 1 starts reading P04 at tick 3 and stops responding, hitting its 20-tick timeout at tick 23 and settling its full admitted cost of 12 units. Meanwhile, member 2 reads P05 during ticks 4 through 18 and reports at tick 19 for 15 units combined. Finally, the supervisor spends 2 units from the recovery reserve to escalate during ticks 23 through 25. Summing these items yields 34 work units and 25 elapsed ticks, with P06 unstarted and outstanding reservations cleared to 0.
 
-Each fault tests a separate boundary: stop dependent stages after a timeout, reject creation at excessive depth, and reject admission without an owner.
+The recursive fault is rejected at subtask creation, before any new work can start. Missing accountability fails even earlier, at root-task admission, making ownership a launch condition rather than a post-hoc check. Each fault tests a separate boundary: stop dependent stages after a timeout, reject creation at excessive depth, and reject admission without an owner.
+
+Comparing the three rows of Table 18.6 shows how moving enforcement earlier lowers sunk failure cost. Ownership checks sit before root admission and block invalid tasks at 0 units and 0 ticks. Depth checks sit before subtask creation and contain illegal recursion at 2 escalation units. Runtime timeouts surface only after execution begins; in this run, conservative settlement and escalation result in 34 work units and 25 elapsed ticks. Checking nearer the entry boundary reduces resources spent on invalid work.
 
 ### 18.5.7 Concurrent resources and the benefit of specialization
 
 Over the task order of Table 18.5, the peers take 40 extra ticks on the four single-source tasks, 8 extra on the two-source group, and 40 fewer on the three-source group. The last group's gain offsets the first group's overhead. The batch still takes 8 ticks longer than the serial single agent. Here, batch time adds the individual task latencies. Concurrent root tasks can contend for read slots and verifiers, so throughput would depend on arrival order and queue delays.
 
-The three-slot schedule for T12 follows directly from the dependencies and is outside Table 18.4. If the roles have the same read permissions and the three reads share no rate limit, raising single-agent concurrency can eliminate this waiting. If the sources must be read in isolated permission domains, the three-slot design becomes infeasible. Compare only designs that satisfy the required isolation.
+The three-slot schedule for T12 follows directly from the dependencies and is outside Table 18.4. Extending that schedule across all twelve tasks of Table 18.5 yields group read spans of 36, 44, and 58 ticks plus 144 tail ticks, cutting batch latency to 282 ticks and mean latency to 23.50 ticks while keeping total work at 390 units.
+
+This projection yields a testable explanation. If the roles have the same read permissions and the three reads share no rate limit, raising single-agent concurrency can eliminate this waiting. If the sources must be read in isolated permission domains, the three-slot design becomes infeasible. Compare only designs that satisfy the required isolation.
 
 If read waiting is the bottleneck, compare single-agent and team concurrency first. If verification or material permissions are the bottleneck, revise the division of work. Keep inputs, budget ceilings, and acceptance criteria fixed across comparisons.
 
 In Table 18.4, peer coordination consumes 24 more work units than supervision but finishes the sequential batch 20 ticks sooner. Work and elapsed time rank the organizations differently. Start, wait and join records are needed to identify handoffs removed from the critical path. Passing 12/12 tasks with fixed answers controls for deliverable content without establishing any improvement in reasoning quality.
 
+Translating the theoretical bounds and worked ledgers into a selection workflow starts by checking whether permission isolation, independent verification, or context limits forbid a single runtime; otherwise test a single agent with concurrent read slots before adding entities. When multi-agent execution is warranted, compare parallel savings against critical-path coordination overhead across the real task mix so a few long tasks do not mask overhead losses on short ones.
+
+Between candidate multi-agent designs, measure total work and delivery latency separately to see whether budget and deadline constraints invert their ranking. Before connecting live models, run fault injection to confirm that single ownership, depth bounds, and recovery reserves hold without breaching limits. A multi-agent structure that survives these four checks rests on auditable engineering grounds.
+
 ## Chapter summary
 
-Roles assign deliverables, topology determines how tasks and evidence move, and allocation decides who accepts work. Start with a capable single agent, then test whether a team can address constraints on waiting, permissions, or context. Measure work and latency separately. Maintain a clearly identified closer for the root task even if one part of the work fails.
+Roles define deliverables, topology determines how tasks and evidence move, and allocation determines who performs each task. Start with a capable single agent, then test whether a team can address constraints on waiting, permissions, or context. Measure work and latency separately. Maintain an explicitly identified closer for the root task even if one part of the work fails.
 
 ## References
 

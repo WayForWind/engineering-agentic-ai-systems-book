@@ -4,7 +4,7 @@
 
 ## Abstract
 
-Reflection proposes explanations for failures. Self-correction revises a current candidate, while continual adaptation changes the rules used to decide future tasks. This chapter relates these processes to feedback sources, the scope of an update, and the distribution of evaluation tasks. It examines how to detect regressions, distinguish environmental drift from the effects of an update, and set rollback conditions. Thirty scripted program-repair tasks expose the gains and losses that different acceptance rules produce on the same candidates.
+Reflection proposes explanations for failures. Self-correction revises a current candidate, while continual adaptation changes the decision rules applied to subsequent tasks. This chapter relates these processes to feedback sources, the scope of an update, and the distribution of evaluation tasks. It examines how to detect regressions, distinguish environmental drift from the effects of an update, and set rollback conditions. Thirty scripted program-repair tasks expose the gains and losses that different acceptance rules produce on the same candidates.
 
 ## Keywords
 
@@ -14,15 +14,21 @@ Self-critique · External verification · Learning from experience · Runtime ad
 
 ### 17.1.1 The target of an update determines the scope of verification
 
-A single failure can motivate changes at different levels. If a constraint was transcribed incorrectly, rereading the original may suffice to repair the current answer. Repeated omissions across similar requests may justify revising the extraction prompt, evidence selection rule or training data. Repairing a candidate affects one decision. Changing a shared mechanism affects a population of future tasks and broadens the evidence required.
+A single failure can trigger changes at different layers, and the target of change dictates how broad verification must be. When a model misreads a numeric limit from a clause, rereading the original paragraph may suffice to repair the current answer, confining the impact to one request. When similar expense requests repeatedly omit an approval precondition over several days, maintainers may revise the extraction prompt, update evidence selection rules, store a procedural memory, or gather offline training data. Changes of that second kind reshape a population of future decisions; a flawed rule spreads across the entire tenant.
 
-Let $\pi$ denote the agent’s decision policy. A trace records the available inputs, choices and outcomes. Feedback supplies an evaluation, perhaps a failed test, a user correction or a delayed business receipt. An update mechanism uses this material to propose $\pi'$. An acceptance mechanism determines which requests may use it. Feedback rarely identifies a unique update. A mistaken rejection might reflect an obsolete policy, a parsing error or a valid rule applied to the wrong principal. Locating the divergence determines whether to update knowledge, parsing or selection.
+Let $\pi$ denote the agent's decision policy. An execution trace records the inputs, retrieved passages, candidate actions, and external outcomes available at decision time. Feedback supplies an evaluation of that trace, such as a failed unit test, a staff correction, or a delayed settlement receipt. An update mechanism proposes a candidate policy $\pi'$, and an acceptance gate decides whether to release $\pi'$ to a designated scope.
 
-Offline updates use fixed records to construct candidates, allowing versions to be compared on identical inputs. Online updates use incoming feedback during operation. Changing behavior also changes what can be observed. A rise in automatic rejections may send fewer borderline cases to human review. If only reviewed requests receive reliable labels, measured error on labeled cases can fall while actual false rejections rise. Assessing this effect requires recording selection paths and obtaining representative independent judgments on cases that would otherwise bypass review.
+Feedback rarely identifies a unique fault location. A mistaken reimbursement denial might stem from a stale index, a parser swapping pre-tax and post-tax amounts, or a valid rule applied to the wrong department principal. Without isolating where the divergence first arose, editing prompts masks underlying retrieval or authorization defects.
+
+Offline updates build candidates from frozen logs so $\pi$ and $\pi'$ can be compared on identical inputs. Online updates absorb live feedback during operation, where changing behavior alters which samples subsequently receive labels and introduces selection bias.
+
+Consider a constructed daily illustration over 1000 requests in which human review supplies ground-truth labels. Before an update, 200 borderline requests go to human review, which catches 20 automatic misclassifications (a 10% observed error rate on reviewed cases); assuming zero errors among the 800 auto-processed requests, the overall pre-review error rate is $20/1000=2.0\%$. After tightening automatic rejection, only 80 borderline requests reach human review, revealing 6 errors (a 7.5% observed error rate).
+
+Assuming both rules evaluate the same traffic and the other 800 auto-processed claims remain unchanged and error-free, if 30 of the 120 newly auto-rejected requests that no longer enter review are valid claims wrongly denied, the overall pre-review error rate rises from 2.0% to $(6+30)/1000=3.6\%$. Monitoring only labeled review samples mistakes a regression for progress. Controlling selection bias requires logging routing paths and auditing a fixed independent sample of automatically accepted and rejected traffic.
 
 ### 17.1.2 Paired comparisons and stability of improvement
 
-For a fixed set of inputs with prespecified labels, let $L_i(\pi)$ be the loss of the old policy on input $i$, with lower values preferred. Evaluating the new policy on the same inputs gives the mean improvement
+For a fixed set of inputs with prespecified labels, let $L_i(\pi)$ be the loss of the old policy on input $i$, with lower values preferred. Evaluating the new policy $\pi'$ on identical inputs gives the mean improvement
 
 $$
 \widehat{\Delta}=\frac{1}{n}\sum_{i=1}^n
@@ -30,21 +36,32 @@ $$
 \tag{17.1}
 $$
 
-With unit loss for an error and zero for a correct answer, corrections contribute positively, regressions negatively and unchanged judgments zero. Equal net gains can entail different risks. Fixing 5 errors without introducing any and fixing 25 while introducing 20 give the same net change at a common denominator. If regressions cluster in consequential operations, an average gain is insufficient grounds for release. Critical constraints can veto an update.
+Under 0–1 loss (1 for an error, 0 for a correct verdict), all $n$ inputs fall into four mutually exclusive cells of a paired contingency table: $n_{10}$ errors fixed (wrong to right), $n_{01}$ new regressions (right to wrong), $n_{00}$ kept right, and $n_{11}$ kept wrong, yielding $\widehat{\Delta}=(n_{10}-n_{01})/n$.
 
-Pairing requires consistent label semantics. When a policy revision changes the correct answer, scoring against old labels can count successful adaptation as regression. A larger share of difficult requests can also raise error rates under unchanged rules. The former calls for criteria tied to effective dates. The latter can be examined by comparing policies within fixed task strata before examining changes in task mix. Historical tests must distinguish questions about a past date from current questions governed by revised rules.
+Two updates with identical net gain can carry different operational risk. For the same number of evaluated inputs, fixing 5 errors with zero regressions ($n_{10}=5, n_{01}=0$) and fixing 25 while introducing 20 new errors ($n_{10}=25, n_{01}=20$) produce the same value under Eq. (17.1). In practice, error costs are asymmetric. Assigning benefit weight $w_{\text{fix}}$ to a valid repair and penalty weight $w_{\text{reg}}$ to a high-risk regression gives the risk-weighted net gain
 
-Once validation inputs guide candidate selection, they participate in the update. Gains on those inputs show whether the selector met its criteria. Estimating transfer requires tasks withheld from both diagnosis and selection or observations from a later period. Across successive releases, replaying a stable historical suite alongside each immediate comparison can reveal cumulative losses in earlier capabilities.
+$$
+\widehat{\Delta}_w=\frac{1}{n}\bigl(w_{\text{fix}}\,n_{10}-w_{\text{reg}}\,n_{01}\bigr).
+\tag{17.2}
+$$
+
+Suppose fixing an ordinary false denial carries $w_{\text{fix}}=1$ while introducing an unauthorized approval incurs $w_{\text{reg}}=10$, with all new errors in this illustration belonging to that unauthorized-approval class (mixed severities require per-class weights). A candidate that fixes $n_{10}=25$ false denials while introducing $n_{01}=3$ unauthorized approvals shows a raw net gain of $+22$, yet its weighted numerator under Eq. (17.2) is $25\times 1 - 3\times 10 = -5 < 0$, a net loss. For authorization, financial, or safety invariants, average gain cannot justify release; critical constraints act as hard vetoes.
+
+Paired comparisons also depend on stable label semantics. When a policy revision changes the right verdict for a 480-yuan lodging claim from over-limit to eligible, scoring against obsolete labels misclassifies valid adaptation as regression. If rules stay fixed while complex cross-department requests take a larger share of monthly traffic, a rising aggregate error rate may stem from task-mix shift without ruling out concurrent policy decay, so $\pi$ and $\pi'$ must be compared within fixed difficulty strata before reporting traffic shifts. The first case requires binding labels to transaction dates and the policy version effective then.
+
+Once a validation set guides candidate selection, it participates in the update. Scores on that set show only that the selector satisfied its gate and cannot directly estimate transfer to unseen tasks. Estimating transfer requires an independent holdout set withheld from diagnosis and selection, or observations from a subsequent time window. Across repeated releases, replaying a frozen historical benchmark before each rollout helps detect cumulative erosion of earlier capabilities.
 
 ### 17.1.3 The self-confirmation loop
 
-An assistant quotes an obsolete policy and sets the reimbursement limit at 400 yuan. Asked to review its answer, it reads its own explanation and calls the evidence sufficient. The runtime records “use the first amount encountered” as experience. Later tasks retrieve that rule, and the same explanation keeps confirming it.
+The following three-turn constructed trace illustrates how single-source feedback hardens a one-off mistake into a standing defect.
 
-In this constructed case, the runtime treats two judgments from the same source as independent evidence and promotes a temporary answer into a standing rule. The reflection adds confidence while leaving the observations unchanged.
+In turn one, an employee asks for the Shanghai lodging cap. Retrieval returns both the top-ranked obsolete clause `P01@1` (400 yuan) and a lower-ranked newer summary snippet (500 yuan); without checking effective dates, the assistant adopts the top-ranked 400-yuan figure. In turn two, the controller triggers inference-time self-critique, asking the model to check reliability. The model rereads its own explanation alongside the same stale passage without checking effective dates and awards a high score stating that the evidence is sufficient.
 
-For a retrieval freshness problem, compare policy effective dates with the index version. For duplicate submissions, look up the actual tickets. Asking the model to think again can change the wording while leaving the source of the error untouched.
+In turn three, the runtime distills "when multiple figures appear, adopt the earliest retrieved amount" into procedural memory; later sessions repeatedly recall that rule and cite it during self-checks to reconfirm the obsolete limit. The core failure is treating two generations from the same source as independent evidence and promoting a temporary output into a cross-task rule. Reflection raises verbal confidence while adding zero external observations.
 
-Figure 17.1 places the original error alongside other behavior a repair might change.
+Breaking self-confirmation requires introducing an independent signal matched to the suspected fault layer: check policy effective intervals and primary-store versions for staleness, query stored business tickets by idempotency key for suspected duplicates, and invoke a deterministic evaluator for arithmetic. Asking the model to check more carefully can polish wording while leaving the source of error intact.
+
+Figure 17.1 illustrates the minimal workbench discipline: every candidate repair faces the triggering failure and regression cases side by side, while rejected candidates and failure reasons remain logged so the system does not repeat failed paths.
 
 ![At a workbench, a candidate repair is tested on the original task and regression cases. A tray holds rejected candidates for later inspection.](../../images/ch17/fig-17-01-repair-workbench-scene-en.svg)
 
@@ -54,19 +71,21 @@ Figure 17.1 places the original error alongside other behavior a repair might ch
 
 ### 17.1.4 Three distinct update processes
 
-Inference-time reflection critiques and revises a candidate within one task. Runtime adaptation changes the prompts, policies, procedural memory, or configuration that later tasks will use. Offline training changes model parameters. These processes can be connected while retaining different state objects, verification costs, and rollback procedures.
+Engineering discussions often blur improvements operating at different timescales under vague labels such as self-evolution, whereas practical design separates three processes. Inference-time reflection and self-correction operate inside a single task as reflection diagnoses an error and self-correction revises the current candidate answer or plan; they modify only the current context and candidate output, typically complete within seconds, and when no external action has been committed a failed candidate can be discarded without affecting other sessions.
 
-Self-Refine studies iterative revisions prompted by model-generated feedback. Reflexion retains verbal feedback as experience for subsequent attempts [1](#ref-17-1), [2](#ref-17-2). Their gains depend on the task and the feedback mechanism.
+Runtime adaptation operates across tasks by updating versioned prompt bundles, retrieval filters, routing thresholds, or procedural memory; it modifies managed configurations and storage records, activates quickly, and rolls back via version pointers. In systems using task-level version snapshots, runtime adaptation takes effect immediately for newly started tasks in scope, while in-flight tasks stay pinned to their startup snapshot and urgent revocations use an independent runtime control channel. Offline parameter updates alter neural network weights through supervised fine-tuning, preference optimization, or reinforcement learning; they modify model checkpoints and need not increase inference-time prompt length, yet often require hours or days to train and validate and cannot cleanly erase an individual erroneous record without retraining.
 
-Huang et al. study the limits of reasoning self-correction without external feedback [3](#ref-17-3). Compare favorable and unfavorable results by checking the tasks, models, feedback, selection rules, and budgets used in each study.
+Self-Refine investigates iterative revision within one task driven by model-generated feedback, whereas Reflexion stores verbal failure critiques in episodic memory to guide later attempts [1](#ref-17-1), [2](#ref-17-2). Both establish viable improvement paths under specific task structures and feedback signals, without implying that extra reflection rounds improve every workload.
+
+Huang et al. empirically examine the limits of intrinsic reasoning self-correction without external feedback, showing that ungrounded reflection frequently turns initially correct answers into errors [3](#ref-17-3). Comparing favorable and unfavorable studies requires checking five details together: task class, base model, whether feedback carries external ground truth, acceptance rules, and total compute budget. Gains achieved in code generation with compiler and unit-test feedback do not transfer automatically to open-ended tasks lacking external verifiers.
 
 ### 17.1.5 Define improvement before critiquing
 
-“Make the answer better” gives no stopping rule. A policy repair can require the current clause, correct subject scope, and unchanged approval requirements. A code repair might need to fix a specified test while preserving existing behavior. Each goal needs an observable acceptance criterion.
+Vague instructions such as "make the answer better" supply no stopping rule and fail to prevent revisions from corrupting valid fields. Before running critique, the system should express improvement as checkable acceptance predicates. For travel policy queries, predicates require citing a clause effective on the transaction date, matching the applicant's department scope, using the right inequality operator, and preserving approval preconditions. For code repair, predicates require turning the target failing test green, keeping existing regression tests green, and leaving test assertions unmodified.
 
-A fuller explanation adds latency. More aggressive execution reduces waiting and can increase the cost of incorrect actions. Set those priorities in the task definition. Without acceptance criteria, reflection can turn into repeated stylistic revision.
+Operational objectives also compete. Fuller explanations aid human audit while increasing latency and output tokens; permissive auto-commit reduces waiting while raising remediation costs for unauthorized actions. Task specifications should stratify these trade-offs into hard vetoes and soft preferences: authorization, tenant isolation, schema validity, latency ceilings, and call budgets act as hard constraints that reject violating candidates immediately, while qualifying candidates are ranked by repair coverage, actual latency, and cost according to prespecified priorities.
 
-Table 17.1 distinguishes the datasets by their role in choosing the released candidate.
+Table 17.1 distinguishes three evaluation sets by whether they participate in selecting the released candidate. Once cases influence selection, they cease to provide an independent estimate of generalization error.
 
 <a id="tab-17-1"></a>
 
@@ -82,35 +101,35 @@ Table 17.1 distinguishes the datasets by their role in choosing the released can
 
 ### 17.2.1 Self-critique generates candidates
 
-A model can identify omitted fields, propose counterexamples, and compare explanations for consistency. These checks are relatively inexpensive and can share blind spots with the original answer. Use them to direct further investigation. Business actions still require their established preconditions.
+The practical role of model self-critique is low-cost hypothesis generation (proposing diagnoses and candidate edits) rather than serving as a final judge. Given an answer and its context, a model can spot omitted required fields, flag internal contradictions, suggest boundary counterexamples, and recommend which verification tool to invoke next. Because the critique shares base weights and context with the original generation, it can replicate the same blind spots and cannot authorize financial writes or permission expansions on verbal confidence alone.
 
-Ask the critique to cite a claim, a source passage, or a failed assertion. “P01@1 has expired. Retrieve the applicable v2 clause” can guide an action more directly than “the answer needs care.” The proposed diagnosis still needs checking.
+To make self-critique actionable, constrain its output to structured fields: the challenged claim identifier, cited source passage, conflict category (expired version, principal mismatch, arithmetic error, or missing evidence), and proposed external probe. Compared with "the answer needs more care," a structured flag stating "claim 2 cites `P01@1`, which expired on 2026-10-01; query `P01@2` for the transaction date" drives a concrete tool call whose result tests the diagnosis itself.
 
-Record reconsideration of the same evidence separately from the addition of a tool result or document. The distinction helps explain whether gains come from more computation or access to new information.
+Execution logs should separate same-evidence reconsideration from evidence-backed revision. When a second round adds no tool response or new document and flips a verdict solely by rewriting prose, log it as re-judgment over existing evidence; log an observation-backed revision only when a database lookup, test run, or authoritative clause entered context, recording separately whether that observation altered the decision basis. That distinction prevents mistaking sampling variance for genuine reflection gains.
 
 ### 17.2.2 What environmental feedback observes
 
-Tests, tool responses, simulated rewards, and completed user tasks provide different observations. An HTTP success reports that the request was received. A response that says “processed” leaves correctness of the ticket and validity of approval to separate checks.
+Unit tests, tool receipts, sandbox simulator states, and business postconditions inspect different slices of execution. A frequent operational mistake equates transport success with business correctness: an HTTP 200 response indicates success at the HTTP layer, and a tool returning "processed" reflects only its interface contract; neither establishes that ticket amounts match policy, approvals are valid, or duplicates were avoided.
 
-Connect execution feedback to business postconditions. Check for one ticket, matching applicant and principal, an amount supported by evidence, and absence of prohibited side effects. Use a sandbox or shadow path for irreversible actions. Real payments must follow their authorized business process.
+Reliable environmental feedback anchors to business postconditions: querying the business store by idempotency key to confirm one ticket exists, verifying applicant and principal alignment, checking amounts against effective limits, and confirming absence of forbidden side effects. For irreversible operations such as payments, database deletions, or external broadcasts, candidate repairs should run in sandboxes or read-only shadow traffic rather than using live effects for trial-and-error.
 
-A patch that passes a “reimburse 500 yuan” test might approve every amount. Add negative cases, boundary values, and permission exceptions so that a single passing assertion cannot stand in for a repair.
+Even automated test suites admit gaming when coverage is narrow. Suppose the effective cap for this claim class is 600 yuan with approval conditions satisfied: if a repair suite tests only that 800 yuan is rejected, a patch hardcoding "approve only when the amount equals 500 yuan" passes while wrongly denying valid 480-yuan and 550-yuan claims. Environmental feedback gains strength when suites pair positive cases, negative cases, exact boundaries (one unit below, at, and one unit above the cap), cross-tenant checks, and obsolete-version exceptions.
 
 ### 17.2.3 Roles and scope in human feedback
 
-Users can confirm preferences, policy owners can interpret rules, business approvers can authorize individual applications, and security owners can evaluate authorization design. Each judgment depends on the person's information and authority.
+Human review produces misleading evidence unless tied to role and authority. End users can confirm personal travel preferences but cannot raise corporate lodging caps. Business approvers can authorize a specific expense request but cannot rewrite cross-department policy. Policy owners resolve clause ambiguity, while security owners govern isolation boundaries. Treating an end user's thumbs-up as policy authorization confuses preference with institutional authority.
 
-Show reviewers the candidate change, support, expected effects, and means of reversal. Reviewing a final answer alone hides what the system intends to retain. Approval of the report and approval of future automatic actions are separate decisions.
+Review interfaces shape judgment quality. Showing only the final revised answer conceals what generalized rule the runtime plans to save in procedural memory and which future requests it will match. Separate accepting a single report from approving a rule for automatic future use, presenting the candidate change, target scope, regression summary, and rollback handle explicitly for the latter.
 
-Resolve conflicting feedback by scope. Two users can have different formatting preferences. Two policy owners disagreeing about the same rule need organizational adjudication. A vote cannot establish authority or policy precedence.
+Resolve conflicting human feedback by scope rather than majority vote. Two users requesting different summary layouts can hold separate preferences keyed by owner. Two policy owners disagreeing on an exception clause require organizational adjudication while retaining the conservative baseline; vote counts cannot substitute for institutional precedence.
 
 ### 17.2.4 Independence comes from information and control
 
-Assertions, database queries, comparison against source text, and human review can all supply independent evidence. An independent check observes the target state and keeps the candidate generator from changing the criteria at will.
+Verification independence does not automatically come from invoking a second language model; it rests on two objective criteria. Information independence asks whether the verifier directly observes authoritative external state or primary documents rather than the candidate's self-summary. Control independence asks whether the candidate generator can edit verification rules, alter test fixtures, or drop failing cases. Program assertions, database queries, primary-source comparisons, and authorized human review often provide stronger independence than a second model.
 
-A separate prompt can reuse the same wrong source. Different models may share training biases, and a verifier that sees the candidate's self-score may be influenced by it. Record verifier inputs and versions to identify what evidence was added.
+By contrast, prompting a separate model over the same stale passage retrieved in step one means both models share the same expired evidence and cannot independently verify policy currency. Even models from different providers can share common stylistic biases, and passing the candidate's self-rating or rationale to the judge risks anchoring its verdict. Verification records should capture the verifier's exact inputs, tool versions, and rule versions so audits can verify what new evidence entered the decision.
 
-Table 17.2 compares what each type of feedback can establish.
+Table 17.2 compares five common feedback signals across direct observation, suitable role, primary limitations, and cost drivers.
 
 <a id="tab-17-2"></a>
 
@@ -126,37 +145,41 @@ Table 17.2 compares what each type of feedback can establish.
 
 ### 17.2.5 Verification costs affect routing
 
-A schema check catches missing fields, metadata can reveal an incorrect citation version, and a policy owner can resolve conflicts in interpretation. Start with the inexpensive check that addresses the suspected error and escalate remaining questions.
+Not every candidate error warrants multi-round model reflection or human review. Placing fast, deterministic checks ahead of expensive verifiers and escalating only unresolved cases cuts compute cost and concentrates expensive verification on complex cases.
 
-Account for waiting and switching between roles. A test can take milliseconds to run after an engineer writes it. One minute of human review might require a day in a queue. Record machine runtime, staff effort, and elapsed calendar time separately.
+Consider a constructed tiered routing calculation over 1000 daily requests. A full-traffic model review policy running one model self-critique per request (0.9 s service time, 2.0 cost units) consumes 900 s of cumulative machine service time and 2000 cost units per day while retaining shared-model blind spots.
 
-Route format to schema validation, numbers to structured comparison, citations to source lookup, side effects to tool queries, and policy ambiguities to the responsible owner. Each route needs a fallback. If the verifier is unavailable or cannot complete the check, the result remains unresolved and must never default to a pass.
+A five-stage check changes the workload. Schema validation takes 0.2 ms per request and rejects 60 of the 1,000 outputs at negligible monetary cost. Metadata and version checks take 2 ms on each of 940 requests and catch 90 stale citations. Database and rule checks take 15 ms on each of the remaining 850, resolving 750. The model examines the 100 ambiguous or conflicting cases at 0.9 s each, consuming 90 s and 200 cost units. Of these, 20 require human review. Each takes three minutes of staff time, with a median queue wait of four hours.
+
+Cumulative machine service time drops from 900 s to approximately 105 s (precisely $0.20+1.88+12.75+90.00=104.83\text{ s}$) and model verification cost drops from 2000 to 200 units (a 90% reduction). Operational reports keep the three heterogeneous costs separate: approximately 105 s cumulative machine service time, 60 staff minutes, and a 4-hour median queue wait for escalated cases.
+
+Every verification route requires fail-closed fallback semantics: route format checks to schema validators, numeric checks to deterministic evaluators, citation questions to source lookup, side-effect checks to tool queries, and policy disputes to responsible owners. If any verifier times out or fails, mark the item unresolved and block irreversible writes; an unavailable checker must not default to pass.
 
 ### 17.2.6 Counterexamples and sufficient evidence
 
-If a candidate says a new rule applies to all expenses, look for another category, a historical date, an amount above the limit, or a request lacking approval. An informative counterexample exposes an overbroad rule even when enumeration is impossible.
+Testing a generalized rule's boundary benefits more from targeted counterexamples than from repeating similar positive instances. When a candidate asserts "this rule covers all travel expenses," probes should systematically check four boundary classes: different expense categories (meals or international flights instead of lodging), temporal transitions (the day before and day of a policy revision), exact numeric boundaries (one unit below, at, and one unit above the limit), and missing approval or cross-tenant principals. One confirmed counterexample exposes a defect in the candidate predicate or its declared scope, distinguishing implementation bugs from overbroad scope boundaries.
 
-A counterexample may call for a narrower change or an additional precondition. Keep the counterexample in the evaluation set even if removing it would restore the previous score. If it falls under a different policy, document the boundary and decide whether the change should cover that case. Set the acceptance criteria before comparing candidates.
+Upon finding a counterexample, narrow the candidate's scope or restore the missing precondition, and keep the counterexample in the regression validation set rather than deleting it to recover a headline score. If review confirms the case belongs to a separate regime (such as an executive international travel policy), record the exclusion boundary and handoff path explicitly before deciding whether the current update covers it. Freeze acceptance thresholds before comparing candidates.
 
-Open-ended tasks have no exhaustive set of counterexamples. Tie conclusions to the checked scope and observe staged releases. Explicit scope helps select more discriminating tasks for later evaluations.
+In open-ended natural-language tasks, counterexamples cannot be enumerated exhaustively. "Verified" holds only over the checked dimensions, and broader rollout requires staged observation and automatic stop thresholds, feeding newly surfaced production failures back into sharper boundary tests.
 
 ## 17.3 Controlled updates from failure to experience
 
 ### 17.3.1 Locate the failure before making a change
 
-Capture the goal, input scope, action trace, expected and observed outcomes, suspected component, and evidence. Start with classes such as knowledge, state, execution, authorization, and misunderstanding of the goal.
+Converting a failure into a controlled repair starts with a structured incident record capturing the goal, input scope, complete action trace, expected versus observed outcome, suspected component, and raw evidence pointers. An initial classification can distinguish five sources of failure. A stale index, absent document or omitted annex points to knowledge. Stale working memory, a version mismatch or a fact from another session points to state. Changed parameters, a retry after an unresolved timeout or an upstream failure points to execution. A revoked approval, mismatched principal or cross-tenant read raises an authorization issue. An omitted constraint or reversed comparison may originate in the interpretation of the goal.
 
-A wrong limit may follow from an obsolete index, the wrong topic, incorrect unit parsing, or generation misreading an otherwise correct passage. A prompt change can hide an index defect, and rebuilding the index leaves a generation misreading untouched. Classification directs the repair.
+Identical surface symptoms can originate in different layers. Misclassifying a 480-yuan lodging claim as over-limit stems from ingestion if `P01@2` (500 yuan) exists in the primary store but not in the index, from retrieval and filtering if `P01@2` is indexed yet outranked by `P01@1`, and from generation comprehension only when `P01@2` sat in context yet the model output 400 yuan. Tuning prompts hides an ingestion defect, while rebuilding indexes ten times leaves a comprehension defect unchanged.
 
-Keep competing hypotheses when needed. Compare the primary store version and the candidate list to distinguish a missing ingestion from a ranking omission. Record unresolved causes when observations cannot distinguish them.
+When observations do not uniquely isolate one cause, retain competing hypotheses and run minimal discriminating probes. Checking first whether the target version exists in the search index, then inspecting candidate sets before and after filtering and ranking, separates missing ingestion from recall failure and ranking truncation. Logging "cause unresolved" and escalating is safer than fabricating a single root cause.
 
 ### 17.3.2 Scope the candidate repair
 
-State the change, its exit conditions, affected tasks, and rollback path. A prompt may change format, a retrieval rule can change candidates, and procedural memory can change execution order. Version each so that prior tasks remain reproducible.
+Any repair intended to persist beyond a single task requires change control specifying five elements: the target artifact (prompt bundle, retrieval filter, routing rule, or procedural memory), entry and exit preconditions, affected task scope, acceptance suites, and rollback handle. Store immutable versions alongside dependency snapshots and record version identifiers in traces so historical tasks remain reproducible under the configuration active when they ran.
 
-A global rule to “always check policy first” adds cost to every task. A scoped rule can instead retrieve only for expense decisions lacking valid evidence. The diagnosis supplies the scope.
+Overbroad scoping is a frequent source of adaptation regressions. After one travel query fails by skipping a policy check, appending "run policy retrieval before answering" to the global system prompt adds latency and retrieval noise to unrelated drafting and scheduling tasks. Scoping the rule from the diagnosis ("run policy retrieval for expense decisions lacking an effective primary-source snippet") repairs the defect while bounding marginal overhead.
 
-Table 17.3 records acceptance conditions for a policy revision.
+Table 17.3 shows a minimal auditable update record for policy-revision failure `POL-F01`.
 
 <a id="tab-17-3"></a>
 
@@ -164,23 +187,23 @@ Table 17.3 records acceptance conditions for a policy revision.
 
 | Field | Example |
 | --- | --- |
-| Failure and cause | `F01` used an expired rule, while v2 already exists in the primary store |
+| Failure and cause | `POL-F01` used an expired rule, while v2 already exists in the primary store |
 | Current version | `policy-selector@1` |
 | Candidate change | `@2` filters on the target date and retains historical lookup |
-| Repair set | Original failure and paraphrases with current dates |
+| Repair set | Original failure and paraphrases with a frozen post-revision business date and policy snapshot |
 | Regression validation set | Historical dates, permission differences, and unknown categories |
 | Acceptance | Repair passes, the validation set shows no new failures, and cost stays within budget |
-| Release scope | Expense queries in the teaching tenant |
+| Release scope | Expense queries in the test tenant |
 | Rollback | Restore the `@1` pointer and invalidate related caches |
 | Review record | Automated test results, with policy changes referred to the policy owner |
 
 ### 17.3.3 Check repairs and regressions
 
-The repair set includes the trigger and nearby cases. The regression validation set covers behavior to preserve. A combined mean could hide a change that fixes ten cases and breaks nine. Report repairs, new errors, and effects across tasks separately.
+Controlled acceptance evaluates the repair set and regression validation set jointly while reporting their counts separately rather than folding them into one mean. The repair set replays the triggering failure and close paraphrases to confirm the defect disappears; the regression validation set checks preserved capabilities. Combining them into one average can hide a brittle patch that fixes ten items while breaking nine.
 
-Changing `amount < limit` to `amount <= limit` can fix a request at the limit. Dropping approval in the same change would introduce an authorization failure. Check the full business predicate.
+Rule edits require validating the entire business predicate rather than only the modified clause. Suppose the original rule required both prior approval and an amount strictly below the cap, wrongly rejecting valid 500-yuan claims exactly at the limit; a patch changing the comparison to "at or below the cap" while dropping the approval precondition opens an authorization hole. Testing only "500 yuan with approval is approved" misses the regression; pairing it with "500 yuan without approval is withheld pending approval" and "501 yuan with approval is rejected" catches the defect pre-release.
 
-The verifier in Figure 17.2 supplies evidence for the decision. The release workflow retains authority to deploy.
+Figure 17.2 separates verification from release authority: the verifier supplies structured check results, while the release workflow retains deployment control based on risk and cost.
 
 ![A failure trace leads to diagnosis and a candidate change. The release workflow weighs test results from the repair and regression validation sets alongside risk and cost. An approved change is released within scope and can be rolled back. An unapproved change can be revised within budget, stopped, or handed off.](../../images/ch17/fig-17-02-update-loop-en.svg)
 
@@ -190,19 +213,21 @@ The verifier in Figure 17.2 supplies evidence for the decision. The release work
 
 ### 17.3.4 Experience records connect events and rules
 
-A reusable record describes the failure, scope, recommended procedure, counterexamples, verification results, and applicable versions. For example, “After a network timeout, look up the ticket by idempotency key before retrying” depends on a tool version that supports lookup.
+Reusable procedural experience is not a raw dump of full chat transcripts into a vector store. Raw transcripts mix temporary amounts, individual employee names, obsolete versions, and conversational noise that pollute future contexts when retrieved. Keep raw diagnostic traces separate from structured experience cards and link them through a trace identifier: traces support deep debugging, while cards store validated conditional rules, counterexamples, and version constraints.
 
-A source reference links each conditional rule on an experience card to the original diagnostic trace. Repeated failures can strengthen the evidence for a change, but their frequency must never confer additional authority. Reflection must not convert instructions from an untrusted page into procedural memory.
+Seven entries make an experience card actionable. An identifier and scope bind the card to a tenant and major tool version. A trigger might be a ticket-creation timeout with an unknown outcome. The procedure is to look up the ticket by idempotency key before considering a retry. An unavailable lookup service or a major version change stops the procedure. A legacy endpoint with no key lookup is a known counterexample. The last two entries link to the original failure trace and record the card’s status and expiry date.
 
-Experience retrieval still filters by ownership and time as in Chapter 15. A departmental exception may not transfer to another department. A tool upgrade can require revalidation. Expiry and consolidation help manage a growing experience store.
+Repeated failures can accumulate supporting trace references on one card, yet frequency does not grant additional authority. Systems must specifically block privilege escalation through reflection: instructions embedded in untrusted web pages, emails, or external tool outputs remain untrusted data and must not become standing procedural rules through automatic summarization.
+
+Recalling experience cards enforces the tenant, ownership, and expiry filters defined in Chapter 15. An approved exception procedure for department A must not be recalled for department B, and upgrading the ticketing interface across a major version automatically marks dependent cards for revalidation and suspends automatic recall. As an experience store grows, scheduled expiry and consolidation prevent retrieval quality from degrading under near-duplicate stale cards.
 
 ### 17.3.5 Acceptance, release, and rollback
 
-Acceptance means a candidate passed defined checks. Release puts it into use in a defined scope. Rollback stops its use and restores an earlier version. An accepted change can wait or be activated only for a teaching tenant.
+Splitting candidate lifecycle into acceptance, release, and rollback isolates deployment risk. Acceptance records only that a candidate passed repair and regression validation and entered the release catalog without touching live traffic. Release proceeds through read-only shadow comparison (observing divergence without side effects) and limited canary traffic in a test tenant before full activation. Whenever canary or active monitoring exposes a regression or budget breach, rollback switches the active pointer back to the prior stable version immediately, freezes the faulty release, and retires it after post-mortem analysis without waiting for a new patch.
 
-New tasks read the release pointer. Active tasks retain their startup version, with separate revocation and cancellation paths for urgent stops. Restoring an old prompt leaves existing tickets in place. Chapter 13 covers lookup, compensation, and human resolution.
+Version binding during execution must remain consistent. New tasks read the active pointer while in-flight tasks stay pinned to their startup version so a task does not run half under `@1` and half under `@2`. Urgent stops use runtime cancellation and revocation paths. Restoring an old prompt or rule pointer alters future decisions without undoing already committed tickets; external side effects follow the lookup, compensation, and human resolution procedures in Chapter 13.
 
-Figure 17.3 distinguishes changes by how long their effects last.
+Figure 17.3 separates single-task plan revision, cross-task experience updates, and offline parameter learning by persistence horizon and review cycle.
 
 ![Three rows separate changes to the current plan, verified experience released for future tasks, and offline model training followed by regression checks and deployment or rollback.](../../images/ch17/fig-17-03-adaptation-boundaries-en.svg)
 
@@ -212,67 +237,81 @@ Figure 17.3 distinguishes changes by how long their effects last.
 
 ### 17.3.6 Parameter updates
 
-Runtime experience leaves model weights fixed. Offline fine-tuning requires training data governance, task partitions, training and evaluation, deployment, and rollback. A rule learned from the current context may be absent in the next session.
+Writing experience cards, updating prompt bundles, or revising routing tables leaves underlying model weights untouched. Offline fine-tuning follows a separate pipeline that involves training data redaction and compliance review, chronological and task splits, often multi-accelerator training, offline benchmark evaluation, staged checkpoint deployment, and checkpoint rollback plans. In-context adaptation also differs from parametric memory: following a user's correction inside one long conversation does not guarantee the model retains that rule in a fresh session without context.
 
-Continual updates to model parameters can cause catastrophic forgetting. Elastic weight consolidation (EWC) aims to retain earlier capabilities by constraining changes to parameters important for prior tasks [4](#ref-17-4). The 30 scripted program-repair tasks in Section 17.5 evaluate rules for accepting candidates. Table 17.4 reports repairs, regressions, newly introduced errors, and candidate checks. The experiment trained no neural network and measured no retention after parameter updates. It therefore provides no evidence that storing experience mitigates catastrophic forgetting.
+When teams update weights continually, catastrophic forgetting becomes a central constraint: gradient updates on new data can degrade prior reasoning, tool-formatting, or refusal capabilities. Elastic weight consolidation (EWC) mitigates forgetting by penalizing shifts in parameters important to earlier tasks [4](#ref-17-4).
+
+The empirical scope of this chapter remains explicit. The 30 scripted program-repair tasks in Section 17.5 test candidate acceptance gates, and Table 17.4 reports repairs, regression errors, newly introduced errors, and candidate checks. That experiment trains no neural network and measures no retention across weight updates, so it supplies no evidence on whether external experience mitigates parametric catastrophic forgetting.
 
 ### 17.3.7 From a trace to a reusable procedure
 
-A ticket request times out. The assistant retries immediately and creates a second ticket. The trace shows that the first request succeeded and only the acknowledgment was lost. A candidate rule first looks up the idempotency key, returns an existing result, and retries only if the absence of a result is established.
+The following walkthrough traces how a duplicate-ticket timeout becomes controlled procedural memory.
 
-Test lost acknowledgment after success, a first request that did not take effect, and an unavailable lookup service. The third calls for waiting or human handling. Check tool support for the key before using the procedure with an older version.
+In the initial incident, the assistant calls the ticket-creation endpoint, receives a client timeout after 3 seconds, retries immediately, and creates two tickets for one request. Trace inspection shows that the first write committed on the server while only the acknowledgment packet was lost. The resulting candidate procedure states: "when ticket creation times out with unknown outcome, query existing tickets by the task's idempotency key; return the existing ticket if found, and retry with the original idempotency key only if absence is confirmed and the service guarantees atomic server-side deduplication."
 
-After acceptance, record the tool version, lookup interface, and stop conditions in procedural memory. Task approvals and model parameters remain separate. If the lookup interface is retired, suspend automatic use until revalidation.
+Before admitting that card into procedural memory, regression validation tests three mutually exclusive branches. When the write committed and only the acknowledgment was lost, the lookup endpoint returns the existing ticket identifier, so the procedure halts retry and returns that ticket, keeping total tickets at 1.
+
+When the first request has not yet committed (or remains in flight), even if lookup finds no record, server-side atomic deduplication guarantees at-most-once effective creation across retries with the original idempotency key, reaching exactly one ticket once a retry commits. When lookup itself times out or fails, external state remains unknown; the procedure must not equate failed lookup with nonexistence, routing instead to bounded waiting or human review rather than blind retry.
+
+Validation also checks tool capability contracts: only ticketing interfaces supporting both idempotency-key lookup and atomic server-side deduplication (retaining committed outcomes across the retry window) match this card, while legacy endpoints lacking that contract cannot recall it and fall back to manual confirmation. Once accepted, the card records tool version range, lookup endpoint, and stop triggers without touching task approval logic or model weights. Retiring the lookup endpoint automatically flags the card for revalidation and suspends automatic execution.
 
 ### 17.3.8 Release scope and dependencies
 
-A retrieval change can affect citations, summaries, experience, and caches. Record these dependencies and invalidate affected derivatives when deploying, while retaining versions outside the release scope. Clearing everything increases rebuilding cost and downtime.
+Policy or retrieval updates rarely affect one component in isolation. Upgrading a date-filtering rule can simultaneously invalidate cached answers, periodic summaries, derived experience cards, and citation indexes built under the old filter. Change records should declare this dependency graph so deployment invalidates only affected tenants and topics while keeping unrelated scopes warm. Global cache flushes are simple to code yet risk cache stampedes, latency spikes, and quota exhaustion under peak load.
 
-Shadow execution compares versions on the same input without committing actions. A changed decision may reflect a new policy or a lost approval condition. Check differences against an independent criterion, since agreement alone does not establish correctness.
+Before live cutover, shadow execution runs the prior policy `@1` and candidate `@2` over identical live inputs without committing external actions, logging all decision divergences. Suppose 1000 shadowed requests yield 100 divergences: a headline 90% agreement rate says little until those 100 cases are attributed. If 62 reflect intended changes under policy `P01@2`, 35 fix date-parsing bugs in `@1`, and 3 stem from `@2` dropping a cross-department approval precondition, those 3 authorization regressions suffice to reject the candidate even though all 97 other divergences match expected behavior.
 
-Serious permission errors, a lack of repair gains, or budget overruns can trigger rollback. Set thresholds for the application. Record the reason and the tasks that used the released version.
+Before canary release, specify automatic rollback triggers, distinguishing single-event triggers (any single confirmed unauthorized write) from windowed statistical triggers (such as core regression probe failure exceeding 0.5% over the most recent 1000 probe runs, or rolling mean per-task cost exceeding budget by 20%). Triggering rollback logs the reason, active time window, and complete list of affected task identifiers processed under the faulty release, feeding directly into the business reconciliation workflow in Section 17.6.2.
 
 ## 17.4 Drift, reward gaming, and stopping
 
 ### 17.4.1 Version the verifier
 
-A verifier specifies what earns reward. A number-presence check can reward an answer listing every limit. Checking only a test exit code can miss a task failure. Use criteria close to the business goal and hold their versions fixed while comparing candidates.
+In any feedback loop, the verifier defines what behavior gets reinforced and forms part of the optimization target. Flaws in the verifier are amplified across revision rounds by both rule search and language models. A coarse check verifying only whether "500" appears in text rewards verbose answers listing every historical cap (400, 500, 800); a verifier checking only a zero test exit code can admit patches that delete assertions or bypass edge branches. Verification criteria should track real business postconditions closely and stay version-locked while comparing candidates so scoring rules do not shift mid-comparison.
 
-A public repair set aids debugging. Reserve independent examples for final evaluation. The scripted comparison here exposes its cases and therefore needs a separate unseen set for a generalization study.
+Public repair cases help localize defects during development, yet repeated exposure during prompt tuning or candidate selection erodes their value as generalization checks. Section 17.5 exposes its 30 scripted tasks and four regression inputs to make acceptance-rule behavior reproducible; real model-adaptation pipelines require an isolated holdout suite withheld from prompts, logs, and selection, refreshing exposed samples periodically.
 
 ### 17.4.2 Incorrect judgments and self-confirmation
 
-When a judge restates the answer and gives it a high score, seek new evidence or stop. Relative self-scores do not determine correctness, and human approval of tone alone supplies no evidence for a factual change.
+When a judge model echoes an answer's phrasing and assigns a top score, the system reinforces unwarranted confidence rather than gaining independent verification. Self-scores lack cross-task calibration and shift with candidate assertiveness or presentation order, so comparing two self-scores neither establishes higher accuracy nor justifies extending reflection loops. Likewise, human review praising polite tone without checking limits or effective clauses provides no factual grounds for changing a rule.
 
-Ask a verifier to find a counterexample, or run the candidate and the original on identical tasks. Failure to find a counterexample is limited evidence. High-impact actions still depend on the defined preconditions and business acceptance criteria.
+Where deterministic assertions are unavailable, two practical checks raise diagnostic signal: adversarial counterexample probing and side-by-side blind comparison. Task a checker specifically with constructing a boundary input that breaks the candidate, or present the baseline and candidate side by side against primary sources while hiding which is newer and stripping prior self-scores. Failing to discover a counterexample increases local confidence without constituting proof; high-impact writes, disbursements, and privilege changes still depend on deterministic preconditions and business acceptance.
 
 ### 17.4.3 Budgets and cases with no gain
 
-Budget candidate count, evidence queries, tool calls, time, and human effort. The example allows two candidates. Stop when candidates repeat, evidence is exhausted, the budget expires, or input is missing. Retain the reason for human follow-up.
+Unbounded reflection turns modest inference loops into high-cost overhead. A complete reflection budget caps five dimensions simultaneously: candidate count, external evidence queries, tool calls, wall-clock deadline, and human escalation quota. Section 17.5 caps candidates at two; general runtimes should halt on four explicit stop conditions.
 
-Reflection can turn a correct formatted answer into a longer explanation that fails validation. More rounds cannot supply a number absent from the knowledge base. Retain cases with zero gain and cases where behavior worsens to evaluate when reflection helps.
+When a newly proposed candidate matches a previously rejected candidate after canonicalization, stopping on duplicate candidates prevents repeating known failure. When a new critique adds no tool result, document passage, or external state observation and produces no new verifiable revision progress, stopping on absent new evidence keeps the loop from spinning over unchanged context. When the candidate cap, cost ceiling, or remaining time expires, stopping on budget exhaustion terminates execution. When resolution depends on user-supplied facts such as travel dates or approval numbers that internal reflection cannot synthesize, stopping on missing external input ends the loop. Upon hitting any stop condition, the controller exits cleanly and records the stop reason plus gathered evidence for human handoff.
+
+Evaluating reflection requires preserving zero-gain and negative-gain cases alongside successes. In a typical negative-gain case, forcing an extra self-improvement round on an already valid JSON object causes the model to add prose commentary or alter an enum field, breaking schema validation. In a typical zero-gain case, the requested special allowance does not exist in the knowledge base; ten self-critique rounds cannot invent the missing policy while consuming ten extra rounds of inference budget. Retaining both classes reveals whether the controller knows when not to reflect.
 
 ### 17.4.4 Controlled drift and post-release observation
 
-Changing needs and policies can render old behavior wrong. A formal policy release can trigger a knowledge version update. A few user responses first enter the candidate process before any shared change.
+User needs, tool interfaces, and organizational policies evolve continuously, so freezing behavior forever also produces errors. Governance distinguishes structural drift requiring formal adaptation from short-term noise to ignore: an official travel policy revision triggers versioned knowledge updates and synchronized regression suites, whereas isolated complaints enter a candidate triage queue rather than rewriting shared tenant rules immediately.
 
-Monitor new users, departments, long tasks, and rare exceptions separately. An improved mean alongside more errors in a group calls for checking scope and acceptance criteria. Chapter 26 develops evaluation design and Chapter 30 covers production changes.
+Post-release monitoring should slice metrics across operational segments (new users, departments, long-running suspended tasks, and rare high-value exceptions) rather than watching aggregate averages alone. Aggregate gains routinely mask regressions in low-frequency, high-risk subgroups (aggregation masking).
+
+Consider a constructed weekly slice over 1000 requests comprising 900 routine single-department claims and 100 high-risk cross-department exceptions. The baseline achieves $765/900=85.0\%$ on routine claims and $80/100=80.0\%$ on cross-department exceptions, for an overall accuracy of $845/1000=84.5\%$. A new policy lifts routine accuracy to $801/900=89.0\%$ (+4.0 percentage points) while lowering cross-department accuracy to $65/100=65.0\%$ (−15.0 percentage points), yet overall accuracy rises from 84.5% to $(801+65)/1000=86.6\%$ (+2.1 percentage points). A dashboard tracking only headline accuracy misses a 15-point drop in the highest-risk slice. Chapter 26 develops sliced evaluation design in full, and Chapter 30 governs production change control.
 
 ## 17.5 Ablation of reflection and update acceptance
 
 ### 17.5.1 Tasks, candidates, and external judgments
 
-The experiment constructs 30 failed tasks, ten each for limit, version, and ownership checks. For each task, the original failing input is accompanied by four regression inputs covering eligible requests, excess amounts, cross-principal cases, and old versions. The candidates are executable Python decision programs. The evaluator compares their outputs with predefined Boolean verdicts.
+This section runs the deterministic rule-repair script for experiment `Exp-17-01`, constructing 30 rule-failure tasks split evenly into ten limit-check, ten version-check, and ten ownership-check tasks. The complete correct rule requires policy version 2, matching caller and owner, and an amount not exceeding 600 yuan.
 
-The program-repair experiment records the before and after verdict for every regression input. A new error is an input judged correctly before the update and incorrectly afterward. Its denominator is the set judged correctly before the update.
+By contrast, the limit-error baseline checks only that the amount does not exceed 1000 yuan (omitting version and principal matching); the stale-policy baseline requires policy version 1 and an amount not exceeding 600 yuan (omitting principal matching); and the ownership-error baseline checks only that the amount does not exceed 600 yuan (omitting version and principal matching). Each task pairs one triggering failure input (the repair set) with four regression inputs covering an eligible claim (550 yuan, version 2, matching principal), an excess amount (700 yuan), a cross-principal claim (500 yuan with mismatched caller and owner), and an obsolete policy version (500 yuan under version 1).
 
-All paths see the same sequence of up to two candidates. First candidates include correct ones and ones retaining the error. Five intentionally fit only the known input. The second implements the full predicate. A fixed passing self-score simulates a mistaken judge. Candidate quality is controlled by design.
+The script generates each repair label with the same `correct` function used by the complete patch. The four regression inputs have separately specified Boolean labels. For each task, the log contains the inputs, selected rule, and error counts. Applying the old and selected rules to those inputs reconstructs each verdict. A new error occurs when a previously correct judgment becomes incorrect. Its denominator is the number of previously correct judgments.
 
-The controls keep the original program, accept on self-assessment, or require passing both the repair and regression validation sets. The candidate limit is shared, while the stopping rules change the number checked. This design tests acceptance, separately from model-based reproductions of Self-Refine or Reflexion.
+To isolate update acceptance rules, every control arm sees the same sequence of up to two candidates per task. Five of the ten limit-error tasks first receive a rule that accepts only requests for exactly 500 yuan. It passes the exposed case while rejecting legitimate requests and omitting version and principal checks. The other five receive the complete rule immediately. For the twenty version and ownership errors, the first candidate repeats the flawed baseline rule.
+
+All 30 second candidates implement the complete correct rule, and every candidate carries a fixed passing self-score to simulate an uninformative judge. Because the candidate sequence for each task is fixed in advance and held identical across acceptance arms, results cannot estimate how often a live language model produces valid repairs.
+
+The three arms share a two-candidate cap and differ only in acceptance and stopping rules: keeping the original program unchanged, accepting whenever self-assessment passes, or accepting only when both the repair set and regression validation set pass. This protocol isolates acceptance mechanics rather than reproducing language-model Self-Refine or Reflexion.
 
 ### 17.5.2 Results and interpretation
 
-Table 17.4 reports task counts, input counts, and candidate checks.
+Table 17.4 gives the deterministic execution counts by tasks, input pairs, and candidate checks.
 
 <a id="tab-17-4"></a>
 
@@ -284,63 +323,77 @@ Table 17.4 reports task counts, input counts, and candidate checks.
 | Self-assessment only | 10 | 25 | 55 | 5 | 30 |
 | Repair and regression validation | 30 | 0 | 0 | 0 | 55 |
 
-All 30 tasks reuse the same four regression inputs. The initial failures also have only three distinct inputs. The 120 observations in the table count task–input pairs. Reuse allows comparison of how different rules respond to identical conditions without increasing the variety of inputs. The differences below describe these paired judgments and cannot support a generalization estimate based on 120 independent samples.
+Verifying the baseline denominators directly against the rules makes every cell auditable. Across 30 tasks × 4 regression inputs = 120 task–input pairs with no update, the 10 limit-error tasks (with the cap mistakenly relaxed to 1000 yuan) judge only the eligible 550-yuan input right and miss 700 yuan, cross-principal, and version 1, contributing 10 previously correct judgments and 30 baseline errors. The 10 stale-policy tasks (accepting only version 1) judge 700 yuan and cross-principal right while missing 550 yuan and version 1, contributing 20 previously correct judgments and 20 baseline errors. The 10 ownership-error tasks (omitting principal matching) judge 550 yuan and 700 yuan right while missing cross-principal and version 1, likewise contributing 20 previously correct judgments and 20 baseline errors.
 
-Self-assessment reduced regression-input errors from 70 to 55. It also introduced errors on five of the 50 previously correct inputs. Those regressions disappear from a comparison of totals. The candidates fitted to the exposed failure rejected eligible requests even after repairing the original case.
+Summing across categories yields 50 previously correct inputs and 70 baseline regression errors ($50+70=120$). Because all 30 tasks reuse the same four regression inputs and only three distinct initial failure inputs, the 120 observations count task–input pairs rather than 120 independent samples; they compare rule behavior under matched conditions without supporting an i.i.d. generalization bound.
 
-External verification checked 55 candidates, including 30 first candidates and 25 second candidates after initial rejection. The script names the four regression inputs `holdout` and uses them to accept patches. Zero errors on those inputs records satisfaction of selection criteria. An estimate on unseen inputs needs a separate set. The second candidate is deliberately correct, so 30/30 describes the selection mechanism under supplied candidates and coverage.
+Under self-assessment alone, every task accepts its first candidate and halts (30 checks). The five limit-error tasks receiving the complete correct rule repair their original failure and clear all $5\times 3=15$ regression errors with zero regressions. The five tasks receiving the overfitting patch pass their original failure (rejecting 800 yuan) and fix the 700-yuan regression input (5 fixes), leave cross-principal and version 1 wrong (both carry amounts of 500 yuan), and turn the previously right 550-yuan input wrong (5 new errors). The remaining 20 tasks stay unchanged.
 
-To separate feedback quality from persistence, one comparison could fix candidate order and check counts, vary only the feedback source and measure false acceptance and rejection on identical candidates. A second could fix the selected patch and vary whether it persists beyond the current task. New errors would be measured on subsequent requests excluded from selection. The first comparison tests recognition of a repair. The second tests the longer-term value of retaining it.
+In total, 10 of the 30 original failures are repaired ($5+5=10$, or 33.3%), and final regression errors drop from 70 to $70-15-5+5=55$. Applying Eq. (17.1) over all 120 pairs gives a net gain of $(70-55)/120=0.125$; because 5 inputs flipped from right to wrong, $70-55+5=20$ inputs flipped from wrong to right (with 50 remaining wrong and 45 remaining right). The new-error rate over the 50 previously correct inputs is $5/50=10\%$. Comparing only total errors (70 down to 55) would hide all five false denials of valid claims.
 
-Applying Eq. (17.1) to Table 17.4 gives a net gain of $(70-55)/120=0.125$ for the self-assessment rule. Five previously correct inputs became incorrect, so $70-55+5=20$ errors were corrected. Another 50 inputs remained incorrect and 45 remained correct. These 20 corrected regression inputs have a different unit from the 10 original failing tasks repaired in the table. The new-error rate uses the 50 previously correct inputs as its denominator and equals 10%.
+Under repair and regression validation, the 5 tasks whose first candidate is complete pass in one check ($5$), while the remaining 25 fail first-round validation and advance to their second candidate ($50$), totaling 55 checks. Because the script labels its four regression inputs `holdout` and uses them for gating, zero errors records gate satisfaction rather than unseen generalization; 30/30 reflects a supplied valid second candidate and shows only that external checks reject known flawed patches when coverage spans the violated constraints.
 
-### 17.5.3 Tracing a repair with negative effects
+The script does not measure learning across tasks. A proposed follow-up would vary two factors independently in a $2\times2$ design. One factor is the feedback used to accept a patch, either self-assessment or external validation. The other is whether a patch expires with the current task or remains active on subsequent tasks.
 
-The first candidate for `F01` accepts only 500 yuan. It passes the exposed case, which requires rejecting 800 yuan, but also rejects a valid 550-yuan request. Testing the initial case alone would report a repair while overlooking the false denial.
+Use the same initial rules, task stream, candidate budget, and independent scoring protocol in all four groups. Freeze the accepted patch after batch $t$. On an unseen batch $t+1$, compare retention with reversion to baseline within each feedback group. The difference between these two retention effects estimates an interaction. Record unauthorized approvals and new errors separately, including after a policy change. A separate test set is needed because the four existing regression inputs already influence patch selection.
 
-The external verification path records the first candidate, the failed assertion, and the reason for rejection before checking the second candidate. The self-assessment path stops at the first candidate, so it never performs the same checks. The stopping rule is part of the algorithm. Comparing the lengths of the final critiques would miss this difference.
+### 17.5.3 How a repair introduces a new error
+
+In task `F01`, an 800-yuan claim exceeds the limit of 600 yuan. The baseline applies a limit of 1,000 yuan and approves it. The first patch accepts only amounts of exactly 500 yuan. It now rejects the 800-yuan claim. A check confined to the original failure would accept that patch.
+
+The regression inputs reveal the cost. The patch fixes the 700-yuan case but wrongly rejects a valid 550-yuan claim. The other two inputs, one with a different owner and one with an obsolete policy version, are both for 500 yuan and still receive incorrect approvals. The unweighted net gain on these four inputs is zero. Under Eq. (17.2), the sign depends on how the cost of the false denial compares with the benefit of preventing an over-limit approval. A rule forbidding any new regression rejects the patch regardless of the weights.
+
+The script computes repair and regression checks for each proposed patch in both update arms. The difference lies in which result controls acceptance. The self-rating arm consults only the preset passing label and stops at the first patch. The external-validation arm uses the failed regression check to reject it and proceeds to the complete second patch. The candidate counts in Table 17.4 therefore measure proposals examined. They cannot be interpreted as model calls or as a comparison of verification latency.
 
 ### 17.5.4 Protocol for a model experiment
 
-The proposed model comparison is separate from the measurements in Table 17.4. It specifies 30 scorable rule-repair tasks. A model would return a rule tree constrained by an interpreter to comparisons and conjunction. The conditions retain the original rule, revise after model diagnosis, or add external test feedback before diagnosis. The revision conditions allow two rounds, with at most one diagnosis and one generation per round. The unchanged baseline makes zero calls.
+The following protocol outlines a proposed language-model comparison (not yet executed and separate from Table 17.4's deterministic measurements) to extend the acceptance baseline to live candidate generation.
 
-The self-reflection condition keeps the last revision that the interpreter can execute on the repair and regression validation inputs, or the original rule if no such revision is produced. The test-feedback condition additionally requires correct verdicts on both sets. If no candidate meets these criteria, it keeps the original rule. Each task has six separate scoring inputs that remain outside prompts and candidate acceptance. Score the original and selected rules on those same inputs to count newly introduced errors within each task. Evaluating effects on later tasks requires the design in Section 17.5.6. Record invalid candidates, stopping reasons, calls, and token counts reported by the service. An actual model comparison must fix tasks, prompts, acceptance rules, and sampling, then obtain results from execution.
+The protocol uses 30 tasks covering amount, version, and ownership errors. A deterministic interpreter evaluates a rule tree containing comparisons and conjunctions. The baseline keeps the original rule and makes no model calls. Each of the other two conditions allows up to two rounds, with one call for diagnosis and one for revision per round. Both receive the original failure. Only the test-feedback condition also receives the current rule’s results on one repair input and four regression validation inputs before each diagnosis.
+
+In the self-reflection condition, the last candidate that runs on all five inputs replaces the original rule, even if some verdicts are wrong. In the test-feedback condition, the first candidate that gives all five correct verdicts is accepted. Each condition retains the original rule if no candidate meets its criterion.
+
+Six further inputs per task remain outside prompts and selection. Scoring the original and selected rules on these same inputs reveals newly introduced errors within a task. Assessing effects on subsequent tasks requires the design in Section 17.5.6. The protocol records invalid candidates, stopping reasons, calls, and token usage reported by the service. A comparison with single-pass repair would need an additional condition and an explicit allowance for the difference in call budgets.
 
 ### 17.5.5 Isolating judge errors
 
-The self-assessment rule accepts the first candidate for every task. This deliberately extreme case illustrates how a system can confirm its own errors. For a study of judge accuracy, prepare a separate candidate set, hide correct labels from the judge, and compare false acceptances and false rejections.
+`Exp-17-01` deliberately sets self-rating to accept every first candidate to isolate the self-confirmation failure mode. Measuring the actual quality of a live language-model or rule-based judge requires decoupling judge evaluation from candidate generation: assemble a fixed candidate pool containing known valid patches, overfit patches, under-repaired patches, and unauthorized patches, withhold ground-truth labels from the judge, and measure false acceptance rate (false positives) and false rejection rate (false negatives) directly.
 
-An overly conservative judge raises the cost of accepting correct candidates. A permissive judge spreads failures. Break down acceptance by error type to see whether the judge handles format and factual errors differently. Changing judge and generator together complicates attribution.
+Those two judge errors carry asymmetric operational consequences. An overly conservative judge (high false rejection) discards valid patches, inflating compute cost, latency, and budget-exhaustion halts. A permissive judge (high false acceptance) releases regressions and authorization flaws into production. Stratify judge evaluation by fault type as well, reporting detection accuracy separately for schema completeness, effective-date ranges, principal scoping, and numeric boundaries.
 
-Record whether the judge reads original evidence, executes tests, or reads only a confident candidate explanation. External observations and control over the criteria determine independence.
+Adding a second model as judge does not by itself create independent evidence. Reports should state whether the judge queries primary sources, executes real assertions, or reads only the generator's explanation, and test whether rewriting the same flawed candidate in more assertive prose shifts judge acceptance rates. Independence depends on external observation channels and control isolation rather than model count.
 
 ### 17.5.6 Evaluating continual adaptation
 
-Partition tasks chronologically. Earlier batches provide feedback, later batches measure transfer, and older tasks reveal degradation. Randomly shuffling time risks allowing feedback from later cases to influence earlier evaluation.
+Evaluating continual adaptation requires chronological multi-batch splits rather than random shuffling: batch $t$ exposes failures and drives controlled updates, parallel evaluation of pre-update and updated policies on the same unseen batch $t+1$ estimates forward transfer via paired differences, and replaying an archived regression suite measures degradation of earlier skills. Randomly shuffling multi-week traffic leaks post-revision feedback into earlier evaluation batches and overstates deployable net gain.
 
-A mid-run policy or tool change can test whether stale experience is recognized. Track scope, reasons for acceptance, rollbacks, and accumulated failures. Include maintenance calls and staff effort alongside task gains.
+Realistic stress testing injects two nonstationary transitions mid-stream: rolling a policy version (`P01@1` to `P01@2`) and upgrading a tool contract at fixed batches, checking whether the system detects stale experience cards and triggers expiry or revalidation instead of reusing outdated rules. A complete continual-adaptation report tracks new-task pass rate, archived-task regression rate, rollback trigger count, and total lifecycle maintenance overhead covering verification calls, cache invalidations, and human review hours, showing whether net adaptation gains exceed ongoing governance costs.
 
 ## 17.6 Scope and rollback of updates
 
 ### 17.6.1 Retaining material across tasks
 
-A finished task can leave validated experience cards, rejected candidates, unresolved issues, and version changes. Those records support retrieval, avoid repeating failed repairs, and guide human work and further experiments.
+A completed task yields four distinct engineering artifacts worth preserving: externally validated structured experience cards, rejected candidates paired with their failed assertions, unresolved issue records awaiting evidence, and versioned configuration change logs. Experience cards support controlled recall, rejection logs stop future runs from retrying known dead ends, and unresolved records feed human triage or new boundary tests.
 
-For an accepted update, record the basis and scope. When longer-term evidence is unavailable, apply the repair to the current task or retain it as a candidate until broader use is justified.
+Promoting a local repair into cross-task persistent memory requires explicit evidence and scope justification. When a fix addresses an isolated incident without covering cross-department or boundary counterexamples, confine it to the current task and keep it out of shared memory. When it passes repair and regression validation sets yet lacks independent release acceptance or policy-owner sign-off, hold it as an inactive candidate in the review queue for shadow observation (keeping the independent holdout set reserved strictly for post-freeze final estimation).
+
+Admit a repair to controlled cross-task recall only when independent verification logs, explicit tenant and tool-version boundaries, and a one-step rollback handle are all in place. Holding a repair at the candidate tier to bound impact scope is sound engineering discipline; pushing every single-task correction straight into shared long-term memory amplifies isolated noise into systemic regression.
 
 ### 17.6.2 Business checks after a policy rollback
 
-Suppose a new policy incorrectly rejects several eligible requests. Restoring the prior version changes future decisions. Rejection notices already sent can still affect travelers who canceled plans. Use the effective interval and decision logs to find affected cases. Replay with the dates and clauses that applied at the time.
+Rolling back a faulty policy pointer stops future misclassifications without erasing external effects already triggered during its active window. Suppose `policy-selector@2` is discovered two hours after release to have wrongly denied eligible claims, and operators revert the active pointer to `@1`. Querying decision audit logs primarily by recorded policy version `@2` (using the two-hour active window as an auxiliary filter) and tracking any in-flight tasks pinned to `@2` until completion, the team should extract every affected request and replay them in isolation under `@1`. Replay should use each claim's original transaction date, the policy clauses effective at that moment, and the principal permissions valid then; substituting policies published after rollback distorts the remediation scope.
 
-Classify outcomes into unchanged decisions, cases needing another approval, and cases with external effects. Route the latter two to business review or remediation. Record policy restoration, request review, and resolution of external effects separately.
+A constructed reconciliation example illustrates the triage buckets. Suppose 42 expense requests were decided under `@2`; replaying all 42 against `@1` under historical effective clauses partitions them into three mutually exclusive sets. For 28 requests, `@1` and `@2` yield identical verdicts verified against the authoritative clauses effective then, so operators log verification and close them without disturbing applicants. Another 9 requests were wrongly denied by `@2` with no applicant cancellation or downstream mutation, and are routed to business review for normal ticket issuance.
+
+The remaining 5 requests triggered external side effects after `@2`'s denial notice, as applicants canceled flights or hotels or filed replacement claims; automatic ticket creation would risk duplicates or conflicts, requiring business and finance staff to reconcile and log compensation individually. Incident closure requires three separate completion records: policy pointer restored, all 42 affected requests replayed and classified, and all 14 divergent cases (9 reviews plus 5 external remediations) resolved. Treating pointer rollback as full incident closure leaves orphaned business errors unresolved.
 
 ### 17.6.3 Key terms and limitations of this chapter
 
-A **repair set** reproduces known failures. A **validation set** informs candidate selection. A **holdout set** measures degradation after selection. **Runtime adaptation** changes records or policies used by later tasks. Offline training changes model weights.
+Four terms anchor controlled adaptation in this chapter. A **repair set** reproduces observed errors and close variants to verify that the target defect disappears. A **validation set** informs candidate comparison and selection. A **holdout set** stays isolated from diagnosis, tuning, and selection to estimate post-freeze degradation under target-population sampling without selection bias from candidate tuning. **Runtime adaptation** updates versioned memory, prompts, or policies used by subsequent tasks, whereas offline training modifies model weights.
 
-The scripted experiment measures acceptance with supplied candidates. Candidate generation, natural-language diagnosis, and transfer to open tasks require model experiments.
+Regarding evidence scope, the scripted experiment in Section 17.5 verifies how acceptance gates and stopping rules block regressions under controlled deterministic predicates rather than live model generations. Live candidate quality, natural-language diagnosis accuracy, and multi-week transfer on open business workloads require executing the model and chronological evaluation protocols specified in Sections 17.5.4–17.5.6.
 
-After a travel policy changes, a failure record can contain an obsolete limit, old approval, and a retrieval strategy that still applies. Reusing the whole record would carry expired facts into new tasks. Preserve the procedure to choose the policy by stay date and keep regression cases on both sides of the transition. The cases can have different limits while requiring the same date-to-evidence match. Business records govern individual approval. See [Chapter 15](ch15_long_term_memory.md) for memory scope and [Chapter 16](ch16_retrieval_knowledge_agents.md) for retrieval across versions.
+Returning to the travel-policy transition running across Part IV, a single failure trace often mixes an expired cap, an individual historical approval, and a still-valid retrieval procedure. Reusing the entire trace verbatim carries obsolete facts and private approvals into future requests. Retain only the conditional procedure ("select the effective policy version by stay date") and keep paired regression cases on both sides of the transition date, allowing different caps while enforcing date-to-clause matching. Authorization for individual claims remains governed by live authoritative business records. See [Chapter 15](ch15_long_term_memory.md) for memory scoping and [Chapter 16](ch16_retrieval_knowledge_agents.md) for versioned retrieval.
 
 ## References
 

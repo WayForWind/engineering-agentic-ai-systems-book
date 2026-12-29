@@ -502,6 +502,8 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 
 [[8](part6/ch25_multimodal_realtime.md#ref-25-8)] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON (Draft 2020-12, §6). [https://json-schema.org/draft/2020-12/json-schema-validation](https://json-schema.org/draft/2020-12/json-schema-validation). Accessed 27 Nov 2026. Structural validation standard underlying the `mm-event-v1` shared multimodal event contract.
 
+[[9](part6/ch25_multimodal_realtime.md#ref-25-9)] Mills D, Martin J (ed), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. RFC 5905, Sect. 8. <https://www.rfc-editor.org/rfc/rfc5905#section-8>.
+
 ## [Chapter 26: Agent Evaluation Methods](part7/ch26_evaluation_methods.md)
 
 [[1](part7/ch26_evaluation_methods.md#ref-26-1)] Cohen J (1960) A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20(1):37–46. <https://doi.org/10.1177/001316446002000104>. For computation, see the [scikit-learn metric documentation](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html).
@@ -525,6 +527,16 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 [[10](part7/ch26_evaluation_methods.md#ref-26-10)] Zheng L, Chiang W L, Sheng Y, et al. (2023) Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. Advances in Neural Information Processing Systems 36. [Public version](https://arxiv.org/abs/2306.05685v4).
 
 [[11](part7/ch26_evaluation_methods.md#ref-26-11)] Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. <https://openreview.net/forum?id=oKn9c6ytLx>.
+
+[[12](part7/ch26_evaluation_methods.md#ref-26-12)] Neyman J (1934) On the two different aspects of the representative method: The method of stratified sampling and the method of purposive selection. Journal of the Royal Statistical Society 97(4):558–625. <https://doi.org/10.2307/2342192>.
+
+[[13](part7/ch26_evaluation_methods.md#ref-26-13)] Kerry S M, Bland J M (1998) The intracluster correlation coefficient in cluster randomisation. BMJ 316:1455. <https://doi.org/10.1136/bmj.316.7142.1455>.
+
+[[14](part7/ch26_evaluation_methods.md#ref-26-14)] Wilson E B (1927) Probable inference, the law of succession, and statistical inference. Journal of the American Statistical Association 22(158):209–212. <https://doi.org/10.1080/01621459.1927.10502953>.
+
+[[15](part7/ch26_evaluation_methods.md#ref-26-15)] McNemar Q (1947) Note on the sampling error of the difference between correlated proportions or percentages. Psychometrika 12(2):153–157. <https://doi.org/10.1007/BF02295996>.
+
+[[16](part7/ch26_evaluation_methods.md#ref-26-16)] Connor R J (1987) Sample size for testing differences in proportions for the paired-sample design. Biometrics 43(1):207–211. <https://doi.org/10.2307/2531961>.
 
 ## [Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning](part7/ch27_benchmarking_capacity.md)
 
@@ -551,6 +563,8 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 [[11](part7/ch27_benchmarking_capacity.md#ref-27-11)] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. <https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale>.
 
 [[12](part7/ch27_benchmarking_capacity.md#ref-27-12)] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley. [Publisher’s catalog](https://www.informit.com/store/performance-solutions-a-practical-guide-to-creating-9780201722291)
+
+[[13](part7/ch27_benchmarking_capacity.md#ref-27-13)] Kingman J F C (1961) The single server queue in heavy traffic. Proceedings of the Cambridge Philosophical Society 57(4):902–904. <https://doi.org/10.1017/S0305004100036094>.
 
 ## [Chapter 28: Reliability and Failure Engineering](part7/ch28_reliability_failure.md)
 
@@ -602,7 +616,7 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 
 [[1](part7/ch30_production_governance.md#ref-30-1)] Jones C, Wilkes J, Murphy N, Smith C (2016) [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). Site Reliability Engineering, Chapter 4.
 
-[[2](part7/ch30_production_governance.md#ref-30-2)] Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media, Appendix B, Error Budgets. [online edition](https://sre.google/sre-book/example-best-practices/).
+[[2](part7/ch30_production_governance.md#ref-30-2)] Beyer B, Murphy N R, Rensin D K, Kawahara K, Thorne S (eds) (2018) The Site Reliability Workbook: Practical Ways to Implement SRE. O’Reilly Media, Appendix B, [Example Error Budget Policy](https://sre.google/workbook/error-budget-policy/).
 
 [[3](part7/ch30_production_governance.md#ref-30-3)] Kubernetes (n.d.) [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Accessed 2 December 2026.
 
@@ -619,6 +633,8 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 [[9](part7/ch30_production_governance.md#ref-30-9)] Sculley D, Holt G, Golovin D, et al. (2015) [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
 
 [[10](part7/ch30_production_governance.md#ref-30-10)] Mitchell M, Wu S, Zaldivar A, et al. (2019) [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993). Proceedings of FAT* 2019, 220–229. DOI:10.1145/3287560.3287596.
+
+[[11](part7/ch30_production_governance.md#ref-30-11)] Thurgood S, with Frame J, Lenton A, Quinito C, Tolchanov A, Trdin N (2018) [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/). In: The Site Reliability Workbook: Practical Ways to Implement SRE. O’Reilly Media, Chapter 5.
 
 ## [Chapter 31: Agentic AI for Software Engineering and Knowledge Work](part8/ch31_software_knowledge_work.md)
 
@@ -671,6 +687,8 @@ The following entries identify original papers or official documentation. Online
 [[4](part8/ch33_enterprise_adoption.md#ref-33-4)] Richer J (ed) (2015) *OAuth 2.0 Token Introspection*. RFC 7662. [RFC](https://www.rfc-editor.org/rfc/rfc7662.html).
 
 [[5](part8/ch33_enterprise_adoption.md#ref-33-5)] Moreau L, Missier P (eds) (2013) *PROV-DM: The PROV Data Model*. W3C. [Recommendation](https://www.w3.org/TR/prov-dm/).
+
+[[6](part8/ch33_enterprise_adoption.md#ref-33-6)] Callaway B, Sant’Anna P H C (2021) Difference-in-differences with multiple time periods. Journal of Econometrics 225(2):200–230. <https://doi.org/10.1016/j.jeconom.2020.12.001>.
 
 ## [Chapter 34: Capstone Projects and Reference Architectures](part8/ch34_capstone_reference_architectures.md)
 

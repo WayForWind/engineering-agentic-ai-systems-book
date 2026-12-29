@@ -1,5 +1,6 @@
 """Check in-book evidence links offline in both editions."""
 
+import ast
 import re
 from collections import Counter
 from html import unescape
@@ -75,3 +76,39 @@ def test_numbered_tables_start_in_a_separate_markdown_block():
         assert len(headers) == len(re.findall(r'id="tab-\d+-\d+"', body)), path
         for header in headers:
             assert header > 0 and not lines[header - 1].strip(), (path, header + 1)
+
+
+def test_bilingual_display_equations_have_matching_numbers():
+    for zh in sorted((DOCS / "zh").glob("part*/ch*.md")):
+        en = DOCS / "en" / zh.relative_to(DOCS / "zh")
+        chapter = int(zh.name[2:4])
+        labels = []
+        for path in (zh, en):
+            text = without_code(path.read_text(encoding="utf-8"))
+            blocks = re.split(r"^\$\$[ \t]*$", text, flags=re.M)
+            assert len(blocks) % 2 == 1, path
+            tags = [re.findall(r"\\tag\{([^}]+)\}", block) for block in blocks[1::2]]
+            assert all(len(group) <= 1 for group in tags), path
+            numbers = [number for group in tags for number in group]
+            assert numbers == re.findall(r"\\tag\{([^}]+)\}", text), path
+            assert numbers == [f"{chapter}.{i + 1}" for i in range(len(numbers))], path
+            labels.append(tags)  # Include unnumbered displays in the comparison.
+        assert labels[0] == labels[1], zh.name
+
+
+def test_python_listings_match_across_translations():
+    """Compare code without executing it. Comments and docstrings can be translated."""
+    def listing(path):
+        text = path.read_text(encoding="utf-8")
+        blocks = re.findall(r"^```python\n(.*?)^```[ \t]*$", text, re.M | re.S)
+        # A class or function may continue across blocks separated by prose.
+        tree = ast.parse("\n".join(blocks), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Module)):
+                if ast.get_docstring(node, clean=False) is not None:
+                    del node.body[0]
+        return ast.dump(tree)
+
+    for zh in sorted((DOCS / "zh").glob("part*/ch*.md")):
+        en = DOCS / "en" / zh.relative_to(DOCS / "zh")
+        assert listing(zh) == listing(en), zh.name
