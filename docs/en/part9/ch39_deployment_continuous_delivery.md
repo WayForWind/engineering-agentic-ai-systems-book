@@ -232,7 +232,7 @@ The runbook in `examples/ch39/rollback_runbook.md` adapts incident-response prac
 | 4 | Permissions and cache (`permissions + cache`) | Revoke temporary candidate grants, purge the permission cache, and bump `epoch` | `new_epoch > prev_epoch` and stale cache entries equal 0 | Ignoring cached grants so obsolete overrides keep firing on older code |
 | 5 | Data reconciliation and smoke probes (`data`) | Independently verify existing legitimate tickets, open compensation tickets for erroneous writes, resume intake, and run positive/negative probes | `legit_preserved == true`, high-risk rejected, compliant request succeeds | Declaring recovery from HTTP 200 health checks alone, or truncating tables to hide drift |
 
-In step 5 of Table 39.3 the local script reopens intake before running the two probes. In production the probes should run on an isolated channel before external traffic resumes. Listing 39.1 uses the Python 3.11+ standard library to illustrate selected checks from Eqs. (39.1)–(39.3). Three observations connect the four blocks. A request for 420 tests the approval boundary, ticket `STG-01-eligible:1:create` must survive rollback, and a probe during the pause must be refused. The first block defines digests, audit redaction and the release bundle.
+In step 5 of Table 39.3 the local script reopens intake before running the two probes. In production the probes should run on an isolated channel before external traffic resumes. The four blocks of Listing 39.1 form one Python 3.11+ program when joined in order with indentation preserved. They illustrate selected checks from Eqs. (39.1)–(39.3) using only the standard library. Three observations connect the four blocks. A request for 420 tests the approval boundary, ticket `STG-01-eligible:1:create` must survive rollback, and a probe during the pause must be refused. The first block defines digests, audit redaction and the release bundle.
 
 ```python
 from dataclasses import dataclass
@@ -294,6 +294,9 @@ class EpochFencedPermissionCache:
             return None
         return entry
 
+    def is_empty(self) -> bool:
+        return not self._entries
+
     def purge_and_bump(self) -> int:
         cleared = len(self._entries)
         self._entries.clear()
@@ -332,51 +335,79 @@ class StagingRollbackController:
 Walking through `evaluate_and_write` shows why each guard is load-bearing. The first guard checks `self.intake_enabled`, returning `intake_paused` before any policy lookup or store write occurs. The second loads `threshold` from the static policy and queries `tenant:policy_override`; when `enforce_fence` is disabled and a stale override exists, `threshold` rises to 500, allowing a 420-unit request past approval into the write branch. The third guard enforces `amount_limit` before checking `threshold` so an override cannot exceed the hard cap. Finally, `if op_id not in bucket` prevents duplicate appends in memory, while durable cross-restart deduplication remains the responsibility of the external ticket store. Block 4 encodes the five-element rollback sequence and the contrast assertions:
 
 ```python
-    def five_element_rollback(self, target: ReleaseBundle, legit_op: tuple[str, str]) -> bool:
-        prev_epoch = self.cache.epoch
+    def five_element_rollback(
+        self, target: ReleaseBundle, legit_op: tuple[str, str],
+        approved: tuple[str, str],
+    ) -> bool:
         self.intake_enabled = False
-        assert self.evaluate_and_write("tenant-beta", "PAUSED:1:create", 100) == "intake_paused"
+        prev_epoch = self.cache.epoch
+        before = {k: list(v) for k, v in self.tickets.items()}
+        pause = self.evaluate_and_write("tenant-beta", "PAUSED:1:create", 100)
+        if pause != "intake_paused" or self.tickets != before:
+            return False
+        if (target.release_id, target.policy_digest) != approved:
+            return False
+        if legit_op[1] not in before.get(legit_op[0], []):
+            return False
         self.bundle = target
         cleared = self.cache.purge_and_bump()
+        if self.cache.epoch <= prev_epoch or not self.cache.is_empty():
+            return False
+
+        pos_id = f"STG-05:{self.cache.epoch}:create"
+        expected = {k: list(v) for k, v in before.items()}
+        expected.setdefault("tenant-beta", []).append(pos_id)
         self.intake_enabled = True
-        neg = self.evaluate_and_write("tenant-alpha", "STG-04:1:create", 420)
-        pos = self.evaluate_and_write("tenant-beta", "STG-05:1:create", 220)
-        preserved = legit_op[1] in self.tickets.get(legit_op[0], [])
+        try:
+            neg = self.evaluate_and_write("tenant-alpha", "STG-04:1:create", 420)
+            if neg != "rejected:needs_approval" or self.tickets != before:
+                return False
+            pos = self.evaluate_and_write("tenant-beta", pos_id, 220)
+            if pos != "completed" or self.tickets != expected:
+                return False
+        finally:
+            self.intake_enabled = False
+
         self.audit_log.append(redact_secrets({
             "event": "rollback_verified", "release": self.bundle.release_id,
             "policy_digest": self.bundle.policy_digest, "cleared": cleared,
-            "epoch": self.cache.epoch, "neg": neg, "pos": pos, "preserved": preserved,
+            "epoch": self.cache.epoch, "neg": neg, "pos": pos, "preserved": True,
         }))
-        return (
-            self.bundle.release_id == target.release_id
-            and self.bundle.policy_digest == target.policy_digest
-            and self.cache.epoch > prev_epoch
-            and neg == "rejected:needs_approval" and pos == "completed" and preserved
-        )
+        self.intake_enabled = True
+        return True
+
+def require(ok: bool) -> None:
+    if not ok:
+        raise AssertionError("rollback demonstration failed")
 
 def demonstrate() -> None:
     v1 = ReleaseBundle("release-v1.0.0", "git:v1.0.0",
                        {"version": "P20-A@2.0", "amount_limit": 500, "supervisor_threshold": 300}, "demo-1")
     v1_bad = ReleaseBundle("release-v1.1.0-bad-config", "git:v1.1.0",
                            {"version": "P20-A@2.0", "amount_limit": 500, "supervisor_threshold": 500}, "demo-1")
-    assert v1.policy_digest == "a9e8573067b0" and v1_bad.policy_digest == "617541486770"
-    assert v1.bundle_digest != v1_bad.bundle_digest
+    approved = ("release-v1.0.0", "a9e8573067b0")
+    require(v1_bad.policy_digest == "617541486770")
+    require(v1.bundle_digest != v1_bad.bundle_digest)
 
     ctl = StagingRollbackController(v1)
-    assert ctl.evaluate_and_write("tenant-alpha", "STG-01-eligible:1:create", 250) == "completed"
+    legit_op = ("tenant-alpha", "STG-01-eligible:1:create")
+    require(ctl.evaluate_and_write(*legit_op, 250) == "completed")
     # Simulate faulty candidate polluting cache followed by code/config-only revert:
     # without epoch fencing, the 420-unit probe executes an unauthorized write.
     ctl.bundle = v1_bad
     ctl.cache.put("tenant-alpha:policy_override", True, v1_bad.release_id)
     ctl.bundle = v1
-    assert ctl.evaluate_and_write("tenant-alpha", "STG-03:1:create", 420, enforce_fence=False) == "completed"
+    unguarded = ctl.evaluate_and_write("tenant-alpha", "STG-03:1:create", 420, enforce_fence=False)
+    require(unguarded == "completed")
     # With epoch and release-ID fencing enabled, cross-release cache reads are rejected even before purge.
-    assert ctl.evaluate_and_write("tenant-alpha", "STG-03b:1:create", 420, enforce_fence=True) == "rejected:needs_approval"
+    guarded = ctl.evaluate_and_write("tenant-alpha", "STG-03b:1:create", 420, enforce_fence=True)
+    require(guarded == "rejected:needs_approval")
 
-    assert ctl.five_element_rollback(v1, ("tenant-alpha", "STG-01-eligible:1:create")) is True
-    assert ctl.cache.epoch == 2 and ctl.audit_log[0]["cleared"] == 1
+    require(ctl.five_element_rollback(v1, legit_op, approved))
+    require(ctl.cache.epoch == 2 and ctl.audit_log[0]["cleared"] == 1)
+    require("STG-03:1:create" in ctl.tickets["tenant-alpha"])
     ctl.audit_log.append(redact_secrets({"debug_header": "Bearer sk-test-secret-should-redact"}))
-    assert "sk-test-secret" not in json.dumps(ctl.audit_log)
+    require("sk-test-secret" not in json.dumps(ctl.audit_log))
 
 if __name__ == "__main__":
     demonstrate()
@@ -384,17 +415,17 @@ if __name__ == "__main__":
 
 *Listing 39.1 Immutable release verification, epoch-fenced permission cache, five-element rollback, and positive/negative smoke verification. Self-contained Python 3.11+ standard-library implementation with no external dependencies.*
 
-Tracing `demonstrate` and `five_element_rollback` together reveals the exact lifecycle of all three focal objects. First, the 420-unit probe executes three times in sequence: after `v1_bad` writes the cache entry and `ctl.bundle` reverts to `v1`, `STG-03` with `enforce_fence=False` returns `completed`, reproducing the silent bypass; immediately afterward, `STG-03b` turns `enforce_fence=True` before any purge occurs and returns `rejected:needs_approval` because `entry.release_id != active_release`, verifying the read-side fence of Eq. (39.2); finally, `five_element_rollback` calls `purge_and_bump()` to clear 1 entry and advance `epoch` to 2, and `STG-04` again returns `rejected:needs_approval`.
+The request for 420 follows three paths. With `v1_bad`’s override still cached after the switch back to `v1`, `STG-03` bypasses the read fence and returns `completed`. With the same cache contents, `STG-03b` enables the fence. A mismatched release ID is sufficient for `get` to ignore the override and for the request to return `rejected:needs_approval`. Finally, `purge_and_bump()` clears one entry and advances the epoch to 2. The `STG-04` probe again returns `rejected:needs_approval`.
 
 Second, `demonstrate` commits the 250-unit legitimate ticket `STG-01-eligible:1:create` before activating `v1_bad` and passes it as `legit_op` into `five_element_rollback`. The rollback method neither wipes `self.tickets` nor quietly deletes the unauthorized `STG-03:1:create` record; it checks that `STG-01-eligible:1:create` persists under `tenant-alpha` while the 220-unit probe `STG-05` confirms normal writes still succeed.
 
 Third, the pause probe `PAUSED:1:create` intentionally uses amount 100, below every threshold, so it can return `intake_paused` only because the intake switch is closed. Checking the guard ordering in Listing 39.1 confirms two sensitivities: dropping `entry.release_id != active_release` from `EpochFencedPermissionCache.get` lets `STG-03b` read the faulty entry within the same epoch before `purge_and_bump()` runs, while moving `amount > threshold` ahead of `amount > amount_limit` misclassifies a 600-unit ineligible request as awaiting supervisor approval instead of rejecting it outright.
 
-Three assumptions in Listing 39.1 limit its use in production. First, because `five_element_rollback` assigns `self.bundle = target` before checking `self.bundle.policy_digest == target.policy_digest` (and `frozen=True` does not freeze nested dictionaries), that line is a self-comparison in the demo; production controllers recompute the live runtime digest and compare it against an independently stored, frozen approved manifest.
+The expected pair in `approved` comes from the baseline fixture. It keeps the check independent of the object assigned to `self.bundle`. Comparing that object with itself would also accept a mutated policy. The displayed digest prefix is sufficient to distinguish these two fixtures. A deployment controller needs the full digest from an independently stored, approved manifest and a measurement of the configuration actually in use.
 
-Second, production verification must also assert empty stale cache, zero new writes on the negative probe, one unique new write on the positive probe, trajectory assertions, and independent database counts, logging `rollback_verified` only after checks pass and avoiding side-effecting calls inside Python `assert` statements that `-O` strips. Third, production deployments should separate production traffic intake from a dedicated verification probe channel so smoke tests finish while live ingress stays paused.
+A successful return requires the pause check, the approved policy, a clean cache at a later epoch, the original ticket and exactly the expected change in the ticket lists. Only then does the controller record `rollback_verified`. A failed check leaves intake paused. The calls that change state run outside `assert` statements, so `python -O` cannot silently remove a probe. The single-threaded example opens intake briefly for testing. A production controller needs an isolated probe channel while external traffic is paused.
 
-Because this single-threaded program has no concurrent in-flight writes and does not model a crash between rollback steps, production runbooks must make rollback steps idempotent on retry and pair them with durable reconciliation for unresolved writes, as examined in the sandbox drills below and Sect. 39.6.
+The ticket lists are in memory. They provide neither an independent database read nor the trace checks in Eq. (39.3). The example also excludes concurrent writes and crashes between rollback steps. A real controller must persist progress, repeat interrupted steps safely and reconcile unresolved writes after restart. The following drills and Sect. 39.6 examine those recovery requirements.
 
 ### 39.4.3 Four staging sandbox drill results and evidence boundaries
 

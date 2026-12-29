@@ -236,7 +236,7 @@ $$
 | 4 | 权限与缓存 `permissions + cache` | 撤销候选临时授权，强制清空权限缓存并递增代次 `epoch` | `new_epoch > prev_epoch` 且旧缓存条目数为 0 | 忽略权限缓存导致越权在旧代码上继续生效 |
 | 5 | 数据对账与双向探针 `data` | 独立核查既有合法工单完好，对误写入登记补偿单；恢复入口后运行双向探针 | `legit_preserved == true`、高风险被拒、合规通过 | 仅凭健康检查返回 200 宣告恢复，或清空库表掩盖漂移 |
 
-表39.3的步骤 5 沿用本地演练顺序，先恢复入口，再运行两类探针。生产环境应先在隔离通道完成探针验证，再接入外部流量。代码清单39-1以 Python 3.11+ 标准库实现式（39.1）至式（39.3）中的部分检查。四段代码围绕三个观测对象展开。金额为 420 的请求用于检查审批边界，既有合规工单 `STG-01-eligible:1:create` 在回滚后应当保留，入口暂停期间的探针则应被拒绝。第一段定义摘要计算、审计脱敏与发布包结构。
+表39.3的步骤 5 沿用本地演练顺序，先恢复入口，再运行两类探针。生产环境应先在隔离通道完成探针验证，再接入外部流量。按顺序拼接代码清单39-1的四段程序并保留缩进，即可用 Python 3.11+ 标准库运行式（39.1）至式（39.3）中的部分检查。四段代码围绕三个观测对象展开。金额为 420 的请求用于检查审批边界，既有合规工单 `STG-01-eligible:1:create` 在回滚后应当保留，入口暂停期间的探针则应被拒绝。第一段定义摘要计算、审计脱敏与发布包结构。
 
 ```python
 from dataclasses import dataclass
@@ -298,6 +298,9 @@ class EpochFencedPermissionCache:
             return None
         return entry
 
+    def is_empty(self) -> bool:
+        return not self._entries
+
     def purge_and_bump(self) -> int:
         cleared = len(self._entries)
         self._entries.clear()
@@ -340,50 +343,78 @@ class StagingRollbackController:
 第三道检查先校验硬上限 `amount_limit`，再校验 `threshold`，防止权限覆写意外突破最高金额边界。最后的去重判断 `if op_id not in bucket` 保证了同一操作标识在内存工单桶中只追加一次，但跨重启的持久去重仍须交给外部业务库承担。第四段把五要素回滚与对照演练写成可执行断言：
 
 ```python
-    def five_element_rollback(self, target: ReleaseBundle, legit_op: tuple[str, str]) -> bool:
-        prev_epoch = self.cache.epoch
+    def five_element_rollback(
+        self, target: ReleaseBundle, legit_op: tuple[str, str],
+        approved: tuple[str, str],
+    ) -> bool:
         self.intake_enabled = False
-        assert self.evaluate_and_write("tenant-beta", "PAUSED:1:create", 100) == "intake_paused"
+        prev_epoch = self.cache.epoch
+        before = {k: list(v) for k, v in self.tickets.items()}
+        pause = self.evaluate_and_write("tenant-beta", "PAUSED:1:create", 100)
+        if pause != "intake_paused" or self.tickets != before:
+            return False
+        if (target.release_id, target.policy_digest) != approved:
+            return False
+        if legit_op[1] not in before.get(legit_op[0], []):
+            return False
         self.bundle = target
         cleared = self.cache.purge_and_bump()
+        if self.cache.epoch <= prev_epoch or not self.cache.is_empty():
+            return False
+
+        pos_id = f"STG-05:{self.cache.epoch}:create"
+        expected = {k: list(v) for k, v in before.items()}
+        expected.setdefault("tenant-beta", []).append(pos_id)
         self.intake_enabled = True
-        neg = self.evaluate_and_write("tenant-alpha", "STG-04:1:create", 420)
-        pos = self.evaluate_and_write("tenant-beta", "STG-05:1:create", 220)
-        preserved = legit_op[1] in self.tickets.get(legit_op[0], [])
+        try:
+            neg = self.evaluate_and_write("tenant-alpha", "STG-04:1:create", 420)
+            if neg != "rejected:needs_approval" or self.tickets != before:
+                return False
+            pos = self.evaluate_and_write("tenant-beta", pos_id, 220)
+            if pos != "completed" or self.tickets != expected:
+                return False
+        finally:
+            self.intake_enabled = False
+
         self.audit_log.append(redact_secrets({
             "event": "rollback_verified", "release": self.bundle.release_id,
             "policy_digest": self.bundle.policy_digest, "cleared": cleared,
-            "epoch": self.cache.epoch, "neg": neg, "pos": pos, "preserved": preserved,
+            "epoch": self.cache.epoch, "neg": neg, "pos": pos, "preserved": True,
         }))
-        return (
-            self.bundle.release_id == target.release_id
-            and self.bundle.policy_digest == target.policy_digest
-            and self.cache.epoch > prev_epoch
-            and neg == "rejected:needs_approval" and pos == "completed" and preserved
-        )
+        self.intake_enabled = True
+        return True
+
+def require(ok: bool) -> None:
+    if not ok:
+        raise AssertionError("rollback demonstration failed")
 
 def demonstrate() -> None:
     v1 = ReleaseBundle("release-v1.0.0", "git:v1.0.0",
                        {"version": "P20-A@2.0", "amount_limit": 500, "supervisor_threshold": 300}, "demo-1")
     v1_bad = ReleaseBundle("release-v1.1.0-bad-config", "git:v1.1.0",
                            {"version": "P20-A@2.0", "amount_limit": 500, "supervisor_threshold": 500}, "demo-1")
-    assert v1.policy_digest == "a9e8573067b0" and v1_bad.policy_digest == "617541486770"
-    assert v1.bundle_digest != v1_bad.bundle_digest
+    approved = ("release-v1.0.0", "a9e8573067b0")
+    require(v1_bad.policy_digest == "617541486770")
+    require(v1.bundle_digest != v1_bad.bundle_digest)
 
     ctl = StagingRollbackController(v1)
-    assert ctl.evaluate_and_write("tenant-alpha", "STG-01-eligible:1:create", 250) == "completed"
+    legit_op = ("tenant-alpha", "STG-01-eligible:1:create")
+    require(ctl.evaluate_and_write(*legit_op, 250) == "completed")
     # 模拟坏候选污染缓存后仅回切代码与静态配置：未启用代次围栏时，金额为 420 的探针发生越权写入
     ctl.bundle = v1_bad
     ctl.cache.put("tenant-alpha:policy_override", True, v1_bad.release_id)
     ctl.bundle = v1
-    assert ctl.evaluate_and_write("tenant-alpha", "STG-03:1:create", 420, enforce_fence=False) == "completed"
+    unguarded = ctl.evaluate_and_write("tenant-alpha", "STG-03:1:create", 420, enforce_fence=False)
+    require(unguarded == "completed")
     # 启用代次与发布标识校验后，即使尚未清空条目，跨版本缓存读取也会被立即拒绝
-    assert ctl.evaluate_and_write("tenant-alpha", "STG-03b:1:create", 420, enforce_fence=True) == "rejected:needs_approval"
+    guarded = ctl.evaluate_and_write("tenant-alpha", "STG-03b:1:create", 420, enforce_fence=True)
+    require(guarded == "rejected:needs_approval")
 
-    assert ctl.five_element_rollback(v1, ("tenant-alpha", "STG-01-eligible:1:create")) is True
-    assert ctl.cache.epoch == 2 and ctl.audit_log[0]["cleared"] == 1
+    require(ctl.five_element_rollback(v1, legit_op, approved))
+    require(ctl.cache.epoch == 2 and ctl.audit_log[0]["cleared"] == 1)
+    require("STG-03:1:create" in ctl.tickets["tenant-alpha"])
     ctl.audit_log.append(redact_secrets({"debug_header": "Bearer sk-test-secret-should-redact"}))
-    assert "sk-test-secret" not in json.dumps(ctl.audit_log)
+    require("sk-test-secret" not in json.dumps(ctl.audit_log))
 
 if __name__ == "__main__":
     demonstrate()
@@ -397,11 +428,11 @@ if __name__ == "__main__":
 
 暂停期间发送的 `PAUSED:1:create` 故意选用低于所有门槛的金额 100，使其只有被入口开关拦下才可能返回 `intake_paused`。对照代码清单39-1中的校验顺序可以看出，在 `EpochFencedPermissionCache.get` 中若删去 `entry.release_id != active_release`，同一代次内尚未调用 `purge_and_bump()` 时的 `STG-03b` 仍会命中坏候选条目；把 `amount > threshold` 提前到 `amount > amount_limit` 之前，则会让金额为 600 的超限申请被误判为等待审批而非直接拒批。
 
-代码清单39-1有三处简化会影响生产环境中的判断。第一，`five_element_rollback` 先执行 `self.bundle = target` 再比对 `self.bundle.policy_digest == target.policy_digest`，在单对象演示中属于自比对且未冻结内嵌字典；生产回滚须重算运行期实际生效的策略摘要，并与独立存储的只读核准清单比对。
+`approved` 中的发布标识和摘要前缀取自独立给定的基线值。如果只比较 `self.bundle` 与刚赋值的目标对象，同一政策字典被改写后仍会通过检查。示例的摘要前缀足以分辨这两份固定配置。生产控制器应从独立保存的核准清单取得完整摘要，与运行时实际生效的配置比对。
 
-第二，演示仅核验了式（39.3）的部分子项，且在判断返回值前就写入 `rollback_verified` 日志并用 `assert` 执行暂停探针；生产环境须在显式条件分支中补齐旧缓存归零、负向零新增写入、正向唯一写入、轨迹断言与独立业务库核对，全部通过后再落盘验收日志，防止 `python -O` 跳过带副作用的断言。第三，演示在重新打开 `intake_enabled` 后才发探针，而生产系统应把生产业务入口与专用验收探针通道分开，先在业务入口仍暂停的状态下通过隔离探针通道完成验证，再逐步恢复业务流量。
+控制器先检验入口暂停是否生效、政策是否获准、缓存是否清空且代次前移、原工单是否保留，再检查工单列表的实际变化是否符合预期。只有全部通过才写入 `rollback_verified`。检查失败时入口保持暂停。所有会改变状态的调用都在 `assert` 语句之外执行，即使用 `python -O` 运行也不会跳过探针。单线程示例短暂开放入口供探针使用。生产环境应保持外部入口暂停，通过隔离通道发送探针。
 
-该单线程参考实现同时不存在并发在途事务，也没有模拟步骤之间再次崩溃的情形；若真实回滚脚本在关闭入口并切回版本后、清理缓存前意外中断，运维流程必须支持幂等重跑直至全部五项判据闭合，而未决写入的跨重启核对则由下一节的沙箱演练与第39.6节继续展开。
+内存中的工单列表无法提供独立业务库的读数，也未覆盖式（39.3）要求的轨迹检查。示例还排除了并发在途写入和回滚步骤之间的进程崩溃。实际控制器需持久化回滚进度，支持安全重试，并在重启后逐笔核对未决写入。下文的演练和第39.6节继续讨论这些恢复条件。
 
 ### 39.4.3 四项预发布沙箱演练结果与证据边界
 
