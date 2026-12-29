@@ -53,7 +53,7 @@ Fig-15-01,Fig-15-01-L03,语义 · 默认上午,,docs/images/ch15/fig-15-01-memor
 Fig-15-01,Fig-15-01-L04,程序 · 如何处理,,docs/images/ch15/fig-15-01-memory-library-scene.svg
 Fig-15-01,Fig-15-01-L05,本次出差,,docs/images/ch15/fig-15-01-memory-library-scene.svg
 Fig-15-01,Fig-15-01-L06,中午,,docs/images/ch15/fig-15-01-memory-library-scene.svg
-Fig-15-01,Fig-15-01-L07,仅此会话,,docs/images/ch15/fig-15-01-memory-library-scene.svg
+Fig-15-01,Fig-15-01-L07,仅本次出行,,docs/images/ch15/fig-15-01-memory-library-scene.svg
 Fig-15-01,Fig-15-01-L08,车票,,docs/images/ch15/fig-15-01-memory-library-scene.svg
 Fig-15-01,Fig-15-01-L09,临时要求只属于本次旅程,,docs/images/ch15/fig-15-01-memory-library-scene.svg
 Fig-15-02,Fig-15-02-L01,候选记忆原句与来源,,docs/images/ch15/fig-15-02-memory-lifecycle.svg
@@ -94,14 +94,16 @@ Fig-16-02,Fig-16-02-L09,缓存命中仍需核对范围、知识快照与撤销,,
 Fig-16-03,Fig-16-03-L01,固定检索,,docs/images/ch16/fig-16-03-retrieval-loop.svg
 Fig-16-03,Fig-16-03-L02,问题,,docs/images/ch16/fig-16-03-retrieval-loop.svg
 Fig-16-03,Fig-16-03-L03,一次检索,,docs/images/ch16/fig-16-03-retrieval-loop.svg
-Fig-16-03,Fig-16-03-L04,证据核验 → 回答／不足,,docs/images/ch16/fig-16-03-retrieval-loop.svg
+Fig-16-03,Fig-16-03-L04,证据核验 → 回答／拒答,,docs/images/ch16/fig-16-03-retrieval-loop.svg
 Fig-16-03,Fig-16-03-L05,按需检索：访问范围保持不变,,docs/images/ch16/fig-16-03-retrieval-loop.svg
 Fig-16-03,Fig-16-03-L06,问题与缺口,,docs/images/ch16/fig-16-03-retrieval-loop.svg
 Fig-16-03,Fig-16-03-L07,检索,,docs/images/ch16/fig-16-03-retrieval-loop.svg
 Fig-16-03,Fig-16-03-L08,支持充分？,,docs/images/ch16/fig-16-03-retrieval-loop.svg
-Fig-16-03,Fig-16-03-L09,回答／不足,,docs/images/ch16/fig-16-03-retrieval-loop.svg
-Fig-16-03,Fig-16-03-L10,是／预算耗尽,,docs/images/ch16/fig-16-03-retrieval-loop.svg
-Fig-16-03,Fig-16-03-L11,不足且仍有预算：改写或补充材料,,docs/images/ch16/fig-16-03-retrieval-loop.svg
+Fig-16-03,Fig-16-03-L09,有据回答,,docs/images/ch16/fig-16-03-retrieval-loop.svg
+Fig-16-03,Fig-16-03-L10,充分,,docs/images/ch16/fig-16-03-retrieval-loop.svg
+Fig-16-03,Fig-16-03-L11,有剩余预算且可补齐：改写查询或补充材料,,docs/images/ch16/fig-16-03-retrieval-loop.svg
+Fig-16-03,Fig-16-03-L12,拒答／转交,,docs/images/ch16/fig-16-03-retrieval-loop.svg
+Fig-16-03,Fig-16-03-L13,预算耗尽或无法补齐,,docs/images/ch16/fig-16-03-retrieval-loop.svg
 Fig-17-01,Fig-17-01-L01,原任务,,docs/images/ch17/fig-17-01-repair-workbench-scene.svg
 Fig-17-01,Fig-17-01-L02,保留任务,,docs/images/ch17/fig-17-01-repair-workbench-scene.svg
 Fig-17-01,Fig-17-01-L03,候选修复,,docs/images/ch17/fig-17-01-repair-workbench-scene.svg
@@ -171,15 +173,14 @@ Fig-34-02,Fig-34-02-L09,PRJ-3：新增持久运行与控制面,,docs/images/ch34
 Fig-34-02,Fig-34-02-L10,状态与检查点,,docs/images/ch34/fig-34-02-project-progression.svg
 Fig-34-02,Fig-34-02-L11,事件流与取消,,docs/images/ch34/fig-34-02-project-progression.svg
 Fig-34-02,Fig-34-02-L12,权限／评测／版本,,docs/images/ch34/fig-34-02-project-progression.svg
-Fig-34-03,Fig-34-03-L01,申请类别与批准,,docs/images/ch34/fig-34-03-single-agent-chain.svg
+Fig-34-03,Fig-34-03-L01,申请类别、金额与批准,,docs/images/ch34/fig-34-03-single-agent-chain.svg
 Fig-34-03,Fig-34-03-L02,当前可读政策原文与额度,,docs/images/ch34/fig-34-03-single-agent-chain.svg
-Fig-34-03,Fig-34-03-L03,独立验收条件满足？,,docs/images/ch34/fig-34-03-single-agent-chain.svg
-Fig-34-03,Fig-34-03-L04,查询已有工单,,docs/images/ch34/fig-34-03-single-agent-chain.svg
-Fig-34-03,Fig-34-03-L05,保留申请说明缺失条件,,docs/images/ch34/fig-34-03-single-agent-chain.svg
-Fig-34-03,Fig-34-03-L06,幂等创建事务内复验,,docs/images/ch34/fig-34-03-single-agent-chain.svg
-Fig-34-03,Fig-34-03-L07,缺条件,,docs/images/ch34/fig-34-03-single-agent-chain.svg
-Fig-34-03,Fig-34-03-L08,未存在且满足,,docs/images/ch34/fig-34-03-single-agent-chain.svg
-Fig-34-03,Fig-34-03-L09,返回证据与业务结果,,docs/images/ch34/fig-34-03-single-agent-chain.svg
+Fig-34-03,Fig-34-03-L03,独立核验判定创建或暂缓,,docs/images/ch34/fig-34-03-single-agent-chain.svg
+Fig-34-03,Fig-34-03-L04,按任务号查询工单将已有工单与本次核验结果比较,,docs/images/ch34/fig-34-03-single-agent-chain.svg
+Fig-34-03,Fig-34-03-L06,没有工单事务内复验后创建或暂缓,,docs/images/ch34/fig-34-03-single-agent-chain.svg
+Fig-34-03,Fig-34-03-L09,按证据核对记录的决定与工单数,,docs/images/ch34/fig-34-03-single-agent-chain.svg
+Fig-34-03,Fig-34-03-L10,已有工单且内容一致返回原结果,,docs/images/ch34/fig-34-03-single-agent-chain.svg
+Fig-34-03,Fig-34-03-L11,已有工单且内容冲突拒绝提交，保留原工单,,docs/images/ch34/fig-34-03-single-agent-chain.svg
 Fig-34-04,Fig-34-04-L01,控制器,,docs/images/ch34/fig-34-04-role-handoff.svg
 Fig-34-04,Fig-34-04-L02,研究角色,,docs/images/ch34/fig-34-04-role-handoff.svg
 Fig-34-04,Fig-34-04-L03,核验角色,,docs/images/ch34/fig-34-04-role-handoff.svg

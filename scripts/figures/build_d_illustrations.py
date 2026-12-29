@@ -331,7 +331,7 @@ def calendar(a, x, y, label="本次", day="中午"):
     a.text(x + 92, y + 27, label, 21, WHITE, "middle", 600)
     a.text(x + 92, y + 92, day, 32, INK, "middle", 600)
     a.line(x + 35, y + 120, x + 150, y + 120, SAND, 2)
-    a.text(x + 92, y + 144, "仅此会话", 17, INK, "middle")
+    a.text(x + 92, y + 144, "仅本次出行", 17, INK, "middle")
 
 
 def monitor(a, x, y, w=180, h=130, kind="text"):

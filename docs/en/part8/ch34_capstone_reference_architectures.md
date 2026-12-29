@@ -135,11 +135,13 @@ The reference plan has four conditional steps. Retrieve the applicable policy, v
 
 The business interface offers `query_ticket(task_id)` and a `create_ticket` operation implemented by `commit()`. The first looks up a prior result. The second checks cancellation and version inside a transaction and uses a unique task key to write the ticket. Retrieval is a separate, read-only evidence interface. On the write path in Fig. 34.3, the executor checks for an existing ticket and rejects a conflicting payload. The unique key lets the database ignore a duplicate insert for the same decision.
 
-![The agent reads the current policy and verifies the request. Missing conditions lead to a hold. An eligible request triggers a ticket lookup and, if no ticket exists, creation with a check at commit.](../../images/ch34/fig-34-03-single-agent-chain-en.svg)
+![A task ID must refer to the same request on every retry. The system retrieves the policy, independently verifies the request, and looks up the ticket. It returns an existing ticket if it matches the current verified decision. A conflict blocks submission and leaves the original ticket in place. With no ticket, the system rechecks task state at commit and creates a ticket or holds the request according to the decision. It checks the recorded decision and ticket count against the evidence.](../../images/ch34/fig-34-03-single-agent-chain-en.svg)
 
 <a id="fig-34-3"></a>
 
 **Fig. 34.3** Task and evidence flow in PRJ-1
+
+At intake, the system rejects a different request with the same task ID before looking up a ticket. An identical retry of a completed task can return the recorded decision immediately. The figure shows the submission path, where the system also checks whether any existing ticket matches the current verification result.
 
 ### 34.2.4 Distinguishing retries from conflicts
 
