@@ -135,7 +135,7 @@ The reference plan has four conditional steps. Retrieve the applicable policy, v
 
 The business interface offers `query_ticket(task_id)` and a `create_ticket` operation implemented by `commit()`. The first looks up a prior result. The second checks cancellation and version inside a transaction and uses a unique task key to write the ticket. Retrieval is a separate, read-only evidence interface. On the write path in Fig. 34.3, the executor checks for an existing ticket and rejects a conflicting payload. The unique key lets the database ignore a duplicate insert for the same decision.
 
-![The agent reads the current policy and verifies the request. Missing conditions lead to a hold. An eligible request triggers a ticket lookup and, if no ticket exists, creation with a check at commit.](../../images/ch34/fig-34-03-single-agent-chain-en.svg)
+![The agent reads the current policy and verifies the request. Missing conditions lead to a hold. For an eligible request, the agent returns an existing ticket or creates one after checking the conditions at commit. It then checks the recorded decision and ticket count against the evidence.](../../images/ch34/fig-34-03-single-agent-chain-en.svg)
 
 <a id="fig-34-3"></a>
 
