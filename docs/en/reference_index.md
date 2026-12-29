@@ -616,7 +616,7 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 
 [[1](part7/ch30_production_governance.md#ref-30-1)] Jones C, Wilkes J, Murphy N, Smith C (2016) [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/). Site Reliability Engineering, Chapter 4.
 
-[[2](part7/ch30_production_governance.md#ref-30-2)] Beyer B, Jones C, Petoff J, Murphy N R (eds) (2016) Site Reliability Engineering: How Google Runs Production Systems. O’Reilly Media, Appendix B, Error Budgets. [online edition](https://sre.google/sre-book/example-best-practices/).
+[[2](part7/ch30_production_governance.md#ref-30-2)] Beyer B, Murphy N R, Rensin D K, Kawahara K, Thorne S (eds) (2018) The Site Reliability Workbook: Practical Ways to Implement SRE. O’Reilly Media, Appendix B, [Example Error Budget Policy](https://sre.google/workbook/error-budget-policy/).
 
 [[3](part7/ch30_production_governance.md#ref-30-3)] Kubernetes (n.d.) [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Accessed 2 December 2026.
 
@@ -633,6 +633,8 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 [[9](part7/ch30_production_governance.md#ref-30-9)] Sculley D, Holt G, Golovin D, et al. (2015) [Hidden Technical Debt in Machine Learning Systems](https://papers.neurips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html). Advances in Neural Information Processing Systems, 28:2503–2511.
 
 [[10](part7/ch30_production_governance.md#ref-30-10)] Mitchell M, Wu S, Zaldivar A, et al. (2019) [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993). Proceedings of FAT* 2019, 220–229. DOI:10.1145/3287560.3287596.
+
+[[11](part7/ch30_production_governance.md#ref-30-11)] Thurgood S, with Frame J, Lenton A, Quinito C, Tolchanov A, Trdin N (2018) [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/). In: The Site Reliability Workbook: Practical Ways to Implement SRE. O’Reilly Media, Chapter 5.
 
 ## [Chapter 31: Agentic AI for Software Engineering and Knowledge Work](part8/ch31_software_knowledge_work.md)
 

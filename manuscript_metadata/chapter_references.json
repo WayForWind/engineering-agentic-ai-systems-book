@@ -564,16 +564,16 @@
     "verification": "已打开官方来源核对题名与适用范围"
   },
   "budget": {
-    "author": "Beyer B, Jones C, Petoff J, Murphy N R",
-    "year": "2016",
-    "title": "Site Reliability Engineering: How Google Runs Production Systems",
-    "url": "https://sre.google/sre-book/example-best-practices/",
-    "venue": "O’Reilly Media, Appendix B, Error Budgets",
+    "author": "Beyer B, Murphy N R, Rensin D K, Kawahara K, Thorne S",
+    "year": "2018",
+    "title": "The Site Reliability Workbook: Practical Ways to Implement SRE",
+    "url": "https://sre.google/workbook/error-budget-policy/",
+    "venue": "O’Reilly Media, Appendix B, Example Error Budget Policy",
     "role": "editor",
     "kind": "工程专著附录",
-    "scope": "错误预算、冻结变更及安全修补与缺陷修复的例外。具体阈值由服务团队约定。",
-    "checked_at": null,
-    "verification": "依据 2016 年专著附录 B 的 Error Budgets 小节，核对同版书中冻结变更及例外的原文。"
+    "scope": "过去四周错误预算超支后的发布限制，以及最高优先级问题和安全修复的例外。",
+    "checked_at": "2026-12-29",
+    "verification": "核对 Google SRE 在线版附录 B 的 SLO Miss Policy 及官方书目。"
   },
   "k8s": {
     "author": "Kubernetes",
@@ -678,5 +678,16 @@
     "scope": "请求参数、响应模型标识与token用量；不提供本书实测成绩",
     "checked_at": "2026-12-02",
     "verification": "已核对官方接口，并完成300次冻结请求"
+  },
+  "slo_alerts": {
+    "author": "Thurgood S, Frame J, Lenton A, Quinito C, Tolchanov A, Trdin N",
+    "year": "2018",
+    "title": "Alerting on SLOs",
+    "url": "https://sre.google/workbook/alerting-on-slos/",
+    "venue": "The Site Reliability Workbook, O’Reilly Media, Chapter 5",
+    "kind": "工程专著章节",
+    "scope": "双窗口消耗速率的阈值和布尔条件。书中 99% 服务目标下的换算按相对消耗速率计算。",
+    "checked_at": "2026-12-29",
+    "verification": "核对 Google SRE 在线版第 5 章的多窗口多消耗速率规则和示例表达式。"
   }
 }

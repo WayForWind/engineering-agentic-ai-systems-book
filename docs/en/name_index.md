@@ -180,6 +180,7 @@ Entries identify the first author or issuing body across the 39 chapter bibliogr
 | Stripe | [12.4](part3/ch12_action_execution.md#ref-12-4), [12.5](part3/ch12_action_execution.md#ref-12-5) |
 | Sumers T R | [14.2](part4/ch14_state_working_memory_context.md#ref-14-2), [15.6](part4/ch15_long_term_memory.md#ref-15-6) |
 | Temporal Technologies | [23.2](part6/ch23_sessions_events_state.md#ref-23-2) |
+| Thurgood S | [30.11](part7/ch30_production_governance.md#ref-30-11) |
 | Tobin J | [21.9](part5/ch21_perception_environment.md#ref-21-9) |
 | Turpin M | [8.9](part2/ch08_foundation_model_reasoning.md#ref-8-9) |
 | U.S. Securities and Exchange Commission | [32.7](part8/ch32_education_healthcare_finance.md#ref-32-7) |
