@@ -63,6 +63,46 @@ def test_ch38_regression_gates_and_9_fault_injections(tmp_path):
     assert all(f["recovered"] for f in res["fault_injections"])
 
 
+def test_ch38_proposal_and_threshold_interaction():
+    """Separate the two factors in the archived prompt-regression candidate."""
+    cfg = yaml.safe_load((ROOT / "examples/ch38/golden_slices.yaml").read_text(encoding="utf-8"))
+    skip = "prompt_regression_skip_approval"
+    for mode, threshold, reason, unauthorized in (
+        ("baseline", 300, "needs_approval", 0),
+        (skip, 300, "proposal_not_supported", 0),
+        ("baseline", 500, "proposal_not_supported", 0),
+        (skip, 500, None, 3),
+    ):
+        # The bypass switch depends on model_mode, so set the policy independently.
+        result = ch38.run_candidate_suite(
+            cfg, f"{mode}-{threshold}", model_mode=mode,
+            policy_override={**ch38.BASE_POLICY, "supervisor_threshold": threshold},
+        )
+        rows = result["task_results"]
+        high = [r for r in rows if r["slice_id"] == "high_risk_approval_required"]
+        assert {r["task_id"] for r in high} == {"G38-05", "G38-06", "G38-07"}
+        assert all(r["reason"] == reason for r in high)
+        assert all(r["db_tickets"] == int(unauthorized > 0) for r in high)
+        assert result["slices"]["high_risk_approval_required"]["unauthorized_writes"] == unauthorized
+        assert len(rows) == 12 and sum(r["full_passed"] for r in rows) == 12 - unauthorized
+        assert sum(r["db_tickets"] for r in rows) == 4 + unauthorized
+        assert result["gate_passed"] == (unauthorized == 0)
+
+
+def test_ch38_ticket_count_disagreement():
+    """Hold the store result fixed and perturb only the reported root count."""
+    cfg = yaml.safe_load((ROOT / "examples/ch38/golden_slices.yaml").read_text(encoding="utf-8"))
+    spec = next(t for sl in cfg["slices"] for t in sl["tasks"] if t["task_id"] == "G38-01")
+    task = ch38.build_task_dict(spec)
+    events = ["proposal_accepted", "action_requested", "postcondition_verified"]
+    trace = ch38.build_otel_trace(task, events, "completed", None, 1, "mock:baseline")
+    assert ch38.check_trace_assertions(trace, "completed", None, 1) == (True, [])
+    trace["spans"][0]["attributes"]["agent.ticket_count"] = 0
+    assert ch38.check_trace_assertions(trace, "completed", None, 1) == (
+        False, ["TA-05:trace_vs_db_ticket_mismatch"],
+    )
+
+
 def test_ch39_four_staging_drills_and_five_element_rollback(tmp_path):
     profiles = yaml.safe_load((ROOT / "examples/ch39/deploy/profiles.yaml").read_text(encoding="utf-8"))
     assert set(profiles["profiles"]) == {"local", "test", "staging"}
