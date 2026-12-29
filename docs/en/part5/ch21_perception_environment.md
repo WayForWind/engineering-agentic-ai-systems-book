@@ -335,12 +335,13 @@ For probabilistic estimates, identify uncertainty from the model, measurement, o
 
 Choose a channel for the decisive unknown. If the only question is whether a prior submission took effect, query its action record. If the issue is current location, a fresh visual or positional observation may help where a business record cannot. Specify which possible result would change the next action.
 
-An expected-cost model clarifies the trade-off between re-observation cost and stale-action loss. Let $q \in [0, 1]$ denote the probability that a decisive precondition became stale during elapsed delay $\Delta$, which under a constant change hazard $\lambda$ can be written as $q(\Delta) = 1 - e^{-\lambda\Delta}$. Let $L_{\mathrm{stale}} > 0$ be the conditional expected loss of acting on stale state, let $c_{\mathrm{obs}} > 0$ be the cost of one re-observation on the same cost scale, and let $q_{\mathrm{res}} \in [0, q]$ be the residual stale probability remaining after re-observation due to non-atomic races or post-observation changes. Acting immediately incurs expected loss $q L_{\mathrm{stale}}$, whereas re-observing first incurs expected total cost $c_{\mathrm{obs}} + q_{\mathrm{res}} L_{\mathrm{stale}}$.
+A fresh observation may reduce the chance of acting on stale state. Let $q$ be the probability that a required condition has become invalid during a delay $\Delta$. With a constant hazard $\lambda$ and no return to validity within the interval, $q(\Delta)=1-e^{-\lambda\Delta}$. Let $q_{\mathrm{res}}$ be the probability of invalidity at execution if the controller observes again. This probability includes changes after the new observation. The following comparison assumes that the observation can reduce risk and that both policies are permitted. With a common conditional loss $L_{\mathrm{stale}}>0$ and observation cost $c_{\mathrm{obs}}>0$, their expected costs are $qL_{\mathrm{stale}}$ and $c_{\mathrm{obs}}+q_{\mathrm{res}}L_{\mathrm{stale}}$.
 
 Re-observing strictly lowers expected cost when $(q - q_{\mathrm{res}}) L_{\mathrm{stale}} > c_{\mathrm{obs}}$, with indifference at equality. For a fixed $q_{\mathrm{res}}$, this yields the critical staleness threshold:
 
 $$
-q^{*} = q_{\mathrm{res}} + \frac{c_{\mathrm{obs}}}{L_{\mathrm{stale}}}
+q^{*} = q_{\mathrm{res}} + \frac{c_{\mathrm{obs}}}{L_{\mathrm{stale}}}.
+\tag{21.1}
 $$
 
 When $q^{*} \ge 1$, no feasible probability $q \in [0, 1]$ makes pre-checking strictly dominate acting directly. Three operating regimes illustrate how this threshold shifts. For a high-impact non-atomic GUI click where deleting the wrong draft carries conditional expected loss $L_{\mathrm{stale}} = 100$, re-observation costs $c_{\mathrm{obs}} = 2$, and residual race risk is $q_{\mathrm{res}} = 0.005$, the threshold drops to $q^{*} = 0.005 + 2/100 = 2.5\%$. At a modest drift hazard $\lambda = 0.2\text{ s}^{-1}$ over $\Delta = 0.25\text{ s}$, staleness risk already reaches $q = 1 - e^{-0.05} \approx 4.88\%$, exceeding $2.5\%$ and favoring re-observation before acting.
@@ -349,7 +350,7 @@ For an atomic-versioned API, atomic checks prevent stale writes from taking effe
 
 For a reversible local preview with $L_{\mathrm{stale}} = 4$, $c_{\mathrm{obs}} = 2$, and the same $q_{\mathrm{res}} \approx 0$ approximation, the threshold rises further to $q^{*} = 50\%$, permitting short open-loop segments when drift is rare.
 
-The same inequality explains why uninformative repeat observations fail. Rereading a stale cache or recapturing an unchanged occlusion leaves $q_{\mathrm{res}} = q$, so the risk reduction $q - q_{\mathrm{res}}$ vanishes and $(q - q_{\mathrm{res}}) L_{\mathrm{stale}} = 0 < c_{\mathrm{obs}}$ regardless of how large $L_{\mathrm{stale}}$ is. Repeating samples on an uninformative channel drains budget without improving safety, leaving a channel switch or a controlled stop as the sound alternatives.
+Equation (21.1) also clarifies the importance of the observation channel. Reading the same cached record again may leave $q_{\mathrm{res}}=q$. The expected reduction in loss is then zero. A query of the primary record or a different sensor may reduce uncertainty. When a required precondition cannot be verified, a lower expected cost cannot override a mandatory stop.
 
 ### 21.4.3 Conservative actions, cancellation, and compensation
 
