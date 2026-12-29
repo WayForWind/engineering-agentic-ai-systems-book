@@ -124,9 +124,11 @@
 
 每一类标识符一旦越界复用，都会制造特定的恢复故障。若将客户端重连生成的连接编号当作 `session_id`，同一笔报销的审批与建单事件就会分裂到两条孤立流中，导致重连后界面空白；若用 `occurred_at_ms` 替代单调 `sequence` 排序，两个服务端副本之间只要存在数十毫秒的时钟偏移，审批通过事件就可能排在审批请求之前并触发虚假状态机错误；若把 `command_id` 当作事件唯一键，一次写命令拆分出的意图事件与提交事件就会发生主键冲突。
 
-在事件类型枚举上，协议固定覆盖 12 类生命周期事实：`session_created`、`turn_started`、`tool_intent_recorded`、`tool_effect_committed`、`approval_requested`、`approval_granted`、`session_paused`、`session_resumed`、`turn_completed`、`session_completed`、`session_cancelled` 与 `session_failed`。对于不隶属特定对话轮次的会话级事件，例如 `session_created` 或无活跃轮次时的 `session_cancelled`，协议约定使用非空的会话级占位轮次标识以符合表23.2的非空字符串约束。写操作被拆分为意图落盘与提交确认两条独立事件：前者在调用远端工具前登记 `operation_id` 与载荷摘要，后者在取得外部凭证如工单号 `ticket_id` 后固化结果。
+协议区分 12 类事件。会话以 `session_created` 建档，以 `session_completed`、`session_cancelled` 或 `session_failed` 之一结束。轮次由 `turn_started` 启动，正常结束时记为 `turn_completed`。`session_paused` 与 `session_resumed` 界定暂停区间。审批流程用 `approval_requested` 记录申请，用 `approval_granted` 记录授权。建档或在没有活跃轮次时取消会话等事件不属于特定轮次，其 `turn_id` 采用会话级占位标识，以满足表23.2的非空约束。
 
-这种两阶段事件拆分使崩溃恢复能够区分尚未提交的在途意图与已确认的外部事实。进程若在 `tool_intent_recorded` 落盘后、`tool_effect_committed` 落盘前崩溃，重启后的恢复器会在状态中看到一条未闭合的 `pending_intents` 记录；恢复器据此先以 `operation_id` 向外部工单服务查询真实提交状态，再决定是补记提交事件还是安全重试，而不靠猜测直接发起二次写入。
+其余两类事件将写入意图与写入生效的证据分开。调用远端工具之前，`tool_intent_recorded` 持久化 `operation_id` 与载荷摘要。外部服务确认写入生效之后，`tool_effect_committed` 记录工单号 `ticket_id` 等凭证。
+
+若进程在两条记录之间崩溃，写入结果仍然未知。此时外部服务可能已经创建了工单。重启后，归约器在 `pending_intents` 中重建一条尚未闭合的记录。恢复程序按 `operation_id` 查询外部服务，核实操作已经生效后即可补记提交事件。若要重试，则须有足以保障重试安全的依据，例如外部服务对同一操作标识和载荷提供持久的幂等保证。
 
 在滚动升级过程中，模式校验规则还需要与发布顺序协同。新增字段被声明为可选，或由新版读时升级器在反序列化时补齐默认值，是新消费者向后兼容读取旧事件的前提；可空字段并不等同于可缺省字段。
 

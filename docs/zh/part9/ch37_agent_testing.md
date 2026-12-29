@@ -26,9 +26,9 @@
 
 第37章的 `test_behaviour.py` 通过单独连接分别查询两张表：从 `tickets` 读取存活记录的租户、`operation_id`、`payload_json` 与 `approved_digest` 以核对 $S(k,T)$ 与业务字段；另从 `service_events` 统计 `kind='created'` 事件数以核对 $N(k,T)$，既不因内连接漏掉已删除操作，也不在缺乏 `deleted` 事件时强行推断删除次数。
 
-在多操作共用同一数据库或客户端发生换键缺陷的场景中，仅按单个 `operation_id` 计数或仅看全表汇总仍存在盲区。若缺陷客户端更换 `operation_id`，两个 `(tenant, operation_id)` 键各自的计数均为 1，却对同一业务意图 $k$ 制造了两次创建；若任务 A 漏建而任务 B 重复建单，全表总数均为 2 也会掩盖异常。验收因此须依托持久化的业务意图到 `operation_id` 映射，或在追加事件中一并记录业务意图键，将“意图到操作键的映射”“每键计数”以及“每意图累计创建数”一并核对，确保即便旧工单已删除仍能独立重建同一业务意图 $k$ 的累计创建次数。
+操作键决定了计数能够揭示哪些问题。假设客户端为同一业务意图 $k$ 重试时换用了另一个 `operation_id`，两个键下的创建次数各为 1，同一意图却产生了两张工单。全表计数也可能掩盖错误。任务 A 漏建、任务 B 建了两张工单，合计仍与预期的两张相符。要识别这两类故障，验收程序需要持久保存意图与操作键的映射，或在每条创建事件中记录意图标识。这样就能按键和按意图分别统计累计创建次数，计入后来被删除的工单。
 
-落到共享参考实现的具体表结构上，`tickets` 表持久化 `(ticket_id, tenant, operation_id, payload_digest, payload_json, approved_digest, created_at_ms)`，其中 `payload_json` 包含 `task_id`、`amount` 与 `policy_version` 等业务字段，`payload_digest` 是该规范化载荷的摘要，`approved_digest` 则记录 `Approval` 批准所覆盖的载荷摘要并在写入时核对二者一致。
+参考实现中，`tickets` 表用 `ticket_id` 标识工单，用 `created_at_ms` 记录创建时间。`(tenant, operation_id)` 上的唯一约束防止同一键下出现第二行记录。`payload_json` 保存任务标识 `task_id`、金额 `amount`、政策版本 `policy_version` 和相关标志。服务根据规范化载荷计算 `payload_digest`，在插入记录前核对批准所覆盖的摘要与之相符，并将批准时的摘要写入 `approved_digest`。后续核查时，可将两个摘要分别与预期载荷的摘要比对。
 
 服务事件表有三列，分别为 `sequence`、`kind` 和 `details_json`。详情中含租户和操作标识，`created` 事件还包含工单标识。以相同键和载荷再次调用 `create`，会增加一条 `replayed` 事件。若客户端先调用 `lookup` 并找到原工单，就无须再调用 `create`。两种路径都可以只留下一张工单和一条创建事件，但仅前一种会增加重放事件。
 

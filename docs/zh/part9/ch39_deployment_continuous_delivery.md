@@ -48,17 +48,17 @@ h(R_{\mathrm{static}}) = \operatorname{SHA256}\!\big(\operatorname{canon}(C,\, P
 \tag{39.1}
 $$
 
-式（39.1）中的 $\operatorname{canon}(\cdot)$ 表示键有序、无多余空白的确定性序列化函数，在参考实现 `examples/ch36/src/book_reference/contracts.py` 中对应 `json.dumps(..., ensure_ascii=False, sort_keys=True, separators=(",", ":"))`。该表达式区分了两类生命周期各不相同的对象：静态三元组 $(C, P, D_{\mathrm{schema}})$ 在构建期冻结为不可变发布包，其内容摘要 $h(R_{\mathrm{static}})$ 在任一比特变化时都会产生不同指纹；而业务记录 $D_{\mathrm{data}}$、运行期授权 $A$ 与权限缓存 $K$ 属于动态状态，在容器重启或代码指针切换后仍然存续。若回滚只恢复 $C$ 或 $(C, P)$ 而忽略 $(A, K)$，系统就会落入“旧代码读取新缓存”的混合态。
+式（39.1）中的 $\operatorname{canon}(\cdot)$ 对键排序并省去分隔符周围的空白。参考实现 `examples/ch36/src/book_reference/contracts.py` 使用 `json.dumps(..., ensure_ascii=False, sort_keys=True, separators=(",", ":"))`。发布流程在构建时固定 $(C, P, D_{\mathrm{schema}})$ 的内容。业务记录 $D_{\mathrm{data}}$、运行期授权 $A$ 和权限缓存 $K$ 在容器重启或发布版本切换后可能继续存在。若只恢复 $C$ 或 $(C, P)$，旧代码就可能沿用新版本授予的权限。
 
-将 $C$、$P$ 与 $D_{\mathrm{schema}}$ 一并纳入静态摘要，还有一个常被忽视的原因：如果只对政策 JSON 计算 `policy_digest`，而把提示模板或状态表模式排除在整体 `bundle_digest` 之外，候选版本可以在不改动政策数字的情况下改写提示模板或字段约束，使政策摘要仍与基线一致，却在运行期诱发模型跳过审批步骤或写出旧代码无法解析的记录。
+摘要的覆盖范围取决于输入。只计算策略摘要，无法发现提示模板的改动，也无法发现使旧服务读不出新记录的模式变更。在批准清单中纳入三项组件，才能据此发现这些变化。清单需能定位实际制品，例如按内容标识制品，避免仅记录可重新指派的标签。
 
-需要说明的是，联合摘要只绑定三者内容未被静默篡改，并不自动证明组件间语义相容；相容性仍须由行为测试与回归门禁核验，生产验收中也应比对完整 64 位十六进制 SHA-256 摘要，而非仅核对展示用的 12 位前缀。
+摘要一致也无法保证组件之间的语义相容。这个问题仍须通过行为测试与回归测试检验。生产验收时须将 SHA-256 摘要的全部 64 个十六进制字符与可信基准比对。为便于阅读，示例中只展示前 12 个字符。
 
 工具与插件注册表同样属于静态回切后容易残留的动态状态。假设某候选插件在启动时向共享工具注册表登记了高权限工具 `bulk_refund`，随后运维团队仅回退容器镜像；磁盘上的插件代码虽已消失，但若共享注册表或工作进程缓存中仍保留 `bulk_refund` 的声明，后续会话循环就会继续看到并尝试调用基线不允许的工具，或触发难以定位的端点错误。因此在回滚步骤中，工具注册清点与撤销必须和权限缓存清理同步执行。
 
-**例39-1：同一政策版本号下的摘要漂移与缓存越权。** 设基线版本 `release-v1.0.0` 的政策配置为 `{"version": "P20-A@2.0", "amount_limit": 500, "supervisor_threshold": 300}`。按规范化序列化得到 `{"amount_limit":500,"supervisor_threshold":300,"version":"P20-A@2.0"}`，其 SHA-256 前 12 位摘要为 `a9e8573067b0`。候选版本 `release-v1.1.0-bad-config` 将 `supervisor_threshold` 改为 500，却未递增 `version` 字段；规范化后的配置变为 `{"amount_limit":500,"supervisor_threshold":500,"version":"P20-A@2.0"}`，摘要随之变为 `617541486770`。仅比对版本号字符串 `P20-A@2.0` 无法发现漂移，而内容摘要核验能够立即阻断错配。
+**例39-1　版本号不变时的审批策略漂移。** 基线版本 `release-v1.0.0` 规定金额上限为 500，超过 300 须经主管审批。将键排序并省去分隔符周围的空格，得到紧凑的 JSON 对象 `{"amount_limit":500,"supervisor_threshold":300,"version":"P20-A@2.0"}`。其 SHA-256 摘要以 `a9e8573067b0` 开头。候选版本 `release-v1.1.0-bad-config` 仅将 `supervisor_threshold` 改为 500，摘要前缀随之变为 `617541486770`。只核对策略版本号 `P20-A@2.0` 会遗漏这一变化。
 
-再追踪一笔金额为 420、境内且票据有效的报销任务：在 `release-v1.0.0` 下，由于 $300 < 420 \le 500$，策略评估返回 `needs_approval`，不产生外部工单；而在 `release-v1.1.0-bad-config` 下，$420 \le 500$ 直接落入放行区间，同时候选版本向权限缓存写入了 `(tenant-alpha:policy_override, allow_high_risk=True, epoch=1)`。随后若运维人员仅将代码和静态策略切回 `a9e8573067b0` 却遗漏缓存清理，金额为 420 的探针再次到达时仍命中 `epoch=1` 的旧覆写条目，最终在 `tenant-alpha` 的工单库中写出第 2 条记录，使工单数在已有 1 条合法工单 `STG-01-eligible` 的基础上增至 2 条。这一算例表明，版本号不等于内容完整性，静态指针回切也不等于运行语义恢复。
+对一笔金额为 420、票据有效的境内报销，基线策略因 $300 < 420 \le 500$ 要求审批。候选策略下，$420 \le 500$ 落入自动放行区间。假设候选版本在代次 1 为 `tenant-alpha` 缓存了一条允许高风险操作的覆写。运维人员恢复基线代码和策略，保留原代次和缓存。如果读取时忽略发布标识，旧覆写就会放行金额为 420 的请求。该租户原有一张合法工单 `STG-01-eligible`，此时又多了一张未经授权的工单。如果读取时核对发布标识，即使尚未清理缓存也会拒绝这条覆写。代码清单39-1对比了这两种读取方式。
 
 ### 39.1.4 回滚前后的判别性探针
 
@@ -338,9 +338,9 @@ class StagingRollbackController:
         return "completed"
 ```
 
-顺着 `evaluate_and_write` 的判断顺序追踪三类对象，可以看到每道检查的不可替代性。第一道检查核对 `self.intake_enabled`，只要入口暂停就立刻返回 `intake_paused`，任何请求都无法触及策略读取或工单表。第二道检查从静态政策取出 `threshold`，再查询 `tenant:policy_override` 缓存；一旦 `enforce_fence` 被关闭且旧覆写存在，`threshold` 会被抬升至 500，使金额为 420 的请求越过审批门槛进入写库分支。
+`evaluate_and_write` 的检查顺序既影响决策，也影响返回的原因。入口暂停时，控制器在读取策略或访问工单库之前就返回 `intake_paused`。入口开放时，控制器先读取静态阈值。缓存中的覆写可以将阈值提高到 500。若关闭 `enforce_fence`，旧覆写就可能放行金额为 420 的请求。
 
-第三道检查先校验硬上限 `amount_limit`，再校验 `threshold`，防止权限覆写意外突破最高金额边界。最后的去重判断 `if op_id not in bucket` 保证了同一操作标识在内存工单桶中只追加一次，但跨重启的持久去重仍须交给外部业务库承担。第四段把五要素回滚与对照演练写成可执行断言：
+硬上限 `amount_limit` 的判断优先于审批阈值的判断。检查 `op_id` 是否已在当前租户的内存列表中，可以避免重复追加。跨重启去重则依赖持久化存储。第四段将这些检查纳入回滚流程，并执行对照演练。
 
 ```python
     def five_element_rollback(
@@ -420,7 +420,7 @@ if __name__ == "__main__":
     demonstrate()
 ```
 
-*代码清单39-1　不可变发布校验、代次隔离权限缓存、五要素回滚与双向探针验证。Python 3.11+ 标准库自包含实现，无外部依赖。*
+*代码清单39-1　核对已批准策略、按代次隔离权限缓存并用正负向探针验证回滚。程序仅依赖 Python 3.11 及以上版本的标准库。*
 
 结合 `demonstrate` 与 `five_element_rollback`，三类核心对象的轨迹清晰可读。先看金额 420 探针的三次连续调用：坏候选写入缓存且代码切回 `v1` 后，`STG-03` 在 `enforce_fence=False` 下返回 `completed`，复现静默越权；紧接着 `STG-03b` 在缓存尚未清空前开启 `enforce_fence=True`，因 `entry.release_id != active_release` 立即返回 `rejected:needs_approval`，验证了式（39.2）的读取围栏；随后 `five_element_rollback` 通过 `purge_and_bump()` 清除 1 条旧条目并将 `epoch` 推进到 2，恢复入口后发出的 `STG-04` 再次返回 `rejected:needs_approval`。
 

@@ -452,7 +452,7 @@ An account workflow can distinguish readiness, pending confirmation, and rejecti
 
 The interface can display the known account and reason for confirmation from an enclosing review record. Putting `account_id` or `reason` inside the pending candidate violates that branch even when the values are accurate. A rejection needs a separate definition of its code and disclosure limits.
 
-Mutually exclusive branches let the schema rule out meaningless combinations early. The simplified schema below requires an account and approval ID for `ready`, and only missing items for `needs_confirmation`. Both branches reject extra properties, and their distinct status values make them mutually exclusive [6](#ref-6-6) [7](#ref-6-7).
+The `oneOf` rule requires exactly one matching branch. Each branch fixes a different value of `status`. This makes the alternatives disjoint, even when both describe the same application [6](#ref-6-6) [7](#ref-6-7).
 
 ```json
 {
@@ -485,7 +485,7 @@ Mutually exclusive branches let the schema rule out meaningless combinations ear
 }
 ```
 
-`{"status":"needs_confirmation","missing":["approval_id"]}` matches the second branch. If `status` is changed to `ready`, the object lacks both the account and approval ID, so the first branch fails; the second branch’s constant also no longer matches. Adding `can_execute=true` is rejected as an additional property. All these errors can be caught before accessing an external account.
+Consider a request for which only the approval identifier is missing. The second branch accepts `{"status":"needs_confirmation","missing":["approval_id"]}`. Changing only `status` to `ready` invalidates both branches. The first requires the two identifiers and excludes `missing`. The second requires the original status. Adding `can_execute` to the original object also fails, regardless of its value. The validator can detect all these errors before querying the account service.
 
 The candidate `{"status":"ready","account_id":"A-1173","approval_id":"APR-9"}` satisfies the schema. Business validation then checks the authenticated principal, ownership of the account, and the scope of APR-9. If user A owns account A-1173 and the authenticated user is B, the result is `ownership_mismatch`. Structural validation narrows the set of candidates. Business validation checks relationships among objects. Each type of failure calls for a different response.
 
