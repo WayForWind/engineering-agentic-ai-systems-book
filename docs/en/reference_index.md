@@ -502,6 +502,8 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 
 [[8](part6/ch25_multimodal_realtime.md#ref-25-8)] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON (Draft 2020-12, §6). [https://json-schema.org/draft/2020-12/json-schema-validation](https://json-schema.org/draft/2020-12/json-schema-validation). Accessed 27 Nov 2026. Structural validation standard underlying the `mm-event-v1` shared multimodal event contract.
 
+[[9](part6/ch25_multimodal_realtime.md#ref-25-9)] Mills D, Martin J (ed), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. RFC 5905, Sect. 8. <https://www.rfc-editor.org/rfc/rfc5905#section-8>.
+
 ## [Chapter 26: Agent Evaluation Methods](part7/ch26_evaluation_methods.md)
 
 [[1](part7/ch26_evaluation_methods.md#ref-26-1)] Cohen J (1960) A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement 20(1):37–46. <https://doi.org/10.1177/001316446002000104>. For computation, see the [scikit-learn metric documentation](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html).

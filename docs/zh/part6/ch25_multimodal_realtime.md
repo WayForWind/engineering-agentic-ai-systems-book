@@ -100,7 +100,7 @@ $$
 
 式（25.1）将总入站耗时拆分为编码与前端推理耗时 $d_{\mathrm{enc}}(e)$、基准传播耗时 $d_{\mathrm{prop}}(e)$ 以及排队与重传造成的可变延迟 $d_{\mathrm{jit}}(e)$。RTP 的发送者报告将媒体时钟上的 RTP 时间戳与同一时刻的 NTP 时间戳配对，用于关联不同媒体流的时间基，详见 RFC 3550 第 6.4.1 节[4](#ref-25-4)。仅知道往返时延（round-trip time，RTT）并不能确定两个设备的时钟偏移。
 
-例如，采集源在本地时刻 $t_1$ 发起同步请求，协调器在自己的时刻 $t_2$ 收到并在 $t_3$ 回复，采集源在本地时刻 $t_4$ 收到回复。若两端使用相同时间单位、交换期间时钟漂移可忽略且双向传播延迟近似对称，则可用 $\hat{\Delta}_{\mathrm{skew},s} = [(t_2-t_1)+(t_3-t_4)]/2$ 估计偏移，并将事件时间换算为 $\hat{t}_{\mathrm{event}}(e) = t_{\mathrm{event}}(e) + \hat{\Delta}_{\mathrm{skew},s}$。
+网络时间协议中的四个时间戳可以用来估计时钟偏移[9](#ref-25-9)。采集源在本地时刻 $t_1$ 发出请求，协调器按自身时钟在 $t_2$ 收到请求、在 $t_3$ 回复，采集源在本地时刻 $t_4$ 收到回复。若两端时间单位一致、交换期间漂移可忽略且双向传播延迟对称，偏移估计为 $\hat{\Delta}_{\mathrm{skew},s}=[(t_2-t_1)+(t_3-t_4)]/2$。把它加到采集源的时间戳上即可得到协调器时钟下的事件时刻估计 $\hat{t}_{\mathrm{event}}(e)$。
 
 双向不对称链路会给这一估计留下系统性残差。设真实上行传播耗时为 $d_0 + \delta$、下行传播耗时为 $d_0$，则 $t_2 - t_1 = \Delta_{\mathrm{skew},s} + d_0 + \delta$ 且 $t_3 - t_4 = \Delta_{\mathrm{skew},s} - d_0$，两式平均后得 $\hat{\Delta}_{\mathrm{skew},s} = \Delta_{\mathrm{skew},s} + \delta / 2$。若上行比下行慢 40 ms，偏移估计就会偏大 20 ms。当真实网络耗时小于该偏移误差时，差值 $t_{\mathrm{recv}}(e)-\hat{t}_{\mathrm{event}}(e)$ 会出现负值；这构成检查校准误差与路径不对称的诊断信号，绝不能解释为负的物理传输时间。
 
@@ -113,7 +113,7 @@ L_{\mathrm{hold}}(e) = \max\!\bigl(0,\; W_{\mathrm{jit}} - d_{\mathrm{net}}(e)\b
 \tag{25.2}
 $$
 
-对所有按时准入的事件，式（25.2）假定偏移估计残差 $\varepsilon_s = \hat{\Delta}_{\mathrm{skew},s} - \Delta_{\mathrm{skew},s} = 0$，此时入站耗时与缓冲驻留耗时之和恒等于 $W_{\mathrm{jit}}$。当存在非零校准残差 $\varepsilon_s$ 时，准入检查实际评估的是表观延迟 $\hat{d} = d_{\mathrm{net}}(e) - \varepsilon_s$，对应迟到丢弃率为 $\Pr(\hat{d} > W_{\mathrm{jit}})$、驻留等待为 $\max(0,\; W_{\mathrm{jit}} - \hat{d})$，从物理采集到释放的实际总延迟变为 $W_{\mathrm{jit}} + \varepsilon_s$。
+式（25.2）假定偏移估计准确。记残差为 $\varepsilon_s=\hat{\Delta}_{\mathrm{skew},s}-\Delta_{\mathrm{skew},s}$，协调器观测到的表观延迟为 $\hat d=d_{\mathrm{net}}(e)-\varepsilon_s$。若 $\hat d>W_{\mathrm{jit}}$，该帧已错过截止时刻。否则协调器再等待 $W_{\mathrm{jit}}-\hat d$ 后释放。对按时准入且如期释放的事件，从采集到释放的实际时长为 $W_{\mathrm{jit}}+\varepsilon_s$。偏移高估 20 ms，既可能使迟到帧看起来按时到达，也会使实际等待延长 20 ms。
 
 增大 $W_{\mathrm{jit}}$ 会单调降低 $P_{\mathrm{late}}$、减少跨模态漏对齐，但也会把正常早到事件的释放时间推迟至 $W_{\mathrm{jit}}$；压得过窄虽能缩短首响，却会把处于尾部波动中的视觉帧当作超时丢弃。本章后续示例取 60 至 150 ms 区间与 150 ms 上限作为交互式语音视觉参考参数，实际取值需依业务时限与实测抖动分布标定。
 
@@ -503,7 +503,7 @@ $$
 
 本节的 20 项离散事件模拟采用固定双时钟夹具，全部 43 条测试事件均经 `mm-event-v1` 模式校验。虽然 `turn_ref_time_fusion` 已按 `receive_time_ms` 在线推进并执行有界到达后等待截断，包含 150 ms 抖动窗及 `MM25-16` 中的 260 ms 音画重同步窗，但处理开销采用固定 15 ms 步长模型，各切片计时起点依第25.5.2节所披露的口径而异，且不含真实声卡、编码器与跨运营商网络上的墙钟测量。
 
-因此，表25.5中的 20/20 对象关联准确率与 0/20 轮次误判只支持一项限定于这 20 个固定用例的结论：在事件时间、修订号、重叠标签与故障信号给定且抖动落在缓冲窗口内的条件下，本章的在线协调器、版本围栏与降级状态机逻辑能够确定性地消除按到达顺序融合在测试集上引入的结构性错误。
+协调策略在 20 项用例中的对象或状态选择均符合预期，轮次判断错误为零。用例包含有意暂缓处理和降级的情形，有时正确决策就是暂不绑定任何对象。测试直接提供时间戳、修订号、重叠标签和故障信号。结果说明协调器如何利用这些输入，实际识别器能否准确推断这些信息仍需单独评估。
 
 这组结果不能用来宣称系统具备 100% 的真实语音识别准确率、视觉理解精度或抗噪打断能力。在投入真实音视频服务前，仍存在四类模拟未覆盖的物理与算法误差源：第一，真实环境下的声学回声消除（acoustic echo cancellation，AEC）残余与混响可能导致自打断；第二，多口音与专业术语场景下的流式 ASR 词错率以及语义端点检测模型本身的误判率。
 
@@ -623,3 +623,7 @@ $$
 <a id="ref-25-8"></a>
 
 [8] JSON Schema (2022) [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). Draft 2020-12, §6.
+
+<a id="ref-25-9"></a>
+
+[9] Mills D, Martin J (ed), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. RFC 5905, Sect. 8. <https://www.rfc-editor.org/rfc/rfc5905#section-8>.

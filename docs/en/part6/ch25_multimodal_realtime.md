@@ -98,7 +98,7 @@ $$
 
 Equation (25.1) decomposes total inbound delay into encoding and front-end inference time $d_{\mathrm{enc}}(e)$, baseline propagation delay $d_{\mathrm{prop}}(e)$, and variable delay from queueing and retransmission $d_{\mathrm{jit}}(e)$. In RTP, Sender Reports pair an RTP media-clock timestamp with an NTP wall-clock timestamp sampled at the same instant so receivers can relate the time bases of distinct media streams [4](#ref-25-4) (RFC 3550, §6.4.1). Measuring round-trip time (RTT) alone does not identify the clock offset between two devices.
 
-For example, suppose a capture source sends a synchronization request at local time $t_1$, the coordinator receives it at coordinator time $t_2$ and replies at $t_3$, and the source receives the reply at local time $t_4$. Provided both endpoints use the same time units, clock drift over the exchange is negligible, and uplink and downlink propagation delays are roughly symmetric, the coordinator can estimate the offset as $\hat{\Delta}_{\mathrm{skew},s} = [(t_2-t_1)+(t_3-t_4)]/2$ and convert event timestamps to $\hat{t}_{\mathrm{event}}(e) = t_{\mathrm{event}}(e) + \hat{\Delta}_{\mathrm{skew},s}$.
+The four timestamps in the Network Time Protocol exchange [9](#ref-25-9) give a useful estimate. The source sends at local time $t_1$. The coordinator receives at $t_2$ and replies at $t_3$ on its own clock. The source receives the reply at $t_4$. With common units, negligible drift during the exchange, and symmetric propagation delays, the estimated offset is $\hat{\Delta}_{\mathrm{skew},s}=[(t_2-t_1)+(t_3-t_4)]/2$. Adding it to a source timestamp gives the estimated coordinator time $\hat{t}_{\mathrm{event}}(e)$.
 
 Asymmetric links leave a systematic residual in this estimate. If true uplink delay is $d_0 + \delta$ and downlink delay is $d_0$, then $t_2 - t_1 = \Delta_{\mathrm{skew},s} + d_0 + \delta$ and $t_3 - t_4 = \Delta_{\mathrm{skew},s} - d_0$, averaging to $\hat{\Delta}_{\mathrm{skew},s} = \Delta_{\mathrm{skew},s} + \delta / 2$. When the uplink is 40 ms slower than the downlink, the offset estimate is biased high by 20 ms. Whenever actual network transit is shorter than that bias, $t_{\mathrm{recv}}(e)-\hat{t}_{\mathrm{event}}(e)$ turns negative, signaling calibration error and path asymmetry rather than negative physical transit time.
 
@@ -113,7 +113,7 @@ L_{\mathrm{hold}}(e) = \max\!\bigl(0,\; W_{\mathrm{jit}} - d_{\mathrm{net}}(e)\b
 \tag{25.2}
 $$
 
-Equation (25.2) assumes zero offset-estimation residual, $\varepsilon_s = \hat{\Delta}_{\mathrm{skew},s} - \Delta_{\mathrm{skew},s} = 0$, under which inbound delay plus buffer hold time equals $W_{\mathrm{jit}}$ for every admitted event. With nonzero residual $\varepsilon_s$, admission evaluates apparent delay $\hat{d} = d_{\mathrm{net}}(e) - \varepsilon_s$, yielding late-drop probability $\Pr(\hat{d} > W_{\mathrm{jit}})$, hold time $\max(0,\; W_{\mathrm{jit}} - \hat{d})$, and actual physical capture-to-release delay $W_{\mathrm{jit}} + \varepsilon_s$.
+Equation (25.2) assumes an accurate offset. Let $\varepsilon_s=\hat{\Delta}_{\mathrm{skew},s}-\Delta_{\mathrm{skew},s}$ be the residual error. The coordinator sees an apparent delay $\hat d=d_{\mathrm{net}}(e)-\varepsilon_s$. A frame with $\hat d>W_{\mathrm{jit}}$ misses the cutoff. Otherwise the coordinator waits $W_{\mathrm{jit}}-\hat d$ before release. For an admitted event released on schedule, the actual capture-to-release time is therefore $W_{\mathrm{jit}}+\varepsilon_s$. A positive offset error of 20 ms can make a late frame appear timely while adding 20 ms to the physical wait.
 
 Widening $W_{\mathrm{jit}}$ monotonically lowers $P_{\mathrm{late}}$ and reduces missed alignments while pushing normal release toward $W_{\mathrm{jit}}$; narrowing $W_{\mathrm{jit}}$ shortens initial response at the cost of dropping frames in tail jitter. The examples in this chapter use 60 to 150 ms and a 150 ms cap as illustrative voice–vision settings; production values must be calibrated against workload deadlines and measured jitter distributions.
 
@@ -499,7 +499,7 @@ Building a directly comparable latency benchmark for production coordinators req
 
 The 20-case discrete-event simulation runs on a fixed dual-clock fixture where all 43 test events pass `mm-event-v1` schema validation. Although `turn_ref_time_fusion` advances online by `receive_time_ms` and enforces bounded post-arrival wait cutoffs (150 ms jitter window and 260 ms AV-resync window in `MM25-16`), single-step processing overhead uses a fixed 15 ms step (with the per-slice measurement origins disclosed in Sect. 25.5.2) and includes no real audio hardware, media codecs, or wall-clock measurements across carrier networks.
 
-Consequently, the 20/20 (100.0%) object association accuracy and 0/20 turn-decision errors in Table 25.5 support only a conclusion scoped to these 20 fixed cases: given accurate event timestamps, revision numbers, overlap labels, and fault signals with jitter inside the configured buffer window, the online coordinator, version fence, and degradation state machine deterministically eliminate the structural errors of arrival-order fusion on this test set.
+The coordinator met the expected object or state choice in all 20 cases and made zero turn-decision errors. The cases include deliberate holds and fallbacks, so a correct decision sometimes consists of declining to bind an object. The test supplies timestamps, revision numbers, overlap labels, and fault signals. It establishes how the coordinator behaves on those inputs. It leaves open how well a live recognizer would infer them.
 
 These results cannot support claims of 100% live speech recognition accuracy, visual comprehension precision, or noise-immune barge-in performance. Four physical and algorithmic error sources absent from the simulation must be evaluated before live deployment: first, acoustic echo cancellation (AEC) residual and room reverberation that can trigger self-interruption; second, streaming ASR word error rates across accents and domain terminology alongside classification errors in the semantic EOT model itself.
 
@@ -619,3 +619,7 @@ This chapter completes Part VI's four-layer runtime infrastructure: asynchronous
 <a id="ref-25-8"></a>
 
 [8] JSON Schema (2022) JSON Schema Validation: A Vocabulary for Structural Validation of JSON (Draft 2020-12, §6). [https://json-schema.org/draft/2020-12/json-schema-validation](https://json-schema.org/draft/2020-12/json-schema-validation). Accessed 27 Nov 2026. Structural validation standard underlying the `mm-event-v1` shared multimodal event contract.
+
+<a id="ref-25-9"></a>
+
+[9] Mills D, Martin J (ed), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. RFC 5905, Sect. 8. <https://www.rfc-editor.org/rfc/rfc5905#section-8>.

@@ -554,6 +554,8 @@
 
 **[8](part6/ch25_multimodal_realtime.md#ref-25-8)** JSON Schema (2022) [JSON Schema Validation: A Vocabulary for Structural Validation of JSON](https://json-schema.org/draft/2020-12/json-schema-validation). Draft 2020-12, §6.
 
+**[9](part6/ch25_multimodal_realtime.md#ref-25-9)** Mills D, Martin J (ed), Burbank J, Kasch W (2010) Network Time Protocol Version 4: Protocol and Algorithms Specification. RFC 5905, Sect. 8. <https://www.rfc-editor.org/rfc/rfc5905#section-8>.
+
 ## 第26章 智能体评估方法
 
 [返回本章](part7/ch26_evaluation_methods.md)。

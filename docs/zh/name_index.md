@@ -116,6 +116,7 @@
 | McNemar Q | [第26章，15](part7/ch26_evaluation_methods.md#ref-26-15) |
 | Menasce D A | [第27章，9](part7/ch27_benchmarking_capacity.md#ref-27-9) |
 | Microsoft | [第11章，7](part3/ch11_tool_discovery_calling.md#ref-11-7)、[第18章，9](part5/ch18_multi_agent_roles.md#ref-18-9)、[第23章，8](part6/ch23_sessions_events_state.md#ref-23-8) |
+| Mills D | [第25章，9](part6/ch25_multimodal_realtime.md#ref-25-9) |
 | Min S | [第31章，4](part8/ch31_software_knowledge_work.md#ref-31-4) |
 | Mitchell M | [第30章，10](part7/ch30_production_governance.md#ref-30-10) |
 | MITRE | [第29章，2](part7/ch29_security_safety_alignment.md#ref-29-2) |
