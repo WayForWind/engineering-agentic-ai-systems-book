@@ -198,6 +198,11 @@ def test_ch23_session_fsm_and_20_reconnect_variants(tmp_path):
         assert req in schema["required"]
 
     summary = ch23.run_20_variants_experiment(tmp_path)
+    archive = ROOT / "examples/ch23/results/replay_report.json"
+    assert summary == json.loads(archive.read_text(encoding="utf-8"))
+    migrated = {row["variant_id"]: row["schema_migrations"] for row in summary["variants"]
+                if row["schema_migrations"]}
+    assert migrated == {f"V23-{i:02d}": 4 for i in range(3, 19, 3)}
     assert summary["total_variants"] == 20
     assert summary["events_plus_snapshots"]["terminal_consistent_count"] == 20
     assert summary["events_plus_snapshots"]["duplicate_side_effects"] == 0
@@ -311,6 +316,9 @@ def test_ch25_online_jitter_cutoff_and_mm_event_v1_schema():
 
 def test_ch24_40_interruption_cases_zero_leak_and_latency_bound(tmp_path):
     summary = ch24.run_experiment(tmp_path)
+    archive = ROOT / "examples/ch24"
+    assert summary == json.loads((archive / "results/ch24_summary.json").read_text(encoding="utf-8"))
+    assert (tmp_path / "interrupt_timeline.jsonl").read_text(encoding="utf-8") == (archive / "interrupt_timeline.jsonl").read_text(encoding="utf-8")
     assert summary["total_cases_per_strategy"] == 40
     full = summary["strategies"]["cancel_plus_gen_and_flush"]
     ui = summary["strategies"]["ui_only_stop"]
@@ -379,6 +387,9 @@ def test_ch25_multimodal_dual_clock_and_degradation(tmp_path):
     assert "event_time_ms" in schema["required"] and "receive_time_ms" in schema["required"]
 
     summary = ch25.run_experiment(tmp_path)
+    archive = ROOT / "examples/ch25"
+    assert summary == json.loads((archive / "results/ch25_report.json").read_text(encoding="utf-8"))
+    assert (tmp_path / "media_sync_cases.jsonl").read_text(encoding="utf-8") == (archive / "media_sync_cases.jsonl").read_text(encoding="utf-8")
     assert summary["total_cases"] == 20
     fusion = summary["strategies"]["turn_ref_time_fusion"]
     naive = summary["strategies"]["arrival_order_fusion"]

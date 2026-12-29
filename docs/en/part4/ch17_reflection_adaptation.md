@@ -149,7 +149,7 @@ Not every candidate error warrants multi-round model reflection or human review.
 
 Consider a constructed tiered routing calculation over 1000 daily requests. A full-traffic model review policy running one model self-critique per request (0.9 s service time, 2.0 cost units) consumes 900 s of cumulative machine service time and 2000 cost units per day while retaining shared-model blind spots.
 
-A five-tier gate routes traffic differently: schema validation (1000 requests × 0.2 ms, negligible cost) rejects 60 malformed outputs; metadata and version checks (940 requests × 2 ms) catch 90 stale-clause citations; deterministic database and rule queries (850 requests × 15 ms) settle 750 structured claims directly; only 100 semantically complex or conflicting requests reach model diagnosis (100 × 0.9 s, or 90 s service time and 200 cost units); and 20 high-value exceptions or policy ambiguities escalate to human review (3 staff minutes each, 4-hour median queue wait).
+A five-stage check changes the workload. Schema validation takes 0.2 ms per request and rejects 60 of the 1,000 outputs at negligible monetary cost. Metadata and version checks take 2 ms on each of 940 requests and catch 90 stale citations. Database and rule checks take 15 ms on each of the remaining 850, resolving 750. The model examines the 100 ambiguous or conflicting cases at 0.9 s each, consuming 90 s and 200 cost units. Of these, 20 require human review. Each takes three minutes of staff time, with a median queue wait of four hours.
 
 Cumulative machine service time drops from 900 s to approximately 105 s (precisely $0.20+1.88+12.75+90.00=104.83\text{ s}$) and model verification cost drops from 2000 to 200 units (a 90% reduction). Operational reports keep the three heterogeneous costs separate: approximately 105 s cumulative machine service time, 60 staff minutes, and a 4-hour median queue wait for escalated cases.
 
@@ -167,7 +167,7 @@ In open-ended natural-language tasks, counterexamples cannot be enumerated exhau
 
 ### 17.3.1 Locate the failure before making a change
 
-Converting a failure into a controlled repair starts with a structured incident record capturing the goal, input scope, complete action trace, expected versus observed outcome, suspected component, and raw evidence pointers. An initial taxonomy needs only five fault layers: knowledge errors (stale index, missing document, or chunking that dropped an annex), state errors (stale working memory, version mismatch, or cross-session bleed), tool execution errors (changed parameters, unverified timeout retry, or upstream error), authorization errors (principal mismatch, revoked approval, or cross-tenant read), and goal-understanding errors (omitted constraints or inverted comparison semantics).
+Converting a failure into a controlled repair starts with a structured incident record capturing the goal, input scope, complete action trace, expected versus observed outcome, suspected component, and raw evidence pointers. An initial classification can distinguish five sources of failure. A stale index, absent document or omitted annex points to knowledge. Stale working memory, a version mismatch or a fact from another session points to state. Changed parameters, a retry after an unresolved timeout or an upstream failure points to execution. A revoked approval, mismatched principal or cross-tenant read raises an authorization issue. An omitted constraint or reversed comparison may originate in the interpretation of the goal.
 
 Identical surface symptoms can originate in different layers. Misclassifying a 480-yuan lodging claim as over-limit stems from ingestion if `P01@2` (500 yuan) exists in the primary store but not in the index, from retrieval and filtering if `P01@2` is indexed yet outranked by `P01@1`, and from generation comprehension only when `P01@2` sat in context yet the model output 400 yuan. Tuning prompts hides an ingestion defect, while rebuilding indexes ten times leaves a comprehension defect unchanged.
 
@@ -193,7 +193,7 @@ Table 17.3 shows a minimal auditable update record for policy-revision failure `
 | Repair set | Original failure and paraphrases with a frozen post-revision business date and policy snapshot |
 | Regression validation set | Historical dates, permission differences, and unknown categories |
 | Acceptance | Repair passes, the validation set shows no new failures, and cost stays within budget |
-| Release scope | Expense queries in the teaching tenant |
+| Release scope | Expense queries in the test tenant |
 | Rollback | Restore the `@1` pointer and invalidate related caches |
 | Review record | Automated test results, with policy changes referred to the policy owner |
 
@@ -215,7 +215,7 @@ Figure 17.2 separates verification from release authority: the verifier supplies
 
 Reusable procedural experience is not a raw dump of full chat transcripts into a vector store. Raw transcripts mix temporary amounts, individual employee names, obsolete versions, and conversational noise that pollute future contexts when retrieved. Keep raw diagnostic traces separate from structured experience cards and link them through a trace identifier: traces support deep debugging, while cards store validated conditional rules, counterexamples, and version constraints.
 
-A minimal experience card explicitly records seven elements: a card identifier and applicability scope (tenant and major tool version), the triggering condition (such as a ticket-creation timeout with unknown outcome), the recommended procedure (querying existing tickets by idempotency key before deciding whether to retry), mandatory stop conditions (an unavailable lookup endpoint or a major tool upgrade), known counterexamples (such as legacy endpoints lacking idempotency lookup), a provenance link to the source failure trace, and its active status with an automatic expiry date.
+Seven entries make an experience card actionable. An identifier and scope bind the card to a tenant and major tool version. A trigger might be a ticket-creation timeout with an unknown outcome. The procedure is to look up the ticket by idempotency key before considering a retry. An unavailable lookup service or a major version change stops the procedure. A legacy endpoint with no key lookup is a known counterexample. The last two entries link to the original failure trace and record the card’s status and expiry date.
 
 Repeated failures can accumulate supporting trace references on one card, yet frequency does not grant additional authority. Systems must specifically block privilege escalation through reflection: instructions embedded in untrusted web pages, emails, or external tool outputs remain untrusted data and must not become standing procedural rules through automatic summarization.
 
@@ -223,7 +223,7 @@ Recalling experience cards enforces the tenant, ownership, and expiry filters de
 
 ### 17.3.5 Acceptance, release, and rollback
 
-Splitting candidate lifecycle into acceptance, release, and rollback isolates deployment risk. Acceptance records only that a candidate passed repair and regression validation and entered the release catalog without touching live traffic. Release proceeds through read-only shadow comparison (observing divergence without side effects) and narrow teaching-tenant canary traffic before full activation. Whenever canary or active monitoring exposes a regression or budget breach, rollback switches the active pointer back to the prior stable version immediately, freezes the faulty release, and retires it after post-mortem analysis without waiting for a new patch.
+Splitting candidate lifecycle into acceptance, release, and rollback isolates deployment risk. Acceptance records only that a candidate passed repair and regression validation and entered the release catalog without touching live traffic. Release proceeds through read-only shadow comparison (observing divergence without side effects) and limited canary traffic in a test tenant before full activation. Whenever canary or active monitoring exposes a regression or budget breach, rollback switches the active pointer back to the prior stable version immediately, freezes the faulty release, and retires it after post-mortem analysis without waiting for a new patch.
 
 Version binding during execution must remain consistent. New tasks read the active pointer while in-flight tasks stay pinned to their startup version so a task does not run half under `@1` and half under `@2`. Urgent stops use runtime cancellation and revocation paths. Restoring an old prompt or rule pointer alters future decisions without undoing already committed tickets; external side effects follow the lookup, compensation, and human resolution procedures in Chapter 13.
 
@@ -303,7 +303,7 @@ By contrast, the limit-error baseline checks only that the amount does not excee
 
 The script generates each repair label with the same `correct` function used by the complete patch. The four regression inputs have separately specified Boolean labels. For each task, the log contains the inputs, selected rule, and error counts. Applying the old and selected rules to those inputs reconstructs each verdict. A new error occurs when a previously correct judgment becomes incorrect. Its denominator is the number of previously correct judgments.
 
-To isolate update acceptance rules, every control arm sees the same sequence of up to two candidates per task. Among the ten limit-error tasks, five receive an overfitting first candidate that approves only requests of 500 yuan (also omitting version and principal checks, passing the exposed failure while breaking valid claims), and the other five receive the complete correct business rule on the first attempt; the remaining twenty version-error and ownership-error tasks keep their flawed baseline rule as the first candidate.
+To isolate update acceptance rules, every control arm sees the same sequence of up to two candidates per task. Five of the ten limit-error tasks first receive a rule that accepts only requests for exactly 500 yuan. It passes the exposed case while rejecting legitimate requests and omitting version and principal checks. The other five receive the complete rule immediately. For the twenty version and ownership errors, the first candidate repeats the flawed baseline rule.
 
 All 30 second candidates implement the complete correct rule, and every candidate carries a fixed passing self-score to simulate an uninformative judge. Because the candidate sequence for each task is fixed in advance and held identical across acceptance arms, results cannot estimate how often a live language model produces valid repairs.
 
