@@ -157,39 +157,31 @@ All nondeterministic outcomes, including external ticket numbers, approver ident
 
 ### 23.3.2 Command idempotency and same-key, different-payload conflict detection
 
-Deterministic reduction guarantees that replaying events does not re-invoke tools, yet a client reconnecting after a dropped connection resubmits a pending command that has not yet become an event. Without ingress idempotency checks, the same expense submission is accepted twice and appends two distinct pairs of write events; faithfully replaying the log still yields two tickets.
+Event replay reconstructs state from existing records. Command redelivery brings a request back to the server and may trigger a new write. Even a pure reducer will faithfully reproduce the history of two tickets if the service accepted the same submission twice.
 
-Let a client submit command $(\mathrm{cmd}, h)$, where $\mathrm{cmd}$ is `command_id` and $h = \mathrm{digest}(\mathrm{payload})$ is the cryptographic digest of the canonically serialized payload; let $R$ be the server's persisted command-receipt ledger recording both phase (`pending` or `committed`) and payload digest, and let $\mathcal{T}=\{\mathrm{completed}, \mathrm{cancelled}, \mathrm{failed}\}$ be the set of terminal states. The server-side command-handling rule must satisfy:
+Let $c$ be the command identifier (`command_id`) and $h$ the digest of the canonical payload. After verifying access to the tenant and session, the service consults a durable receipt ledger $R$ scoped to that tenant and session. An existing entry records the payload digest $h_c$ and phase $s_c$. This model considers two phases, `pending` and `committed`. With $S$ denoting the session state and $\mathcal{T}$ its set of terminal statuses, the admission decision for a write command is
 
 $$
-\mathrm{Handle}(\mathrm{cmd}, h, S) =
+D(c,h,S)=
 \begin{cases}
-\mathrm{ReplayReceipt}(R[\mathrm{cmd}]), & \mathrm{cmd} \in R \;\land\; R[\mathrm{cmd}].\mathrm{status}=\mathrm{committed} \;\land\; R[\mathrm{cmd}].h = h, \\
-\mathrm{InProgressOrReconcile}(R[\mathrm{cmd}]), & \mathrm{cmd} \in R \;\land\; R[\mathrm{cmd}].\mathrm{status}=\mathrm{pending} \;\land\; R[\mathrm{cmd}].h = h, \\
-\mathrm{RejectConflict}, & \mathrm{cmd} \in R \;\land\; R[\mathrm{cmd}].h \neq h, \\
-\mathrm{RejectTerminal}, & \mathrm{cmd} \notin R \;\land\; S.\mathrm{status} \in \mathcal{T}, \\
-\mathrm{ProceedToValidation}(\mathrm{cmd}, h), & \text{otherwise}.
+\mathrm{replay}, & c\in R,\ h=h_c,\ s_c=\mathrm{committed}, \\
+\mathrm{reconcile}, & c\in R,\ h=h_c,\ s_c=\mathrm{pending}, \\
+\mathrm{conflict}, & c\in R,\ h\ne h_c, \\
+\mathrm{reject}, & c\notin R,\ S.\mathrm{status}\in\mathcal{T}, \\
+\mathrm{validate}, & \text{otherwise}.
 \end{cases}
 \tag{23.2}
 $$
 
-The evaluation order of the five branches in Eq. (23.2) carries distinct semantic meaning. First check $\mathrm{cmd} \in R$: if the command is `committed` and the retry digest matches, the server returns the original receipt idempotently even if the session has since entered a terminal state. If the command is `pending`, meaning the server atomically persisted command registration and write intent before calling the external tool, a same-key, same-digest retry returns an in-progress status or triggers outcome reconciliation instead of executing a second external write.
+For a known command, a matching retry can recover a committed receipt even after the session ends. If work is pending, the service returns progress or reconciles the original outcome. A changed payload under the same key is a conflict, as discussed in [Appendix C](../appendix_c_schemas.md). The terminal-state check applies only to previously unseen commands.
 
-If the command key matches while the payload digest differs, the client has erroneously reused an old idempotency key to submit new parameters. The server must raise an explicit conflict error instead of returning the old ticket unnoticed or overwriting state, aligning with [Appendix C](../appendix_c_schemas.md) on mandatory same-identity, different-content checks. For an unseen command on a non-terminal session, `ProceedToValidation` checks state legality, approval preconditions, and business uniqueness before recording `pending` and proceeding to commit, preventing `created` or `paused` sessions from accepting unvalidated writes.
+The last branch admits the command to validation only. The server still checks session phase, approval, and business uniqueness. It must register the command and write intent atomically. If a concurrent request wins that registration, the losing request rereads the receipt and applies Eq. (23.2) again. Without this step, two callers could both observe an empty ledger entry.
 
-Two engineering preconditions must hold for Eq. (23.2) to remain sound. First, payload hashing requires canonical serialization with deterministic key ordering and normalized whitespace; otherwise different client serializers emitting the same logical object trigger false `RejectConflict` errors on valid retries. Second, the retention window of receipt ledger $R$ must exceed client retry and session recovery lifetimes; evicting `cmd` prematurely removes command-level deduplication so a delayed retry on a non-terminal session falls through to the fifth branch and risks a duplicate write unless blocked by business-level uniqueness checks.
+A client retains the same key for retries of one logical write. A fresh key after every timeout defeats command-level deduplication. A separate business constraint can enforce uniqueness by claim ID, revision, and operation type. The parties must agree on payload canonicalization, and the ledger must retain receipts throughout the permitted retry and recovery window.
 
-In long sessions containing multiple distinct writes, such as reserving a hotel and later filing an expense ticket inside the same session, command-key granularity determines whether idempotency works. Each distinct logical write intent requires its own `command_id`, persisted locally on the client so network retries for that intent reuse the same key.
+**Example 23.1. Approval, redelivery, and a changed payload.** In the companion scenario `S23-02-approval`, an employee requests reimbursement of CNY 480. Session creation and the first turn occupy sequence numbers 1 and 2. At sequence 3, `approval_requested` pauses the session. At sequence 4, `approval_granted` records the decision by supervisor `mgr-01`. Command `cmd-5` identifies the write for operation `op-s2-1`. Events 5 and 6 record the intent and the commit of ticket `TK-1001`. Events 7 and 8 close the turn and session.
 
-If the frontend mints a fresh `command_id` on every retry after a timeout, command-level deduplication breaks down, whereas reusing one `command_id` across two distinct write actions triggers the conflict branch of Eq. (23.2) when payloads differ, or erroneously reuses the prior receipt (or enters the in-progress branch) when payloads match. Guarding against manual user resubmissions with new keys requires a separate business-level uniqueness constraint on application ID, revision, and operation type.
-
-**Example 23.1. Event-by-event trace of approval pause, disconnect resend, and same-key, different-payload conflict.** Consider the intercity travel reimbursement session `S23-02-approval` for CNY 480.
-
-First, the server appends `session_created` at sequence 1 and `turn_started` for turn `t1` at sequence 2, moving status from `created` to `running`. Because the amount exceeds the automatic approval threshold, the server appends `approval_requested` for `apr-201` at sequence 3, suspending turn `t1` into `paused`, writes snapshot $S_3$ recording `last_sequence=3` and `approval_pending=true`, and releases compute resources.
-
-Hours later, supervisor `mgr-01` approves the request; the server loads $S_3$ and appends `approval_granted` at sequence 4, opening turn `t2` and restoring `running`. The client submits write command `cmd-5` with operation identifier `op-s2-1` and illustrative abbreviated digest `h = sha256:bbb2`. The server registers `pending` and appends `tool_intent_recorded` at sequence 5, calls the external ticketing service to create `TK-1001`, then appends `tool_effect_committed` at sequence 6, marking receipt `R[cmd-5]` as `committed` and saving snapshot $S_6$.
-
-Three fault cases then exercise the guard branches of Eq. (23.2). If the connection drops before the receipt returns and the client resends `cmd-5` with `sha256:bbb2`, the first branch matches, returning the stored receipt while keeping external calls at 1. If the client edits the amount to CNY 680 (digest $h' \neq h$) and reuses `cmd-5`, the third branch matches and rejects the conflict so the CNY 480 ticket is not returned for the CNY 680 request. After sequences 7 and 8 append `turn_completed` and `session_completed`, a delayed new write command `cmd-late-99` hits the fourth branch and is rejected with `terminal_session`, keeping the external ticket unique.
+Two checks matter here. The replay harness stores receipts in memory by command ID. Redelivering the same `cmd-5` retrieves the receipt. A new command after completion is rejected. Now suppose the amount changes to CNY 680 under the original key. Equation (23.2) requires a conflict. The helper `check_command` in Listing 23.1 demonstrates the digest comparison. The companion method `submit_command` looks up the key alone. Its 20 replay variants therefore do not demonstrate rejection of a changed payload or recovery of a durable receipt ledger after a process crash.
 
 ### 23.3.3 Read-time schema upcasting and a minimal runnable reducer
 

@@ -72,7 +72,7 @@ Table 22.1 distinguishes the objects involved.
 
 The design and experiments keep these categories separate. A task rejected for overload may have completed planning or earlier work before requesting resources for a later fan-out. Rejection metrics must identify which stage rejected the work.
 
-Crossing boundaries among these three layers also creates subtle failures. If the orchestrator bypasses admission control and spawns background coroutines for every fan-out branch directly, concurrency caps lose effect. If the scheduler drops a mandatory dependency step without error under queue pressure while allowing the join node to proceed, business output appears successful despite missing required evidence. Keeping orchestration confined to dependency contracts, scheduling to resource grants or explicit rejections, and the runtime to lifecycle cleanup makes cross-layer faults diagnosable.
+If the orchestrator starts every branch without consulting the scheduler, the runtime can exceed its concurrency limit. A different failure occurs when the scheduler silently drops a required step. A join that checks only whether the queue is empty can then report success with evidence missing. The join must account for each required predecessor, including any explicit rejection.
 
 ## 22.2 The execution lifecycle and fault boundaries
 

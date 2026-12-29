@@ -293,21 +293,21 @@ The recovery tree takes failure type, outcome certainty, remaining budget, and r
 
 For an uncertain outcome, seek read-only evidence first. Stop automatic actions and escalate if query authorization is absent, budget is exhausted, or risk is high. Consider retry, revision, or compensation only after establishing failure. A timeout cannot establish nonexecution and therefore cannot directly trigger a write retry. RFC 9110 explicitly limits automatic retries of non-idempotent requests. Idempotent semantics and execution deduplication also offer no inherent exactly-once guarantee for remote operations [1](#ref-13-1).
 
-Re-entering execution after a pending or `unknown` write outcome does not happen on a timer; it requires crossing an explicit new-evidence threshold. For an unresolved logical operation key $k$, new observation $E_{\mathrm{new}}$ must come from an authoritative source capable of separating committed and uncommitted histories before recovery changes state:
+Waiting does not resolve an `unknown` write outcome. For a logical operation key $k$, let $C_k$ indicate authoritative evidence of a commit. Let $N_k$ indicate authoritative evidence that no attempt with that key committed and none can still commit. These are separate evidence tests. Both can be negative when evidence is missing, or positive when sources conflict. Let $V_k$ indicate that the target version, authorization, idempotency key, and remaining budget permit another attempt under the contract in Chapter 12. The recovery decision $D(k)$ is
 
 $$
-\mathrm{Reenter}(E_{\mathrm{new}}, k) =
+D(k)=
 \begin{cases}
-\mathrm{verify\_postconditions}, & \mathrm{AuthCommitted}(E_{\mathrm{new}}, k) \land \neg \mathrm{AuthNotCommitted}(E_{\mathrm{new}}, k), \\
-\mathrm{retry\_under\_ch12}, & \mathrm{AuthNotCommitted}(E_{\mathrm{new}}, k) \land \neg \mathrm{AuthCommitted}(E_{\mathrm{new}}, k) \land \mathrm{ValidAuthBudget}, \\
-\mathrm{hold\_or\_escalate}, & \text{otherwise}.
+\mathrm{verify}, & C_k \land \neg N_k, \\
+\mathrm{retry}, & N_k \land \neg C_k \land V_k, \\
+\mathrm{hold}, & \text{otherwise}.
 \end{cases}
 \tag{13.3}
 $$
 
-Eq. (13.3) requires mutual exclusion and consistency between committed and uncommitted authoritative assertions so conflicting authoritative sources route to the pause-or-escalate branch. First, when an authoritative business read linked to operation key $k$ returns a committed record within valid version and freshness bounds with no conflicting uncommitted record, the task moves directly to postcondition verification and prohibits write retries; if only target-object state is observed without attribution to $k$, recovery may evaluate goal acceptance while keeping operation $k$'s own outcome unresolved.
+The first branch of Eq. (13.3) checks the business postconditions without writing again. Observing the desired object state alone may help assess the goal, but it leaves the outcome of operation $k$ unresolved unless the evidence identifies that operation. The second branch permits a retry under the original contract. All other cases suspend automatic writes pending further checks or escalation.
 
-Second, when an authoritative service or operation ledger confirms that no attempt associated with logical operation $k$ has committed or remains capable of committing, and authorization, goal version, idempotency key, and write budget remain valid, the task may re-enter execution under the Chapter 12 retry contract. Third, absence on a lagging read replica, repeated timeouts, unlinked debug logs, unchanged stale snapshots, or conflicting authoritative sources fail to establish either branch and keep execution paused or escalated.
+For example, a missing record on a read replica may reflect replication lag or a request still in transit. Neither observation establishes $N_k$. Repeating the same lookup cannot by itself rule out an outstanding request.
 
 Fig. 13.2 separates budgeted evidence rechecks for uncertain outcomes from separately authorized compensation for partial effects.
 
