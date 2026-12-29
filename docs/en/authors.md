@@ -120,6 +120,10 @@ Qingsong Liu, Unisound AI Technology Co., Ltd., China.
 
 Jianqing Sun, Unisound AI Technology Co., Ltd., China.
 
+**Tianhe Wu**
+
+Tianhe Wu is currently studying at Beijing University of Posts and Telecommunications (BUPT). His research interests include multimodal large models, AI agents, and computer vision.
+
 ## Public contact details
 
 | Author | Affiliation | Email | ORCID |
