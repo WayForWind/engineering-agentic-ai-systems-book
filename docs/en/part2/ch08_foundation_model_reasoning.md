@@ -38,7 +38,7 @@ $$
 \tag{8.2}
 $$
 
-The first term $1-P(G)$ is coverage failure, meaning the candidate pool contains no valid solution; the second term $P(G)(1-P(D\mid G))$ is selection failure, meaning a valid solution exists in the pool yet the selector discards or overlooks it. The two failure modes require opposite engineering actions. Over a task distribution, suppose System A has coverage $P(G)=0.60$ and conditional selection accuracy $P(D\mid G)=0.95$, yielding an expected delivery rate of 0.57; replacing its selector with a perfect oracle raises expected delivery only to 0.60 (+3 percentage points), whereas improving representation or search to $P(G)=0.85$ raises expected delivery to 0.8075.
+The term $1-P(G)$ counts problems with no correct candidate. The term $P(G)(1-P(D\mid G))$ counts problems for which the selector missed a correct candidate. Suppose system A has coverage $P(G)=0.60$ and conditional selection accuracy $P(D\mid G)=0.95$. Its probability of correct delivery is 0.57. Even a perfect selector could raise this probability only to 0.60. If a different representation or search strategy raises coverage to 0.85 while preserving conditional selection accuracy, correct delivery reaches 0.8075.
 
 Conversely, suppose System B has $P(G)=0.95$ and $P(D\mid G)=0.60$, also yielding an expected delivery rate of 0.57. Suppose tripling the sampling budget raises coverage from 0.95 to 0.99 while conditional selection accuracy stays 0.60; expected delivery rises only to 0.594 while extra distractors may depress an imperfect ranker. Fixing the verifier or selection protocol is what moves expected delivery toward 0.95. Conflating the two failure modes directs compute toward parts of the pipeline that are not the bottleneck.
 
