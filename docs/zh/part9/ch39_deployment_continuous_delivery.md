@@ -422,11 +422,11 @@ if __name__ == "__main__":
 
 *代码清单39-1　核对已批准策略、按代次隔离权限缓存并用正负向探针验证回滚。程序仅依赖 Python 3.11 及以上版本的标准库。*
 
-结合 `demonstrate` 与 `five_element_rollback`，三类核心对象的轨迹清晰可读。先看金额 420 探针的三次连续调用：坏候选写入缓存且代码切回 `v1` 后，`STG-03` 在 `enforce_fence=False` 下返回 `completed`，复现静默越权；紧接着 `STG-03b` 在缓存尚未清空前开启 `enforce_fence=True`，因 `entry.release_id != active_release` 立即返回 `rejected:needs_approval`，验证了式（39.2）的读取围栏；随后 `five_element_rollback` 通过 `purge_and_bump()` 清除 1 条旧条目并将 `epoch` 推进到 2，恢复入口后发出的 `STG-04` 再次返回 `rejected:needs_approval`。
+金额为 420 的请求说明了忽略旧缓存项与清除旧缓存项的区别。切回 `v1` 后，缓存中仍保留 `v1_bad` 写入的覆写。关闭读取检查时，`STG-03` 返回 `completed`。启用式（39.2）的检查后，`STG-03b` 因发布标识不符而返回 `rejected:needs_approval`。此时旧条目仍在，直到 `purge_and_bump()` 将其清除并把代次推进到 2。下一次探针 `STG-04` 仍返回 `rejected:needs_approval`。
 
-再看既有合法工单 `STG-01-eligible:1:create` 与入口暂停检查。`demonstrate` 在激活坏候选前先提交了金额 250 的 `STG-01-eligible:1:create`，并将其作为 `legit_op` 传入回滚方法；`five_element_rollback` 既不清空 `self.tickets`，也不静默删去反例 `STG-03:1:create`，只在最后核验合法工单仍在 `tenant-alpha` 列表中，同时通过金额 220 的 `STG-05` 证明正常路径未因过度收紧而瘫痪。
+工单列表说明了回滚需要保留哪些记录。激活候选版本前，`demonstrate` 为金额 250 创建合法工单 `STG-01-eligible:1:create`。回滚时，控制器先核对入口暂停时 `tenant-alpha` 名下是否已有这张工单。两次探针执行后，列表只允许出现一处变化，即在 `tenant-beta` 名下为金额 220 的请求新增一张工单。错误写入的 `STG-03:1:create` 仍留在原处，供后续对账。
 
-暂停期间发送的 `PAUSED:1:create` 故意选用低于所有门槛的金额 100，使其只有被入口开关拦下才可能返回 `intake_paused`。对照代码清单39-1中的校验顺序可以看出，在 `EpochFencedPermissionCache.get` 中若删去 `entry.release_id != active_release`，同一代次内尚未调用 `purge_and_bump()` 时的 `STG-03b` 仍会命中坏候选条目；把 `amount > threshold` 提前到 `amount > amount_limit` 之前，则会让金额为 600 的超限申请被误判为等待审批而非直接拒批。
+暂停探针 `PAUSED:1:create` 的金额为 100，低于两道金额限制。此时返回 `intake_paused`，才能说明入口确实暂停。超过上限时，拒绝原因也同样重要。金额 600 已超过 500 的硬上限，如果先检查审批阈值，系统就会误报为等待主管批准，给人以补办审批即可放行的错误印象。
 
 `approved` 中的发布标识和摘要前缀取自独立给定的基线值。如果只比较 `self.bundle` 与刚赋值的目标对象，同一政策字典被改写后仍会通过检查。示例的摘要前缀足以分辨这两份固定配置。生产控制器应从独立保存的核准清单取得完整摘要，与运行时实际生效的配置比对。
 

@@ -112,3 +112,27 @@ def test_python_listings_match_across_translations():
     for zh in sorted((DOCS / "zh").glob("part*/ch*.md")):
         en = DOCS / "en" / zh.relative_to(DOCS / "zh")
         assert listing(zh) == listing(en), zh.name
+
+
+def test_bilingual_numbered_examples_and_listing_captions():
+    """One caption per listing, separated from prose even for multi-block programs."""
+    for zh in sorted((DOCS / "zh").glob("part*/ch*.md")):
+        en = DOCS / "en" / zh.relative_to(DOCS / "zh")
+        chapter = int(zh.name[2:4])
+        pairs = []
+        for path, listing, example in ((zh, "代码清单", "例"), (en, "Listing ", "Example ")):
+            lines = without_code(path.read_text(encoding="utf-8")).splitlines()
+            captions, examples = [], []
+            for i, line in enumerate(lines):
+                if line.startswith("*" + listing):
+                    number = len(captions) + 1
+                    assert re.fullmatch(rf"\*{listing}{chapter}[.-]{number}\s+.+\*", line), (path, line)
+                    assert i > 0 and not lines[i - 1].strip(), (path, i + 1)
+                    assert i + 1 == len(lines) or not lines[i + 1].strip(), (path, i + 1)
+                    captions.append(line)
+                elif re.match(rf"\*\*{example}\d+", line):
+                    number = len(examples) + 1
+                    assert re.match(rf"\*\*{example}{chapter}[.-]{number}\b", line), (path, line)
+                    examples.append(line)
+            pairs.append((len(captions), len(examples)))
+        assert pairs[0] == pairs[1], zh.name
