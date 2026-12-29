@@ -47,13 +47,13 @@ Pre-selecting $m$ outperforms falling back to $\varnothing$ whenever $U(m,r)>0$,
 
 The lifecycle of a memory can end in two distinct senses. An expired preference ceases to influence current decisions, although earlier choices based on it may still require explanation. A deletion request also requires handling source records, indexes, caches and derived profiles under applicable retention and deletion rules. Setting a ranking weight to zero leaves open the possibility of disclosure through another retrieval path or a restored backup.
 
-### 15.1.3 A request to depart after noon
+### 15.1.3 A request to depart at noon
 
-An employee usually prefers a morning departure. A meeting on the morning of this trip prompts the request, “Choose a train after noon this time.” The assistant completes the task and saves “prefers to depart at noon” in long-term memory. On the next trip, when there is no meeting, it still favors midday departures. When another employee asks about travel, the retriever returns the same memory because the topic of departure time is similar.
+An employee usually prefers a morning departure. A meeting on the morning of this trip prompts the request, “Choose a train at noon this time.” The assistant completes the task and saves “prefers to depart at noon” in long-term memory. On the next trip, when there is no meeting, it still favors midday departures. When another employee asks about travel, the retriever returns the same memory because the topic of departure time is similar.
 
-In this constructed case, the employee really did request a train after noon in one session. The error spans both semantic compression and scope: a conditional one-time constraint was flattened into “prefers to depart at noon” and promoted into a cross-task preference, and one employee's preference was applied to another. The system retained an approximate value while losing both the condition and the scope under which it held.
+The requested departure time was correct for this trip. Two separate decisions went wrong. The writer turned a one-time constraint into a standing preference. The retriever then made a personal record available to someone else. A correct value can still be used outside its time or ownership boundary.
 
-This initial mistake spreads across task boundaries. On the next trip, the employee has to reject the recommendation manually and pick a morning train again; if the assistant reserves seats under an auto-confirm mode, the stale preference turns into real change fees. When the second employee receives a midday recommendation, the exchange may look smooth on the surface even if that person happens to want a midday train, yet an unauthorized cross-principal read has already taken place underneath.
+The two errors require different tests. A second trip by the same employee should restore the morning default. A request by a different employee must exclude the first employee’s record even if both happen to prefer noon. In the second test, inspecting the suggested departure time alone would miss the unauthorized read.
 
 The user sees a stubborn recommendation. The data reveals a scope and ownership error. The architecture lacks shared constraints on writes and retrieval. Improving vector similarity may make the mistaken record easier to find. Whether it is useful also depends on whose record it is, when it applies, in which situations, and whether it has since been corrected.
 
@@ -67,7 +67,7 @@ Figure 15.1 shows two departure records, one for a single trip and one for the s
 
 ### 15.1.4 Which information belongs across tasks
 
-For the current task, record “depart after noon this time” as a task constraint. Before keeping it across tasks, ask which future tasks need it, whether the user wants it reused, and how long retention serves that purpose. Without a clear reason, archive it with the task and exclude it from personal recall. Building on the boundary between task state and working memory in Chapter 14, facts held in task state serve the active execution and recovery, while only records that pass cross-task value and scope review belong in long-term memory.
+For the current task, record “depart at noon this time” as a task constraint. Before keeping it across tasks, ask which future tasks need it, whether the user wants it reused, and how long retention serves that purpose. Without a clear reason, archive it with the task and exclude it from personal recall.
 
 Language preferences, accessibility needs, and explicitly selected report formats can have durable uses. The duty roster for this week and a one-time budget usually expire with their circumstances. All can be stored with different scopes and periods. Long-term describes retention across interactions. Individual records can still expire.
 

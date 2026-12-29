@@ -46,7 +46,7 @@ Fig-14-03,Fig-14-03-L11,提交版本 9，事实修订 5,,docs/images/ch14/fig-14
 Fig-14-03,Fig-14-03-L12,提交基于 v8 / r4 生成的摘要,,docs/images/ch14/fig-14-03-state-summary-sequence.svg
 Fig-14-03,Fig-14-03-L13,依据已过期，拒绝发布并要求重读,,docs/images/ch14/fig-14-03-state-summary-sequence.svg
 Fig-14-03,Fig-14-03-L14,新事实保持有效；旧摘要不能覆盖当前状态,,docs/images/ch14/fig-14-03-state-summary-sequence.svg
-Fig-14-03,Fig-14-03-L15,v 表示状态版本，r 表示事实修订。摘要生成在事务之外，发布时再次检查依据。,,docs/images/ch14/fig-14-03-state-summary-sequence.svg
+Fig-14-03,Fig-14-03-L15,v 表示状态版本，r 表示事实修订。摘要在事务外生成，发布前核对预期状态版本与事实修订。,,docs/images/ch14/fig-14-03-state-summary-sequence.svg
 Fig-15-01,Fig-15-01-L01,个人记忆,,docs/images/ch15/fig-15-01-memory-library-scene.svg
 Fig-15-01,Fig-15-01-L02,情景 · 发生过什么,,docs/images/ch15/fig-15-01-memory-library-scene.svg
 Fig-15-01,Fig-15-01-L03,语义 · 默认上午,,docs/images/ch15/fig-15-01-memory-library-scene.svg

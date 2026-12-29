@@ -26,7 +26,7 @@
 | H-K04 | Khattab、Zaharia，2020，[ColBERT](https://arxiv.org/abs/2004.12832) | 晚交互如何权衡表示能力和检索效率？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-6) |
 | H-K05 | Asai 等，2024 年会议版（2023 年预印本），[Self-RAG](https://arxiv.org/abs/2310.11511) | 检索、生成与批评如何联合学习？与简单循环有什么区别？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-1) |
 | H-K06 | Yan 等，2024，[Corrective RAG](https://arxiv.org/abs/2401.15884) | 检索质量判断如何影响后续取证？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-10) |
-| H-K07 | Edge 等，2024，[GraphRAG](https://arxiv.org/abs/2404.16130) | 全局总结与局部事实查找有什么差别？图构建增加哪些证据责任？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-4) |
+| H-K07 | Edge 等，2024 年预印本（2025 年 v2），[GraphRAG](https://arxiv.org/abs/2404.16130v2) | 全局总结与局部事实查找有什么差别？图构建增加哪些证据责任？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-4) |
 | H-K08 | BAAI，[BGE 中文模型卡](https://huggingface.co/BAAI/bge-small-zh-v1.5) | 查询/片段编码接口、向量使用和模型版本怎样固定？ | [第16章](part4/ch16_retrieval_knowledge_agents.md#ref-16-2) |
 
 阅读检索论文时分开看候选召回、排序、最终生成和计算成本。权限过滤、制度生效与组织发布属于额外工程约束，不能从开放域问答成绩直接推定已经满足。
@@ -80,12 +80,12 @@
 | 阅读 ID | 原始资料 | 阅读问题或用途 | 章末书目 |
 | --- | --- | --- | --- |
 | H-F01 | Wei 等，2022，[Chain-of-Thought](https://arxiv.org/abs/2201.11903) | 推理提示的效果依赖什么任务与规模？推理文字与可核验行动有什么差别？ | [第8章](part2/ch08_foundation_model_reasoning.md#ref-8-7) |
-| H-F02 | Yao 等，2023 年会议版（2022 年预印本），[ReAct](https://arxiv.org/abs/2210.03629) | 推理与行动如何交替？观测如何改变下一步？ | [第1章](part1/ch01_agentic_ai_overview.md#ref-1-7)、[第8章](part2/ch08_foundation_model_reasoning.md#ref-8-3)、[第9章](part3/ch09_task_decomposition_planning.md#ref-9-8)、[第10章](part3/ch10_iterative_reasoning_revision.md#ref-10-3)、[第11章](part3/ch11_tool_discovery_calling.md#ref-11-2) |
+| H-F02 | Yao 等，2023 年会议版（2022 年预印本），[ReAct](https://arxiv.org/abs/2210.03629) | 推理与行动如何交替？观测如何改变下一步？ | [第1章](part1/ch01_agentic_ai_overview.md#ref-1-7)、[第2章](part1/ch02_from_llms_to_agents.md#ref-2-7)、[第3章](part1/ch03_agent_architecture.md#ref-3-11)、[第8章](part2/ch08_foundation_model_reasoning.md#ref-8-3)、[第9章](part3/ch09_task_decomposition_planning.md#ref-9-8)、[第10章](part3/ch10_iterative_reasoning_revision.md#ref-10-3)、[第11章](part3/ch11_tool_discovery_calling.md#ref-11-2) |
 | H-F03 | Schick 等，2023，[Toolformer](https://arxiv.org/abs/2302.04761) | 模型怎样学习调用工具？训练机制与运行时授权怎样分开？ | [第11章](part3/ch11_tool_discovery_calling.md#ref-11-1) |
 | H-F04 | Wallace 等，2024，[The Instruction Hierarchy](https://arxiv.org/abs/2404.13208) | 怎样界定消息的指令优先级？模型遵循指令与运行时的业务授权各需怎样验证？ | [第5章](part2/ch05_prompt_instruction_hierarchies.md#ref-5-6)、[第29章](part7/ch29_security_safety_alignment.md#ref-29-8) |
 | H-F05 | CNCF，[CloudEvents 1.0.2](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md) | 事件身份、来源与类型怎样标准化？标准信封不提供哪些业务保证？ | [第3章](part1/ch03_agent_architecture.md#ref-3-2)、[第19章](part5/ch19_multi_agent_communication.md#ref-19-4)、[第23章](part6/ch23_sessions_events_state.md#ref-23-6) |
 | H-F06 | Smith，1980，[Contract Net Protocol](https://doi.org/10.1109/TC.1980.1675516) | 任务公告、投标和分派分别由谁完成？协调协议还需要哪些业务验收条件？ | [第18章](part5/ch18_multi_agent_roles.md#ref-18-3) |
-| H-F07 | Little，1961，[排队公式 L = λW](https://doi.org/10.1287/opre.9.3.383) | 稳态下的平均在途任务数、到达率与停留时间如何关联？ | [第22章](part6/ch22_orchestration_runtime.md#ref-22-3) |
+| H-F07 | Little，1961，[排队公式 L = λW](https://doi.org/10.1287/opre.9.3.383) | 稳态下的平均在途任务数、到达率与停留时间如何关联？ | [第22章](part6/ch22_orchestration_runtime.md#ref-22-3)、[第27章](part7/ch27_benchmarking_capacity.md#ref-27-8) |
 | H-F08 | W3C，[Trace Context](https://www.w3.org/TR/trace-context/) | 一次请求跨越多个组件时，如何关联追踪记录并复核失败路径？ | [第38章](part9/ch38_regression_fault_injection.md#ref-38-8) |
 
 基础导航用于定位问题与原始资料；逐章的正式书目见[全书参考文献索引](reference_index.md)。标准事件格式有助于互操作，租约、幂等、取消与业务验收仍由系统协议定义。[第34章](part8/ch34_capstone_reference_architectures.md)比较三种架构的责任边界。[第九篇](part9/index.md)采用独立实现，分别检验本地写入、响应丢失和重试后的业务状态。

@@ -24,5 +24,5 @@
     <path class="reply" d="M400 590H947"/><text x="674" y="574" text-anchor="middle">依据已过期，拒绝发布并要求重读</text>
     <rect x="450" y="618" width="460" height="43" fill="#fff7ed" stroke="#a16207"/><text x="680" y="646" text-anchor="middle" class="small">新事实保持有效；旧摘要不能覆盖当前状态</text>
   </g>
-  <text x="550" y="711" text-anchor="middle" class="small" fill="#536171">v 表示状态版本，r 表示事实修订。摘要生成在事务之外，发布时再次检查依据。</text>
+  <text x="550" y="711" text-anchor="middle" class="small" fill="#536171">v 表示状态版本，r 表示事实修订。摘要在事务外生成，发布前核对预期状态版本与事实修订。</text>
 </svg>

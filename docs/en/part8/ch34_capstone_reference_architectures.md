@@ -145,7 +145,7 @@ The business interface offers `query_ticket(task_id)` and a `create_ticket` oper
 
 A retry of the same task can return its existing result. A second request with the same `task_id` and a different amount is a conflict. Rejecting the conflict prevents an accidentally reused ID from returning the previous request's result. For instance, if an employee receives a ticket for a 499-yuan lodging claim and a buggy client reuses that task ID for a 320-yuan transit claim, naive deduplication by ID alone would return the lodging receipt and drop the transit claim without notice.
 
-The reference implementation canonicalizes and stores the task payload. Reopening the same ID compares the payloads. The ticket table uses `task_id` as its primary key, and the ticket and completion event are written in the same transaction. SQLite groups these local writes into a single commit or rollback [1](#ref-34-1). This enforces two invariants together: for eligible requests, repeated delivery of identical payloads converges to one ticket while repeated holds remain at zero tickets, and an ID collision with an altered payload fails explicitly without overwriting stored state.
+The reference implementation canonicalizes and stores the task payload. Reopening the same ID compares the payloads. The ticket table uses `task_id` as its primary key. When a ticket is created, the transaction writes the ticket, sets the task stage to `completed`, and appends the `accepted` event. SQLite groups these local writes into a single commit or rollback [1](#ref-34-1).
 
 Local transaction guarantees do not extend automatically to a remote tool. An HTTP timeout means only that the caller did not receive a reply; it does not establish that the remote operation failed. Querying the business result before retrying is helpful, yet lookup-before-retry cannot prevent duplicates by itself because two concurrent recovery workers may both observe no ticket.
 
@@ -415,10 +415,11 @@ Missing evidence calls for rejection before a write. Duplicate delivery calls fo
 | Fault | Expected outcome | What to check | Related chapters |
 | --- | --- | --- | --- |
 | Missing evidence | No submission | Zero tickets and a clear rejection reason | Chapter 16 |
-| Duplicate call | At most one ticket | One ticket and one completion event | Chapters 12–14 |
+| Duplicate call | At most one ticket | For an eligible request, check one ticket and one `accepted` event | Chapters 12–14 |
 | Worker loss | Retry can complete | One ticket after a new instance recovers | Chapters 19 and 28 |
 | New instance on the same database | Resume from checkpoint | Reload the candidate and revalidate before submitting | Chapters 22–23 |
-| Ordinary or streaming cancellation | Cancellation before commit blocks the write | Zero tickets and rejection of the old generation | Chapter 24 |
+| Cancellation before commit (`cancel`) | Zero tickets | Verify that the cancelled task rejects the candidate before the write | Chapter 24 |
+| Cancellation after `evidence_ready` (`stream_cancel`) | Zero tickets | Resume the stream and verify that the stale candidate is rejected | Chapter 24 |
 | Late output | Current state stays authoritative | Submission from the old generation fails | Chapters 14 and 19 |
 | Wrong release | Zero tickets | The incompatible release is rejected | Chapter 30 |
 | Release rollback | One ticket | Completion after returning to the original release | Chapters 30 and 39 |
