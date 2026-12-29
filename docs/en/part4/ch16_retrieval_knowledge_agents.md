@@ -400,7 +400,7 @@ Self-RAG studies learning when to retrieve and how to critique generations. Corr
 
 Figure 16.3 compares fixed and on-demand paths. Another retrieval round depends on the evidence gap and the remaining budget.
 
-![Fixed retrieval searches once, then verifies the evidence before answering or refusing to answer. On-demand retrieval answers when the evidence is sufficient. Otherwise, it gathers more evidence within the original access scope and remaining budget. If no feasible path remains to close the gap, it refuses the request or refers it for review.](../../images/ch16/fig-16-03-retrieval-loop-en.svg)
+![Fixed retrieval searches once, then verifies the evidence before answering or refusing to answer. On-demand retrieval answers when the evidence is sufficient. If more evidence is needed, it continues within the original access scope while budget remains and the gap can be closed. If the budget is exhausted or the gap cannot be closed, it refuses to answer or hands off the request.](../../images/ch16/fig-16-03-retrieval-loop-en.svg)
 
 <a id="fig-16-3"></a>
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="568" viewBox="0 0 760 568" xml:space="preserve" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
   <title id="title">Fixed and on-demand retrieval</title>
-  <desc id="desc">Fixed retrieval uses one search. The adaptive controller identifies missing evidence and can search again, ask the user or query a service within the original access scope and budget.</desc>
+  <desc id="desc">Fixed retrieval searches once. On-demand retrieval answers when the evidence is sufficient. If the gap can be closed within the original access scope and remaining budget, it gathers more evidence. If the budget is exhausted or the gap cannot be closed, it refuses to answer or hands off the request.</desc>
   <rect x="0" y="0" width="760" height="568" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6"/>
   <rect x="8" y="7" width="744" height="38" rx="0" fill="#123654" stroke="none" stroke-width="1.6"/>
   <text x="22" y="33" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="start">Fixed retrieval</text>
@@ -42,13 +42,15 @@
   <polygon points="380,375 385,364 375,364" fill="#963317"/>
   <text x="467" y="337" font-size="17" font-weight="700" fill="#963317" text-anchor="start">No</text>
   <rect x="265" y="375" width="230" height="76" rx="6" fill="#EDF4FA" stroke="#205985" stroke-width="1.6"/>
-  <text x="380.0" y="407.5" font-size="19" font-weight="700" fill="#205985" text-anchor="middle">Check budget</text>
-  <text x="380.0" y="432.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Can the gap be closed?</text>
+  <text x="380.0" y="397.5" font-size="19" font-weight="700" fill="#205985" text-anchor="middle">Check budget</text>
+  <text x="380.0" y="419.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Can the gap be closed</text>
+  <text x="380.0" y="439.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">within the budget left?</text>
   <polyline points="265,412 239,412" stroke="#963317" stroke-width="2.4" fill="none" stroke-dasharray="7 5"/>
   <polygon points="239,412 250,417 250,407" fill="#963317"/>
   <rect x="9" y="375" width="230" height="76" rx="6" fill="#FCEFE8" stroke="#963317" stroke-width="1.6"/>
-  <text x="124.0" y="407.5" font-size="19" font-weight="700" fill="#963317" text-anchor="middle">No remaining path</text>
-  <text x="124.0" y="432.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Refuse or hand off.</text>
+  <text x="124.0" y="397.5" font-size="17" font-weight="700" fill="#963317" text-anchor="middle">Budget exhausted</text>
+  <text x="124.0" y="417.5" font-size="17" font-weight="700" fill="#963317" text-anchor="middle">or gap cannot be closed</text>
+  <text x="124.0" y="439.5" font-size="17" font-weight="400" fill="#152D40" text-anchor="middle">Refuse or hand off.</text>
   <polyline points="380,451 380,490" stroke="#006455" stroke-width="2.4" fill="none"/>
   <polygon points="380,490 385,479 375,479" fill="#006455"/>
   <text x="395" y="477" font-size="17" font-weight="700" fill="#006455" text-anchor="start">Yes</text>
