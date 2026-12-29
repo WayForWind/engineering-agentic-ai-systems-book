@@ -163,7 +163,7 @@ With integer-tick accounting, let $b_0$ be the initial budget and $c_t$ the tota
 
 A bound on iterations also does not limit the duration of a single blocking call; the runtime still requires deadlines and handling for pending operations after cancellation. Bounded termination does not guarantee that the business task finishes first, and any human budget increase requires a new authorization event with its own rationale and version.
 
-Under budget constraints, approving a new plan installation also requires explicit termination checks. Let $c_{\min} = c_{\mathrm{act}} + c_{\mathrm{chk}}$ be the minimum executable reserve for one action plus its checkpoint, $c_{\mathrm{rev}}$ the synthetic installation-scaled fee charged per replaced node in the experiment, $r_t$ the cumulative installed revision count, and $R_{\max}$ its cap. Before approving installation, the controller verifies:
+Let $c_{\mathrm{rev}}$ be the total cost of installing this revision. The experiment charges one tick per replacement node. Let $c_{\min}=c_{\mathrm{act}}+c_{\mathrm{chk}}$ cover one action and its checkpoint. Write $r_t$ for the number of revisions already installed and $z_t$ for the consecutive checks without progress. Their limits are $R_{\max}$ and $Z_{\max}$. With balance $b_t$, the controller requires all three conditions before installation
 
 $$
 b_t \ge c_{\mathrm{rev}} + c_{\min},\qquad r_t < R_{\max},\qquad z_t < Z_{\max}.
@@ -172,7 +172,7 @@ $$
 
 Reaching $r_t = R_{\max}$ blocks further revision installations rather than killing a feasible plan: the controller continues executing the installed $R_{\max}$-th plan while it remains viable, halting or escalating only if another revision becomes necessary. In production deployments with real generators, candidate-generation costs are charged to the ledger as incurred even when proposals are rejected.
 
-Omitting the $c_{\min}$ reserve creates a budget-trap scenario: suppose 7 ticks remain, one action plus checkpoint costs $c_{\min}=2$ ticks, and replacing six suffix nodes carries a synthetic fee $c_{\mathrm{rev}}=6$ ticks. Installing the new plan leaves 1 tick, too little to run even the first step, immediately forcing budget exhaustion after wasting the final ticks that could have captured a clean audit snapshot. Enforcing $b_t \ge c_{\mathrm{rev}} + c_{\min}$ beforehand blocks unexecutable candidate plans.
+For example, replacing six nodes costs 6 ticks. With 7 ticks available and $c_{\min}=2$, installation would leave only 1 tick and no executable step. With 8 ticks, installation and one action with its checkpoint are affordable. That boundary still does not guarantee acceptance. The reference `checkpoint` charges the check first. If the balance reaches zero, it returns `STOP_BUDGET` before considering a verified goal. An unknown outcome instead takes precedence and returns `ESCALATE`. A system that permits acceptance on the last tick must specify a different order of these tests.
 
 ### 10.2.7 State Machine and Triggers
 
@@ -492,7 +492,7 @@ For safe global and local revision, each of the eight recoverable chains spends 
 
 The item-by-item ledger for `unsafe_full` exposes the compound penalty of dropping history. On each of the eight recoverable chains, the injection checkpoint spends 1 tick leaving 29; clearing completion records and rebuilding all 11 nodes consumes 11 ticks leaving 18; replaying steps 1–9 at 2 ticks each spends 18 ticks and brings the balance to 0, triggering budget exhaustion right before step 10 verification because 0 ticks falls below the 2-tick executable reserve.
 
-Those eight runs spend 30 post-injection ticks with 0 left, alongside 5 ticks (25 left) on case 09 and 1 tick (29 left) on case 10, yielding means of $(8\times 30 + 5 + 1)/10 = 24.6$ and $(8\times 0 + 25 + 29)/10 = 5.4$. Under the same 40-tick budget, replaying the prefix both exhausts budget before acceptance can run and fires step 5 registration one extra time across all eight chains; duplicates remain part of the side-effect count even when the task fails. This supports the claim that losing the ledger and replaying without deduplication can produce duplicate effects, without implying inevitable duplication under global planning or semantic guarantees for any real remote system.
+The eight runs therefore use 30 ticks each after injection. Case 09 uses 5 ticks and case 10 uses 1. The mean time to stop is $(8\times30+5+1)/10=24.6$ ticks and the mean balance is $(8\times0+25+29)/10=5.4$ ticks. Under the original 40-tick budget, each of the eight replays also repeats the registration at step 5. Termination cannot undo a registration. The comparison isolates the risk of dropping the ledger and replaying without deduplication. The global strategy that retains the ledger avoids these duplicates.
 
 ### 10.5.4 Comparison Criteria and Failure Diagnosis
 
