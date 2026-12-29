@@ -124,6 +124,21 @@ def test_appendix_event_matches_in_both_languages_and_replays_from_snapshot():
     }
     assert replay.apply_event(updated, sample) == updated
 
+    # A legacy ticket reference changes spelling, never operation identity.
+    legacy = dict(sample, schema_version="event-v1", payload=dict(intent, ticket_ref="TK-C-01"))
+    for field in ("command_id", "causation_id", "correlation_id"):
+        del legacy[field]
+    jsonschema.validate(legacy, schema)
+    migrated = replay.upcast_event(legacy)
+    assert migrated["payload"] == sample["payload"]
+    assert migrated["correlation_id"] == session
+    assert migrated["command_id"] is migrated["causation_id"] is None
+    assert "ticket_ref" in legacy["payload"] and "ticket_id" not in legacy["payload"]
+    assert replay.apply_event(state, legacy)["committed_effects"] == updated["committed_effects"]
+    del legacy["payload"]["operation_id"]
+    jsonschema.validate(legacy, schema)
+    assert "operation_id" not in replay.upcast_event(legacy)["payload"]
+
 
 def test_generated_page_drift_is_reported(tmp_path):
     book = catalog_module()
