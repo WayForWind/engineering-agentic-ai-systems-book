@@ -312,11 +312,11 @@
 
 **[1](part4/ch14_state_working_memory_context.md#ref-14-1)** Baddeley A (1992) Working Memory. Science 255(5044):556–559. <https://doi.org/10.1126/science.1736359>.
 
-**[2](part4/ch14_state_working_memory_context.md#ref-14-2)** Sumers, T. R.; Yao, S.; Narasimhan, K.; Griffiths, T. L. *Cognitive Architectures for Language Agents*. arXiv:2309.02427, 2023，核对版本 v3, 2024. [原文](https://arxiv.org/abs/2309.02427)。
+**[2](part4/ch14_state_working_memory_context.md#ref-14-2)** Sumers, T. R.; Yao, S.; Narasimhan, K.; Griffiths, T. L. *Cognitive Architectures for Language Agents*. arXiv:2309.02427, 2023，核对版本 v3, 2024. [原文](https://arxiv.org/abs/2309.02427v3)。
 
-**[3](part4/ch14_state_working_memory_context.md#ref-14-3)** Packer, C.; Wooders, S.; Lin, K.; Fang, V.; Patil, S. G.; Stoica, I.; Gonzalez, J. E. *MemGPT: Towards LLMs as Operating Systems*. arXiv:2310.08560, 2023，核对版本 v2, 2024. [原文](https://arxiv.org/abs/2310.08560)。
+**[3](part4/ch14_state_working_memory_context.md#ref-14-3)** Packer, C.; Wooders, S.; Lin, K.; Fang, V.; Patil, S. G.; Stoica, I.; Gonzalez, J. E. *MemGPT: Towards LLMs as Operating Systems*. arXiv:2310.08560, 2023，核对版本 v2, 2024. [原文](https://arxiv.org/abs/2310.08560v2)。
 
-**[4](part4/ch14_state_working_memory_context.md#ref-14-4)** Liu, N. F.; Lin, K.; Hewitt, J.; Paranjape, A.; Bevilacqua, M.; Petroni, F.; Liang, P. *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172, 2023，核对版本 v2. [原文](https://arxiv.org/abs/2307.03172)。
+**[4](part4/ch14_state_working_memory_context.md#ref-14-4)** Liu, N. F.; Lin, K.; Hewitt, J.; Paranjape, A.; Bevilacqua, M.; Petroni, F.; Liang, P. *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172, 2023，核对版本 v2. [原文](https://arxiv.org/abs/2307.03172v2)。
 
 **[5](part4/ch14_state_working_memory_context.md#ref-14-5)** Fielding, R.; Nottingham, M.; Reschke, J., eds. *HTTP Semantics*. RFC 9110, 2022. §8.8、§13.1.1、§13.2. [规范](https://www.rfc-editor.org/rfc/rfc9110.html)。
 
@@ -328,7 +328,7 @@
 
 **[9](part4/ch14_state_working_memory_context.md#ref-14-9)** OWASP Gen AI Security Project. *LLM01:2025 Prompt Injection*. [项目条目](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)，访问日期：2026-11-09。
 
-**[10](part4/ch14_state_working_memory_context.md#ref-14-10)** Park, J. S.; O'Brien, J. C.; Cai, C. J.; Morris, M. R.; Liang, P.; Bernstein, M. S. *Generative Agents: Interactive Simulacra of Human Behavior*. arXiv:2304.03442, 2023，核对版本 v2. [原文](https://arxiv.org/abs/2304.03442)。
+**[10](part4/ch14_state_working_memory_context.md#ref-14-10)** Park, J. S.; O'Brien, J. C.; Cai, C. J.; Morris, M. R.; Liang, P.; Bernstein, M. S. *Generative Agents: Interactive Simulacra of Human Behavior*. arXiv:2304.03442, 2023，核对版本 v2. [原文](https://arxiv.org/abs/2304.03442v2)。
 
 ## 第15章 长期记忆与个性化
 
@@ -358,7 +358,7 @@
 
 **[3](part4/ch16_retrieval_knowledge_agents.md#ref-16-3)** Cormack G V, Clarke C L A, Buettcher S (2009) Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods. In: Proceedings of SIGIR 2009, pp 758–759. <https://doi.org/10.1145/1571941.1572114>.
 
-**[4](part4/ch16_retrieval_knowledge_agents.md#ref-16-4)** Edge D, Trinh H, Cheng N, Bradley J, Chao A, Mody A, Truitt S, Larson J (2024) From Local to Global: A Graph RAG Approach to Query-Focused Summarization. arXiv preprint. <https://doi.org/10.48550/arXiv.2404.16130>.
+**[4](part4/ch16_retrieval_knowledge_agents.md#ref-16-4)** Edge D, Trinh H, Cheng N, Bradley J, Chao A, Mody A, Truitt S, Metropolitansky D, Ness R O, Larson J (2024) From Local to Global: A Graph RAG Approach to Query-Focused Summarization. 预印本首次发布于 2024 年，核对版本 v2（2025-02-19）。[arXiv:2404.16130v2](https://arxiv.org/abs/2404.16130v2)。
 
 **[5](part4/ch16_retrieval_knowledge_agents.md#ref-16-5)** Karpukhin V, Oğuz B, Min S, Lewis P, Wu L, Edunov S, Chen D, Yih W-t (2020) Dense Passage Retrieval for Open-Domain Question Answering. In: Proceedings of EMNLP 2020, pp 6769–6781. <https://doi.org/10.18653/v1/2020.emnlp-main.550>.
 

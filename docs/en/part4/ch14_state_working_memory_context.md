@@ -565,17 +565,17 @@ A local transaction can combine approval checks and a write. For external bookin
 <a id="fn:r02"></a>
 <a id="ref-14-2"></a>
 
-[2] Sumers T R, Yao S, Narasimhan K, Griffiths T L (2023) *Cognitive Architectures for Language Agents*. arXiv:2309.02427. Version consulted: v3, 2024. [Paper](https://arxiv.org/abs/2309.02427).
+[2] Sumers T R, Yao S, Narasimhan K, Griffiths T L (2023) *Cognitive Architectures for Language Agents*. arXiv:2309.02427. Version consulted: v3, 2024. [Paper](https://arxiv.org/abs/2309.02427v3).
 
 <a id="fn:r03"></a>
 <a id="ref-14-3"></a>
 
-[3] Packer C, Wooders S, Lin K, Fang V, Patil S G, Stoica I, Gonzalez J E (2023) *MemGPT: Towards LLMs as Operating Systems*. arXiv:2310.08560. Version consulted: v2, 2024. [Paper](https://arxiv.org/abs/2310.08560).
+[3] Packer C, Wooders S, Lin K, Fang V, Patil S G, Stoica I, Gonzalez J E (2023) *MemGPT: Towards LLMs as Operating Systems*. arXiv:2310.08560. Version consulted: v2, 2024. [Paper](https://arxiv.org/abs/2310.08560v2).
 
 <a id="fn:r04"></a>
 <a id="ref-14-4"></a>
 
-[4] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2023) *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172. Version consulted: v2. [Paper](https://arxiv.org/abs/2307.03172).
+[4] Liu N F, Lin K, Hewitt J, Paranjape A, Bevilacqua M, Petroni F, Liang P (2023) *Lost in the Middle: How Language Models Use Long Contexts*. arXiv:2307.03172. Version consulted: v2. [Paper](https://arxiv.org/abs/2307.03172v2).
 
 <a id="fn:r05"></a>
 <a id="ref-14-5"></a>
@@ -605,4 +605,4 @@ A local transaction can combine approval checks and a write. For external bookin
 <a id="fn:r10"></a>
 <a id="ref-14-10"></a>
 
-[10] Park J S, O'Brien J C, Cai C J, Morris M R, Liang P, Bernstein M S (2023) *Generative Agents: Interactive Simulacra of Human Behavior*. arXiv:2304.03442. Version consulted: v2. [Paper](https://arxiv.org/abs/2304.03442).
+[10] Park J S, O'Brien J C, Cai C J, Morris M R, Liang P, Bernstein M S (2023) *Generative Agents: Interactive Simulacra of Human Behavior*. arXiv:2304.03442. Version consulted: v2. [Paper](https://arxiv.org/abs/2304.03442v2).
