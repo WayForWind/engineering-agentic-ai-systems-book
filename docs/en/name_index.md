@@ -25,12 +25,14 @@ Entries identify the first author or issuing body across the 39 chapter bibliogr
 | Brown T B | [2.1](part1/ch02_from_llms_to_agents.md#ref-2-1), [5.9](part2/ch05_prompt_instruction_hierarchies.md#ref-5-9) |
 | Brynjolfsson E | [33.1](part8/ch33_enterprise_adoption.md#ref-33-1) |
 | Burrows M | [19.6](part5/ch19_multi_agent_communication.md#ref-19-6) |
+| Callaway B | [33.6](part8/ch33_enterprise_adoption.md#ref-33-6) |
 | Cemri M | [18.7](part5/ch18_multi_agent_roles.md#ref-18-7) |
 | Chen L | [7.1](part2/ch07_model_routing_contracts.md#ref-7-1) |
 | Cheney J | [13.3](part3/ch13_action_traces_recovery.md#ref-13-3) |
 | Cloud Native Computing Foundation | [3.2](part1/ch03_agent_architecture.md#ref-3-2), [19.4](part5/ch19_multi_agent_communication.md#ref-19-4), [23.6](part6/ch23_sessions_events_state.md#ref-23-6) |
 | Cockburn A | [3.3](part1/ch03_agent_architecture.md#ref-3-3) |
 | Cohen J | [26.1](part7/ch26_evaluation_methods.md#ref-26-1) |
+| Connor R J | [26.16](part7/ch26_evaluation_methods.md#ref-26-16) |
 | Cormack G V | [16.3](part4/ch16_retrieval_knowledge_agents.md#ref-16-3) |
 | coverage.py | [37.10](part9/ch37_agent_testing.md#ref-37-10) |
 | Dean J | [7.9](part2/ch07_model_routing_contracts.md#ref-7-9), [27.2](part7/ch27_benchmarking_capacity.md#ref-27-2) |
@@ -86,8 +88,10 @@ Entries identify the first author or issuing body across the 39 chapter bibliogr
 | Kaelbling L P | [21.1](part5/ch21_perception_environment.md#ref-21-1) |
 | Kambhampati S | [9.6](part3/ch09_task_decomposition_planning.md#ref-9-6) |
 | Karpukhin V | [16.5](part4/ch16_retrieval_knowledge_agents.md#ref-16-5) |
+| Kerry S M | [26.13](part7/ch26_evaluation_methods.md#ref-26-13) |
 | Kestin G | [32.2](part8/ch32_education_healthcare_finance.md#ref-32-2) |
 | Khattab O | [16.6](part4/ch16_retrieval_knowledge_agents.md#ref-16-6) |
+| Kingman J F C | [27.13](part7/ch27_benchmarking_capacity.md#ref-27-13) |
 | Kirkpatrick James | [17.4](part4/ch17_reflection_adaptation.md#ref-17-4), [35.5](part8/ch35_open_problems.md#ref-35-5) |
 | Kleppmann M | [22.2](part6/ch22_orchestration_runtime.md#ref-22-2), [28.7](part7/ch28_reliability_failure.md#ref-28-7) |
 | Krippendorff K | [26.4](part7/ch26_evaluation_methods.md#ref-26-4) |
@@ -109,6 +113,7 @@ Entries identify the first author or issuing body across the 39 chapter bibliogr
 | Madaan Aman | [17.1](part4/ch17_reflection_adaptation.md#ref-17-1) |
 | Maharana Adyasha | [15.4](part4/ch15_long_term_memory.md#ref-15-4), [35.8](part8/ch35_open_problems.md#ref-35-8) |
 | Malone T W | [18.4](part5/ch18_multi_agent_roles.md#ref-18-4) |
+| McNemar Q | [26.15](part7/ch26_evaluation_methods.md#ref-26-15) |
 | Menasce D A | [27.9](part7/ch27_benchmarking_capacity.md#ref-27-9) |
 | Microsoft | [11.7](part3/ch11_tool_discovery_calling.md#ref-11-7), [18.9](part5/ch18_multi_agent_roles.md#ref-18-9), [23.8](part6/ch23_sessions_events_state.md#ref-23-8) |
 | Min S | [31.4](part8/ch31_software_knowledge_work.md#ref-31-4) |
@@ -118,6 +123,7 @@ Entries identify the first author or issuing body across the 39 chapter bibliogr
 | Moreau L | [13.2](part3/ch13_action_traces_recovery.md#ref-13-2), [33.5](part8/ch33_enterprise_adoption.md#ref-33-5) |
 | National Institute of Standards and Technology | [1.3](part1/ch01_agentic_ai_overview.md#ref-1-3), [4.8](part1/ch04_system_lifecycle_design.md#ref-4-8), [4.9](part1/ch04_system_lifecycle_design.md#ref-4-9), [26.2](part7/ch26_evaluation_methods.md#ref-26-2), [26.7](part7/ch26_evaluation_methods.md#ref-26-7), [27.10](part7/ch27_benchmarking_capacity.md#ref-27-10), [29.3](part7/ch29_security_safety_alignment.md#ref-29-3), [29.4](part7/ch29_security_safety_alignment.md#ref-29-4), [30.4](part7/ch30_production_governance.md#ref-30-4), [32.3](part8/ch32_education_healthcare_finance.md#ref-32-3) |
 | National Library of Medicine | [32.4](part8/ch32_education_healthcare_finance.md#ref-32-4) |
+| Neyman J | [26.12](part7/ch26_evaluation_methods.md#ref-26-12) |
 | Nii H P | [19.3](part5/ch19_multi_agent_communication.md#ref-19-3) |
 | Northcutt C G | [26.8](part7/ch26_evaluation_methods.md#ref-26-8) |
 | Nottingham M | [3.7](part1/ch03_agent_architecture.md#ref-3-7), [7.10](part2/ch07_model_routing_contracts.md#ref-7-10) |
@@ -188,6 +194,7 @@ Entries identify the first author or issuing body across the 39 chapter bibliogr
 | Wang X | [8.2](part2/ch08_foundation_model_reasoning.md#ref-8-2), [20.3](part5/ch20_collective_reasoning.md#ref-20-3) |
 | Wei J | [2.6](part1/ch02_from_llms_to_agents.md#ref-2-6), [8.7](part2/ch08_foundation_model_reasoning.md#ref-8-7) |
 | WHATWG | [24.6](part6/ch24_streaming_interrupts.md#ref-24-6) |
+| Wilson E B | [26.14](part7/ch26_evaluation_methods.md#ref-26-14) |
 | Wooldridge M | [1.6](part1/ch01_agentic_ai_overview.md#ref-1-6), [3.10](part1/ch03_agent_architecture.md#ref-3-10) |
 | World Health Organization | [32.5](part8/ch32_education_healthcare_finance.md#ref-32-5) |
 | Wright A | [6.1](part2/ch06_context_structured_outputs.md#ref-6-1), [6.6](part2/ch06_context_structured_outputs.md#ref-6-6), [6.7](part2/ch06_context_structured_outputs.md#ref-6-7), [9.9](part3/ch09_task_decomposition_planning.md#ref-9-9), [11.8](part3/ch11_tool_discovery_calling.md#ref-11-8) |

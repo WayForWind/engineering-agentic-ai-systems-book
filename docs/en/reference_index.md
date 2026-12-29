@@ -526,6 +526,16 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 
 [[11](part7/ch26_evaluation_methods.md#ref-26-11)] Zhou S, Xu F F, Zhu H, et al. (2024) WebArena: A Realistic Web Environment for Building Autonomous Agents. In: The Twelfth International Conference on Learning Representations. <https://openreview.net/forum?id=oKn9c6ytLx>.
 
+[[12](part7/ch26_evaluation_methods.md#ref-26-12)] Neyman J (1934) On the two different aspects of the representative method: The method of stratified sampling and the method of purposive selection. Journal of the Royal Statistical Society 97(4):558–625. <https://doi.org/10.2307/2342192>.
+
+[[13](part7/ch26_evaluation_methods.md#ref-26-13)] Kerry S M, Bland J M (1998) The intracluster correlation coefficient in cluster randomisation. BMJ 316:1455. <https://doi.org/10.1136/bmj.316.7142.1455>.
+
+[[14](part7/ch26_evaluation_methods.md#ref-26-14)] Wilson E B (1927) Probable inference, the law of succession, and statistical inference. Journal of the American Statistical Association 22(158):209–212. <https://doi.org/10.1080/01621459.1927.10502953>.
+
+[[15](part7/ch26_evaluation_methods.md#ref-26-15)] McNemar Q (1947) Note on the sampling error of the difference between correlated proportions or percentages. Psychometrika 12(2):153–157. <https://doi.org/10.1007/BF02295996>.
+
+[[16](part7/ch26_evaluation_methods.md#ref-26-16)] Connor R J (1987) Sample size for testing differences in proportions for the paired-sample design. Biometrics 43(1):207–211. <https://doi.org/10.2307/2531961>.
+
 ## [Chapter 27: Benchmarking, Performance Analysis, and Capacity Planning](part7/ch27_benchmarking_capacity.md)
 
 [[1](part7/ch27_benchmarking_capacity.md#ref-27-1)] Barroso L A, Clidaras J, Hölzle U (2013) The Datacenter as a Computer: An Introduction to the Design of Warehouse-Scale Machines, 2nd edn. Morgan & Claypool. <https://doi.org/10.1007/978-3-031-01741-4>.
@@ -551,6 +561,8 @@ Online material was verified on 2026-11-10. The simulation environments, timelin
 [[11](part7/ch27_benchmarking_capacity.md#ref-27-11)] Schroeder B, Wierman A, Harchol-Balter M (2006) Open Versus Closed: A Cautionary Tale. In: Proceedings of the 3rd USENIX Symposium on Networked Systems Design and Implementation, pp 239–252. <https://www.usenix.org/conference/nsdi-06/open-versus-closed-cautionary-tale>.
 
 [[12](part7/ch27_benchmarking_capacity.md#ref-27-12)] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley. [Publisher’s catalog](https://www.informit.com/store/performance-solutions-a-practical-guide-to-creating-9780201722291)
+
+[[13](part7/ch27_benchmarking_capacity.md#ref-27-13)] Kingman J F C (1961) The single server queue in heavy traffic. Proceedings of the Cambridge Philosophical Society 57(4):902–904. <https://doi.org/10.1017/S0305004100036094>.
 
 ## [Chapter 28: Reliability and Failure Engineering](part7/ch28_reliability_failure.md)
 
@@ -671,6 +683,8 @@ The following entries identify original papers or official documentation. Online
 [[4](part8/ch33_enterprise_adoption.md#ref-33-4)] Richer J (ed) (2015) *OAuth 2.0 Token Introspection*. RFC 7662. [RFC](https://www.rfc-editor.org/rfc/rfc7662.html).
 
 [[5](part8/ch33_enterprise_adoption.md#ref-33-5)] Moreau L, Missier P (eds) (2013) *PROV-DM: The PROV Data Model*. W3C. [Recommendation](https://www.w3.org/TR/prov-dm/).
+
+[[6](part8/ch33_enterprise_adoption.md#ref-33-6)] Callaway B, Sant’Anna P H C (2021) Difference-in-differences with multiple time periods. Journal of Econometrics 225(2):200–230. <https://doi.org/10.1016/j.jeconom.2020.12.001>.
 
 ## [Chapter 34: Capstone Projects and Reference Architectures](part8/ch34_capstone_reference_architectures.md)
 

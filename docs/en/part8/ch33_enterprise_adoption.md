@@ -54,9 +54,9 @@ $$
 
 Substituting the example values yields $\widehat{\tau}_{\text{DiD}} = (22 - 30) - (23 - 28) = -3$ minutes. Suppose incremental fixed cost is 6,000 currency units, the hourly labor rate is 120 units (2 units per minute), and review and rework are already captured in the observed handling times. A naive 8-minute saving in department A implies 16 units saved per case and a break-even volume of 375 cases per month. Replacing that figure with the trend-adjusted 3-minute estimate lowers unit savings to 6 units and raises break-even volume to 1,000 cases, about 2.67 times the unadjusted figure.
 
-Difference-in-differences relies on explicit identification assumptions, and bias typically arises from three sources: the two departments already followed different slopes before the pilot, weakening the credibility of the post-adoption parallel-trends assumption; department A introduced form redesign or looser approval rules during the pilot, confounding institutional changes with system impact; or department B borrowed templates across departments and realized partial gains early, violating the stable unit treatment value assumption.
+The causal interpretation requires that, without adoption, mean handling time in A would have changed by the same amount as in B. It also requires comparable tasks over time and no effect of A’s adoption on B [6](#ref-33-6). If A simplifies its forms at rollout, the estimate mixes two interventions. If B borrows A’s templates, its own times may already reflect the new system. With one department in each group, more cases improve the precision of the group means but supply no additional independent rollout sites.
 
-Multiple pre-pilot periods can reveal divergent baseline trends, yet they cannot prove counterfactual parallel trends after adoption. Without a credible comparator, observed handling-time changes remain descriptive, and net-savings and break-even estimates should be reported alongside sensitivity bounds across alternative common-trend assumptions.
+Pre-adoption trends can cast doubt on parallel trends but cannot establish the unobserved trajectory. A sensitivity calculation is useful here. If A would have improved by one more minute than B even without the agent, only two minutes of the observed difference remain attributable to the pilot under that assumption. At two units per minute, the implied break-even volume rises to $6{,}000/(2\times2)=1{,}500$ cases a month, provided fixed costs and review capacity stay unchanged.
 
 ### 33.1.3 A popular pilot meets a second department
 
@@ -530,3 +530,7 @@ The identity directory, arrival interval, and labor times in this chapter come f
 <a id="ref-33-5"></a>
 
 [5] Moreau L, Missier P (eds) (2013) *PROV-DM: The PROV Data Model*. W3C. [Recommendation](https://www.w3.org/TR/prov-dm/).
+
+<a id="ref-33-6"></a>
+
+[6] Callaway B, Sant’Anna P H C (2021) Difference-in-differences with multiple time periods. Journal of Econometrics 225(2):200–230. <https://doi.org/10.1016/j.jeconom.2020.12.001>.

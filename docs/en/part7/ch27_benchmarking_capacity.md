@@ -134,7 +134,7 @@ Throughput binds to defined event boundaries and completion criteria. Started ta
 
 ### 27.2.5 Utilization, saturation point, and backpressure
 
-Utilization $\rho$ measures the busy fraction of a resource over an observation window. Queueing delay grows nonlinearly rather than proportionally as utilization approaches one. For a stationary single-server queue ($\rho < 1$), Kingman's heavy-traffic approximation for a GI/G/1 queue estimates mean queueing delay $E[W_q]$ from utilization $\rho$, the squared coefficients of variation of interarrival times $c_a^2$ and service times $c_s^2$, and mean service time $E[S]$:
+Utilization $\rho$ is the fraction of time that a resource is busy. For a single server with first-in, first-out service, assume independent renewal arrivals, independent and identically distributed service times independent of arrivals, finite second moments, and $\rho<1$. Let $c_a^2$ and $c_s^2$ denote the squared coefficients of variation of interarrival and service times and let $E[S]$ denote mean service time. Kingman’s heavy-traffic result [13](#ref-27-13) motivates the following GI/G/1 approximation for the stationary mean wait before service:
 
 $$
 E[W_q] \approx \frac{\rho}{1 - \rho} \cdot \frac{c_a^2 + c_s^2}{2} \cdot E[S].
@@ -143,7 +143,7 @@ $$
 
 While multi-slot connection pools follow multi-server queueing dynamics rather than the GI/G/1 single-server approximation directly, Eq. (27.5) highlights two drivers of mean-wait growth and tail pressure. First is the saturation factor $\frac{\rho}{1-\rho}$: with $E[S] = 1.0\text{ s}$, Poisson arrivals, and exponential service ($c_a^2 = c_s^2 = 1$), mean wait is 4.0 s at $\rho = 0.80$, yet a 10-point increase to $\rho = 0.90$ moves the factor from 4 to 9 and pushes mean wait to 9.0 s.
 
-Second is the variability factor $\frac{c_a^2 + c_s^2}{2}$: holding $\rho = 0.80$ and $E[S] = 1.0\text{ s}$ fixed, bursty arrivals and heavy-tailed service ($c_a^2 = 4, c_s^2 = 4$) quadruple mean wait to 16.0 s. Saturation rarely hits host CPU first; model token quotas, tool connection pools, database locks, or external rate limits commonly saturate earlier.
+Variability matters even at the same utilization. Holding $\rho=0.80$ and $E[S]=1.0\text{ s}$ fixed while increasing both $c_a^2$ and $c_s^2$ to 4 gives an estimated mean wait of 16.0 s. The first two moments alone cannot establish a heavy tail or determine the 99th percentile. To locate the bottleneck, compare queue growth and utilization at each resource, including the CPU, model quota, tool connections, and database locks.
 
 Backpressure is the primary mechanism against unbounded queue growth. Under downstream congestion, the service caps queue depth, enforces wait deadlines, returns retryable rejections, or switches to degraded paths. Without backpressure, requests sit in queues past client deadlines while workers continue spending model tokens and tool quota on abandoned work.
 
@@ -572,3 +572,7 @@ Accounting for failures and retries inside cost per successful task, distinguish
 <a id="ref-27-12"></a>
 
 [12] Smith C U, Williams L G (2001) Performance Solutions: A Practical Guide to Creating Responsive, Scalable Software. Addison-Wesley. [Publisher’s catalog](https://www.informit.com/store/performance-solutions-a-practical-guide-to-creating-9780201722291)
+
+<a id="ref-27-13"></a>
+
+[13] Kingman J F C (1961) The single server queue in heavy traffic. Proceedings of the Cambridge Philosophical Society 57(4):902–904. <https://doi.org/10.1017/S0305004100036094>.
