@@ -46,7 +46,7 @@ Depending on the reason for a failed check, the system should wait for confirmat
 
 State updates, proposal generation, and execution checks can be implemented and tested independently. A research assistant may have permission only to search and read. A coding assistant may also edit files and run tests in a temporary directory. In the refund system discussed later, the permitted actions vary with the user's identity, the order version, the confirmation status, and the business rules.
 
-Placing these components inside a loop also separates open-loop generation from bounded closed-loop control. Single-turn open-loop generation outputs text without observing whether external systems accepted an action and has no built-in mechanism for determining whether the external task has been completed. A controlled closed loop requires pre-execution legality checks before each action, recordable external observations afterward, and explicit termination upon reaching the goal, exhausting the budget, receiving cancellation, or hitting an escalation condition. A loop lacking explicit stopping rules and boundary checks amplifies errors rather than yielding a reliable system.
+Placing these components inside a loop also separates open-loop generation from bounded closed-loop control. Single-turn open-loop generation outputs text without observing whether external systems accepted an action and has no built-in mechanism for determining whether the external task has been completed. A controlled closed loop requires pre-execution legality checks before each action, recordable observations after external actions, and explicit termination upon reaching the goal, exhausting the budget, receiving cancellation, or hitting an escalation condition. A loop lacking explicit stopping rules and boundary checks amplifies errors rather than yielding a reliable system.
 
 ### 1.1.2 Task state and partial observability
 
@@ -126,7 +126,7 @@ In engineering design, autonomy should be authorized per action class rather tha
 
 Each step up in action autonomy crosses a different control gate and introduces a distinct failure mode. At L0, the system alters no external state, and primary risks are factual omissions, misattributed citations, or stale policy versions. At L1, the system ranks or recommends actions while a person keeps the execution trigger, yet presenting polished conclusions without counterexamples or supporting evidence exposes reviewers to automation bias and rubber-stamping.
 
-Autonomy levels remain orthogonal to the inherent risk of an action. For an L2 operation that modifies external state, binding confirmation to exact object, parameters, and version is the decisive gate; if the object version changes between preview and submission, or if an executor reuses confirmation for another order, an unauthorized change occurs.
+Autonomy levels remain orthogonal to the inherent risk of an action. For an L2 operation that modifies external state, binding confirmation to exact object, parameters, and version is the decisive gate; if the object version changes between preview and submission without re-verification, or if an executor reuses confirmation for another order, an unauthorized change occurs.
 
 At L3, routine requests bypass per-item human approval, shifting the primary risk to boundary misclassification: an exception that should escalate to a person can be written directly into the business system unreviewed unless backed by hard-constraint guards, quota caps, and audit sampling.
 
@@ -362,7 +362,7 @@ A controlled evaluation holds the model, available sources, questions, and accep
 
 Evaluations should also stratify results by task uncertainty so a single average does not mask operating boundaries. Consider a constructed benchmark of 50 retrieval tasks: 30 answered from one known policy document and 20 requiring cross-document condition checks. The fixed single-search assistant A achieves 27/30 (90.0%) on single-source tasks and 10/20 (50.0%) on cross-source tasks, giving 37/50 (74.0%) overall at 1.00 search per task.
 
-The dynamic assistant B matches A at 27/30 (90.0%) on single-source tasks, yet a conservative stopping rule triggers one extra search on 6 of those 30 tasks, raising single-source mean searches to 1.20 with zero coverage gain. On the 20 cross-source tasks, targeted follow-ups lift B to 16/20 (80.0%) using 44 searches (mean 2.20), bringing overall coverage to 43/50 (86.0%) across 80 searches (mean 1.60). Stratified reporting shows that routing single-source tasks to A and cross-source tasks to B achieves the same 86.0% coverage in 74 searches (mean 1.48).
+The dynamic assistant B matches A at 27/30 (90.0%) on single-source tasks, yet a conservative stopping rule triggers one extra search on 6 of those 30 tasks, raising single-source mean searches to 1.20 with zero accuracy gain. On the 20 cross-source tasks, targeted follow-ups lift B to 16/20 (80.0%) using 44 searches (mean 2.20), bringing overall accuracy to 43/50 (86.0%) across 80 searches (mean 1.60). Stratified reporting shows that when query type can be identified reliably without extra retrieval calls, routing single-source tasks to A and cross-source tasks to B achieves the same 86.0% accuracy in 74 searches (mean 1.48).
 
 ## 1.5 Allocating control between people and the system
 
