@@ -307,7 +307,7 @@ class EpochFencedPermissionCache:
 
 在第二段中，`CacheEntry` 把授权标记与写入时的 `release_id`、`epoch` 绑定保存。权限条目即使仍在内存中，只要 `get` 方法的 `enforce_fence` 为真，读取端就会比对条目携带的代次和发布标识与当前运行环境是否一致，任一不匹配即返回 `None`。`purge_and_bump` 在物理清空 `_entries` 的同时把 `self.epoch` 递增 1。
 
-需要注意教学简化与并发生产的差异：示例中 `put` 直接读取当前 `self.epoch`，在并发环境下可能让按旧策略计算完结果的滞后 worker 把旧结论写进新代次；生产实现应在评估开始时捕获 `(release_id, epoch)` 并在写入缓存时校验其仍与活跃代次一致，同时按单活版本或灰度多版本分别界定发布标识作用域。第三段展示控制器如何串联入口、策略与写入：
+并发写入会带来新的风险。示例中 `put` 直接读取当前 `self.epoch`，在并发环境下可能让按旧策略计算完结果的滞后 worker 把旧结论写进新代次；生产实现应在评估开始时捕获 `(release_id, epoch)` 并在写入缓存时校验其仍与活跃代次一致，同时按单活版本或灰度多版本分别界定发布标识作用域。第三段展示控制器如何串联入口、策略与写入：
 
 ```python
 class StagingRollbackController:

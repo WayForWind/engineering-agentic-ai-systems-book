@@ -299,7 +299,7 @@ After gathering evidence, the system verifies the candidate, saves it in the tas
 
 A checkpoint establishes only that a candidate was saved; it does not grant unconditional permission to commit. The commit transaction sets the stage to `completed` and appends an `accepted` event on first completion. A `create` decision writes a ticket in that transaction. A `hold` decision also completes the task but creates no ticket.
 
-A recovery worker follows four explicit branches matching the four durable stages in Section 34.4.2: tasks still at `ready` before checkpoint persistence rerun evidence gathering and verification; tasks paused at `researched` reload the candidate and recheck release, cancellation, and generation before committing; `completed` tasks return the stored outcome without re-writing; and `cancelled` tasks halt and report the termination cause.
+The four stages in Sect. 34.4.2 determine recovery. A task still at `ready` repeats evidence gathering and verification. At `researched`, the worker reloads the candidate and rechecks the release, cancellation status and generation before committing. A `completed` task returns its stored result without a new write. A `cancelled` task stops and reports the cause.
 
 SQLite supplies the local transaction boundary. If a production action occurs remotely, recovery must query the remote endpoint using the persisted operation identifier before retrying so a commit that succeeded remotely before local state flushed is not duplicated. A distributed queue may redeliver a message. The executor must deduplicate by business key and cannot rely on an assumption of exactly-once delivery.
 
