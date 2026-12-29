@@ -96,6 +96,10 @@ Gongpeng Zhao, Alibaba Group, China.
 
 Can Wang received his M.B.A. from Zhejiang University. He has worked at Alibaba Group for many years and has extensive experience in cross-border e-commerce. His current work and research interests focus on AI agents and their applications in enterprise and e-commerce scenarios.
 
+**Tianhe Wu**
+
+Tianhe Wu is currently studying at Beijing University of Posts and Telecommunications (BUPT). His research interests include multimodal large models, AI agents, and computer vision.
+
 **Feng Zhao**
 
 Feng Zhao, Xi'an University of Posts and Telecommunications, Xi'an, China.

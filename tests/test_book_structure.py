@@ -88,7 +88,7 @@ def test_public_overview_and_front_matter():
             assert f"**/{name}" in config["exclude_docs"]
         authors = (root / "authors.md").read_text(encoding="utf-8")
         names = re.findall(r"^\*\*(.+?)\*\*$", authors, re.M)
-        assert len(names) == len(set(names)) == 28
+        assert len(names) == len(set(names)) == 29
         metadata = (root / "publication_metadata.md").read_text(encoding="utf-8")
         if locale == "en":
             assert config["site_author"].split(", ") == names
