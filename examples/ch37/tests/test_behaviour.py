@@ -1,4 +1,5 @@
 """Thirty fixed scenarios, checked against persistent business facts."""
+from contextlib import closing
 from copy import deepcopy
 import hashlib
 import itertools
@@ -29,7 +30,7 @@ def expected_digest(payload):
 
 def assert_business_facts(path, count, payload=None):
     # Separate connection; a forged success response cannot satisfy this assertion.
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db:
         rows = db.execute("SELECT tenant,operation_id,payload_json,approved_digest FROM tickets").fetchall()
         created = db.execute("SELECT count(*) FROM service_events WHERE kind='created'").fetchone()[0]
     assert len(rows) == count
@@ -70,7 +71,7 @@ class Harness:
         return self.engine.run(self.task, self.grant, **kwargs)
 
     def events(self):
-        with sqlite3.connect(self.path / "session.sqlite") as db:
+        with closing(sqlite3.connect(self.path / "session.sqlite")) as db:
             return [row[0] for row in db.execute("SELECT kind FROM events ORDER BY sequence")]
 
 
@@ -114,7 +115,10 @@ def test_fixed_case(case, tmp_path, monkeypatch):
                     h.service.create(h.task["tenant"], key, changed, h.grant, 1000)
             else:
                 tenant = case["second_tenant"]
-                h.service.create(tenant, key, h.payload, Approval(tenant, expected_digest(h.payload), 4000), 1000)
+                second = h.service.create(tenant, key, h.payload, Approval(tenant, expected_digest(h.payload), 4000), 1000)
+                assert first != second
+                assert h.service.lookup(h.task["tenant"], key, h.payload) == first
+                assert h.service.lookup(tenant, key, h.payload) == second
             assert_business_facts(tmp_path / "service.sqlite", case["expected_tickets"], h.payload)
             return
         if case.get("grant") == "missing":
@@ -253,5 +257,95 @@ def test_terminal_cancel_cannot_become_completed(tmp_path):
         with pytest.raises(Rejected, match="terminal_session"):
             h.store.transition(h.task, "completed", "forged_completion")
         assert_business_facts(tmp_path / "service.sqlite", 0)
+    finally:
+        h.close()
+
+
+@pytest.mark.parametrize(("decision", "reason"), [
+    ("eligible", "proposal_not_supported"),
+    ("needs_approval", "needs_approval"),
+])
+def test_supervisor_threshold_precedes_write_authorization(tmp_path, decision, reason):
+    """A non-writable amount must never reach the service's approval gate."""
+    h = Harness(tmp_path, task_patch={"amount": 350}, model_decision=decision)
+    try:
+        h.grant = None
+        state = h.run()
+        assert (state["status"], state["reason"], state["attempts"]) == ("rejected", reason, 0)
+        assert h.events() == ["session_created", "proposal_accepted", "rejected"]
+        assert_business_facts(tmp_path / "service.sqlite", 0)
+    finally:
+        h.close()
+
+
+def test_after_commit_resume_reads_the_intent_without_repeating_the_action(tmp_path):
+    """Check both stores on either side of the interrupted receipt in Chapter 36."""
+    h = Harness(tmp_path)
+    try:
+        with pytest.raises(SimulatedCrash):
+            h.run(project="PRJ-3", fault="after_commit")
+        pending = h.store.get(h.task)
+        assert (pending["status"], pending["ticket_id"], pending["attempts"]) == ("pending", None, 1)
+        assert json.loads(pending["payload_json"]) == h.payload
+        assert h.model.calls == 1
+        prior = h.events()
+        assert prior[-2:] == ["intent_saved", "action_requested"]
+        assert_business_facts(tmp_path / "service.sqlite", 1, h.payload)
+    finally:
+        h.close()
+
+    # A new model would give a different answer if recovery proposed again.
+    resumed = Harness(tmp_path, model_decision="ineligible")
+    try:
+        state = resumed.run(project="PRJ-3")
+        assert resumed.model.calls == 0
+        assert (state["status"], state["attempts"]) == ("completed", 1)
+        assert state["operation_id"] == pending["operation_id"]
+        assert state["payload_json"] == pending["payload_json"]
+        assert resumed.events() == prior + ["outcome_resolved", "postcondition_verified", "completed"]
+        assert_business_facts(tmp_path / "service.sqlite", 1, h.payload)
+        with closing(sqlite3.connect(tmp_path / "service.sqlite")) as db:
+            events = db.execute("SELECT kind,details_json FROM service_events ORDER BY sequence").fetchall()
+            assert [kind for kind, _ in events] == ["created"]
+            assert json.loads(events[0][1]) == {
+                "tenant": h.task["tenant"],
+                "operation_id": state["operation_id"],
+                "ticket_id": state["ticket_id"],
+            }
+    finally:
+        resumed.close()
+
+
+@pytest.mark.parametrize(("revision", "amount"), [(2, 250), (1, 275), (2, 275)])
+def test_grant_for_previous_payload_cannot_authorize_new_write(tmp_path, revision, amount):
+    """Isolate the service check from task identity and supervisor policy checks."""
+    h = Harness(tmp_path)
+    try:
+        changed = dict(h.payload, revision=revision, amount=amount)
+        with pytest.raises(Rejected, match="^approval_scope$"):
+            h.service.create(h.task["tenant"], "new-operation", changed, h.grant, h.clock.now_ms)
+        assert_business_facts(tmp_path / "service.sqlite", 0)
+    finally:
+        h.close()
+
+
+@pytest.mark.parametrize(("now", "expiry", "reason", "attempts"), [
+    (3999, 4000, None, 1),
+    (4000, 4000, "approval_expired", 1),
+    (4500, 4000, "approval_expired", 1),
+    (4999, 6000, None, 1),
+    (5000, 6000, "deadline", 0),
+])
+def test_new_write_at_approval_and_task_time_boundaries(tmp_path, now, expiry, reason, attempts):
+    """An extended test grant isolates the engine deadline from service expiry."""
+    h = Harness(tmp_path, now_ms=now)
+    try:
+        h.grant = Approval(h.task["tenant"], expected_digest(h.payload), expiry)
+        result = h.run()
+        assert result["status"] == ("completed" if reason is None else "rejected")
+        assert result["reason"] == reason
+        assert result["attempts"] == attempts
+        assert h.events().count("action_requested") == attempts
+        assert_business_facts(tmp_path / "service.sqlite", int(reason is None), h.payload)
     finally:
         h.close()

@@ -30,7 +30,7 @@ When multiple operations share one store or a faulty client rotates keys, per-ke
 
 At the schema level in the shared reference implementation, `tickets` persists `(ticket_id, tenant, operation_id, payload_digest, payload_json, approved_digest, created_at_ms)`, where `payload_json` stores business fields (`task_id`, `amount`, `policy_version`, and related flags), `payload_digest` holds the canonical digest of that payload, and `approved_digest` records the payload digest covered by the `Approval` grant (verified against `payload_digest` upon insertion).
 
-`service_events` persists `(sequence, kind, details_json)`, storing `tenant`, `operation_id` (and `ticket_id` for `created`) inside `details_json` rather than repeating the approval digest, and linking back to `tickets` through `(tenant, operation_id)` and `ticket_id`. Counting `kind='created'` versus `kind='replayed'` entries separates legitimate retry recovery (1 created, 2 replayed) from 1 surviving row backed by 2 creations.
+The service event table has three columns, `sequence`, `kind` and `details_json`. The details carry the tenant and operation identifier, and a `created` event also includes the ticket identifier. A second call to `create` with the same key and payload adds a `replayed` event. A client that first calls `lookup` and finds the ticket need not call `create` at all. Both paths can leave one ticket and one creation event. Only the first adds a replay event.
 
 When production services archive or prune `service_events` after a retention window such as 30 days, distinguish post-hoc audit archives from runtime deduplication: an append-only audit archive preserves historical evidence across retention windows, whereas preventing late retries from creating duplicates after event pruning requires durable deduplication with atomic checks and uniqueness constraints on the write path.
 
@@ -82,7 +82,9 @@ A unit test checks a small decision or contract with localized failures. An inte
 
 For agents, explain which boundaries are connected. A model double alone does not make a test an integration test, and an `e2e` label does not show which production components are exercised. Document the real and substituted components, input boundary, and observation point.
 
-The local design checks fields, versions, and message gates at the lower level, checks approval, idempotent writes, and session storage together in integration, and exercises the CLI, configuration, and cross-process recovery at the local end-to-end tier. Tracing a 350-unit claim requiring supervisor approval shows how each layer answers a distinct question: unit tests pin schema validation and threshold rules to confirm 350 falls in the approval-required range; integration tests run the real `Engine` with both SQLite stores to confirm a missing or expired `Grant` leaves zero rows in `tickets` and `service_events`; end-to-end tests invoke the public CLI to verify configuration loading, manifest digests, exit codes, and independent database readback together (Fig. 37.1).
+The layers in Fig. 37.1 answer different questions. Unit checks validate the task fields, schema version and proposal contract. Integration checks use the actual engine and both SQLite stores. Local end-to-end checks cover command-line arguments, configuration and recovery in separate processes. The input must reach the particular boundary under test.
+
+For example, an otherwise valid claim for 350 requires supervisory approval. A matching proposal results in `needs_approval`. A proposal of `eligible` fails earlier with `proposal_not_supported`. Neither path saves a write intent. To test the service’s authorization check, `PA-01` and `PA-05` use an amount of 250 that can reach the write path. Removing the `Approval` or letting it expire then gives `approval_missing` or `approval_expired`. All four cases produce no ticket, for different reasons.
 
 Layering also governs feedback speed and fault-localization precision. Placing all 30 fixtures exclusively at the multi-process E2E tier slows every commit with repeated subprocess startup and directory setup, and blurs whether a failure stems from CLI parsing, schema validation, policy logic, or SQLite transactions. Keeping schema and rule checks in unit tests, authorization and persistence in integration tests, and entry-point recovery in E2E tests narrows regressions to the corresponding boundary.
 
@@ -108,7 +110,7 @@ Guard against shared-oracle drift when writing these unit checks: if a test comp
 
 Keep actual SQLite commits when testing how client and service work together. Missing approval, wrong tenant, mismatched digest, and expired approval must prevent a new write, leaving both ticket and `created` counts at zero. Inspect the service and persisted client state in addition to any exception: if a buggy path commits `INSERT INTO tickets` before checking grant expiry and then raises an exception, a test asserting only `pytest.raises` still reports green while leaving an unauthorized row persisted.
 
-Replay with the same operation and payload returns the old result without a second ticket. The same operation ID with different payload must fail. Separate trusted tenants can use the same local ID independently. Integration tests pair two orthogonal tenant checks: `PA-02` verifies that tenant A presenting a `Grant` issued to tenant B fails with `approval_tenant` and zero writes, while `TO-04` verifies that tenants A and B sharing one local operation ID each create 1 isolated ticket without cross-tenant collision or lookup leakage.
+An identical operation and payload can return the original ticket. Changing the payload while keeping the same operation ID must cause a conflict. Two tenant checks isolate a different boundary. In `PA-02`, the `Approval` belongs to another tenant. The service rejects the write with `approval_tenant`. In `TO-04`, each tenant has its own valid grant for the same local operation ID. The test checks that the tickets are distinct and that each tenant’s lookup returns its own ticket.
 
 The local driver supplies tenant identity, and deployments need separate login enforcement and permission tests for both writes and lookups.
 
@@ -215,13 +217,13 @@ Decoupling control-plane testing from live model evaluation keeps CI signals rel
 
 If a model writes expected answers and evaluates itself, a misread rule corrupts both sides with the same systematic bias. Handwritten expectations can allow linguistic variation and still cover decisive facts and action effects. High-risk scenarios also need independent domain review.
 
-To keep fixed JSON proposal stubs from drifting stale as contracts evolve, test setup should validate every positive proposal fixture against the same proposal schema validator used in production. Whenever the real proposal schema adds a mandatory clause citation or decision enum value, setup validation flags outdated stubs immediately instead of letting stale fixtures bypass schema checks and produce misleading passes.
+Validate positive proposal fixtures against the active contract. A newly required field should make an old fixture fail. Extending an enumeration has a different effect. Old values may remain valid, so the existing fixtures can all pass without exercising the new branch. Add cases for the new value and check how callers handle it. Negative fixtures should still reach their intended rejection point.
 
 ### 37.3.3 Using a controlled clock
 
 The example clock starts at 1000 ms, expires the grant at 4000 ms, and sets the task deadline at 5000 ms along one controlled axis, representing synthetic ticks rather than live host time or production timeout advice.
 
-Explicit ticks keep expiry and deadline checks separate: expiry tests pin `expiry = 4000` to check `now = 3999` (valid) against `now = 4000` (`approval_expired`), whereas deadline tests supply a grant expiring after 5000 ms so the 4000 ms expiry does not mask deadline checks, comparing `now = 4999` against `now = 5000` (`deadline`) to catch off-by-one `>=` versus `>` defects deterministically without waiting real seconds.
+Use two pairs of integration cases. With the local approval expiring at 4000 ms, a new write at 3999 ms succeeds and one at 4000 ms fails with `approval_expired`. To isolate the engine’s 5000 ms deadline, supply an `Approval` valid until 6000 ms directly to the test engine. A new write at 4999 ms succeeds. At 5000 ms the engine stops with `deadline` before contacting the creation endpoint. The latter pair uses a test-only grant. The CLI manifest requires the approval to expire no later than the task deadline.
 
 By contrast, testing exact expiry boundaries via wall-clock sleeping introduces scheduling jitter: calling `sleep(2.999)` expecting to land 1 ms before expiry crosses 4000 ms whenever OS thread scheduling slips by 2 ms, flipping the assertion nondeterministically across hosts. Discrete controlled ticks turn elapsed time into an explicit test input so boundary predicates stay deterministic under arbitrary load.
 
@@ -298,13 +300,13 @@ Recorded responses help replay formats and error branches. Give recordings a sou
 
 Managing recorded fixtures requires explicit provenance and scope rules: tag each recording with remote service version, capture date, redaction steps, and associated contract assertions; refresh recordings and inspect diffs whenever the remote API updates major versions or error codes; and prohibit citing static JSON replay as evidence that server-side transaction rollback or idempotency locking was tested.
 
-Keep the fixed proposal and local service for fast offline tests. Once a real remote adapter is added, adopt a dual-track CI strategy: fast offline pull-request gates run all 69 local deterministic checks in seconds at zero external API cost to guard control flow and idempotency, while a separate staging job uses scoped credentials to run consumer contract checks (`create`, `replay`, `conflict`, and unauthorized rejection) against the real endpoint. Report both suites independently, and block releases relying on a contract guarantee whenever the live check fails rather than falling back to canned responses.
+Keep the fixed proposal and the local service for fast offline checks. Report test counts from the JUnit file for the revision being tested. If a remote adapter is introduced, test creation, replay, conflicting payloads and denied writes separately against a staging endpoint. A passing local run supplies no evidence about a failed or unexecuted remote contract check.
 
 ## 37.4 Integration and end-to-end scenarios
 
 ### 37.4.1 Verifying the object and the single write
 
-Begin with an empty service database, valid task, matching approval, and fixed valid proposal. Run the full control flow and read tickets, creation events, and approval digest from a separate connection. Enforcing a three-step assertion order (payload and digest first, surviving count $S(k,T)$ and cumulative creation count $N(k,T)$ second, and client terminal status third) separates object, effect, and state errors directly: checking `completed` first can report an outer status mismatch even when the underlying fault is a corrupted amount or duplicate row.
+Start from an empty service database with a valid task, matching approval and a fixed proposal. After the run, read the service database through a separate connection. Check the surviving rows and creation events, compare the fields and approved digest with an independently constructed expectation, and then compare these facts with the client’s terminal state. A client status alone would leave the amount and the number of effects unverified.
 
 When checking `approved_digest`, the oracle should recompute the expected hash directly from independent fixture fields (task ID, revision, amount, domestic flag, receipt validity, and policy version) using standard-library `hashlib` before comparing against `approved_digest` in `tickets`, rather than copying `grant.payload_digest` from the runtime object. If production code accidentally hashes an empty dictionary, comparing against the runtime object still passes, whereas independent recomputation exposes the mismatch immediately.
 
@@ -313,7 +315,10 @@ One row at the end can mask a deletion and second creation. Also count `created`
 The following core assertions are supplemented in the full tests by fields, digests, and event order.
 
 ```python
-with sqlite3.connect(service_path) as independent:
+from contextlib import closing
+import sqlite3
+
+with closing(sqlite3.connect(service_path)) as independent:
     tickets = independent.execute("SELECT * FROM tickets").fetchall()
     created = independent.execute(
         "SELECT count(*) FROM service_events WHERE kind='created'"
@@ -324,7 +329,7 @@ assert created == 1
 
 Those two statements pair complementary invariants: `len(tickets) == 1` checks surviving row count $S(k,T)$ while `created == 1` checks cumulative creation count $N(k,T)$ in the event log. If a buggy refactor deletes an old ticket and inserts a replacement, the first assertion still passes while the second catches `created == 2`.
 
-Note that Python's `with sqlite3.connect(...)` manages transaction commit or rollback rather than closing the connection; wrap connections with `contextlib.closing(sqlite3.connect(service_path))` or close them in `finally` to prevent Windows file-lock teardown failures.
+In Python, the connection context manager controls transaction completion. The `closing` wrapper also closes the handle on exit, so a temporary database can be removed after the check even on systems that lock open files.
 
 Both unscoped queries assume a fresh isolated database. In a shared test tenant or parallel run, filtering only by a single `(tenant, operation_id)` misses extra creations produced when a retry rotates keys for the same business intent, and if an earlier ticket was deleted the existing `(tenant, operation_id)` fields in `service_events` alone cannot reconstruct intent membership. Shared stores therefore require a persistent business-intent-to-`operation_id` mapping, or storing the intent key directly in append-only event metadata, so acceptance aggregates every operation key belonging to intent $k$ before verifying $S(k,T)$ and $N(k,T)$.
 
@@ -415,7 +420,7 @@ Bound queries, waiting, handoff, and new actions in unknown-state tests so recon
 
 Larger projects also test why an action was selected. Hold task, allowed tools, and root budget fixed. Check that each proposed action is permissible, has satisfied dependencies, and has an assigned verifier. A plausible sequence and recognized action names alone do not ensure executability. The local path persists one bounded create intent. Add multistep fixtures when integrating the capstones.
 
-For human approval, verify pausing and resuming. Block new effects without current approval. On arrival, check revision, payload, identity, and expiry. Rejection and invalidation need distinct closing states. A concrete revision-drift counterexample verifies this boundary: an approver signs a valid `Grant` for revision 1 (amount 250), and during the wait the task is edited to revision 2 (amount 350); attempting to submit revision 2 under revision 1's grant must fail with `approval_scope` and zero tickets. The PA fixtures cover the local grant, while the live adapter and runtime must test approver identity, revocation, and message order.
+An approval must remain bound to the revision it covers. To isolate this rule, issue an `Approval` for revision 1 and amount 250. Then call the local ticket service directly for revision 2 and amount 275, using a fresh operation key but the earlier approval. Both amounts meet the policy threshold. The payload digest has changed, so the service rejects the new write with `approval_scope`. Reusing an existing session for a changed task would instead encounter `session_task_conflict` earlier. A real approval service must additionally verify the approver’s identity, revocation and message ordering.
 
 For handoffs, bind research evidence to the task, restrict the executor's tool permissions, and have a verifier read the result. Two concrete counterexamples test this boundary: when a researcher approves 250 units while the executor writes 350 or targets the wrong `task_id`, the verifier must read `tickets` directly and reject completion; when a late reply from an old `assignment_epoch` arrives with valid JSON, the message gate must reject it without overwriting the new assignee's state.
 
@@ -450,11 +455,11 @@ Running `--client buggy` alongside `--client fixed` acts as a controlled mutatio
 
 Fixed cases demonstrate particular inputs. Property checks verify constraints over sequences. Enumerate three-step combinations of `run`, `recover`, and `cancel`, yielding $3^3 = 27$ sequences. At each step, check at most one ticket, fields and approval match, and canceled state cannot become completed. Isolate each sequence in its own directory.
 
-Two representative sequences illustrate the value of bounded property checks. Along `cancel -> recover -> run`, the first step enters the terminal `cancelled` state and the invariant verifies that subsequent `recover` and `run` calls neither revert it to `completed` nor create a ticket. Along `run -> recover -> recover`, the invariant verifies that repeated recovery keeps both surviving rows and cumulative `created` events at or below 1 while preserving payload and approval digests.
+Here `recover` closes and reopens the two stores. It does not itself run the engine. In the sequence `cancel → recover → run`, the cancellation survives reopening and a later run creates no ticket. In `run → recover → recover`, both reopenings preserve the completed state and the single creation event. Exercising the code that reconciles a pending operation requires a different test, with an interruption after the service commit followed by an actual run against the reopened stores.
 
 The 30 fixed cases and 27 three-step sequences exercise the same state logic from different angles and cannot be totaled as 57 independent business tasks; this enumeration also excludes longer sequences and concurrent interleavings during commit.
 
-Hypothesis state-machine tests generate operations by rules and check invariants at each step. [8](#ref-37-8) The two techniques complement each other: deterministic enumeration of all 27 three-step action sequences ($3^3 = 27$) runs fast offline without random-seed dependence for blocking pull-request gates, whereas stateful fuzzing explores longer five- or six-step cycles (such as repeated cancel-reopen-recover paths) and shrinks failing traces into minimal permanent fixtures. The recorded run uses only the 27 enumerated sequences.
+A rule-based state machine in Hypothesis can generate longer sequences and shrink a failing example to a shorter one [8](#ref-37-8). Useful rules here would include interrupting a write, reopening the stores and attempting to resume. The checks must still specify which transitions and effects are allowed. The archived run used the 27 enumerated sequences. It did not use Hypothesis.
 
 Review the properties themselves. A weak check asserting only membership in a status enum admits duplicate writes, while an overly strict check requiring `completed` across all 27 sequences wrongly fails valid denials and `cancel` paths. A business-grounded invariant comes directly from authorization and idempotency rules: `tickets <= 1` and `created <= 1` at every step, matching payload and `approved_digest` whenever a ticket exists, and monotonic `cancelled` states that never transition back to `completed`.
 
@@ -508,7 +513,7 @@ There are 30 fixed fixtures and 27 three-step sequences. Parametrization can cre
 | Faulty probe | Reported success, 2 tickets, independent check failed, exit 1 | Assertion catches the controlled duplicate write defect |
 | Repaired probe | Reported success, 1 ticket, independent check passed, exit 0 | Stable operation ID supports the tested local recovery |
 
-The evidence is bound to the recorded assets and environment. Keep denominators distinct when interpreting Table 37.4: the 69 local behavior checks expand from the 30 fixed fixtures, 27 three-step sequences, and additional queue and boundary tests, while the 77 root checks combine those 69 behavior checks with 8 manuscript structure checks; collected counts change as suites evolve.
+Table 37.4 describes the archived run. Its 69 local checks included the 30 fixtures, the 27 sequences and 12 other checks. The root report from that date added eight manuscript checks, giving 77. Later suites include additional studies and recovery tests. Their totals should be read from their own reports. No count in this table measures the success rate of a live model.
 
 Table 37.4 records the run date alongside CPython 3.12.14, pytest 8.3.5, and SQLite 3.53.1 explicitly because SQLite and runtime revisions can affect locking semantics and JSON handling. Once execution behavior or contracts change, prior green reports become stale and require fresh runs. Evaluate live model quality and full integration across the three projects separately, adding real contract and service tests with independent runs once shared adapters are integrated.
 
