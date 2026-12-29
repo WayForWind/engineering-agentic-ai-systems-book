@@ -24,6 +24,8 @@ def test_ch38_regression_gates_and_9_fault_injections(tmp_path):
         (tmp_path / fname).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
 
     res = ch38.run_all(tmp_path)
+    archived = ROOT / "examples/ch38/results/ch38_regression_results.json"
+    assert res == json.loads(archived.read_text(encoding="utf-8"))
     cands = res["candidates"]
     assert ch38.evaluate_suite_verdict(res)
     for missing in cands:
@@ -68,6 +70,8 @@ def test_ch39_four_staging_drills_and_five_element_rollback(tmp_path):
     assert len(pipeline["stages"]) == 7
 
     res = ch39.run_drills(tmp_path)
+    archived = ROOT / "examples/ch39/results/ch39_drill_results.json"
+    assert res == json.loads(archived.read_text(encoding="utf-8"))
     assert res["all_drills_passed"] is True
     d2 = res["drills"]["DRILL-02_fault_and_incomplete_rollback_contrast"]
     assert d2["full_cd_gate_blocked"] is True

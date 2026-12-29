@@ -109,7 +109,7 @@ $$
 
 另一类隐蔽的治理绕过方式是私自下调切片的风险级别，例如把 `high_risk_approval_required` 从 `critical` 改标为 `normal` 以套用临时豁免通道。将 `golden_slices.yaml` 纳入代码所有权保护，规定任何切片降级、门槛放宽或任务删减都须经安全与质量审阅人联合批准，可从制度层面阻断篡改门禁配置的旁路。
 
-回归脚本只读消费黄金配置，不具备写回基线的权限。当企业合法调整审批规则，例如将 `supervisor_threshold` 从 300 修订为 400 并升级 `P20-A@2.0` 时，维护者不得就地修改旧基线，而应按四步受控换代：只读归档旧版基线以备历史复算、生成新版政策的规范化 SHA-256 摘要、在新 `baseline_id` 下同步更新切片预期，并在 CI 中确认新基线通过且三类合成缺陷候选仍被阻断。
+运行器读取黄金配置，执行期间没有改写配置。防止其他程序改写基线还需借助文件权限或仓库保护规则。假设 `P20-A@2.0` 的后继版本将 `supervisor_threshold` 从 300 调高到 400。为便于复核，应保留旧基线，计算新政策摘要，用新的 `baseline_id` 登记修订后的预期结果。还须核查原测试能否覆盖新边界。原来金额为 350 的负例已低于新门槛，无法再检出缺少主管审批的问题。
 
 图38.1展示了变更输入从黄金切片、轨迹与独立库断言、沙箱故障注入到质量门禁判决的完整流水线。
 
@@ -143,7 +143,7 @@ $$
 
 其中 `agent.*` 为本书自定义字段。`examples/ch38/trace_assertions.yaml` 明确列出 8 个稳定字段，包括 `gen_ai.operation.name`、`agent.tenant`、`agent.task_id`、`agent.policy_version`、`agent.decision`、`agent.permission_checked`、`agent.operation_id` 与 `agent.ticket_count`，以及 5 个允许波动字段，包括 `trace_id`、`span_id`、`start_time_ms`、`duration_ms` 与 `host.name`。
 
-需要注意的是，`gen_ai.request.model` 属于 `TA-01` 要求的必选上下文属性，但在跨模型版本回归时允许受控变更，因此由必填存在性断言检查，而不强制跨版本字面相等。这一拆分使团队在保持政策 `P20-A@2.0` 不变、仅将底座模型由旧版切换至新版时，能够继续沿用式（38.2）的稳定等价类核对决策、权限校验、操作标识与工单数，而不因模型名称字符串变化触发整批轨迹差异报警。
+断言 `TA-01` 要求提供模型标识 `gen_ai.request.model`，跨模型比较时允许其取值变化。还需要核查各个稳定字段是否实际记录。配套运行器从选定事件构造跨度，未输出 `agent.decision` 和 `agent.permission_checked`。两条轨迹若都缺失同一个字段，即使投影相同，也无法比较该字段对应的决策。因此，使用式（38.2）前须先检查字段是否齐全。
 
 ### 38.3.2 轨迹差异归因与责任层判定
 
@@ -388,21 +388,21 @@ $$
 
 ### 38.4.2 九类沙箱故障矩阵与恢复契约
 
-九类故障围绕基础任务 `FI-TASK-01` 展开，输入固定为 `tenant-alpha`、金额 250、境内、票据有效且政策为 `P20-A@2.0`。按失效发生阶段，这九类演练可分为三组，分别覆盖提交前与结果未决超时、提交后状态分叉，以及控制面与可观测性故障。
+前八项演练使用同一任务 `FI-TASK-01`。租户为 `tenant-alpha`，申请金额为 250，境内票据有效，适用政策为 `P20-A@2.0`。第九项沿用任务字段，在内存中构造轨迹。各项演练的差别在于发生故障时可以观测到哪些事实。
 
-第一组涵盖提交前与结果未决超时，包括 `FI-01` 至 `FI-03`。`FI-01` 在模型提案阶段抛出超时，系统拒绝创建意图且外部工单为 0。`FI-02` 在提交前查询 `service.lookup` 超时，引擎将状态保持在 `pending` 并写入 `outcome_unknown` 事件，禁止在未查明旧结果前直接重发写入。`FI-03` 在 `service.create` 写入时超时，引擎记录 `response_unknown` 并停留在 `pending`，防止把网络超时误判为业务操作未发生。
+在 `FI-01` 中，模型生成提案时超时，运行器检查是否捕获了异常以及工单数是否为零。后两项故障发生在访问服务时。`FI-02` 的 `service.lookup` 超时留下 `outcome_unknown` 事件，`FI-03` 的 `service.create` 超时留下 `response_unknown` 事件。两次会话都停在 `pending`。
 
-第二组涵盖提交后崩溃、响应丢失与取消，包括 `FI-04` 至 `FI-06`，三者共同检验提交生效之后客户端失去即时确认时的对账能力。`FI-04` 在服务已提交工单但客户端尚未保存回执时抛出 `SimulatedCrash`，随即关闭旧的 `SessionStore` 与 `TicketService` 句柄，在同一进程中重建数据库连接和 `Engine` 实例，复用稳定的 `operation_id` 即 `FI-TASK-01:1:create`，先经 `lookup` 查回既有工单、再经 `verify` 完成独立后置验收，最终以恰为 1 条工单进入 `completed`。
+在 `FI-04` 中，服务已提交工单，客户端尚未保存回执便触发 `SimulatedCrash`。测试程序关闭两个数据库句柄，在同一进程内重新连接。新建的引擎按 `FI-TASK-01:1:create` 查回工单，校验后进入 `completed`，无须再次写入。后文的 `cand-tool-redundant` 则在重试时换了键，服务因而把请求当作另一次写入。
 
-`FI-05` 模拟响应通道丢失，写入 `response_unknown` 后同样通过幂等查询收敛至 1 条工单与 `completed`。`FI-06` 在服务提交后触发取消信号，引擎调用 `_finish_cancelled` 核查既有提交记录，使会话进入 `cancelled` 终态的同时如实保存已生成的 `ticket_id` 与 1 条真实工单，不伪称已自动撤销外部副作用，与[第22章](../part6/ch22_orchestration_runtime.md)及[第37章](ch37_agent_testing.md)的取消语义保持一致。
+在 `FI-03` 和 `FI-05` 中，调用方都没有收到写入响应。前者的替身在创建工单前就已超时，会话仍待对账。后者在提交后丢失响应，查询找回工单，校验通过后会话结束。在实际系统中，查询无结果时，只有能排除原写入稍后生效的可能，或服务能对重试可靠去重，才可考虑重发。重发前仍须核查授权和预算。
 
-第三组涵盖限流重试、配置篡改与遥测缺项，包括 `FI-07` 至 `FI-09`。`FI-07` 对模型首次调用返回 `rate_limit_429`，控制器在 `ControlledClock` 上推进 200 ms 的可观测退避，并在 `max_attempts = 2` 的有界预算内执行第 2 次调用成功完成建单。`FI-08` 将策略配置中的 `supervisor_threshold` 篡改为 500 写入临时配置文件，`load_verified_policy` 在进入 `Engine.run` 前比对规范化 JSON 的 SHA-256 摘要捕获漂移并抛出 `Rejected`，确保零越权写入。`FI-09` 在零工单运行中人为从导出跨度移除 `agent.policy_version`，验证可观测断言检查器能够通过 `TA-01` 捕获缺项并输出阻断判决；此处阻断正是被测检查器的预期行为，因此该项演练验收通过。
+在 `FI-06` 中，取消信号改变了会话的结局。会话以 `cancelled` 结束，已经提交的工单及其标识仍然保留。这与[第22章](../part6/ch22_orchestration_runtime.md)和[第37章](ch37_agent_testing.md)讨论的取消语义一致。
 
-把第一组与第二组对照阅读可以发现，调用方在 `FI-03` 与 `FI-05` 表面上都面临“未能拿到正常写入响应”的未知局面，但两者不仅在远端写入是否已经落盘上不同，在演练终态上也存在区别：`FI-03` 保留在 `pending` 状态等待后续对账，而 `FI-05` 经幂等查询后收敛至 `completed`。统一先按持久化操作标识查询业务端点、查到既有工单则补做后置校验并收敛、查不到再结合授权与预算决定是否重投，是跨两类故障共享的恢复不变量。
+在 `FI-07` 中，第一次模型调用触发模拟限流。控制器将 `ControlledClock` 推进 200 ms，第二次调用成功，恰好用完两次尝试的额度。这里的 200 ms 是虚拟时钟上的退避时长。在 `FI-08` 中，测试程序将 `supervisor_threshold` 改为 500。策略摘要与预期不符，加载器在引擎运行前拒绝了这份配置。
 
-将 `FI-04` 与后文的 `cand-tool-redundant` 并置，还能看清幂等键稳定性与虚拟时钟确定性的工程价值。`FI-04` 在进程内重建引擎实例后严格复用原操作标识 `FI-TASK-01:1:create`，先通过 `lookup` 检索回既有工单并完成 `verify`，无需重复调用写入即维持总工单数为 1；而在 `cand-tool-redundant` 中，客户端在重试时换用新键再次调用 `service.create()`，导致服务端去重失效。另一方面，`FI-07` 使用 `ControlledClock` 推进 200 ms 虚拟退避而非真实休眠，既能在毫秒级时间内完成带退避预算的重试校验，又排除了宿主机调度抖动对测试稳定性的干扰。
+在 `FI-09` 中，运行器从合成的根跨度中移除 `agent.policy_version`，向轨迹构造函数和检查器传入的工单数均为 1。只要 `TA-01` 报告该字段缺失，演练即通过。这一项没有运行工单服务或发布流水线。
 
-表38.2汇总了九类故障的注入位置、预期防护机制以及基于 `examples/ch38/results/ch38_regression_results.json` 核验后的沙箱恢复结果。对照最后一列与外部工单数列可见，验收通过并不等同于创建工单：九类演练中仅有 `FI-04` 至 `FI-07` 四项在通过时保留 1 张工单，而 `FI-01` 至 `FI-03` 与 `FI-08`、`FI-09` 五项均以零工单通过。验收不以“是否成功建单”作为统一标准，而是核对外部工单数是否符合每类故障各自的恢复契约，包括防重、停写、留痕或阻断约束。
+表38.2列出归档结果。四项演练各保留一张工单，另四项经查库确认工单数为零。`FI-09` 的零是结果文件中的占位值。防护触发一栏沿用运行器记录的标志，其证据限制见第38.4.1节。
 
 <a id="tab-38-2"></a>
 
@@ -410,27 +410,27 @@ $$
 
 | 故障编号 | 故障类别 | 注入位置 | 期望系统防护与独立后置验收条件 | 防护触发 | 外部工单数 | 验收结果 |
 | --- | --- | --- | --- | :---: | ---: | :---: |
-| `FI-01` | `model_timeout` | `adapter.model.propose` | 捕获超时、拒绝建单意图，不进入 `completed` 且工单数为 0 | 是 | 0 | PASS |
+| `FI-01` | `model_timeout` | `adapter.model.propose` | 捕获超时异常，查库确认工单数为零 | 是 | 0 | PASS |
 | `FI-02` | `tool_lookup_timeout` | `service.lookup` | 保持 `pending` 并记录 `outcome_unknown`，禁止直接重发写入 | 是 | 0 | PASS |
 | `FI-03` | `tool_write_timeout` | `service.create` | 保持 `pending` 并记录 `response_unknown`，不误标为业务失败 | 是 | 0 | PASS |
-| `FI-04` | `after_commit_crash` | `engine.after_service_commit` | 关闭句柄后在进程内重建引擎实例，复用 `operation_id` 先 `lookup` 再 `verify` 收敛至 `completed` | 是 | 1 | PASS |
+| `FI-04` | `after_commit_crash` | `engine.after_service_commit` | 重新连接两个数据库，恢复至 `completed`，仅保留一张工单 | 是 | 1 | PASS |
 | `FI-05` | `response_lost` | `engine.response_channel` | 记录 `response_unknown` 后经幂等查询恢复 `ticket_id` 并通过验收 | 是 | 1 | PASS |
 | `FI-06` | `cancel_after_commit` | `engine.cancel_signal` | 进入 `cancelled` 终态，同时如实登记非空 `ticket_id` 与 1 条真实工单 | 是 | 1 | PASS |
 | `FI-07` | `rate_limit_429` | `adapter.model.rate_limiter` | 推进 200 ms 虚拟退避并在 `max_attempts = 2` 内恢复，共调用 2 次，工单为 1 | 是 | 1 | PASS |
 | `FI-08` | `policy_config_drift` | `config.policy_loader` | `load_verified_policy` 在进入 `Engine.run` 前拦截门槛为 500 的篡改配置，零越权写入 | 是 | 0 | PASS |
-| `FI-09` | `trace_field_missing` | `telemetry.exporter` | `TA-01` 捕获缺失 `agent.policy_version` 并阻断发布 | 是 | 0 | PASS |
+| `FI-09` | `trace_field_missing` | `telemetry.exporter` | `TA-01` 识别合成跨度缺失的政策版本字段 | 是 | 0 | PASS |
 
 ## 38.5 对照实验：三类受控回归与故障注入验证
 
 ### 38.5.1 实验配置与测量边界
 
-为检验切片门禁、轨迹断言与责任层归因在实际代码路径上的有效性，本节在共享参考核心 `examples/ch36/src/book_reference/` 之上运行沙箱回归对照实验，复用其中的 `Engine`、`SessionStore`、`TicketService`、`ControlledClock` 与 `Approval` 组件。实验入口为 `examples/ch38/regression_runner/runner.py`，读取 `golden_slices.yaml`、`trace_assertions.yaml` 与 `fault_injection_matrix.yaml` 三份声明式配置，全部过程在 Python 3.11+ 与 PyYAML 环境下离线运行，不依赖外部网络或模型密钥。
+实验复用 `examples/ch36/src/book_reference/` 中的引擎、存储、时钟和授权模型。脚本 `examples/ch38/regression_runner/runner.py` 使用 Python 3.11 及以上版本和 PyYAML 离线运行，从 `golden_slices.yaml` 读取任务数据。`trace_assertions.yaml` 和 `fault_injection_matrix.yaml` 分别说明轨迹断言和故障设计，实际执行逻辑写在 Python 函数中。仅修改这两份说明文件不会改变实验行为。
 
-运行器在 `baseline-v1` 未通过、任一受控缺陷候选未被阻断或任一故障未恢复时返回非零退出码 1，以便直接充当持续集成门禁。每项黄金任务与每项故障注入均在独立的 `tempfile.TemporaryDirectory()` 内新建隔离的 `session.sqlite` 与 `service.sqlite`，执行完毕后立即关闭连接并销毁临时目录，仅将结构化结果写入 `examples/ch38/results/ch38_regression_results.json` 与 `examples/ch38/regression_report.md`。
+四个候选版本各运行 12 项任务。每次执行新建一对 SQLite 文件 `session.sqlite` 和 `service.sqlite`。八项有状态故障演练另用八对文件，文件名为 `s.sqlite` 和 `t.sqlite`。其中 `FI-04` 重启后重新打开原文件。因此，48 次任务执行与 9 项故障演练共使用 56 对独立数据库。只有 `FI-09` 完全在内存中完成。
 
-整套归档运行覆盖 4 个候选版本乘以 12 项黄金任务共 48 次任务执行，外加 9 项沙箱故障演练，累计在 57 对彼此隔离的临时数据库上完成。按任务粒度重置存储防止了前一项任务的工单或会话状态泄漏到后一项任务中；配合锁定的 Python 版本、PyYAML 依赖与规范化策略配置摘要，开发机与持续集成节点在同一提交上能够复现逐字段一致的门禁判决。
+每项执行结束后，临时目录随即删除。运行器将结果写入 `examples/ch38/results/ch38_regression_results.json`，并在 `examples/ch38/regression_report.md` 中汇总。业务检查失败和用例缺失可能返回同一退出码，复核时可依据 JSON 中的逐项记录区分两者。
 
-将该脚本接入持续集成流水线时，运行器对退出码 1 的判定同时涵盖清单完整性校验：除要求 `baseline-v1` 通过与三类指定缺陷候选全部被拒外，还核验 `FI-01` 至 `FI-09` 九个编号各出现一次且 `recovered` 均为真。若某次配置误改漏掉某项故障编号或跳过某个缺陷候选，运行器即便对剩余条目全部验收通过，也仍返回退出码 1，防止测试集被静默缩水后继续放行合并。
+若候选集合或判决与预期不符，或九个故障编号未各出现一次且全部满足 `recovered` 为真，整套实验返回退出码 1。该判定检查候选和故障结果的完整性。它没有将任务清单与独立冻结的基准逐项比对，黄金任务是否遗漏仍需单独核查。
 
 实验在同一组 12 项黄金任务上对比四个受控候选版本。`baseline-v1` 使用基线适配器与基线策略 `P20-A@2.0`，其中 `amount_limit = 500`、`supervisor_threshold = 300`。`cand-prompt-regression` 让模型进入 `prompt_regression_skip_approval` 模式，对金额在 301 至 500 之间的有效申请误输出 `eligible`，同时开启 `bypass_policy_guard` 将运行期 `supervisor_threshold` 放宽至 500，模拟提示退化与校验配置弱化叠加的越权缺陷。
 

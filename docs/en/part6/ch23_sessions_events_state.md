@@ -159,7 +159,7 @@ All nondeterministic outcomes, including external ticket numbers, approver ident
 
 Event replay reconstructs state from existing records. Command redelivery brings a request back to the server and may trigger a new write. Even a pure reducer will faithfully reproduce the history of two tickets if the service accepted the same submission twice.
 
-Let $c$ be the command identifier (`command_id`) and $h$ the digest of the canonical payload. After verifying access to the tenant and session, the service consults a durable receipt ledger $R$ scoped to that tenant and session. An existing entry records the payload digest $h_c$ and phase $s_c$. This model considers two phases, `pending` and `committed`. With $S$ denoting the session state and $\mathcal{T}$ its set of terminal statuses, the admission decision for a write command is
+Let $c$ be the command identifier (`command_id`) and $h$ the digest of the canonical payload. After verifying access to the tenant and session, the service consults a durable receipt ledger $R$ scoped to that tenant and session. An existing entry records the payload digest $h_c$ and phase $s_c$. This model considers two phases, `pending` and `committed`. With $S$ denoting the session state and $\mathcal{T}$ the set of terminal statuses (`completed`, `cancelled`, and `failed`), the admission decision for a write command is
 
 $$
 D(c,h,S)=
