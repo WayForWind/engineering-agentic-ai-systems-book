@@ -237,7 +237,9 @@ Dead-letter-queue replay illustrates retention boundaries directly: suppose a wr
 
 The local transaction covers only tickets and operation records in the same SQLite database. Exporting a JSON file is a later independent action, and reading it from a child process is another action. Putting these steps in one Python function does not enlarge the database transaction. If export fails after the database commits, the correct record is “ticket created, export pending recovery”. Re-running the whole function without distinguishing the boundary turns a local file failure into a duplicate business write.
 
-A same-database unique constraint and cross-service effect verification offer distinct guarantees. Within one database, `UNIQUE(tenant, key)` guarantees that concurrent inserts for one intent leave at most one row. Without a shared transaction protocol, independent services have no common atomic commit point: if a local ledger reserves 10 units under a local unique constraint and then calls a remote ticket API that commits before the response is lost, the local constraint governs only the local reservation table and reveals nothing about the remote store. Confirming remote effects requires an authoritative status query or event reconciliation against the remote service.
+In the local example, the composite primary key `(tenant, key)` belongs to `operations`. It limits each non-null pair to one operation record. The ticket and its mapping to that key commit together. If a client changes the key on retry, a second ticket can satisfy both tables’ constraints.
+
+Now suppose a local ledger reserves 10 units before calling an independent ticket service. The service commits but its response is lost. The reservation proves only that the ledger committed. To establish the ticket outcome, the caller must obtain evidence tied to the original operation, for example through an authoritative lookup or reconciliation with the service’s event history.
 
 Isolation levels address concurrent visibility, but they do not replace cross-system transactions. PostgreSQL documentation distinguishes Read Committed, Repeatable Read, and Serializable, and requires applications to handle serialization failures and retry the complete transaction from the beginning when necessary [7](#ref-12-7). This does not mean that external notifications carried inside a transaction can be resent unconditionally. A database rollback cannot retract a message already received by another system.
 
@@ -576,7 +578,7 @@ The fault-injecting transport is a deterministic mock. Persistent business write
 
 The example uses the Chapter 11 identifier `ticket.create@1.0 / ch11-v1`. Downstream verification and runtime consumers (Chapters 13 and 23) have not yet validated this local business-outcome schema or key-based lookup interface.
 
-A clear boundary separates a same-database unique constraint from cross-service external-effect verification. Within one database, `UNIQUE(tenant, key)` limits concurrent inserts for one business key to at most one row while key records remain retained and all writes pass through the controlled transaction.
+The retained `(tenant, key)` mapping lets concurrent deliveries of the same intent recover one ticket ID when they use the same key, fingerprint and transaction path. Removing the mapping or changing the key permits another creation even though the primary key remains unique. An audit therefore needs to count effects for the original intent, as illustrated in [Chapter 37](../part9/ch37_agent_testing.md).
 
 Without a shared transaction protocol across independent services, local table uniqueness cannot observe remote commit state; confirming commitment or refusal requires an authoritative remote lookup, reliable same-key replay within key retention, or independent event reconciliation tied to the original operation identity.
 
