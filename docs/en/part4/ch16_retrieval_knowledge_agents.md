@@ -568,7 +568,7 @@ These counts bound two interventions. With the top three fixed, even a perfect s
 
 Comparing abstention gates on these eight questions makes the precision–coverage trade-off concrete under $L_{\mathrm{err}}=10$ and $L_{\mathrm{abs}}=2$. Answering all eight gives 8/8 (100%) coverage, 4/8 (50%) support, and four errors for a total loss of 40.
 
-An effective abstention gate that withholds erroneous questions 6, 7, and 8 lowers coverage to 5/8 (62.5%) with a 3/8 false abstention rate on answerable questions, yet raises support to 4/5 (80%) and cuts total loss to $3\times2+1\times10=16$. A poorly discriminating gate that withholds correct questions 1, 2, and 3 yields the same 62.5% coverage while dropping support to 1/5 (20%) and raising total loss to $3\times2+4\times10=46$. At fixed coverage, abstention lowers risk only when the gate discriminates errors from supported answers.
+An effective abstention gate that withholds erroneous questions 6, 7, and 8 lowers coverage to 5/8 (62.5%) with a 3/8 false abstention rate on answerable questions, yet raises support to 4/5 (80%) and cuts total loss to $3\times2+1\times10=16$. A poorly discriminating gate that withholds correct questions 1, 2, and 3 yields the same 62.5% coverage while dropping support to 1/5 (20%) and raising total loss to $3\times2+4\times10=46$. At fixed coverage, how well the abstention gate separates errors from supported answers determines selective precision and expected loss reduction; withholding supported answers can raise total loss above answering every query.
 
 ## 16.6 Combining and deploying knowledge services
 

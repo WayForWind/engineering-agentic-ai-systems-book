@@ -271,7 +271,7 @@ Visual target resolution first filters frames sharing the speech turn, enforces 
 
 First, cross-turn fallback: Eq. (25.3) enforces same-turn binding by default, whereas the snippet falls back to all stored visual frames within tolerance when no same-turn frame exists. That fallback is an explicit read-only policy and must not authorize an external write without reconfirming current object identity and permissions.
 
-Second, visual revision pruning and near-ties: the snippet appends every admitted visual frame without pruning superseded revisions of the same logical visual slot, whereas production replaces by logical slot or filters superseded revisions before `min()`. Moreover, if two valid same-turn visual frames fall inside the calibration uncertainty overlap band from Sect. 25.1.2, `min()` returns the first candidate in list order; write-capable workflows should flag near-ties and request explicit clarification.
+Second, visual revision pruning and near-ties: the snippet appends every admitted visual frame without pruning superseded revisions of the same logical visual slot, whereas production replaces by logical slot or filters superseded revisions before `min()`. Moreover, if two valid same-turn visual frames fall inside the calibration uncertainty overlap band from Sect. 25.1.2, `min()` still picks whichever nominal timestamp difference is smaller (breaking only exact ties by list order) and cannot flag measurement ambiguity; write-capable workflows should detect near-ties and request explicit clarification.
 
 ```python
 def demonstrate() -> None:
@@ -576,7 +576,7 @@ Using the telemetry slices in Table 25.8 alongside independent clock and transpo
 
 Multiple agents may agree on the same visual frame while still relying on a single stale observation. For instance, two agents may both read “pending approval” from a screenshot even though the backend service canceled the request moments after capture. Systems must record frame capture time, coordinator receive time, and the final state verification prior to action separately; adding more votes does not narrow that gap. [Chapter 20](../part5/ch20_collective_reasoning.md) examines correlation among judgments, and [Chapter 21](../part5/ch21_perception_environment.md) examines re-observation after environment changes.
 
-Diagnosing misaligned samples benefits from controlled factor isolation. First hold capture times fixed while varying arrival order to test whether the reordering window covers observed network inversions. Next hold arrival order fixed while varying calibration bias to test whether the common time base introduces systematic shifts. If neither perturbation changes the outcome while swapping object identifiers or revision numbers does, the defect lies in semantic binding, cross-turn fallback, or version fencing, preventing engineers from masking clock faults with wider buffers.
+Diagnosing misaligned samples benefits from controlled factor isolation. First hold capture times fixed while varying arrival order to test whether the reordering window covers observed network inversions. Next hold arrival order fixed while varying calibration bias to test whether the common time base introduces systematic shifts. If neither perturbation changes the outcome while swapping object identifiers or revision numbers does, the defect more likely lies in semantic binding, cross-turn fallback, or version fencing, preventing engineers from masking clock faults with wider buffers.
 
 ## Chapter summary
 

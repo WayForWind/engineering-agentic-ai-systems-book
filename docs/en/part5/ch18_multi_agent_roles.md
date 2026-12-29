@@ -366,7 +366,7 @@ This comparison uses identical tasks, materials, rule evaluator, and per-task ro
 
 Reporting only favorable tasks distorts the distribution. Four multisource tasks may benefit from parallelism while most small tasks run faster on a single agent. Dropping the small tasks narrows any conclusion to the remaining distribution. Report aggregate and per-group results and specify whether the mix was designed for the study or observed in actual use. The comparison includes all twelve tasks and the single-agent counterexample.
 
-Keep the evidence boundary for quality attribution equally explicit. When competing organizations share the same deterministic rule evaluator and fixed answer criteria, a perfect pass rate confirms that handoffs preserved evidence and closure integrity; it cannot measure whether multi-agent interaction improved team judgment. Testing whether deliberation corrects model reasoning errors requires independent candidate generation, blind external scoring before and after interaction, and an explicit check of whether accuracy gains justify the added messages and delay.
+Keep the evidence boundary for quality attribution equally explicit. When competing organizations share the same deterministic rule evaluator and fixed answer criteria, a perfect pass rate confirms that final deliverables and inspected records met the acceptance criteria; it cannot measure whether multi-agent interaction improved team judgment. Testing whether deliberation corrects model reasoning errors requires independent candidate generation, blind external scoring before and after interaction, and an explicit check of whether accuracy gains justify the added messages and delay.
 
 ## 18.5 Comparing organizational structures
 

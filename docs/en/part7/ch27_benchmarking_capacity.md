@@ -21,7 +21,7 @@ $$
 \tag{27.1}
 $$
 
-With $N = 10$ users and negligible think time ($Z = 0$), raising mean response time from 0.5 s to 2.0 s cuts the issue rate by Eq. (27.1) from 20 down to 5 requests per second. Even with $Z = 1.5\text{ s}$, latency degrading from 0.5 s to 2.0 s depresses arrivals from 5.0 down to roughly 2.86 requests per second. A slower service automatically relieves pressure on itself. If real external traffic continues arriving at 20 requests per second, a closed load test misses the rapid queue buildup and timeout cascade. Recording scheduled arrival times, server receipt times, service start times, and completion times together separates genuine server capacity from a slowed load client.
+With $N = 10$ users and negligible think time ($Z = 0$), raising mean response time from 0.5 s to 2.0 s cuts the issue rate by Eq. (27.1) from 20 down to 5 requests per second. Even with $Z = 1.5\text{ s}$, latency degrading from 0.5 s to 2.0 s depresses arrivals from 5.0 down to roughly 2.86 requests per second. A slower service automatically relieves pressure on itself. If real external traffic continues arriving at 20 requests per second, a closed load test misses the rapid queue buildup and timeout cascade. Recording scheduled arrival times, client dispatch times, server receipt times, service start times, and completion times together separates genuine server capacity from a slowed load client or network transit delay.
 
 ### 27.1.2 Resource demand and shifting bottlenecks
 
@@ -141,7 +141,7 @@ E[W_q] \approx \frac{\rho}{1 - \rho} \cdot \frac{c_a^2 + c_s^2}{2} \cdot E[S].
 \tag{27.5}
 $$
 
-Holding total service capacity and arrival and service distributions fixed, multi-slot connection pools experience lower mean waiting times than a single server, yet Eq. (27.5) highlights two drivers of mean-wait growth and tail pressure. First is the saturation factor $\frac{\rho}{1-\rho}$: with $E[S] = 1.0\text{ s}$, Poisson arrivals, and exponential service ($c_a^2 = c_s^2 = 1$), mean wait is 4.0 s at $\rho = 0.80$, yet a 10-point increase to $\rho = 0.90$ moves the factor from 4 to 9 and pushes mean wait to 9.0 s.
+While multi-slot connection pools follow multi-server queueing dynamics rather than the GI/G/1 single-server approximation directly, Eq. (27.5) highlights two drivers of mean-wait growth and tail pressure. First is the saturation factor $\frac{\rho}{1-\rho}$: with $E[S] = 1.0\text{ s}$, Poisson arrivals, and exponential service ($c_a^2 = c_s^2 = 1$), mean wait is 4.0 s at $\rho = 0.80$, yet a 10-point increase to $\rho = 0.90$ moves the factor from 4 to 9 and pushes mean wait to 9.0 s.
 
 Second is the variability factor $\frac{c_a^2 + c_s^2}{2}$: holding $\rho = 0.80$ and $E[S] = 1.0\text{ s}$ fixed, bursty arrivals and heavy-tailed service ($c_a^2 = 4, c_s^2 = 4$) quadruple mean wait to 16.0 s. Saturation rarely hits host CPU first; model token quotas, tool connection pools, database locks, or external rate limits commonly saturate earlier.
 
@@ -239,9 +239,9 @@ Deploy load generators physically or logically isolated from the system under te
 
 Every run executed under load stress remains subject to the task success definitions, environment assertions, and permission constraints established in Chapter 26. Under resource contention, systems can keep latency low by quietly dropping context, skipping secondary verification checks, or returning truncated empty templates; without concurrent quality gating, degraded runs masquerade as fast throughput.
 
-A constructed overload comparison aligned with the 160 and 180 load levels in Sect. 27.5.7 shows how raw completion counts mislead. Suppose at 160 tasks per minute, 4 runs are rejected, canceled, or remain unfinished in-window while the remaining 156 complete and pass every quality and permission check, giving a successful throughput of 156 tasks per minute.
+A constructed overload comparison aligned with the 160 and 180 load levels in Sect. 27.5.7 shows how raw completion counts mislead. Suppose at a steady 160 tasks per minute arrival rate (counting terminal runs and excluding in-flight work), 4 runs end in rejection or cancellation while the remaining 156 complete and pass every quality and permission check, giving a qualified successful throughput of 156 tasks per minute.
 
-Raising load to 180 tasks per minute leaves 10 runs timed out, rejected, or still in-flight while returning 170 raw completions per minute, an apparent 9% gain. Yet trajectory checks reveal 28 disjoint runs that skipped pre-approval guards under congestion (a control failure even before an unauthorized write commits) plus 14 disjoint runs that returned unsupported empty templates after context truncation. Removing both invalid classes cuts effective successful throughput to $170 - 28 - 14 = 128$ tasks per minute, below the 160-level rate.
+Raising arrival load to 180 tasks per minute leaves 10 runs ending in timeout or rejection while returning 170 raw completions per minute (comparing raw completions against qualified throughput, while all-terminal throughput MET-054 still counts every terminal run per Sect. 27.2.4), an apparent 9% gain. Yet trajectory checks reveal 28 disjoint runs that skipped pre-approval guards under congestion (a control failure even before an unauthorized write commits) plus 14 disjoint runs that returned unsupported empty templates after context truncation. Removing both invalid classes cuts effective successful throughput to $170 - 28 - 14 = 128$ tasks per minute, below the 160-level rate.
 
 Every load level should report task success rate (MET-004), approval compliance (MET-008), evidence sufficiency (MET-027), and state consistency alongside latency and throughput. Effective capacity (MET-064) is defined as the highest sustained successful throughput achievable while quality and hard risk thresholds, latency and error-rate objectives, and queue stability all hold, reported separately from the highest passing arrival rate. High raw response rates accompanied by control failures, missed checks, or empty outputs must stay outside capacity commitments.
 
@@ -397,7 +397,7 @@ Priority queues separate interactive procurement lookups, background reconciliat
 
 Scale-out gain measures the incremental successful throughput delivered per added compute replica, worker, or quota unit, evaluated alongside P95 latency, error rate, and cost per successful task. Warehouse-scale services must be analyzed across servers, interconnects, and shared downstream dependencies as one coupled system [1](#ref-27-1).
 
-A multi-replica test profile illustrates how shared bottlenecks erode scaling efficiency. Suppose one application replica sustains 45 qualified successful tasks per minute within P95 and quality gates. Scaling to 2 replicas lifts successful throughput to 84 tasks per minute, a scaling efficiency of $84 / 90 = 93.3\%$ against the ideal 90.
+A constructed multi-replica profile illustrates how shared bottlenecks erode scaling efficiency. Suppose one application replica sustains 45 qualified successful tasks per minute within P95 and quality gates. Scaling to 2 replicas lifts successful throughput to 84 tasks per minute, a scaling efficiency of $84 / 90 = 93.3\%$ against the ideal 90.
 
 Doubling again to 4 replicas pushes the shared quote connection pool close to saturation: successful throughput reaches only 112 tasks per minute, cutting per-replica output from 45 down to 28 tasks per minute and dropping scaling efficiency to $112 / 180 = 62.2\%$ while tool wait doubles. That pattern locates the binding limit outside stateless compute, inside shared model quotas, quote pools, database locks, or global rate limiters; confirm the binding constraint via Table 27.2 before provisioning more instances.
 
