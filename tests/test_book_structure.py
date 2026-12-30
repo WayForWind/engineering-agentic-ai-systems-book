@@ -201,6 +201,7 @@ def test_corresponding_author_is_listed_with_contacts_only():
         assert role not in metadata.lower()
         authors = (root / "authors.md").read_text(encoding="utf-8")
         assert authors.lower().count(role) == 1 and credit in authors
+        assert "orcid" not in authors.casefold()
         contacts.append(re.findall(r"\]\(mailto:([^)]+)\)", authors))
     assert len(set(contacts[0])) == 3
     assert contacts[0] == contacts[1]

@@ -126,6 +126,4 @@
 | 陈长汶 | Changwen Chen | 香港理工大学，香港，中国 | [changwen.chen@polyu.edu.hk](mailto:changwen.chen@polyu.edu.hk) |
 | 余烨 | Ye Yu | 合肥工业大学，合肥，中国 | [yuye@hfut.edu.cn](mailto:yuye@hfut.edu.cn) |
 
-ORCID：於俊 [0000-0002-3197-8103](https://orcid.org/0000-0002-3197-8103)；余烨 [0000-0002-8646-8426](https://orcid.org/0000-0002-8646-8426)。
-
 本书通讯作者为於俊。[於俊个人主页](https://faculty.ustc.edu.cn/yujun_AI/zh_CN/index.htm)

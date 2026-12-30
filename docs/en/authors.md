@@ -126,10 +126,10 @@ Jianqing Sun, Unisound AI Technology Co., Ltd., China.
 
 ## Public contact details
 
-| Author | Affiliation | Email | ORCID |
-| --- | --- | --- | --- |
-| Jun Yu | University of Science and Technology of China, Hefei, China | [harryjun@ustc.edu.cn](mailto:harryjun@ustc.edu.cn) | [0000-0002-3197-8103](https://orcid.org/0000-0002-3197-8103) |
-| Changwen Chen | The Hong Kong Polytechnic University, Hong Kong, China | [changwen.chen@polyu.edu.hk](mailto:changwen.chen@polyu.edu.hk) | — |
-| Ye Yu | Hefei University of Technology, Hefei, China | [yuye@hfut.edu.cn](mailto:yuye@hfut.edu.cn) | [0000-0002-8646-8426](https://orcid.org/0000-0002-8646-8426) |
+| Author | Affiliation | Email |
+| --- | --- | --- |
+| Jun Yu | University of Science and Technology of China, Hefei, China | [harryjun@ustc.edu.cn](mailto:harryjun@ustc.edu.cn) |
+| Changwen Chen | The Hong Kong Polytechnic University, Hong Kong, China | [changwen.chen@polyu.edu.hk](mailto:changwen.chen@polyu.edu.hk) |
+| Ye Yu | Hefei University of Technology, Hefei, China | [yuye@hfut.edu.cn](mailto:yuye@hfut.edu.cn) |
 
 Jun Yu is the corresponding author for this book. [Jun Yu's homepage](https://faculty.ustc.edu.cn/yujun_AI/zh_CN/index.htm)
