@@ -401,7 +401,7 @@ Reconstruct the CPU experiment’s costs from event counts. Fixed L made 35 mode
 
 Escalation after verification recorded 23 attempts on S, 23 on L, and 40 verification calls. Model charges were 23 + 115 = 138; verification cost 40 × 0.5 = 20, for a total of 158. The 40 checks comprise an initial check for each of 30 eligible tasks and a second check for 10 escalated tasks. The 30 ineligible tasks stopped at contract screening before any model call and incurred no model cost.
 
-Compared with fixed L, escalation saved 37 units in model calls and added 20 units in verification, for a net saving of 17. Static routing cost 83 but completed 10 fewer tasks. If every eligible task must succeed, only fixed L and escalation qualify for cost comparison. Apply the quality threshold before comparing the cost and latency points in Figure 7.2.
+Compared with fixed L, escalation saved 37 units in model calls and added 20 units in verification, for a net saving of 17. Static routing cost 83 but completed 10 fewer tasks. If every eligible task must succeed, only fixed L and escalation qualify for cost comparison. Fig. 7.2 compares cost and success rate. Table 7.4 reports P95 latency.
 
 The 175 units for fixed L in Table 7.4 exclude separate verification. Reusing the ledger and adding one explicit check to each of the 30 successful returns, with verdicts unchanged, gives $175+30\times0.5=190$ units for direct L. Each eligible task gains 20 virtual ms, shifting P95 from 440 to 460 ms. Under matched verification charges, escalation saves 32 units at the same P95. This calculation reuses recorded calls and does not represent a fourth simulation run.
 
