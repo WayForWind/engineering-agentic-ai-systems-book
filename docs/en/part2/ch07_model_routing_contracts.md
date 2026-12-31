@@ -391,7 +391,7 @@ Suppose all 30 eligible tasks must succeed and simulated P95 latency cannot exce
 
 The horizontal axis in Fig. 7.2 shows the average cost per successful task. Divide each strategy’s total simulated cost in Table 7.4, including charges for failed calls, by its number of successes. Static contract routing costs $83/20 = 4.15$ units per success, escalation after verification costs $158/30 \approx 5.27$, and fixed L costs $175/30 \approx 5.83$. The vertical axis shows the success count divided by 30. P95 latency in Table 7.4 also covers all 30 eligible tasks, including failures.
 
-![Simulated cost per successful business task on the horizontal axis and success rate on 30 eligible tasks on the vertical axis, comparing fixed L, static contract routing, and escalation after verification.](../../images/part2/fig_07_02_quality_cost_frontier-EN.svg)
+![Of 30 eligible tasks, static contract routing completes 20 at a cost of 4.15 per success. Escalation after verification and fixed L both complete all 30, at 5.27 and 5.83 per success, respectively.](../../images/part2/fig_07_02_quality_cost_frontier-EN.svg)
 
 <a id="fig-7-2"></a>
 

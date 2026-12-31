@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="836" viewBox="0 0 1200 836" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="870" viewBox="0 0 1200 870" role="img" aria-labelledby="title desc">
   <title id="title">输入预算下的上下文装配</title>
-  <desc id="desc">先检查访问范围和有效期，只对合格材料排序去重。初分配 6,000 个词元，含封装复算为 6,180。精简证据后复算为 5,480，符合预算才生成调用清单。</desc>
+  <desc id="desc">装配器先核对访问范围和有效期，再对合格材料排序、去重。初分配为 6,000 个词元，计入 180 个封装与序列化词元后共 6,180 个。将账户证据从 2,500 个词元压缩至 1,800 个后，复算为 5,480 个，余量为 520 个。仅在符合预算时生成调用清单。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
       <path d="M0 0L10 5L0 10Z" fill="#236493"/>
@@ -17,7 +17,7 @@
     .warn { fill: #993e33; font-weight: 700 }
     .white { fill: white; font-weight: 700 }
   </style>
-  <rect width="1200" height="836" fill="white"/>
+  <rect width="1200" height="870" fill="white"/>
   <text x="36" y="49" class="title">输入预算下的上下文装配</text>
   <path d="M36 72H1164" stroke="#b6ccdd" stroke-width="2"/>
   <g text-anchor="middle">
@@ -60,8 +60,9 @@
     <text x="897" y="574">2,900 + 1,800 + 600 + 180 = 5,480</text>
     <text x="897" y="622" class="pass">符合预算，剩余 520 个词元</text>
     <path class="arrow" d="M897 652V706"/>
-    <rect x="36" y="710" width="1128" height="98" rx="10" class="ok"/>
+    <rect x="36" y="710" width="1128" height="132" rx="10" class="ok"/>
     <text x="600" y="749" class="label pass">复算通过后生成调用清单</text>
     <text x="600" y="786">记录条目顺序、证据出处、摘要版本和最终词元数，另行登记删减项。</text>
+    <text x="600" y="820">若仅必需内容及其封装就超出预算，应拆分任务或停止调用。</text>
   </g>
 </svg>

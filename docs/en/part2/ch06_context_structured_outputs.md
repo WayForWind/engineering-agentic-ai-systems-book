@@ -135,7 +135,7 @@ Protection priority and physical placement are orthogonal dimensions that jointl
 
 The ledger records planned and actual usage. If an item repeatedly exceeds its budget, revise the schema, split the task, or reduce the tool set instead of truncating arbitrarily at runtime. Log the IDs of omitted items so reviewers can tell whether critical evidence was lost before the call. Fig. 6.1 shows where the assembly process checks the budget and records selection decisions.
 
-![The assembler tags each source and subject, checks access scope and validity, and ranks and deduplicates only eligible items. It recounts the initial 6,000-token allocation with framing and serialization included. It issues the manifest only if the final input fits the budget.](../../images/part2/fig_06_01_context_assembly-EN.svg)
+![The assembler checks access and validity before ranking and deduplicating eligible items. Framing and serialization add 180 tokens to the initial 6,000. Reducing account evidence from 2,500 to 1,800 brings the total from 6,180 to 5,480, leaving 520 tokens. The manifest is issued only if the input fits.](../../images/part2/fig_06_01_context_assembly-EN.svg)
 
 <a id="fig-6-1"></a>
 
@@ -151,7 +151,7 @@ The call has an input budget of 6,000 tokens, with output space reserved separat
 
 For the initial allocation shown in Fig. 6.1, the assembler reserves 2,900 tokens for mandatory content, allocates 2,500 to account evidence, and compresses the conversation history into a 600-token summary. It omits the background. The summary must link to the original events and preserve the current account, negations, unconfirmed actions, and approval status. The content totals 6,000 tokens before message framing and serialization.
 
-If the evidence alone exceeds 3,100 tokens, do not remove identity information or prohibitions to make it fit. Extract evidence in stages, use an approved endpoint with a larger context window, or stop explicitly. Splitting the work creates intermediate outputs; preserve their source references and verify them before use. An intermediate summary cannot automatically replace the original evidence.
+The remaining 3,100 tokens must accommodate the history summary and framing overhead as well as the evidence. If the evidence does not fit, preserve the identity information and prohibitions. Extract evidence in stages, switch to an approved endpoint with a larger context window, or stop the call. Keep source references for each intermediate summary and verify it before use.
 
 Let $B$ be the input limit and $H$ the set of mandatory entries. The assembler first checks the current principal’s access scope and each item’s validity period. Only eligible evidence and history summaries enter the candidate set $E$ for ranking. Let $c_i$ count the content tokens in entry $i$, and let $c_{\mathrm{overhead}}(S)$ count only the extra tokens that message framing and serialization add to the selected set $S$. The selection must satisfy $H \subseteq S \subseteq H \cup E$ and $\sum_{i \in S} c_i + c_{\mathrm{overhead}}(S) \le B$. The mandatory entries in $H$ already include the 1,000 tokens for tool schemas, so these tokens are excluded from the overhead.
 
